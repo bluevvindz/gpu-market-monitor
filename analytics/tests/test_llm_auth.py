@@ -476,3 +476,33 @@ def test_briefing_spend_is_recorded_per_pass_and_summed(tmp_path, monkeypatch):
     again = run.run_briefing(share, seg, None, None, None, sample=False)
     assert "usage" not in again and again["saved_draft_usage"]["by_pass"]["skeptic"] == s_use
     assert again["spend_to_date"]["cost_usd"] == 0.43
+
+
+def test_monthly_spend_ceiling_stops_model_calls_and_keeps_the_saved_draft(tmp_path, monkeypatch):
+    from analytics import briefing, export, fixtures, run
+    from analytics.db import Warehouse
+    monkeypatch.setattr(export, "PUBLIC", tmp_path / "public")
+    monkeypatch.setattr(export, "OUT", tmp_path / "public" / "analytics")
+    monkeypatch.setattr(export, "STATE", tmp_path / "state")
+    monkeypatch.setattr(briefing, "MODE", "draft")
+    monkeypatch.setattr(briefing, "MONTHLY_BUDGET_USD", 1.0)
+    monkeypatch.setattr(run.llm_auth, "available", lambda: True)
+    monkeypatch.setattr(run, "retract_outdated_briefings", lambda: [])
+    calls = []
+    def fake_draft(f, a, m, **k):
+        calls.append(1)
+        return {**briefing.draft_template(f, a, m), "_auth": "test", "_usage": {"input_tokens": 1, "output_tokens": 1, "cost_usd": 0.6}}
+    monkeypatch.setattr(briefing, "draft_with_claude", fake_draft)
+    monkeypatch.setattr(briefing, "critique_with_claude",
+                        lambda d, f, m: {"verdict": "pass", "summary": "s", "issues": [], "_usage": {"cost_usd": 0.5}})
+    wh = Warehouse(fixtures.build())
+    share, seg = wh.read("fct_gpu_share_monthly"), wh.read("fct_segment_revenue_quarterly")
+    first = run.run_briefing(share, seg, None, None, None, sample=False)
+    assert first["spend_this_month_usd"] == 1.1 and "budget" not in first and len(calls) == 1
+    # a prompt change would normally force a redraft; past the ceiling it must not call the model
+    monkeypatch.setattr(briefing, "DRAFTER_VERSION", briefing.DRAFTER_VERSION + 1)
+    second = run.run_briefing(share, seg, None, None, None, sample=False)
+    assert len(calls) == 1 and second["budget"]["exceeded"] and second["status"] == "draft ready for review"
+    assert second["spend_this_month_usd"] == 1.1
+    # last month's spend does not count against this month
+    assert run.briefing_spend_this_month(now=__import__("pandas").Timestamp.now(tz="UTC") + __import__("pandas").DateOffset(months=1)) == 0

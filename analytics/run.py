@@ -331,8 +331,21 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
     draft_path = export.STATE / "briefing_drafts" / f"{month}.json"
     saved = json.loads(draft_path.read_text()) if draft_path.exists() else {}
     use_llm_now = bool(llm_auth.available())
+    # Hard ceiling on model spend per calendar month, whatever the drafter version: the per-version
+    # attempt cap resets on every prompt change, so it cannot bound spend on its own.
+    spent = 0.0 if sample else briefing_spend_this_month()
+    over_budget = use_llm_now and spent >= briefing.MONTHLY_BUDGET_USD
+    if over_budget:
+        use_llm_now = False
+        status["budget"] = {"exceeded": True, "spent_usd": spent, "ceiling_usd": briefing.MONTHLY_BUDGET_USD}
+        print(f"::warning title=Briefing budget reached::model calls are paused for the rest of the month: "
+              f"${spent:.2f} spent against a ${briefing.MONTHLY_BUDGET_USD:.2f} ceiling")
     if month in published:
         status["status"] = "already published"
+    elif mode == "draft" and saved and over_budget:
+        # Keep the last model-written draft, even from an older prompt, over replacing it with the template.
+        status["status"] = "draft ready for review"
+        status["skeptic"] = saved.get("checks", {}).get("skeptic", {}).get("verdict")
     elif mode == "draft" and saved.get("drafter_version") == briefing.DRAFTER_VERSION \
             and (saved.get("facts_fingerprint") == fingerprint or not use_llm_now) \
             and pd.Timestamp.now(tz="UTC") - pd.Timestamp(saved.get("drafted_at", "2000-01-01T00:00+00:00")) < pd.Timedelta(days=7):
@@ -347,7 +360,7 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
             held = {}  # the prompt or checker changed since the last attempt: start again
         attempts = int(held.get("attempts", 0))
         last = pd.Timestamp(held["last_attempt"]) if held.get("last_attempt") else None
-        use_llm = bool(llm_auth.available())
+        use_llm = bool(llm_auth.available()) and not over_budget
         passes: dict[str, dict] = {}   # tokens and cost of each model call this run: draft, correction, skeptic
         if use_llm and attempts >= briefing.MAX_AI_ATTEMPTS:
             use_llm = False  # the AI draft failed its checks too often: publish the plain version
@@ -434,6 +447,8 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
     export.write("facts", facts)
     if not sample:
         status["spend_to_date"] = briefing_spend_to_date()
+        status["spend_this_month_usd"] = briefing_spend_this_month()
+        status["monthly_ceiling_usd"] = briefing.MONTHLY_BUDGET_USD
     return status
 
 
@@ -446,6 +461,14 @@ def record_briefing_spend(month: str, model: str, total: dict, passes: dict) -> 
     with open(export.STATE / SPEND_LOG, "a") as fh:
         fh.write(json.dumps({"at": pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes"), "month": month, "model": model,
                              "drafter_version": briefing.DRAFTER_VERSION, "total": total, "by_pass": passes}) + "\n")
+
+
+def briefing_spend_this_month(now: pd.Timestamp | None = None) -> float:
+    """Estimated dollars spent on model calls in the current calendar month (UTC), from the ledger."""
+    path = export.STATE / SPEND_LOG
+    month = f"{(now or pd.Timestamp.now(tz='UTC')):%Y-%m}"
+    rows = [json.loads(x) for x in path.read_text().splitlines() if x.strip()] if path.exists() else []
+    return round(sum(float(r["total"].get("cost_usd", 0) or 0) for r in rows if str(r.get("at", "")).startswith(month)), 4)
 
 
 def briefing_spend_to_date() -> dict:

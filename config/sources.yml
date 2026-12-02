@@ -122,3 +122,16 @@ news:
   federal_register: true
   gdelt: false             # GDELT rate-limits GitHub's shared runner IPs (429 on every try in Dec 2026 tests)
   show_on_site: false     # the panel stays hidden until Kevin has reviewed a sample
+
+news_search:
+  # Broad daily news search (GDELT topic searches), Wikipedia pageviews for attention, and the
+  # news cycle and breadth of each event in config/events.yml. See gmm/sources/news_search.py.
+  enabled: true
+  cadence_hours: 20
+  stale_after_hours: 50
+  critical: false
+  topics: true
+  topic_days: 2
+  pageviews: true
+  pageview_days: 120
+  gdelt_spacing_s: 6

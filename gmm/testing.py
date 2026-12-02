@@ -68,7 +68,9 @@ class FixtureHttp:
         if "federalregister.gov/api" in url:
             return FakeResponse((FIX / "news_fedreg.json").read_text())
         if "api.gdeltproject.org" in url:
-            return FakeResponse((FIX / "news_gdelt.json").read_text())
+            return FakeResponse((FIX / ("news_gdelt_timeline.json" if "timelinevolraw" in url else "news_gdelt.json")).read_text())
+        if "wikimedia.org/api/rest_v1/metrics/pageviews" in url:
+            return FakeResponse((FIX / "news_pageviews.json").read_text())
         if url.endswith((".xml", "/rss", "pressrelease.aspx")):
             return FakeResponse((FIX / "news_ir.xml").read_bytes())
         raise SourceError(f"no fixture for {url}")

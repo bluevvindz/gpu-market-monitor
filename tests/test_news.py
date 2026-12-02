@@ -116,3 +116,74 @@ def test_select_prefers_company_release_over_its_8k(env):
     ])
     d = {k: {"relevance": 3, "affects": ["dc_revenue"], "summary": "", "uncertain": False} for k in "ab"}
     assert [r["id"] for r in news.select(c, d, now)] == ["a"]
+
+
+def test_news_search_offline_stores_articles_privately_and_pageviews_publicly(env):
+    from gmm.core import data_dir, private_dir
+    from gmm.sources import news_search
+    res = news_search.run({"topic_days": 2}, FixtureHttp(), sleep=lambda s: None)
+    assert res.rows > 0
+    assert (private_dir() / "raw" / "news_articles" / "news_articles.parquet").exists()
+    assert not (data_dir() / "raw" / "news_articles").exists()
+    pv = pd.read_parquet(data_dir() / "raw" / "wiki_pageviews" / "wiki_pageviews.parquet")
+    assert {"Nvidia", "Jensen_Huang"} <= set(pv["article"])
+    spread = json.loads((data_dir() / "raw_meta" / "event_spread.json").read_text())
+    assert spread["nvda-ceo-resigns-2026-11"]["daily"][8]["articles"] == 510
+
+
+def test_gdelt_client_backs_off_on_429():
+    from gmm.sources.news_search import Gdelt
+
+    class R:
+        def __init__(self, code):
+            self.status_code, self.text = code, '{"articles": []}'
+
+        def json(self):
+            return {"articles": []}
+
+    codes = iter([429, 429, 200])
+    waits = []
+    http = type("H", (), {"get": lambda self, url, **kw: R(next(codes))})()
+    assert Gdelt(http, sleep=waits.append).get({"query": "x"}) == {"articles": []}
+    assert waits[:2] == [15, 30] or 15 in waits
+
+
+def test_press_clusters_need_three_outlets_and_are_never_published_as_rumours(env):
+    from analytics import news
+    from gmm.sources import news_search
+    news_search.run({"topic_days": 2, "pageviews": False}, FixtureHttp(), sleep=lambda s: None)
+    from analytics import events
+    cl = events.press_clusters(pd.Timestamp("2026-12-02T00:00:00Z"))
+    assert len(cl) == 1 and json.loads(cl[0]["meta"])["outlets"] == 4
+    c = cl[0]
+    assert news.publishable(c, {"relevance": 3, "claim": "reported_fact"})
+    assert not news.publishable(c, {"relevance": 3, "claim": "rumor"})
+    assert not news.publishable(c, {"relevance": 3, "claim": "allegation"})
+    assert not news.publishable(c, {"relevance": 2, "claim": "reported_fact"})
+    thin = {**c, "meta": json.dumps({"outlets": 1, "trusted_outlets": ["reuters.com"]})}
+    assert not news.publishable(thin, {"relevance": 3, "claim": "reported_fact"})
+
+
+def test_event_study_finds_a_planted_jump_and_flags_confounders():
+    import numpy as np
+
+    from analytics import event_study as es
+    rng = np.random.default_rng(0)
+    days = pd.bdate_range("2025-01-01", periods=320)
+    m = rng.normal(0, 0.01, len(days))
+    s = 1.2 * m + rng.normal(0, 0.01, len(days))
+    i0 = 300
+    s[i0] += 0.15
+    px = pd.concat([pd.DataFrame({"ticker": t, "trade_date": days, "adj_close": 100 * np.cumprod(1 + r)})
+                    for t, r in (("NVDA", s), ("SOXX", m))])
+    ret = es.returns(px)
+    res = es.study(ret, "NVDA", days[i0].date())
+    w = res["windows"]["d0"]
+    assert abs(res["beta"] - 1.2) < 0.2 and w["unusual"] and w["car"] > 0.12 and w["p_empirical"] == 0
+    ev = {"id": "e", "label": "Event"}
+    other = {"id": "o", "date": days[i0 + 1].date().isoformat(), "tickers": ["NVDA"], "label": "Results"}
+    conf = es.confounders(ev, [ev | {"date": days[i0].date().isoformat()}, other], res, "m1p1")
+    v = es.verdict("NVIDIA", res, conf, None, "m1p1")
+    assert v["status"] == "unusual_confounded" and "cannot be tied" in v["text"] and "does not establish cause" in v["text"]
+    # a quiet day is not flagged
+    assert not es.study(ret, "NVDA", days[i0 - 40].date())["windows"]["d0"]["unusual"]

@@ -283,7 +283,8 @@ def gdelt(http: Http, seen: set[str], days: int = 7) -> list[dict]:
         dom = (a.get("domain") or "").lower()
         if not a.get("url") or _id(a["url"]) in seen or not any(dom == d or dom.endswith("." + d) for d in GDELT_DOMAINS):
             continue
-        pub = pd.Timestamp(a["seendate"]).tz_localize("UTC").to_pydatetime() if a.get("seendate") else None
+        pub = pd.Timestamp(a["seendate"]) if a.get("seendate") else None
+        pub = (pub.tz_localize("UTC") if pub.tzinfo is None else pub.tz_convert("UTC")).to_pydatetime() if pub is not None else None
         out.append(cand("gdelt", a.get("domain", ""), a["url"], a.get("title", ""), pub, kind="press_report",
                         meta={"via": "GDELT"}))
     return out

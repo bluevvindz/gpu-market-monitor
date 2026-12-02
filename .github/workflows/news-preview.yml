@@ -7,7 +7,8 @@ on:
   workflow_dispatch:
   push:
     branches: ["claude/**"]
-    paths: ["gmm/sources/news.py", "analytics/news.py", ".github/workflows/news-preview.yml"]
+    paths: ["gmm/sources/news.py", "gmm/sources/news_search.py", "analytics/news.py", "analytics/events.py",
+            "analytics/event_study.py", "config/events.yml", ".github/workflows/news-preview.yml"]
 
 permissions:
   contents: read
@@ -30,12 +31,19 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt -r analytics/requirements.txt
-      - name: Fetch candidates
-        run: python -m gmm ingest --only news --force
+      - name: Fetch candidates, topic searches, pageviews and event spread
+        run: |
+          python -m gmm ingest --only news,news_search --force
+          python -c "import json,os;print(json.dumps(json.load(open(os.environ['GMM_DATA_DIR']+'/state.json'))['sources'].get('news_search'), indent=1))" || true
+      - name: Prices from the data branch (for the event studies)
+        run: |
+          git fetch --depth=1 origin data
+          mkdir -p "$GMM_DATA_DIR"
+          git archive FETCH_HEAD raw/prices_daily | tar -x -C "$GMM_DATA_DIR"
       - name: Screen and print
         run: |
           python - <<'EOF'
-          import json
+          import json, os
           from analytics import news, export
           print(news.run())
           doc = json.load(open(export.OUT / "news.json"))
@@ -47,6 +55,29 @@ jobs:
           print("\n--- calendar")
           for r in json.load(open(export.OUT / "earnings_calendar.json"))["rows"]:
               print(r["ticker"], "last", r["last_reported"], "next", r["next"])
+          print("\n--- held for Kevin's review (not published)")
+          for r in news.review_list():
+              print(f"[{r['date']}] r{r['relevance']} {r['claim']} ({r['why_held']}; outlets {r['outlets']}): {r['headline'][:110]}  {r['url']}")
+          print("\n--- press stories found by the topic searches (3+ outlets)")
+          from analytics import events
+          import pandas as pd
+          for cl in events.press_clusters(pd.Timestamp.now(tz="UTC")):
+              m = json.loads(cl["meta"])
+              print(f"[{cl['published'][:10]}] {m['outlets']} outlets, {m['countries']} countries: {cl['title'][:110]}")
+          print("\n--- event studies")
+          import glob
+          pr = pd.concat([pd.read_parquet(f) for f in glob.glob(os.environ["GMM_DATA_DIR"] + "/raw/prices_daily/*.parquet")])
+          print(events.run(pr.rename(columns={"date": "trade_date"})))
+          for path in (export.OUT / "events.json", export.STATE / "events_review.json"):
+              for e in json.load(open(path))["events"]:
+                  print(f"\n{e['date']} {e['label']}  approved={e['approved']} high_impact={e['high_impact']} {e['high_impact_reasons']}")
+                  for st in e["studies"]:
+                      print("  ", st.get("verdict", {}).get("text", st.get("status")))
+                      print("   confounders:", [c["label"] for c in st.get("confounders", [])])
+                  if e["attention"]:
+                      a = e["attention"]; print(f"   attention: {a['article']} peak {a['peak']} on {a['peak_date']} = {a['ratio']}x baseline; elevated {a['elevated_days']} days")
+                  if e["spread"]:
+                      s = e["spread"]; print(f"   spread: peak {s['peak_articles']} articles/day on {s['peak_date']}; {s['outlets_in_sample']} outlets, {s['countries']} countries in sample")
           print("\n--- rejected (relevance < 2), for calibration")
           dec = json.load(open(export.STATE / "news_decisions.json"))
           import pandas as pd
@@ -60,28 +91,3 @@ jobs:
         run: |
           echo "NEWS_JSON_BEGIN"; python -c "import json;print(json.dumps(json.load(open('$GMM_DATA_DIR/public/v1/analytics/news.json'))))"
           echo "CAL_JSON_BEGIN"; python -c "import json;print(json.dumps(json.load(open('$GMM_DATA_DIR/public/v1/analytics/earnings_calendar.json'))))"
-      - name: Compare screening models (Haiku vs Opus on the same candidates)
-        run: |
-          python - <<'EOF2'
-          import pandas as pd
-          from analytics import news
-          now = pd.Timestamp.now(tz="UTC")
-          c = news.candidates()
-          c = c[pd.to_datetime(c["published"], utc=True) >= now - pd.Timedelta(days=news.WINDOW_DAYS)]
-          rows = c.to_dict("records")
-          res, cost = {}, {}
-          for m in ["claude-haiku-5-5", "claude-opus-5-5"]:
-              news.SCREEN_MODEL = m
-              got, cost[m] = {}, 0.0
-              for s in range(0, len(rows), news.BATCH):
-                  g, u = news.ask_claude(rows[s:s + news.BATCH], "screen")
-                  got.update(g); cost[m] += u["cost_usd"]
-              res[m] = got
-          h, o = res["claude-haiku-5-5"], res["claude-opus-5-5"]
-          agree = sum((h[k]["relevance"] >= 2) == (o[k]["relevance"] >= 2) for k in o if k in h)
-          print(f"candidates {len(rows)}  shown-or-not agreement {agree}/{len(o)}  cost {cost}")
-          for r in rows:
-              a, b = h.get(r["id"], {}).get("relevance"), o.get(r["id"], {}).get("relevance")
-              if a != b:
-                  print(f"haiku r{a} opus r{b}  {r['publisher']}: {r['title'][:110]}")
-          EOF2

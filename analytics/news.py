@@ -45,7 +45,7 @@ MAX_ITEMS = 12
 MAX_PRESS = 3
 MAX_NEW_PER_RUN = 60      # cost cap: candidates read by Claude per run (backlog drains next run)
 BATCH = 20
-DECIDER_VERSION = 4       # bump when the prompt or rubric changes: items are re-read
+DECIDER_VERSION = 5       # bump when the prompt or rubric changes: items are re-read
 
 AFFECTS = {
     "gpu_prices": "Retail GPU prices",
@@ -67,14 +67,16 @@ The site measures: retail GPU prices versus launch MSRP (Amazon US); NVIDIA, AMD
 
 For each ITEM decide whether an analyst following those metrics should see it in the site's short "What's moving" list.
 relevance:
- 3 = directly moves or explains a tracked metric: quarterly results or guidance of a tracked company; a GPU launch, price change, production cut or shortage; DRAM, HBM or GDDR supply or pricing; an export-control or tariff rule covering AI chips, GPUs or memory; a CEO change at NVIDIA, AMD, Intel, Micron or TSMC; a major capex or AI data-center commitment by Microsoft, Alphabet, Amazon or Meta.
+ 3 = directly moves or explains a tracked metric: quarterly results or guidance of a tracked company; a GPU launch, price change, production cut or shortage; DRAM, HBM or GDDR supply or pricing; an export-control or tariff rule covering AI chips, GPUs or memory; a CEO change at NVIDIA, AMD, Intel, Micron or TSMC, or that company's board announcing an investigation involving its CEO; a major capex or AI data-center commitment by Microsoft, Alphabet, Amazon or Meta.
  2 = useful context an analyst would want this month, but it moves no tracked number by itself.
  1 = tangential.
  0 = noise: executives' personal matters (only a resulting leadership change counts, and only once), product marketing, partnerships and collaborations without figures, research or software announcements, conferences, awards, debt or share offerings, routine governance, anything about other industries.
 Be strict. Most corporate press releases are 0 or 1. When unsure between two scores, pick the lower.
 affects: up to two of: gpu_prices, memory, dc_revenue, gaming_revenue, capex, supply, export_controls, gamer_share. Leave it empty when the item bears on none of them directly (a leadership change, for example).
 uncertain: true when the item reports something unconfirmed (rumour, "reportedly", unnamed sources) or is mainly a forecast or plan rather than something that happened.
+claim: what kind of claim the item makes. "official" = the company or a government says it in its own release, filing or rule. "reported_fact" = the press reports a dated corporate or policy fact that is attributed on the record (a company statement, a filing, a named official). "rumor" = unnamed sources, "reportedly", "in talks", leaks. "allegation" = accusations or claims about a person's conduct. "opinion" = analysis, commentary, previews, forecasts.
 why: at most 15 words on why it matters to the tracked metrics (internal, not published).
+Some ITEMs are press stories (kind "press_cluster"): many outlets' headlines grouped together, with the count of outlets and countries. Judge the story the headlines describe.
 Return only JSON matching the schema, with one entry per ITEM id."""
 
 WRITE = """You write one-line summaries for the "What's moving" list of GPU Market Monitor, a public site for analysts.
@@ -90,7 +92,9 @@ def _schema(fields: dict) -> dict:
 
 
 SCREEN_SCHEMA = _schema({"relevance": {"type": "integer"}, "affects": {"type": "array", "items": {"type": "string"}},
-                         "uncertain": {"type": "boolean"}, "why": {"type": "string"}})
+                         "uncertain": {"type": "boolean"},
+                         "claim": {"type": "string", "enum": ["official", "reported_fact", "rumor", "allegation", "opinion"]},
+                         "why": {"type": "string"}})
 WRITE_SCHEMA = _schema({"summary": {"type": "string"}})
 
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -172,7 +176,7 @@ def rule_decision(c: dict) -> dict:
     elif c["source"] == "fedreg" and meta.get("type") == "Rule" and "Industry and Security" in meta.get("agencies", ""):
         rel, affects = 3, ["export_controls"]
     return {"relevance": rel, "affects": affects, "summary": "", "uncertain": c["source"] == "gdelt",
-            "why": "rule", "decided_by": "rules"}
+            "claim": "official" if c["source"] != "gdelt" else "rumor", "why": "rule", "decided_by": "rules"}
 
 
 # -------------------------------------------------------------- Claude
@@ -256,6 +260,7 @@ def decide(cands: pd.DataFrame, decisions: dict, use_llm: bool, now: pd.Timestam
                      "affects": [a for a in r.get("affects", []) if a in AFFECTS][:2],
                      "summary": "", "summary_problem": None,
                      "uncertain": bool(r.get("uncertain")) or c["source"] == "gdelt",
+                     "claim": r.get("claim") or ("official" if c["source"] != "gdelt" else "rumor"),
                      "why": (r.get("why") or "")[:160], "decided_by": "claude", "model": SCREEN_MODEL,
                      "decider_version": DECIDER_VERSION, "decided_at": now.isoformat()}
                 decisions[c["id"]] = d
@@ -286,6 +291,42 @@ def decide(cands: pd.DataFrame, decisions: dict, use_llm: bool, now: pd.Timestam
     return stats
 
 
+MIN_PRESS_OUTLETS = 3
+
+
+def publishable(c: dict, d: dict) -> bool:
+    """Official items need relevance 2. Press stories need relevance 3, an attributable corporate or
+    policy fact (never a rumour, an allegation about a person, or opinion), several outlets, and at
+    least one established outlet among them."""
+    if c["source"] != "gdelt":
+        return d["relevance"] >= 2
+    meta = json.loads(c.get("meta") or "{}")
+    return (d["relevance"] >= 3 and d.get("claim") == "reported_fact" and c.get("kind") == "press_cluster"
+            and meta.get("outlets", 0) >= MIN_PRESS_OUTLETS and bool(meta.get("trusted_outlets")))
+
+
+def review_items(cands: pd.DataFrame, decisions: dict, now: pd.Timestamp) -> list[dict]:
+    """Relevant items that may not auto-publish (rumours, allegations, opinion, thin sourcing):
+    for Kevin's review list in the briefing draft. Never published by the site."""
+    out = []
+    for c in ([] if cands.empty else cands.to_dict("records")):
+        d = decisions.get(c["id"])
+        if not d or d["relevance"] < 2 or publishable(c, d) or not c.get("published"):
+            continue
+        if pd.Timestamp(c["published"]) < now - pd.Timedelta(days=WINDOW_DAYS):
+            continue
+        meta = json.loads(c.get("meta") or "{}")
+        reason = ("allegation about a person" if d.get("claim") == "allegation" else
+                  "unconfirmed report" if d.get("claim") == "rumor" else
+                  "opinion or analysis" if d.get("claim") == "opinion" else
+                  f"only {meta.get('outlets', 1)} outlet(s)" if meta.get("outlets", 0) < MIN_PRESS_OUTLETS else
+                  "no established outlet" if not meta.get("trusted_outlets") else "below the press bar (relevance 3)")
+        out.append({"date": c["published"][:10], "headline": c["title"], "url": c["url"], "publisher": c["publisher"],
+                    "relevance": d["relevance"], "claim": d.get("claim"), "why_held": reason,
+                    "outlets": meta.get("outlets"), "countries": meta.get("countries")})
+    return sorted(out, key=lambda r: r["date"], reverse=True)[:25]
+
+
 def select(cands: pd.DataFrame, decisions: dict, now: pd.Timestamp) -> list[dict]:
     if cands.empty:
         return []
@@ -298,14 +339,15 @@ def select(cands: pd.DataFrame, decisions: dict, now: pd.Timestamp) -> list[dict
         if when < now - pd.Timedelta(days=WINDOW_DAYS) or when > now + pd.Timedelta(days=1):
             continue
         press = c["source"] == "gdelt"
-        if d["relevance"] < (3 if press else 2):
+        if not publishable(c, d):
             continue
         rows.append({"id": c["id"], "date": when.date().isoformat(), "headline": c["title"], "url": c["url"],
                      "publisher": c["publisher"], "company": c.get("company"), "kind": c["kind"],
                      "summary": d.get("summary") or "", "affects": d.get("affects", []),
                      "affects_label": [AFFECTS[a] for a in d.get("affects", [])],
                      "relevance": d["relevance"], "uncertain": bool(d.get("uncertain")),
-                     "press_report": press, "decided_by": d.get("decided_by")})
+                     "press_report": press, "decided_by": d.get("decided_by"),
+                     "outlets": json.loads(c.get("meta") or "{}").get("outlets") if press else None})
     # One event, one line: a company's own release beats its 8-K for the same event (same company, within a day).
     ir = [(r["company"], pd.Timestamp(r["date"])) for r in rows if r["kind"] == "press_release"]
     rows = [r for r in rows if not (r["kind"] == "filing" and any(
@@ -367,6 +409,14 @@ def run(now: pd.Timestamp | None = None) -> str:
     dp = decisions_path()
     decisions = json.loads(dp.read_text()) if dp.exists() else {}
     cands = candidates()
+    try:
+        from . import events
+        clusters = pd.DataFrame(events.press_clusters(now))
+    except Exception as e:  # the official feeds still work without the press search
+        print(f"news: press clusters unavailable: {type(e).__name__}: {e}")
+        clusters = pd.DataFrame()
+    if not clusters.empty:
+        cands = pd.concat([cands, clusters], ignore_index=True)
     stats = decide(cands, decisions, bool(llm_auth.available()), now)
     LAST_RUN.clear()
     LAST_RUN.update(cost_usd=stats["cost_usd"], tokens=stats["tokens"], screened=stats["by_claude"],
@@ -387,10 +437,20 @@ def run(now: pd.Timestamp | None = None) -> str:
         "affects_labels": AFFECTS, "items": items,
         "run": {k: v for k, v in stats.items() if k != "errors"} | {"errors": stats["errors"][:3]},
     })
+    rp = export.STATE / "news_review.json"
+    rp.parent.mkdir(parents=True, exist_ok=True)
+    rp.write_text(json.dumps({"generated_at": now.isoformat(timespec="minutes"),
+                              "items": review_items(cands, decisions, now)}, indent=1))
     export.write("earnings_calendar", {"generated_at": now.isoformat(timespec="minutes"), "rows": calendar(now.date())})
     status = (f"{len(items)} items ({stats['by_claude']} read by Claude, {stats['by_rules']} by rules this run, "
               f"${stats['cost_usd']:.4f})")
     return ("stale: " + status) if stale else status
+
+
+def review_list() -> list[dict]:
+    """Held items for the briefing draft's review list (Kevin decides; nothing here is published)."""
+    p = export.STATE / "news_review.json"
+    return json.loads(p.read_text()).get("items", []) if p.exists() else []
 
 
 def briefing_context(month: str, now: pd.Timestamp | None = None) -> list[dict]:

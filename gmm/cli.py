@@ -25,7 +25,7 @@ from gmm.core import Http, SourceResult, State, data_dir, load_sources_config, l
 
 ORDER = ["edgar_companyfacts", "edgar_segments", "prices", "bls", "steam_survey",
          "steam_survey_backfill", "steam_players", "tsmc_revenue", "earnings_releases", "census_trade",
-         "keepa", "news"]
+         "keepa", "news", "news_search"]
 
 
 def make_http(offline: bool):

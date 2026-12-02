@@ -43,7 +43,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
         <Chart cad="revenue" sources={['edgar_companyfacts', 'edgar_segments']} kind="lines" title="Demand: data-center share of NVIDIA revenue" subtitle="Quarterly, from SEC filings"
           data={split.map((r) => ({ q: r.q, share: r.share }))}
           options={{ x: 'q', y: 'share', yFormat: 'pct', yDomain: [0, 100], area: true, color: '--seg-dc', endValue: true, periodLabel: 'quarter', seriesName: 'Data-center share',
-            annotate: [{ x: '2022-10-01', label: 'ChatGPT' }], annotateY: 100, shade: [{ from: '2021-01-01', to: '2022-09-30', label: 'Crypto bust' }],
+            annotate: [{ x: '2022-10-01', label: 'ChatGPT' }], annotateY: 100, shade: [{ from: '2021-01-01', to: '2022-09-30', label: 'Crypto boom and bust' }],
             table: [['q', 'Quarter', 'quarter'], ['share', 'Data-center share', 'pct']] }}
           height={260} source="SEC EDGAR" />
       </div>
@@ -71,7 +71,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
   )}
 
   <Section title="Why this test is weak, and what replaces it">
-    <Fragment slot="intro">An honest list of the problems, so you don't have to find them yourself.</Fragment>
+    <Fragment slot="intro">Known weaknesses of this test, and the fixes under way.</Fragment>
     <div class="prose">
       <ul>
         <li><strong>The demand measure has stopped moving.</strong> {flatLo != null ? `Data-center share of NVIDIA revenue has stayed between ${Math.round(flatLo)}% and ${Math.round(flatHi)}% for ${recent.length} quarters. ` : ''}A regression on a near-constant can't find much. It also rose sharply in 2022 for a reason that had nothing to do with AI: crypto-era gaming sales collapsed.</li>

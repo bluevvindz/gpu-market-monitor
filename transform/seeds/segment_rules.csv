@@ -37,13 +37,15 @@ GOOGL,%GoogleServices%,Google Services,other
 GOOGL,%OtherBets%,Other Bets,other
 META,%FamilyOfApps%,Family of Apps,other
 META,%RealityLabs%,Reality Labs,other
-MU,%CloudMemory%,Cloud Memory (HBM and data center DRAM),memory_data_center
-MU,%CoreDataCenter%,Core Data Center,memory_data_center
-MU,%MobileAndClient%,Mobile and Client,memory_client
-MU,%AutomotiveAndEmbedded%,Automotive and Embedded,memory_other
-MU,%ComputeAndNetworking%,Compute and Networking (legacy),memory_legacy
-MU,%MobileBusinessUnit%,Mobile (legacy),memory_legacy
-MU,%StorageBusinessUnit%,Storage (legacy),memory_legacy
-MU,%EmbeddedBusinessUnit%,Embedded (legacy),memory_legacy
-MU,%DRAM%,DRAM,memory_product_dram
-MU,%NAND%,NAND,memory_product_nand
+MU,CMBUMember,Cloud Memory (HBM and data center DRAM),memory_data_center
+MU,CDBUMember,Core Data Center,memory_data_center
+MU,MCBUMember,Mobile and Client,memory_client
+MU,AEBUMember,Automotive and Embedded,memory_other
+MU,CNBUMember,Compute and Networking (legacy),memory_legacy
+MU,MBUMember,Mobile (legacy),memory_legacy
+MU,SBUMember,Storage (legacy),memory_legacy
+MU,EBUMember,Embedded (legacy),memory_legacy
+MU,DRAMProductsMember,DRAM,memory_product_dram
+MU,NANDProductsMember,NAND,memory_product_nand
+MU,AllOtherSegmentsMember,All other,other
+MU,OtherProductSalesMember,Other products,memory_product_other

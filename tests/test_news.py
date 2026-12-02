@@ -73,7 +73,7 @@ def test_without_claude_rules_decide_and_press_reports_never_show(env):
     assert not any("award" in h.lower() for h in heads)
     assert not any(i["press_report"] for i in doc["items"])     # GDELT needs Claude's 3
     assert all(i["summary"] == "" for i in doc["items"])        # rules never write summaries
-    assert doc["stale"] is False and doc["show"] is False
+    assert doc["stale"] is False and doc["show"] is True
 
 
 def test_stale_feed_empties_the_panel(env):

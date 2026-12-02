@@ -151,7 +151,7 @@ news_search:
   # Broad daily news search (GDELT topic searches), Wikipedia pageviews for attention, and the
   # news cycle and breadth of each event in config/events.yml. See gmm/sources/news_search.py.
   enabled: true
-  cadence_hours: 20
+  cadence_hours: 8         # GDELT lets a runner through about two topics per run; three runs a day cover all six
   stale_after_hours: 50
   critical: false
   topics: true

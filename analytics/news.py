@@ -40,7 +40,7 @@ MAX_ITEMS = 12
 MAX_PRESS = 3
 MAX_NEW_PER_RUN = 60      # cost cap: candidates read by Claude per run (backlog drains next run)
 BATCH = 20
-DECIDER_VERSION = 2       # bump when the prompt or rubric changes: items are re-read
+DECIDER_VERSION = 3       # bump when the prompt or rubric changes: items are re-read
 
 AFFECTS = {
     "gpu_prices": "Retail GPU prices",
@@ -65,10 +65,10 @@ relevance:
  3 = directly moves or explains a tracked metric: quarterly results or guidance of a tracked company; a GPU launch, price change, production cut or shortage; DRAM, HBM or GDDR supply or pricing; an export-control or tariff rule covering AI chips, GPUs or memory; a CEO change at NVIDIA, AMD, Intel, Micron or TSMC; a major capex or AI data-center commitment by Microsoft, Alphabet, Amazon or Meta.
  2 = useful context an analyst would want this month, but it moves no tracked number by itself.
  1 = tangential.
- 0 = noise: product marketing, partnerships and collaborations without figures, research or software announcements, conferences, awards, debt or share offerings, routine governance, anything about other industries.
+ 0 = noise: executives' personal matters (only a resulting leadership change counts, and only once), product marketing, partnerships and collaborations without figures, research or software announcements, conferences, awards, debt or share offerings, routine governance, anything about other industries.
 Be strict. Most corporate press releases are 0 or 1. When unsure between two scores, pick the lower.
 
-summary: one sentence of at most 30 words, in plain English and your own words, saying what happened according to the ITEM text only. Never add a name, date, cause or consequence that is not in the ITEM text. Use no figures at all (no amounts, percentages or counts written in digits): the site's data pages carry the verified numbers, and the list links to the source. Spell out or skip regulatory codes and jargon (say "countries under arms embargoes", not "D:5"). Do not copy more than six consecutive words from the text. No speculation and no "this could". If the headline already says everything the text supports, or the text is too thin to summarise accurately, return "".
+summary: one sentence of at most 30 words, in plain English and your own words, saying what happened according to the ITEM text only. Never add a name, date, cause or consequence that is not in the ITEM text. Use no figures at all (no amounts, percentages or counts written in digits), and do not describe sizes or growth in words either ("doubled", "record", "sharply"): the site's data pages carry the verified numbers, and the list links to the source. Spell out or skip regulatory codes and jargon (say "countries under arms embargoes", not "D:5"). Do not copy more than six consecutive words from the text. No speculation and no "this could". If the headline already says everything the text supports, or the text is too thin to summarise accurately, return "".
 affects: up to two of: gpu_prices, memory, dc_revenue, gaming_revenue, capex, supply, export_controls, gamer_share. Leave it empty when the item bears on none of them directly (a leadership change, for example).
 uncertain: true when the item reports something unconfirmed (rumour, "reportedly", unnamed sources) or is mainly a forecast or plan rather than something that happened.
 why: at most 15 words on why it matters to the tracked metrics (internal, not published).

@@ -120,5 +120,5 @@ news:
   lookback_days: 45
   max_filing_fetches: 25    # 8-K bodies read per run (only new filings)
   federal_register: true
-  gdelt: true
+  gdelt: false             # GDELT rate-limits GitHub's shared runner IPs (429 on every try in Dec 2026 tests)
   show_on_site: false     # the panel stays hidden until Kevin has reviewed a sample

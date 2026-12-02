@@ -1,0 +1,28 @@
+---
+// Next results dates. "Confirmed" comes from the company's own announcement; otherwise the date is
+// estimated as the same week a year earlier and labelled as such.
+import { calendar, fmtCal as fmtDay } from '../lib/news.js';
+const rows = calendar();
+---
+{rows.length > 0 && (
+  <div class="cal">
+    <table class="cal-table">
+      <thead><tr><th scope="col">Company</th><th scope="col">Next results</th><th scope="col">Last</th></tr></thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr>
+            <th scope="row">{r.company}</th>
+            <td>
+              {!r.next ? <span class="fine">Not yet known</span>
+                : r.next.status === 'confirmed' ? <span><a href={r.next.url} rel="noopener nofollow" target="_blank">{fmtDay(r.next.date)}</a> <span class="badge ok">Confirmed</span></span>
+                : r.next.status === 'overdue' ? <span>Around {fmtDay(r.next.date)} <span class="badge hold">Due</span></span>
+                : <span>Around {fmtDay(r.next.date)} <span class="badge">Estimate</span></span>}
+            </td>
+            <td>{r.last_reported ? (r.last_url ? <a href={r.last_url} rel="noopener nofollow" target="_blank">{fmtDay(r.last_reported)}</a> : fmtDay(r.last_reported)) : '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="fine">Confirmed dates are from each company's announcement. Estimates assume the same week as a year earlier. Last links to the most recent results filing on SEC EDGAR.</p>
+  </div>
+)}

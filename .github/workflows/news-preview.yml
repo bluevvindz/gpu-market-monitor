@@ -1,0 +1,91 @@
+name: news-preview
+
+# Dry run of the "What's moving" panel against the live sources: fetch candidates, let Claude
+# screen them, and print what the panel and the earnings calendar would show. Writes nothing
+# anywhere (no data branch, no site). Use it to judge relevance before changing the rubric.
+on:
+  workflow_dispatch:   # manual only: each run screens every candidate from scratch with Claude
+
+permissions:
+  contents: read
+
+concurrency:
+  group: news-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GMM_DATA_DIR: ${{ github.workspace }}/preview/data
+      GMM_PRIVATE_DIR: ${{ github.workspace }}/preview/private
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # key only: identity tokens are reserved for the pipeline (tests/test_workflow_security.py)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt -r analytics/requirements.txt
+      - name: Fetch candidates, topic searches, pageviews and event spread
+        run: |
+          python -m gmm ingest --only news,news_search --force
+          python -c "import json,os;print(json.dumps(json.load(open(os.environ['GMM_DATA_DIR']+'/state.json'))['sources'].get('news_search'), indent=1))" || true
+      - name: Prices from the data branch (for the event studies)
+        run: |
+          git fetch --depth=1 origin data
+          mkdir -p "$GMM_DATA_DIR"
+          git archive FETCH_HEAD raw/prices_daily | tar -x -C "$GMM_DATA_DIR"
+      - name: Screen and print
+        run: |
+          python - <<'EOF'
+          import json, os
+          from analytics import news, export
+          print(news.run())
+          doc = json.load(open(export.OUT / "news.json"))
+          print(json.dumps(doc["run"], indent=1))
+          for i in doc["items"]:
+              print(f"\n[{i['date']}] r{i['relevance']} {i['publisher']}{' (press report)' if i['press_report'] else ''}: {i['headline']}")
+              print(f"   {i['summary'] or '(headline only)'}")
+              print(f"   affects: {', '.join(i['affects_label'])}  uncertain: {i['uncertain']}  {i['url']}")
+          print("\n--- calendar")
+          for r in json.load(open(export.OUT / "earnings_calendar.json"))["rows"]:
+              print(r["ticker"], "last", r["last_reported"], "next", r["next"])
+          print("\n--- held for Kevin's review (not published)")
+          for r in news.review_list():
+              print(f"[{r['date']}] r{r['relevance']} {r['claim']} ({r['why_held']}; outlets {r['outlets']}): {r['headline'][:110]}  {r['url']}")
+          print("\n--- press stories found by the topic searches (3+ outlets)")
+          from analytics import events
+          import pandas as pd
+          for cl in events.press_clusters(pd.Timestamp.now(tz="UTC")):
+              m = json.loads(cl["meta"])
+              print(f"[{cl['published'][:10]}] {m['outlets']} outlets, {m['countries']} countries: {cl['title'][:110]}")
+          print("\n--- event studies")
+          import glob
+          pr = pd.concat([pd.read_parquet(f) for f in glob.glob(os.environ["GMM_DATA_DIR"] + "/raw/prices_daily/*.parquet")])
+          print(events.run(pr.rename(columns={"date": "trade_date"})))
+          for path in (export.OUT / "events.json", export.STATE / "events_review.json"):
+              for e in json.load(open(path))["events"]:
+                  print(f"\n{e['date']} {e['label']}  approved={e['approved']} high_impact={e['high_impact']} {e['high_impact_reasons']}")
+                  for st in e["studies"]:
+                      print("  ", st.get("verdict", {}).get("text", st.get("status")))
+                      print("   confounders:", [c["label"] for c in st.get("confounders", [])])
+                  if e["attention"]:
+                      a = e["attention"]; print(f"   attention: {a['article']} peak {a['peak']} on {a['peak_date']} = {a['ratio']}x baseline; elevated {a['elevated_days']} days")
+                  if e["spread"]:
+                      s = e["spread"]; print(f"   spread: peak {s['peak_articles']} articles/day on {s['peak_date']}; {s['outlets_in_sample']} outlets, {s['countries']} countries in sample")
+          print("\n--- rejected (relevance < 2), for calibration")
+          dec = json.load(open(export.STATE / "news_decisions.json"))
+          import pandas as pd
+          from analytics.news import candidates
+          c = candidates().set_index("id")
+          for k, d in sorted(dec.items(), key=lambda kv: -kv[1]["relevance"]):
+              if k in c.index and d["relevance"] < 2:
+                  print(f"r{d['relevance']} {c.loc[k, 'publisher']}: {c.loc[k, 'title'][:110]}  | {d.get('why', '')}")
+          EOF
+      - name: Raw output
+        run: |
+          echo "NEWS_JSON_BEGIN"; python -c "import json;print(json.dumps(json.load(open('$GMM_DATA_DIR/public/v1/analytics/news.json'))))"
+          echo "EVENTS_JSON_BEGIN"; python -c "import json;print(json.dumps(json.load(open('$GMM_DATA_DIR/public/v1/analytics/events.json'))))"
+          echo "REVIEW_JSON_BEGIN"; python -c "import json;print(json.dumps(json.load(open('$GMM_DATA_DIR/state/analytics/events_review.json'))))"
+          echo "CAL_JSON_BEGIN"; python -c "import json;print(json.dumps(json.load(open('$GMM_DATA_DIR/public/v1/analytics/earnings_calendar.json'))))"

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Fixture press releases</title>
+<item><title>Example Corp to Report Fiscal First Quarter Results on January 14, 2027</title><link>https://example.com/pr/q1-date</link><pubDate>Tue, 01 Dec 2026 18:30:00 -0500</pubDate><description><![CDATA[<p>Example Corp will host a conference call.</p>]]></description></item>
+<item><title>Example Corp Reports Third Quarter Financial Results</title><link>https://example.com/pr/q3-results</link><pubDate>Mon, 16 Nov 2026 16:05:00 -0500</pubDate><description>Revenue was 12.5 billion dollars, up 20 percent from a year ago.</description></item>
+<item><title>Example Corp Celebrates Partner Award</title><link>https://example.com/pr/award</link><pubDate>Sun, 15 Nov 2026 09:00:00 GMT</pubDate><description>An award.</description><category>Press Releases</category></item>
+</channel></rss>

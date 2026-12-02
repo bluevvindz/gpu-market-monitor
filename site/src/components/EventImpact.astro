@@ -1,0 +1,71 @@
+---
+// One event: what happened (with sources), how the stock moved against chip stocks (event study),
+// and how far the news spread (Wikipedia attention, GDELT coverage). See analytics/events.py.
+import Chart from './Chart.astro';
+import { eventNames, eventPath, fmtDay, fmtPct, events } from '../lib/news.js';
+const { e } = Astro.props;
+const others = (events?.events || []).filter((o) => o.id !== e.id);
+const st = e.studies.find((s) => s.main);
+const n = st && eventNames(st);
+const w = st?.main.windows;
+const ROW = [['d0', 'Day 0'], ['m1p1', 'Days −1 to +1'], ['p0p5', 'Days 0 to +5'], ['m1p10', 'Days −1 to +10']];
+const att = e.attention;
+const related = (o) => o.id === e.id || o.tickers?.includes('SOXX') || o.tickers?.some((t) => e.tickers?.includes(t));
+const marks = att ? [e, ...others].filter((o) => related(o) && att.daily.some((d) => d.date === o.date)).map((o) => ({ x: o.date, label: fmtDay(o.date).replace(/, \d{4}$/, '') })) : [];
+---
+<article class="event" id={e.id}>
+  <header class="event-head">
+    <p class="event-date">{fmtDay(e.date)}{e.high_impact && <span class="badge">High impact</span>}</p>
+    <h3>{e.label}</h3>
+    <p class="event-src">Sources: {e.sources.map((s, i) => <>{i > 0 && ', '}<a href={s.url} rel="noopener">{s.publisher}</a></>)}</p>
+  </header>
+  {st ? (
+    <>
+      <p class="event-verdict">{st.verdict.text}</p>
+      {st.verdict_long?.status !== 'pending' && st.verdict_long?.text !== st.verdict.text && <p class="event-verdict muted">Longer window: {st.verdict_long.text}</p>}
+      <div class="event-grid">
+        <Chart cad="events" asOf={st.main.daily.at(-1)?.date} kind="lines" data={eventPath(st)} height={240}
+          title={`${n.stock} against ${st.bench_name}`} subtitle="Cumulative return from two trading days before; day 0 is the first session after the news"
+          legend={[[n.stock, '--accent'], [n.expected, '--ink-3', true], [n.bench, '--co-2', true]]}
+          options={{ x: 'd', y: 'v', z: 'z', xNumeric: true, xTipPrefix: 'Day ', xLabel: 'Trading days from the news', yFormat: 'pct', zero: true, endLabels: false,
+            series: [[n.stock, '--accent'], [n.expected, '--ink-3'], [n.bench, '--co-2']] }}
+          source={`Daily closes (Yahoo Finance); market model fit on the prior year (${st.main.est_days} trading days)`} />
+        {att && (
+          <Chart cad="events" asOf={att.daily.at(-1)?.date} kind="lines" data={att.daily} height={240}
+            title={`Attention: Wikipedia views of “${att.article}”`} subtitle={`Peak ${att.peak.toLocaleString('en-US')} views on ${fmtDay(att.peak_date)}, ${att.ratio}× the usual ${att.baseline.toLocaleString('en-US')} a day`}
+            options={{ x: 'date', y: 'views', yFormat: 'num', area: true, annotate: marks, endValue: false }}
+            source="Wikimedia pageviews (CC0)" sourceHref={att.source} />
+        )}
+      </div>
+      <table class="event-table">
+        <thead><tr><th>Window</th><th>{n.stock}</th><th>{n.bench.replace(/ \(.*\)$/, '')}</th><th>Gap vs expected</th><th>How unusual</th></tr></thead>
+        <tbody>
+          {ROW.filter(([k]) => w[k]?.complete).map(([k, label]) => (
+            <tr><td>{label}</td><td>{fmtPct(w[k].raw)}</td><td>{fmtPct(w[k].bench_raw)}</td><td>{fmtPct(w[k].car)}</td>
+              <td>{w[k].unusual ? 'Unusual' : 'Normal range'} <span class="muted">({w[k].p_empirical === 0 ? 'no' : `${Math.round(w[k].p_empirical * 100)}% of`} comparable windows; p {w[k].p_t < 0.001 ? '< 0.001' : w[k].p_t.toFixed(3)})</span></td></tr>
+          ))}
+        </tbody>
+      </table>
+      {st.confounders.length > 0 && <p class="note">Also in this window: {st.confounders.map((c, i) => <>{i > 0 && '; '}{fmtDay(c.date)}, {c.label}</>)}.</p>}
+    </>
+  ) : <p class="note">No price data for this company yet.</p>}
+  <p class="event-spread">
+    {att && <>News cycle: attention stayed at 3× normal or more for {att.elevated_days} day{att.elevated_days === 1 ? '' : 's'} ({fmtDay(att.elevated_from)} to {att.ongoing ? 'now' : fmtDay(att.elevated_to)}). </>}
+    {e.spread && <>Coverage in the GDELT news index: up to {e.spread.peak_articles.toLocaleString('en-US')} articles a day, from at least {e.spread.outlets_in_sample} outlets in {e.spread.countries} countries.</>}
+  </p>
+</article>
+<style is:global>
+  .event { border-top: 1px solid var(--rule); padding: var(--s5) 0; }
+  .event-head h3 { margin: 4px 0; font-size: var(--f-lg); }
+  .event-date { margin: 0; color: var(--ink-2); font-size: var(--f-sm); display: flex; gap: 8px; align-items: center; }
+  .event-src { margin: 0; color: var(--ink-2); font-size: var(--f-sm); }
+  .event-verdict { max-width: 72ch; }
+  .event-verdict.muted, .event .muted { color: var(--ink-2); }
+  .event-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--s4); }
+  .event-table { width: 100%; border-collapse: collapse; font-size: var(--f-sm); margin-top: var(--s3); }
+  .event-table th, .event-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .event-table td:nth-child(n+2):nth-child(-n+4), .event-table th:nth-child(n+2):nth-child(-n+4) { text-align: right; font-variant-numeric: tabular-nums; }
+  .event-table .muted { display: block; font-size: var(--f-xs); }
+  .event-spread { color: var(--ink-2); font-size: var(--f-sm); }
+  @media (max-width: 600px) { .event-table th:nth-child(3), .event-table td:nth-child(3) { display: none; } }
+</style>

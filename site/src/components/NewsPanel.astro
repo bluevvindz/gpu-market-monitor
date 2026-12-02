@@ -1,0 +1,71 @@
+---
+// "What's moving": recent events screened for relevance to this site's metrics (analytics/news.py).
+// Shows nothing unless the news feed is switched on (news.show_on_site) and fresh. The page also
+// re-checks freshness in the browser, so a site that stops rebuilding never presents old items as new.
+import { u } from '../lib/url.js';
+import { news, AFFECT_PAGES, fmtDay, fmtStamp } from '../lib/news.js';
+const { limit = 12, compact = false } = Astro.props;
+const items = (news?.items ?? []).slice(0, limit);
+const gen = news?.generated_at;
+---
+{news?.visible && (
+  <div class={`news ${compact ? 'compact' : ''}`} data-news data-generated={news.feeds_ok_at || gen} data-stale-hours={news.stale_after_hours}>
+    <div class="news-meta">
+      <span class="badge accent">Updated {fmtStamp(news.feeds_ok_at || gen)}</span>
+      <span class="fine">Filings, company releases and federal rules, screened for what moves the numbers on this site. Summaries are ours; every item links to its source.</span>
+    </div>
+    {news.stale || items.length === 0 ? (
+      <p class="note">{news.stale ? `The news feed hasn't updated since ${fmtStamp(news.feeds_ok_at)}, so its items are hidden until it does.` : `Nothing in the last ${news.window_days} days passed the relevance screen.`}</p>
+    ) : (
+      <ol class="news-list" data-news-list>
+        {items.map((i) => (
+          <li class="news-item">
+            <div class="news-when"><time datetime={i.date}>{fmtDay(i.date)}</time><span class="news-src">{i.publisher}</span></div>
+            <div class="news-body">
+              <a class="news-head" href={i.url} rel="noopener nofollow" target="_blank">{i.headline}</a>
+              {i.summary && <p class="news-sum">{i.summary}</p>}
+              <div class="news-tags">
+                {(i.press_report || i.uncertain) && <span class="badge hold">{i.press_report ? 'Press report, unconfirmed' : 'Unconfirmed or forward-looking'}</span>}
+                {i.affects.map((a, k) => <a class="badge" href={u(AFFECT_PAGES[a] ?? '/')}>{i.affects_label[k]}</a>)}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    )}
+    <p class="note" data-news-stale hidden>This list hasn't refreshed in over {Math.round(news.stale_after_hours / 24)} days, so it's hidden rather than shown as current.</p>
+  </div>
+)}
+<script>
+  for (const el of document.querySelectorAll('[data-news]')) {
+    const t = Date.parse(el.dataset.generated || '');
+    const limit = Number(el.dataset.staleHours || 48) * 3600e3;
+    if (Number.isFinite(t) && Date.now() - t > limit) {
+      el.querySelector('[data-news-list]')?.setAttribute('hidden', '');
+      el.querySelector('[data-news-stale]')?.removeAttribute('hidden');
+    }
+  }
+</script>
+<style is:global>
+/* What's moving + earnings calendar */
+.news-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-bottom: var(--s4); }
+.news-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); }
+.news-item { display: grid; grid-template-columns: 112px 1fr; gap: var(--s4); padding: var(--s4) var(--s5); border-top: 1px solid var(--rule); }
+.news-item:first-child { border-top: 0; }
+.news-when { display: flex; flex-direction: column; gap: 2px; font-size: var(--f-sm); color: var(--ink-2); }
+.news-src { font-size: var(--f-xs); color: var(--ink-3); overflow-wrap: anywhere; }
+.news-head { font-weight: 600; color: var(--ink); text-decoration: none; line-height: 1.35; }
+.news-head:hover { text-decoration: underline; }
+.news-sum { margin: var(--s1) 0 0; color: var(--ink-2); font-size: 14px; max-width: 70ch; }
+.news-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s2); }
+.news-tags a.badge { text-decoration: none; }
+.news.compact .news-item { padding: var(--s3) var(--s4); }
+.cal-table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; }
+.cal-table th, .cal-table td { text-align: left; padding: 10px var(--s3); border-top: 1px solid var(--rule); vertical-align: top; }
+.cal-table thead th { border-top: 0; font-size: var(--f-xs); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); }
+.cal-table tbody th { font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--ink); }
+.cal .fine { margin-top: var(--s2); }
+.news-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--s5); align-items: start; }
+@media (max-width: 860px) { .news-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .news-item { grid-template-columns: 1fr; gap: var(--s1); } .news-when { flex-direction: row; gap: var(--s2); } }
+</style>

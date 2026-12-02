@@ -16,7 +16,7 @@ import json
 import os
 import traceback
 
-from . import briefing, export, forecast, llm_auth, memory, prices, squeeze
+from . import briefing, events, export, forecast, llm_auth, memory, news, prices, squeeze
 from .db import Warehouse
 
 PRICES_TABLE = "fct_gpu_model_prices_daily"
@@ -862,6 +862,17 @@ def main(argv=None) -> int:
         if isinstance(res, tuple):
             res, state["fc"] = res
         return res
+
+    if not args.sample:
+        @section("news")
+        def _():
+            status = news.run()
+            meta["claude_usage"] = {**meta.get("claude_usage", {}), "news": news.LAST_RUN}
+            return status
+
+        @section("events")
+        def _():
+            return events.run(wh.read("fct_stock_daily"))
 
     held = held_sections()
 

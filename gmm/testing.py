@@ -25,6 +25,8 @@ class FakeResponse:
 
 
 class FixtureHttp:
+    offline = True   # sources skip politeness waits (e.g. GDELT spacing)
+
     def __init__(self):
         self.cf = json.loads((FIX / "companyfacts.json").read_text())
         self.cik_to_ticker = {f"{v['cik']:010d}": k for k, v in self.cf.items()}
@@ -40,7 +42,7 @@ class FixtureHttp:
         if url.endswith("/723125/000072312526000006/mu-20260226.htm"):
             return FakeResponse((FIX / "micron_10q_snippet.html").read_bytes())
         if m := re.search(r"submissions/CIK(\d{10})", url):
-            if self.cik_to_ticker[m.group(1)] != "NVDA":
+            if self.cik_to_ticker.get(m.group(1)) != "NVDA":
                 return FakeResponse(json.dumps({"filings": {"recent": {"form": [], "filingDate": [],
                                     "accessionNumber": [], "reportDate": [], "primaryDocument": []}}}))
             return FakeResponse(json.dumps({"filings": {"recent": {
@@ -74,6 +76,14 @@ class FixtureHttp:
             return FakeResponse((FIX / "steam_processormfg.html").read_text())
         if m := re.search(r"GetNumberOfCurrentPlayers/v1/\?appid=(\d+)", url):
             return FakeResponse(json.dumps({"response": {"player_count": int(m.group(1)) % 997 * 1000, "result": 1}}))
+        if "federalregister.gov/api" in url:
+            return FakeResponse((FIX / "news_fedreg.json").read_text())
+        if "api.gdeltproject.org" in url:
+            return FakeResponse((FIX / ("news_gdelt_timeline.json" if "timelinevolraw" in url else "news_gdelt.json")).read_text())
+        if "wikimedia.org/api/rest_v1/metrics/pageviews" in url:
+            return FakeResponse((FIX / "news_pageviews.json").read_text())
+        if url.endswith((".xml", "/rss", "pressrelease.aspx")):
+            return FakeResponse((FIX / "news_ir.xml").read_bytes())
         raise SourceError(f"no fixture for {url}")
 
     def get(self, url: str, **kw) -> FakeResponse:

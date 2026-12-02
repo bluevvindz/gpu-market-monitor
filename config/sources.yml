@@ -47,7 +47,7 @@ steam_survey_backfill:
 
 steam_players:
   enabled: true
-  cadence_hours: 2.5
+  cadence_hours: 20        # once a day: news screening costs Claude tokens
   stale_after_hours: 24
   critical: false
 
@@ -130,3 +130,33 @@ keepa:
   # deletes the stored Keepa data within the 60 days s.18(8) allows.
   terminated_on: null
   purge_after_days: 30      # delete stored Keepa data this long after terminated_on (terms allow 60)
+
+news:
+  # Current events for the "What's moving" panel and the earnings calendar: SEC 8-Ks,
+  # company IR press-release feeds, the Federal Register, and a few GDELT press reports.
+  # Candidates only; analytics/news.py filters, summarises and publishes. Headlines,
+  # links and our own one-line summaries are all that reach the site.
+  enabled: true
+  cadence_hours: 20        # once a day: news screening costs Claude tokens
+  stale_after_hours: 50     # daily cadence; the panel hides itself after 48h without a feed success
+  critical: false
+  lookback_days: 45
+  max_filing_fetches: 25    # 8-K bodies read per run (only new filings)
+  federal_register: true
+  gdelt: false             # GDELT rate-limits GitHub's shared runner IPs (429 on every try in Dec 2026 tests)
+  show_on_site: true      # Kevin approved the panel (Dec 2, 2026)
+  show_events: false      # event studies stay hidden until Kevin has reviewed the sample
+
+news_search:
+  # Broad daily news search (GDELT topic searches), Wikipedia pageviews for attention, and the
+  # news cycle and breadth of each event in config/events.yml. See gmm/sources/news_search.py.
+  enabled: true
+  cadence_hours: 8         # GDELT lets a runner through about two topics per run; three runs a day cover all six
+  stale_after_hours: 50
+  critical: false
+  topics: true
+  topic_days: 3            # overlaps, so a topic skipped one day is still covered
+  pageviews: true
+  pageview_days: 120
+  gdelt_spacing_s: 30
+  gdelt_budget_s: 420     # all GDELT calls together; the rest waits for the next run

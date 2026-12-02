@@ -1,0 +1,67 @@
+# Curated market events for the event studies and the chart markers.
+#
+# Rules (Kevin, Dec 2026): a label states a dated, attributable corporate or policy fact and
+# nothing else. No allegations about people, no rumours, no causes. Every event cites at least
+# one source; labels that name a person's conduct are never used. `approved: true` means Kevin
+# has signed off on the label; unapproved events are computed for review but never shown.
+#
+# Fields
+#   id        stable slug
+#   date      the day the fact became public (US Eastern). Day 0 of the event study is the first
+#             trading day on or after it; `after_close: true` moves day 0 to the next session.
+#   tickers   the stocks the event study tests (each against the chip index, SOXX)
+#   label     the public label
+#   query     GDELT query for the news cycle and breadth (all languages unless english_only)
+#   sources   links that support the label
+#   briefing  optional: one neutral sentence the monthly briefing may quote verbatim, checked against
+#             the primary source named with it. No allegations, no digits other than dates. Its
+#             presence is Kevin's approval for the briefing (Dec 2, 2026: CEO resignation and
+#             reinstatement), separate from `approved`, which covers the site label.
+
+events:
+  - id: nvda-board-investigation-2026-11
+    date: 2026-11-08
+    tickers: [NVDA]
+    label: "NVIDIA board opens independent investigation, Nov 8"
+    query: '"Jensen Huang"'
+    approved: false
+    sources:
+      - {publisher: CBS News, url: "https://www.cbsnews.com/news/jensen-huang-nvidia-resignation-scandal-timeline/"}
+
+  - id: nvda-ceo-resigns-2026-11
+    date: 2026-11-12
+    tickers: [NVDA]
+    label: "CEO resigns amid board investigation, Nov 12"
+    query: '"Jensen Huang"'
+    approved: true
+    briefing:
+      statement: "NVIDIA's board announced that Jensen Huang had resigned as chief executive, effective immediately."
+      source: {publisher: NVIDIA, url: "https://nvidianews.nvidia.com/news/nvidia-announces-ceo-transition"}
+    sources:
+      - {publisher: CBS News, url: "https://www.cbsnews.com/news/nvidia-ceo-jensen-huang-resigns/"}
+      - {publisher: CNN, url: "https://www.cnn.com/2026/11/12/tech/jensen-huang-not-untouchable"}
+      - {publisher: NPR, url: "https://www.npr.org/2026/11/12/nx-s1-6037833/jensen-huang-nvidia-stepped-down"}
+
+  - id: nvda-q3-fy27-board-statement-2026-11
+    date: 2026-11-17
+    after_close: true
+    tickers: [NVDA]
+    label: "Quarterly results; board says it won't reinstate the former CEO, Nov 17"
+    query: '"Jensen Huang"'
+    approved: false
+    sources:
+      - {publisher: NPR, url: "https://www.npr.org/2026/11/17/nx-s1-6044213/jensen-huang-nvidia-congress"}
+      - {publisher: CBS News, url: "https://www.cbsnews.com/news/jensen-huang-nvidia-resignation-scandal-timeline/"}
+
+  - id: nvda-ceo-reinstated-2026-11
+    date: 2026-11-23
+    tickers: [NVDA]
+    label: "Board reinstates Jensen Huang as CEO, Nov 23"
+    query: '"Jensen Huang"'
+    approved: false
+    briefing:
+      statement: "NVIDIA's board reinstated Jensen Huang as chief executive, effective immediately."
+      source: {publisher: NVIDIA, url: "https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director"}
+    sources:
+      - {publisher: CBS News, url: "https://www.cbsnews.com/news/nvidia-board-reinstates-ceo-jensen-huang/"}
+      - {publisher: CNN, url: "https://www.cnn.com/2026/11/24/tech/nvidia-board-jensen-huang"}

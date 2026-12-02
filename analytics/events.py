@@ -328,3 +328,29 @@ def run(prices: pd.DataFrame, now: pd.Timestamp | None = None) -> str:
     path.write_text(json.dumps({"generated_at": now.isoformat(timespec="minutes"), "events": review}, indent=1))
     hi = sum(e["high_impact"] for e in public)
     return f"{len(public)} events published ({hi} high-impact), {len(review)} for review"
+
+
+def briefing_context(month: str) -> list[dict]:
+    """Events the monthly briefing may cite, for a month (YYYY-MM).
+
+    One row per curated event that carries a Kevin-approved `briefing` sentence:
+      ticker      e.g. "NVDA" (one row per ticker)
+      date        YYYY-MM-DD, the day the fact became public
+      statement   one neutral sentence, checked against `source`; no allegations, no digits
+      source      publisher of the primary source
+      url         link to it
+      coverage    [{publisher, url}] press coverage of the same event (may be empty)
+    The briefing may quote `statement` only verbatim.
+    """
+    out = []
+    for e in curated():
+        b = e.get("briefing")
+        if not b or not e["date"].startswith(month):
+            continue
+        if re.search(r"\d", b["statement"]):
+            raise ValueError(f"events.yml {e['id']}: briefing statement must contain no digits")
+        for tk in e.get("tickers", []):
+            out.append({"ticker": tk, "date": e["date"], "statement": b["statement"],
+                        "source": b["source"]["publisher"], "url": b["source"]["url"],
+                        "coverage": e.get("sources", [])})
+    return sorted(out, key=lambda r: (r["date"], r["ticker"]))

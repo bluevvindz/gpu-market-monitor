@@ -205,3 +205,11 @@ def test_no_model_call_when_nothing_is_new(env, monkeypatch):
     monkeypatch.setattr(news, "ask_claude", boom)
     stats = news.decide(c, dec, True, now)
     assert stats["new"] == 0 and stats["cost_usd"] == 0 and news.SCREEN_MODEL == "claude-haiku-5-5"
+
+
+def test_briefing_events_for_a_month():
+    from analytics import events
+    rows = events.briefing_context("2026-11")
+    assert [(r["ticker"], r["date"]) for r in rows] == [("NVDA", "2026-11-12"), ("NVDA", "2026-11-23")]
+    assert all(r["url"].startswith("https://nvidianews.nvidia.com/") and r["coverage"] for r in rows)
+    assert events.briefing_context("2026-10") == []

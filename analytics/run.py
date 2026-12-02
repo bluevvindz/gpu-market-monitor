@@ -209,7 +209,7 @@ def retract_outdated_briefings() -> list[str]:
 
 
 def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue: dict | None = None,
-                 press: pd.DataFrame | None = None) -> dict:
+                 press: pd.DataFrame | None = None, reported: set[str] | None = None) -> dict:
     month = str(pd.to_datetime(share["month"]).max().date())[:7]
     retracted = [] if sample else retract_outdated_briefings()
     if overdue:
@@ -227,6 +227,8 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
         cols = ["fact_id", "metric", "entity", "period", "value", "unit", "source"]
         pf = pf[pf["value"].notna()]
         facts = pd.concat([pf[[c for c in cols if c in pf.columns]], facts], ignore_index=True)
+    fresh = set(press.loc[pd.to_datetime(press["last_filed"]) >= pd.Timestamp(month + "-01"), "ticker"]) if press is not None and len(press) else set()
+    facts = briefing.tag_cadence(facts, month, fresh | set(reported or ()))
     anomalies = briefing.detect_anomalies(share, prices_current, None)
 
     out_dir = export.OUT / "briefings"
@@ -442,6 +444,17 @@ def held_sections(path: Path | None = None) -> dict[str, str]:
     return out
 
 
+def reported_since(co: pd.DataFrame, share: pd.DataFrame) -> set[str]:
+    """Chip companies whose latest quarter was filed during or after the latest survey month."""
+    if "last_filed" not in co.columns:
+        return set()
+    start = pd.to_datetime(share["month"]).max().replace(day=1)
+    co = co[co["ticker"].isin(CHIP_TICKERS) & co["revenue"].notna()].assign(
+        calendar_quarter=lambda d: pd.to_datetime(d["calendar_quarter"]), last_filed=lambda d: pd.to_datetime(d["last_filed"]))
+    last = co.sort_values("calendar_quarter").groupby("ticker").tail(1)
+    return set(last.loc[last["last_filed"] >= start, "ticker"])
+
+
 def company_totals(co: pd.DataFrame) -> pd.DataFrame:
     co = co[co["ticker"].isin(CHIP_TICKERS) & co["revenue"].notna()]
     return co.assign(segment="total")[["ticker", "calendar_quarter", "segment", "revenue", "revenue_yoy"]]
@@ -573,7 +586,8 @@ def main(argv=None) -> int:
     def _():
         if held:  # never draft a public briefing on numbers the accuracy check is holding back
             return "held: waiting on verification of " + ", ".join(sorted(held))
-        meta["briefing"] = run_briefing(share, seg, state["current"], state["sq_stats"], state.get("fc"), args.sample, overdue, press)
+        meta["briefing"] = run_briefing(share, seg, state["current"], state["sq_stats"], state.get("fc"), args.sample, overdue, press,
+                                        reported_since(co_ext, share) if co_ext is not None else None)
         return meta["briefing"]["status"]
 
     meta["sections"].update(held)

@@ -32,7 +32,7 @@ CAUSAL = re.compile(r"\b(because|due to|driven by|thanks to|as a result|shows? u
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 # Years, quarter labels and calendar dates ("November 30") are not market numbers.
 ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|S&P 500|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
-DRAFTER_VERSION = 4          # bump when the prompt or checker changes: held months are then redrafted at once
+DRAFTER_VERSION = 5          # bump when the prompt or checker changes: held months are then redrafted at once
 # "draft": briefings are written, checked and saved for review but not shown on the site.
 # "auto": they publish on their own once the fact checker and the sceptic pass both clear them.
 MODE = os.getenv("GMM_BRIEFING_MODE", "draft")
@@ -162,10 +162,27 @@ Hard rules:
 - Before writing a direction word (up, down, rose, fell, grew, shrank and so on) next to a placeholder, look at the sign of that fact's value: positive means up, negative means down.
 - A negative percentage is rendered without its minus sign when a down word (fell, dropped, down, declined, slipped, shrank, lost) comes just before it, so always put one there: write "AMD fell {{id}}", never a bare negative figure in a list.
 - Report what moved, never why. No causal links between facts (no "because", "due to", "driven by", "as a result", "that demand shows up at"). Two facts can sit side by side; do not say one explains the other.
+- The site runs on a monthly cadence. Each fact carries "cadence" (monthly, daily or quarterly). Lead the title, the first bullets and the opening paragraph with this month's monthly and daily signals. A quarterly fact belongs in the briefing only when its "new_this_month" is true (the company reported during or after the briefing month); otherwise leave it out, or give it one clause of background that names its quarter. Never describe a quarterly figure as a monthly move, and never spread it across months.
 - FACTS whose id starts with an_release_ come from a company's earnings press release and are its most recent results, newer than the segment figures. If one was filed in or after the briefing month, lead with it: reported revenue, growth, and the company's own guidance for the next quarter. Say plainly that segment detail for that quarter is not in the data yet.
 - Only make claims the FACTS and ANOMALIES support. If something is uncertain or inconclusive, say so.
 - Years, quarter labels like Q3 and calendar dates like November 30 are allowed as plain text. No other digits.
 Return only JSON: {"title": str, "bullets": [3 to 5 short strings], "body_md": "2 to 4 short paragraphs of Markdown"}."""
+
+
+def tag_cadence(facts: pd.DataFrame, month: str, fresh: set[str] | None = None) -> pd.DataFrame:
+    """Label each fact monthly, daily or quarterly, and mark quarterly facts that are new this month.
+
+    `fresh` holds the tickers that reported a quarter during or after the briefing month."""
+    fresh = {t.upper() for t in (fresh or set())}
+    f = facts.copy()
+    period, fid = f["period"].astype(str), f["fact_id"].astype(str)
+    quarterly = (period.str.contains("Q") | f["source"].astype(str).isin(["sec", "sec_edgar", "sec_8k_press_release"])
+                 | fid.str.startswith(("an_rev_", "an_fc_", "an_release_")))
+    daily = ~quarterly & period.str.match(r"^\d{4}-\d{2}-\d{2}") & f["source"].astype(str).isin(["prices", "keepa"])
+    f["cadence"] = np.where(quarterly, "quarterly", np.where(daily, "daily", "monthly"))
+    ticker = f["entity"].astype(str).str.split().str[0].str.upper()
+    f["new_this_month"] = np.where(quarterly, ticker.isin(fresh) & ~fid.str.startswith("an_fc_"), None)
+    return f
 
 
 def facts_for_model(facts: pd.DataFrame) -> list[dict]:
@@ -181,7 +198,7 @@ def facts_for_model(facts: pd.DataFrame) -> list[dict]:
         f = f[~(own & f["fact_id"].astype(str).str.startswith("an_share_"))]
         own = f["fact_id"].astype(str).str.startswith("an_")
     hist = f[~own].sort_values("period").groupby(["metric", "entity"], as_index=False).tail(1)
-    cols = [c for c in ("fact_id", "metric", "entity", "period", "value", "unit") if c in f.columns]
+    cols = [c for c in ("fact_id", "metric", "entity", "period", "value", "unit", "cadence", "new_this_month") if c in f.columns]
     out = pd.concat([hist, f[own]], ignore_index=True)[cols]
     return json.loads(out.to_json(orient="records", double_precision=4))
 

@@ -65,3 +65,18 @@ def test_amd_pct_band():
          "$17 billion, plus or minus 3%, at the mid-point of the revenue range.")
     r = parse_headline(t, dt.date(2026, 11, 3))
     assert round(r["guide_low_usd"]) == round(16.49e9) and round(r["guide_high_usd"]) == round(17.51e9)
+
+
+def test_stored_releases_reparse_without_the_source_being_due(tmp_path, monkeypatch):
+    import pandas as pd
+
+    from gmm.sources import earnings_releases as er
+    monkeypatch.setenv("GMM_DATA_DIR", str(tmp_path))
+    store = er.raw_dir("earnings_releases") / "earnings_releases.parquet"
+    store.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame({"ticker": ["AMD"], "accn": ["a"], "filed": [dt.date(2026, 11, 3)], "parser_version": [1],
+                  "text": ["AMD expects revenue to be approximately $17 billion, plus or minus 3%."]}).to_parquet(store)
+    assert er.reparse_stored() == 1
+    df = pd.read_parquet(store)
+    assert df["parser_version"].iloc[0] == er.PARSER_VERSION and round(df["guide_high_usd"].iloc[0]) == round(17.51e9)
+    assert er.reparse_stored() == 0

@@ -251,6 +251,9 @@ def main(argv=None) -> int:
         meta["briefing"] = run_briefing(share, seg, state["current"], state["sq_stats"], state.get("fc"), args.sample)
         return meta["briefing"]["status"]
 
+    if not args.sample and llm_auth.available():
+        meta["claude_sign_in"] = llm_auth.probe(briefing.MODEL)
+
     if wh.has("pipeline_source_status"):
         export.write("source_status", wh.read("pipeline_source_status")[["source", "status", "last_success_at"]])
     export.write("meta", meta)

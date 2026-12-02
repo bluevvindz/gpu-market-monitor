@@ -102,3 +102,19 @@ def test_model_gets_latest_period_only():
         {"fact_id": "an_fc_x", "metric": "fc", "entity": "NVDA", "period": "2026-Q4", "value": 4.0, "unit": "usd"},
     ])
     assert [f["fact_id"] for f in briefing.facts_for_model(facts)] == ["s.2026-11", "an_fc_x"]
+
+
+def test_probe_reports_first_working_mode(monkeypatch):
+    class Client:
+        def __init__(self, mode):
+            self.mode, self.messages = mode, self
+
+        def count_tokens(self, **kw):
+            if self.mode == "keyless":
+                raise RuntimeError("Authentication failed")
+
+    monkeypatch.setattr(llm_auth, "available", lambda: ["keyless", "api_key"])
+    monkeypatch.setattr(llm_auth, "client", Client)
+    assert llm_auth.probe("m") == {"ok": True, "mode": "api_key", "tried": ["keyless", "api_key"]}
+    monkeypatch.setattr(llm_auth, "available", lambda: ["keyless"])
+    assert llm_auth.probe("m") == {"ok": False, "mode": None, "tried": ["keyless"]}

@@ -81,3 +81,20 @@ def client(mode: str):
     # A stored key or token outranks federation in the SDK, so hide them while it resolves credentials.
     with _without(STATIC_VARS):
         return anthropic.Anthropic()
+
+
+def probe(model: str) -> dict:
+    """Check that sign-in works, without spending tokens (token counting is free).
+
+    Run on every pipeline run so a broken sign-in shows up in meta.json long before
+    the monthly briefing needs it. Returns the first mode that works.
+    """
+    tried = []
+    for mode in available():
+        try:
+            client(mode).messages.count_tokens(model=model, messages=[{"role": "user", "content": "ping"}])
+            return {"ok": True, "mode": mode, "tried": tried + [mode]}
+        except Exception as e:
+            print(f"claude sign-in check: {mode} failed ({type(e).__name__}: {e})")
+            tried.append(mode)
+    return {"ok": False, "mode": None, "tried": tried}

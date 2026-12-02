@@ -4,7 +4,9 @@ name: pipeline
 # config/sources.yml, so most runs only sample Steam player counts and exit.
 on:
   schedule:
-    - cron: "17 */3 * * *"
+    # No scheduled run fired at any 17-past slot since the repo was created (Dec 2, 01:13 UTC).
+    # Editing the cron line makes GitHub register the schedule again; minute 41 also avoids busy slots.
+    - cron: "41 */3 * * *"
   workflow_dispatch:
     inputs:
       force:

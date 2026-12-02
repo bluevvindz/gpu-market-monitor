@@ -105,3 +105,22 @@ def test_checker_allows_tracked_card_names_but_not_invented_ones():
     assert not ok("The RTX 4080 16GB listed at $1,499.")                                     # a typed price is still caught
     bad = briefing.check({"title": "t", "bullets": ["Prices rose 12% for the RTX 4080."], "body_md": ""}, f)
     assert not bad.ok and "rose 12" in bad.problems[0]
+
+
+def test_approved_news_is_quoted_verbatim_and_people_cannot_be_named_otherwise():
+    from analytics import briefing
+    rows = [{"ticker": "NVDA", "date": "2026-11-12", "source": "NVIDIA", "url": "https://example.com/a",
+             "statement": "NVIDIA's board announced that Jensen Huang had resigned as chief executive, effective immediately."},
+            {"ticker": "ZZZ", "date": "2026-11-12", "statement": "Not a tracked company.", "url": "https://example.com/b"},
+            {"ticker": "AMD", "date": "2026-11-13", "statement": "No source given."}]
+    f = briefing.news_facts(rows, {"NVDA", "AMD"})
+    assert list(f["fact_id"]) == ["an_news_nvda_20261112"]                      # untracked and unsourced rows are dropped
+    assert briefing.protected_names(f) == {"Jensen", "Huang"}
+    assert briefing.tag_cadence(f, "2026-11")["cadence"].iloc[0] == "event"
+    ok = lambda t: briefing.check({"title": "t", "bullets": [t], "body_md": ""}, f)  # noqa: E731
+    good = "On November 12, {{an_news_nvda_20261112}}. (company release)"
+    assert ok(good).ok
+    assert briefing.render({"title": "t", "bullets": [good], "body_md": "x"}, f)["bullets"][0].startswith(
+        "On November 12, NVIDIA's board announced that Jensen Huang had resigned as chief executive, effective immediately.")
+    bad = ok("Huang's exit rattled investors. {{an_news_nvda_20261112}}.")
+    assert not bad.ok and "Huang" in bad.problems[0]

@@ -114,7 +114,8 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool) -> dict
 
 
 FORECAST_GROUPS = {"data_center", "gaming", "client"}
-EXCLUDED_GROUPS = {"reportable_segment", "legacy", "unmapped"}
+# data_center_detail rows are subtotals of data_center, so summing them would double count.
+EXCLUDED_GROUPS = {"reportable_segment", "legacy", "unmapped", "data_center_detail"}
 CHIP_TICKERS = {"NVDA", "AMD", "INTC"}
 
 

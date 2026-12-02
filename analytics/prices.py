@@ -34,28 +34,69 @@ def range_position(percentile: float) -> str:
     return "low" if percentile <= 25 else "high" if percentile >= 75 else "mid"
 
 
+THIN_LISTINGS = 3              # a current card far above MSRP stays only if Amazon sells it or this many listings price it
+DROP_AFTER_DAYS = 90           # no price for this long: the card is no longer tracked at all
+
+
 def listing_quality(current: pd.DataFrame) -> pd.DataFrame:
     """Mark each card's latest price as ok, suspect or stale, with the reason in words.
 
-    A price far from MSRP, or one that has not refreshed, is more often a leftover third-party
-    listing of a card no longer sold at retail than a street price. Such rows are shown apart,
-    with no position in the 12-month range, and are kept out of the briefing's named cards."""
+    A high price is not in itself a bad price: current cards well above MSRP are the squeeze the
+    site is about, and they stay. What is set apart is a price that is not a street price:
+      * stale: nothing recorded within STALE_DAYS of the newest price in the table;
+      * suspect: more than double MSRP (or under half) on a card from a superseded generation,
+        which trades on leftover listings; or on a current card that Amazon does not sell and
+        fewer than THIN_LISTINGS sellers price.
+    Optional columns `in_production`, `listings_in_stock` and `amazon_listings` drive the last two
+    tests; without them only the stale test and the under-half test apply. A current card kept
+    above double MSRP carries `far_above_msrp` so the page can say why it is there."""
     c = current.copy()
     age = (pd.to_datetime(c["price_date"]).max() - pd.to_datetime(c["price_date"])).dt.days
-    quality, reason = [], []
-    for pct, days in zip(c["pct_vs_msrp"], age):
+    c = c[age <= DROP_AFTER_DAYS].copy()
+    age = age[c.index]
+    has = lambda col: col in c.columns  # noqa: E731
+    quality, reason, far = [], [], []
+    for i, (pct, days) in enumerate(zip(c["pct_vs_msrp"], age)):
+        row = c.iloc[i]
+        current_gen = bool(row["in_production"]) if has("in_production") and pd.notna(row["in_production"]) else None
+        n = int(row["listings_in_stock"]) if has("listings_in_stock") and pd.notna(row["listings_in_stock"]) else None
+        amazon = int(row["amazon_listings"]) if has("amazon_listings") and pd.notna(row["amazon_listings"]) else None
+        q, why, flag = "ok", "", False
         if days > STALE_DAYS:
-            quality.append("stale"); reason.append(f"no price for {int(days)} days")
-        elif pct > SUSPECT_ABOVE_MSRP_PCT:
-            quality.append("suspect"); reason.append("more than double MSRP: likely a third-party listing of a card no longer sold at retail")
+            q, why = "stale", f"no price for {int(days)} days"
         elif pct < SUSPECT_BELOW_MSRP_PCT:
-            quality.append("suspect"); reason.append("less than half MSRP: likely a mislabelled or used listing")
-        else:
-            quality.append("ok"); reason.append("")
-    c["quality"], c["quality_reason"] = quality, reason
+            q, why = "suspect", "less than half MSRP: likely a mislabelled or used listing"
+        elif pct > SUSPECT_ABOVE_MSRP_PCT:
+            if current_gen is False:
+                q, why = "suspect", "more than double MSRP on a card from a superseded generation: leftover listings, not a street price"
+            elif current_gen and amazon == 0 and n is not None and n < THIN_LISTINGS:
+                q, why = "suspect", f"more than double MSRP, not sold by Amazon and priced by only {n} sellers"
+            elif current_gen:
+                flag = True
+        quality.append(q); reason.append(why); far.append(flag)
+    c["quality"], c["quality_reason"], c["far_above_msrp"] = quality, reason, far
     if "range_position" in c.columns:
         c.loc[c["quality"] != "ok", "range_position"] = None
     return c
+
+
+def card_status(prices: pd.DataFrame) -> pd.DataFrame:
+    """Per card, from the model-level daily table: whether it is still a current product in its
+    latest priced month, and how many listings backed its latest price."""
+    p = prices.rename(columns={"price_date": "date"}).copy()
+    if "variant" not in p.columns:
+        p["variant"] = ""
+    p["variant"] = p["variant"].fillna("")
+    p["date"] = pd.to_datetime(p["date"])
+    p["month"] = p["date"].dt.to_period("M").dt.to_timestamp()
+    last = p.sort_values("date").groupby(KEYS).tail(1)
+    out = last[KEYS + [c for c in ("listings_in_stock", "amazon_listings") if c in last.columns]].copy()
+    if "generation" in p.columns:
+        cm = p[KEYS + ["vendor", "generation", "month"]].drop_duplicates().reset_index(drop=True)
+        cm["in_production"] = in_production(cm).values
+        latest = cm.sort_values("month").groupby(KEYS).tail(1)
+        out = out.merge(latest[KEYS + ["in_production"]], on=KEYS, how="left")
+    return out
 
 
 def price_signals(prices: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -78,7 +119,9 @@ def price_signals(prices: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
             change_30d_pct=round(float(trend30.iloc[-1] / trend30.iloc[0] - 1) * 100, 1) if len(trend30) > 1 else None,
             range_position=range_position(pctile),
         ))
-    current = listing_quality(pd.DataFrame(rows).sort_values(["vendor", "msrp_usd"]))
+    current = pd.DataFrame(rows).sort_values(["vendor", "msrp_usd"]).merge(card_status(prices), on=KEYS, how="left")
+    # The listing counts decide the flag and are not published per card.
+    current = listing_quality(current).drop(columns=["listings_in_stock", "amazon_listings"], errors="ignore")
     # Weeks run Monday to Sunday and are labelled by their Monday, so the current week never
     # carries a future date.
     weekly = (best.set_index("date").groupby(KEYS)["price_usd"]

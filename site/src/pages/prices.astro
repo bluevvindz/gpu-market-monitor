@@ -34,7 +34,7 @@ const posClass = { low: 'fair', mid: 'fair', high: 'fair' };
         <tbody>
           {ok.map((p) => (
             <tr>
-              <td><span class="dot" style={`background:var(--${p.vendor.toLowerCase()})`}></span>{name(p)}</td>
+              <td><span class="dot" style={`background:var(--${p.vendor.toLowerCase()})`}></span>{name(p)}{p.far_above_msrp && <span title="More than double MSRP on a current card"> †</span>}</td>
               <td><span class={`pill ${posClass[p.range_position] ?? 'fair'}`}>{pos[p.range_position] ?? 'Mid-range'}</span></td>
               <td class="num">{fmtUsd(p.price_usd)}</td>
               <td class="num">{fmtUsd(p.msrp_usd)}</td>
@@ -49,11 +49,11 @@ const posClass = { low: 'fair', mid: 'fair', high: 'fair' };
     </div>
   )}
   {current.length > 0 && <p class="fine" style="margin-top:8px"><Cadence c={cadenceFor('prices_now', { rows: current, who: 'Prices table' })} /> · <Keepa />{stale && <span style="color:var(--warn);font-weight:600"> · Data as of {stale}, source delayed</span>}</p>}
-  <p class="note" style="margin-top:16px">"Near its low" means today's price is in the cheapest quarter of the card's own last 12 months, and "near its high" the priciest quarter. It describes the price history and is not advice to buy or wait.</p>
+  <p class="note" style="margin-top:16px">"Near its low" means today's price is in the cheapest quarter of the card's own last 12 months, and "near its high" the priciest quarter. It describes the price history and is not advice to buy or wait.{ok.some((p) => p.far_above_msrp) && <> † A current card at more than double its MSRP. It stays in the table because Amazon sells it or several sellers price it: this is the price rise the site is about, not a stray listing.</>}</p>
   {flagged.length > 0 && (
     <details class="panel" style="margin-top:16px;padding:12px 16px">
       <summary><strong>{flagged.length} of {current.length} tracked cards are left out of the table</strong> because the only listing found is not a credible street price.</summary>
-      <p class="fine" style="margin:8px 0">A price more than double MSRP, less than half of it, or not refreshed for over ten days is usually a leftover third-party listing of a card no longer sold at retail. These are shown for transparency and are not used in the table, the chart or the monthly briefing's named cards.</p>
+      <p class="fine" style="margin:8px 0">A card is left out when its price has not refreshed for over ten days, when it is under half MSRP, or when it is more than double MSRP and either belongs to a superseded generation or is not sold by Amazon and is priced by fewer than three sellers. A high price alone does not remove a current card. These rows are shown for transparency and are not used in the table, the chart or the monthly briefing's named cards.</p>
       <div class="table-wrap"><table>
         <thead><tr><th>GPU</th><th class="num">Listing</th><th class="num">MSRP</th><th>Why it is left out</th></tr></thead>
         <tbody>

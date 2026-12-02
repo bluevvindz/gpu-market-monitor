@@ -402,13 +402,16 @@ def test_price_facts_keep_variants_apart_and_leave_out_suspect_listings():
     pc = pd.DataFrame([{**row, "gpu_model": "RTX 5060 Ti", "variant": "8GB"},
                        {**row, "gpu_model": "RTX 5060 Ti", "variant": "16GB", "price_usd": 520.0},
                        {**row, "gpu_model": "RTX 5090", "variant": "", "price_usd": 6550.0, "pct_vs_msrp": 227.7},
+                       {**row, "gpu_model": "RTX 4090", "variant": "", "price_usd": 4890.0, "pct_vs_msrp": 205.8, "in_production": False},
                        {**row, "gpu_model": "Arc B580", "variant": "", "price_date": "2026-11-04"}])
+    pc["in_production"] = pc["in_production"].fillna(True).astype(bool)
     seg = pd.DataFrame({"ticker": ["NVDA"], "segment": ["data_center"], "calendar_quarter": ["2026-07-01"], "revenue": [1e9], "revenue_yoy": [0.5]})
     f = briefing.build_facts(share, pc, None, None, seg)
     ids = list(f["fact_id"])
     assert len(ids) == len(set(ids))
     assert "an_price_rtx_5060_ti_8gb" in ids and "an_price_rtx_5060_ti_16gb" in ids
-    assert not any("5090" in i or "b580" in i for i in ids)
+    assert "an_price_rtx_5090" in ids                      # a current card far above MSRP is a real price
+    assert not any("4090" in i or "b580" in i for i in ids)   # a superseded card's leftover listing and a stale price are not
     assert f.set_index("fact_id").loc["an_price_unquoted_count", "value"] == 2
 
 
@@ -533,7 +536,7 @@ def test_framing_checks_catch_what_the_skeptic_flagged():
                       "**Gamers.** Computers were up {{price_index_yoy.cuur0000seee01.2026-09}}.\n\n"
                       "**Street prices.** Card A sold {{an_price_card_a_vs_msrp}} above MSRP."}
     p = " | ".join(briefing.framing_problems(bad, f))
-    for needle in ("do not call it an average", "same broad window", "shares a paragraph", "do not name that card", "an_mem_gpu_cards", "an_squeeze_corr",
+    for needle in ("do not call it an average", "same broad window", "shares a paragraph", "an_mem_gpu_cards", "an_squeeze_corr",
                    "information technology commodities", "semiconductor producer price index"):
         assert needle in p, needle
     good = {"title": "t", "bullets": ["Across {{an_mem_gpu_cards}} cards, the median was {{an_mem_gpu_latest}} over MSRP."],

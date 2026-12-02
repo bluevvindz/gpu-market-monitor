@@ -8,12 +8,22 @@ from analytics.db import Warehouse
 def test_range_position_and_listing_quality():
     import pandas as pd
     assert [prices.range_position(x) for x in (10, 50, 80)] == ["low", "mid", "high"]
-    cur = pd.DataFrame({"gpu_model": ["ok", "junk", "old", "cheap"], "price_date": ["2026-12-02", "2026-12-02", "2026-11-01", "2026-12-02"],
-                        "pct_vs_msrp": [40.0, 285.0, 10.0, -70.0], "range_position": ["mid", "high", "low", "low"]})
-    q = prices.listing_quality(cur)
-    assert list(q["quality"]) == ["ok", "suspect", "stale", "suspect"]
-    assert q["range_position"].tolist()[0] == "mid" and q["range_position"].iloc[1:].isna().all()
-    assert "double MSRP" in q["quality_reason"].iloc[1] and "31 days" in q["quality_reason"].iloc[2]
+    cur = pd.DataFrame({
+        "gpu_model": ["ok", "old-gen junk", "stale", "half price", "current flagship", "thin current", "gone"],
+        "price_date": ["2026-12-02", "2026-12-02", "2026-11-01", "2026-12-02", "2026-12-02", "2026-12-02", "2024-09-25"],
+        "pct_vs_msrp": [40.0, 225.0, 10.0, -70.0, 235.0, 285.0, 5.0],
+        "in_production": [True, False, True, True, True, True, False],
+        "listings_in_stock": [9, 2, 4, 3, 12, 2, 1], "amazon_listings": [1, 0, 0, 0, 1, 0, 0],
+        "range_position": ["mid", "high", "low", "low", "high", "high", "mid"]})
+    q = prices.listing_quality(cur).set_index("gpu_model")
+    assert "gone" not in q.index                                   # no price for over 90 days: not tracked
+    assert q["quality"].to_dict() == {"ok": "ok", "old-gen junk": "suspect", "stale": "stale", "half price": "suspect",
+                                      "current flagship": "ok", "thin current": "suspect"}
+    # a current card well above MSRP is the squeeze itself: kept, and marked so the page can say why
+    assert bool(q.loc["current flagship", "far_above_msrp"]) and q.loc["current flagship", "range_position"] == "high"
+    assert "superseded generation" in q.loc["old-gen junk", "quality_reason"]
+    assert "only 2 sellers" in q.loc["thin current", "quality_reason"] and "31 days" in q.loc["stale", "quality_reason"]
+    assert pd.isna(q.loc["old-gen junk", "range_position"])
 
 
 def test_sample_run_writes_site_files(tmp_path, monkeypatch):

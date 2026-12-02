@@ -195,7 +195,9 @@ def draft_with_claude(facts: pd.DataFrame, anomalies: list[dict], month: str,
         payload["REJECTED_DRAFT"] = previous
         payload["CHECKER_PROBLEMS"] = problems
         payload["TASK"] = ("The automatic fact checker rejected REJECTED_DRAFT for CHECKER_PROBLEMS. Return the corrected "
-                           "JSON. Fix every problem and re-check each up/down word against the sign of its fact's value.")
+                           "JSON. Fix every problem and re-check each up/down word against the sign of its fact's value. "
+                           "If you believe a fact's value is itself wrong, do not restate it either way: leave that "
+                           "claim out of the briefing.")
     modes, last = llm_auth.available(), None
     for i, mode in enumerate(modes):
         try:

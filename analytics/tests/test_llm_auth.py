@@ -160,3 +160,15 @@ def test_nvda_dc_share_uses_company_revenue():
     co = pd.DataFrame([{"ticker": "NVDA", "calendar_quarter": "2026-04-01", "revenue": 100.0}])
     out = nvda_dc_share(seg, co)
     assert out["dc_share_pct"].tolist() == [80.0]
+
+
+def test_segment_sum_check_flags_only_overshoot():
+    from analytics.run import segment_sum_check
+    seg = pd.DataFrame([
+        {"ticker": "INTC", "calendar_quarter": "2026-07-01", "segment": "client", "revenue": 90.0},
+        {"ticker": "INTC", "calendar_quarter": "2026-07-01", "segment": "data_center", "revenue": 40.0},
+        {"ticker": "AMD", "calendar_quarter": "2026-07-01", "segment": "data_center", "revenue": 40.0},
+    ])
+    co = pd.DataFrame([{"ticker": "INTC", "calendar_quarter": "2026-07-01", "revenue": 100.0},
+                       {"ticker": "AMD", "calendar_quarter": "2026-07-01", "revenue": 100.0}])
+    assert segment_sum_check(seg, co) == [{"ticker": "INTC", "quarter": "2026-07-01", "segments_over_total_pct": 30.0}]

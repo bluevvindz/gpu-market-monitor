@@ -5,11 +5,15 @@ from analytics import fixtures, prices, run
 from analytics.db import Warehouse
 
 
-def test_classify_thresholds():
-    assert prices.classify(0, 10) == "buy"
-    assert prices.classify(6, 10) == "fair"
-    assert prices.classify(25, 50) == "wait"
-    assert prices.classify(0, 80) == "wait"
+def test_range_position_and_listing_quality():
+    import pandas as pd
+    assert [prices.range_position(x) for x in (10, 50, 80)] == ["low", "mid", "high"]
+    cur = pd.DataFrame({"gpu_model": ["ok", "junk", "old", "cheap"], "price_date": ["2026-12-02", "2026-12-02", "2026-11-01", "2026-12-02"],
+                        "pct_vs_msrp": [40.0, 285.0, 10.0, -70.0], "range_position": ["mid", "high", "low", "low"]})
+    q = prices.listing_quality(cur)
+    assert list(q["quality"]) == ["ok", "suspect", "stale", "suspect"]
+    assert q["range_position"].tolist()[0] == "mid" and q["range_position"].iloc[1:].isna().all()
+    assert "double MSRP" in q["quality_reason"].iloc[1] and "31 days" in q["quality_reason"].iloc[2]
 
 
 def test_sample_run_writes_site_files(tmp_path, monkeypatch):
@@ -20,8 +24,8 @@ def test_sample_run_writes_site_files(tmp_path, monkeypatch):
     meta = json.loads((out / "meta.json").read_text())
     assert meta["sample"] is True
     cur = json.loads((out / "prices_current.json").read_text())
-    assert cur and {"gpu_model", "signal", "pct_vs_msrp"} <= cur[0].keys()
-    assert all(c["signal"] in {"buy", "fair", "wait"} for c in cur)
+    assert cur and {"gpu_model", "range_position", "quality", "pct_vs_msrp"} <= cur[0].keys()
+    assert all(c["quality"] in {"ok", "suspect", "stale"} and (c["range_position"] in {"low", "mid", "high"}) == (c["quality"] == "ok") for c in cur)
     import pandas as pd
     bt = pd.read_csv(out / "downloads" / "forecast_backtest.csv")
     assert {"series", "model", "calendar_quarter", "quarters_ahead", "forecast", "actual", "abs_pct_error"} <= set(bt.columns)

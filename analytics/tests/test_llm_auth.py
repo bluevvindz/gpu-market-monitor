@@ -398,7 +398,7 @@ def test_price_facts_keep_variants_apart_and_leave_out_suspect_listings():
     share = pd.DataFrame({"month": pd.to_datetime(["2026-11-01"]), "vendor": ["NVIDIA"], "share_pct": [70.0],
                           "mom_change_pp": [0.1], "yoy_change_pp": [-1.0]})
     row = dict(vendor="NVIDIA", msrp_usd=429.0, price_usd=450.0, price_date="2026-12-01", pct_vs_msrp=4.9,
-               low_90d=400.0, high_90d=470.0, percentile_365d=50.0, change_30d_pct=1.0, signal="fair")
+               low_90d=400.0, high_90d=470.0, percentile_365d=50.0, change_30d_pct=1.0)
     pc = pd.DataFrame([{**row, "gpu_model": "RTX 5060 Ti", "variant": "8GB"},
                        {**row, "gpu_model": "RTX 5060 Ti", "variant": "16GB", "price_usd": 520.0},
                        {**row, "gpu_model": "RTX 5090", "variant": "", "price_usd": 6550.0, "pct_vs_msrp": 227.7},

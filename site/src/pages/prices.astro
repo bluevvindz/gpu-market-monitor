@@ -15,22 +15,27 @@ import { load, fmtUsd, fmtPct } from '../lib/data.js';
 
 const current = load('prices_current', []);
 const weekly = load('prices_weekly', []);
-const label = { buy: 'Buy', fair: 'Fair', wait: 'Wait' };
-const why = (p) => p.signal === 'buy' ? 'near its lowest price this year and at or below MSRP'
-  : p.signal === 'wait' ? (p.pct_vs_msrp > 20 ? 'well above MSRP' : 'expensive versus its own history') : 'an ordinary price';
+// A listing far from MSRP or not refreshed is flagged by the analytics run (the same flag the briefing
+// uses). Flagged cards are listed apart, with the reason, and are kept out of the table and the chart.
+const ok = current.filter((p) => !p.quality || p.quality === 'ok');
+const flagged = current.filter((p) => p.quality && p.quality !== 'ok');
+const okNames = new Set(ok.map((p) => name(p)));
+const history = weekly.filter((r) => okNames.has(name(r)));
+const pos = { low: 'Near its low', mid: 'Mid-range', high: 'Near its high' };
+const posClass = { low: 'fair', mid: 'fair', high: 'fair' };
 ---
-<Base title="GPU street prices vs MSRP" description="Today's GPU street prices against MSRP and their own history, with a buy-or-wait signal.">
+<Base title="GPU street prices vs MSRP" description="GPU street prices against MSRP and their own last 12 months: the inputs to the squeeze analysis.">
   <PageHead eyebrow="Inputs" title="Prices behind the squeeze">The street prices that feed the <a href={u('/squeeze')}>AI squeeze</a> analysis: lowest in-stock Amazon US price for each current GPU against its MSRP and its own last 12 months. For shopping, a dedicated price tracker will serve you better.</PageHead>
 
   {current.length === 0 ? <Coming title="Price tracking switches on once the retail price feed is connected.">This page then fills in automatically, with each card's street price against MSRP and its own last 12 months.</Coming> : (
     <div class="panel table-wrap" style="padding:8px 0">
       <table>
-        <thead><tr><th>GPU</th><th>Signal</th><th class="num">Today</th><th class="num">MSRP</th><th class="num">vs MSRP</th><th class="num">90-day low</th><th class="num">30-day change</th><th class="num">Cheaper than</th></tr></thead>
+        <thead><tr><th>GPU</th><th>In its 12-month range</th><th class="num">Today</th><th class="num">MSRP</th><th class="num">vs MSRP</th><th class="num">90-day low</th><th class="num">30-day change</th><th class="num">Cheaper than</th></tr></thead>
         <tbody>
-          {current.map((p) => (
+          {ok.map((p) => (
             <tr>
               <td><span class="dot" style={`background:var(--${p.vendor.toLowerCase()})`}></span>{name(p)}</td>
-              <td><span class={`pill ${p.signal}`} title={why(p)}>{label[p.signal]}</span></td>
+              <td><span class={`pill ${posClass[p.range_position] ?? 'fair'}`}>{pos[p.range_position] ?? 'Mid-range'}</span></td>
               <td class="num">{fmtUsd(p.price_usd)}</td>
               <td class="num">{fmtUsd(p.msrp_usd)}</td>
               <td class="num">{fmtPct(p.pct_vs_msrp)}</td>
@@ -44,13 +49,29 @@ const why = (p) => p.signal === 'buy' ? 'near its lowest price this year and at 
     </div>
   )}
   {current.length > 0 && <p class="fine" style="margin-top:8px"><Cadence c={cadenceFor('prices_now', { rows: current, who: 'Prices table' })} /> · <Keepa />{stale && <span style="color:var(--warn);font-weight:600"> · Data as of {stale}, source delayed</span>}</p>}
-  <p class="note" style="margin-top:16px">Buy = in the cheapest quarter of its own 12-month range and no more than 5% over MSRP. Wait = in the priciest quarter, or more than 20% over MSRP. Everything else is Fair. This is a price signal, not a performance recommendation.</p>
+  <p class="note" style="margin-top:16px">"Near its low" means today's price is in the cheapest quarter of the card's own last 12 months, and "near its high" the priciest quarter. It describes the price history and is not advice to buy or wait.</p>
+  {flagged.length > 0 && (
+    <details class="panel" style="margin-top:16px;padding:12px 16px">
+      <summary><strong>{flagged.length} of {current.length} tracked cards are left out of the table</strong> because the only listing found is not a credible street price.</summary>
+      <p class="fine" style="margin:8px 0">A price more than double MSRP, less than half of it, or not refreshed for over ten days is usually a leftover third-party listing of a card no longer sold at retail. These are shown for transparency and are not used in the table, the chart or the monthly briefing's named cards.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>GPU</th><th class="num">Listing</th><th class="num">MSRP</th><th>Why it is left out</th></tr></thead>
+        <tbody>
+          {flagged.map((p) => (
+            <tr style="color:var(--ink-2)">
+              <td>{name(p)}</td><td class="num">{fmtUsd(p.price_usd)}</td><td class="num">{fmtUsd(p.msrp_usd)}</td><td>{p.quality_reason}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table></div>
+    </details>
+  )}
 
-  {weekly.length > 0 && (<>
+  {history.length > 0 && (<>
     <Section title="Price history"><div class="panel">
     <Chart cad="prices_weekly" sources={['keepa']} kind="lines" title="Weekly low as a percentage of MSRP" subtitle="The dashed line is MSRP" 
-      data={weekly.map((r) => ({ date: r.date, gpu_model: name(r), pct_of_msrp: Math.round((r.price_usd / r.msrp_usd) * 1000) / 10 }))}
-      options={{ x: 'date', y: 'pct_of_msrp', z: 'gpu_model', series: [...new Set(weekly.map((r) => name(r)))].slice(0, 3).map((m, i) => [m, ['--co-1', '--co-2', '--co-3'][i]]), ruleY: 100, yFormat: 'pct', marginRight: 180 }}><Keepa slot="source" /></Chart>
+      data={history.map((r) => ({ date: r.date, gpu_model: name(r), pct_of_msrp: Math.round((r.price_usd / r.msrp_usd) * 1000) / 10 }))}
+      options={{ x: 'date', y: 'pct_of_msrp', z: 'gpu_model', series: [...new Set(history.map((r) => name(r)))].slice(0, 3).map((m, i) => [m, ['--co-1', '--co-2', '--co-3'][i]]), ruleY: 100, yFormat: 'pct', marginRight: 180 }}><Keepa slot="source" /></Chart>
     </div></Section>
   </>)}
 </Base>

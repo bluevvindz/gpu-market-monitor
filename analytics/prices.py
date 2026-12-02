@@ -1,4 +1,4 @@
-"""Buy-or-wait signal per GPU model from daily street prices vs MSRP.
+"""Street price per GPU model against MSRP and its own last 12 months, with a listing-quality flag.
 
 Input is the pipeline's model-level table (fct_gpu_model_prices_daily): one row per
 day, model and memory variant, already summarised over listings and joined to MSRP.
@@ -24,12 +24,38 @@ def daily_best_price(prices: pd.DataFrame) -> pd.DataFrame:
     return p[["gpu_model", "variant", "vendor", "date", "price_usd", "msrp_usd"]]
 
 
-def classify(pct_vs_msrp: float, percentile: float) -> str:
-    if percentile <= 25 and pct_vs_msrp <= 5:
-        return "buy"
-    if percentile >= 75 or pct_vs_msrp > 20:
-        return "wait"
-    return "fair"
+SUSPECT_ABOVE_MSRP_PCT = 100   # more than double MSRP: a thin third-party listing until shown otherwise
+SUSPECT_BELOW_MSRP_PCT = -50
+STALE_DAYS = 10                # no price this recent relative to the newest price in the table
+
+
+def range_position(percentile: float) -> str:
+    """Where today's price sits in the card's own last 12 months. A description, not advice."""
+    return "low" if percentile <= 25 else "high" if percentile >= 75 else "mid"
+
+
+def listing_quality(current: pd.DataFrame) -> pd.DataFrame:
+    """Mark each card's latest price as ok, suspect or stale, with the reason in words.
+
+    A price far from MSRP, or one that has not refreshed, is more often a leftover third-party
+    listing of a card no longer sold at retail than a street price. Such rows are shown apart,
+    with no position in the 12-month range, and are kept out of the briefing's named cards."""
+    c = current.copy()
+    age = (pd.to_datetime(c["price_date"]).max() - pd.to_datetime(c["price_date"])).dt.days
+    quality, reason = [], []
+    for pct, days in zip(c["pct_vs_msrp"], age):
+        if days > STALE_DAYS:
+            quality.append("stale"); reason.append(f"no price for {int(days)} days")
+        elif pct > SUSPECT_ABOVE_MSRP_PCT:
+            quality.append("suspect"); reason.append("more than double MSRP: likely a third-party listing of a card no longer sold at retail")
+        elif pct < SUSPECT_BELOW_MSRP_PCT:
+            quality.append("suspect"); reason.append("less than half MSRP: likely a mislabelled or used listing")
+        else:
+            quality.append("ok"); reason.append("")
+    c["quality"], c["quality_reason"] = quality, reason
+    if "range_position" in c.columns:
+        c.loc[c["quality"] != "ok", "range_position"] = None
+    return c
 
 
 def price_signals(prices: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -50,9 +76,9 @@ def price_signals(prices: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
             low_90d=float(last90["price_usd"].min()), high_90d=float(last90["price_usd"].max()),
             percentile_365d=round(pctile, 0),
             change_30d_pct=round(float(trend30.iloc[-1] / trend30.iloc[0] - 1) * 100, 1) if len(trend30) > 1 else None,
-            signal=classify(float(last["pct_vs_msrp"]), pctile),
+            range_position=range_position(pctile),
         ))
-    current = pd.DataFrame(rows).sort_values(["vendor", "msrp_usd"])
+    current = listing_quality(pd.DataFrame(rows).sort_values(["vendor", "msrp_usd"]))
     # Weeks run Monday to Sunday and are labelled by their Monday, so the current week never
     # carries a future date.
     weekly = (best.set_index("date").groupby(KEYS)["price_usd"]

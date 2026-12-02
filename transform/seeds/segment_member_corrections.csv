@@ -1,0 +1,19 @@
+ticker,accn,member_as_filed,member_corrected,note
+AMD,0000002488-23-000076,amd:ClientMember,amd:DataCenterMember,AMD 10-Q XBRL rotates Client/Data Center/Gaming members; values match the filing's HTML table under the corrected member
+AMD,0000002488-23-000076,amd:DataCenterMember,amd:GamingMember,same
+AMD,0000002488-23-000076,amd:GamingMember,amd:ClientMember,same
+AMD,0000002488-23-000139,amd:ClientMember,amd:DataCenterMember,same
+AMD,0000002488-23-000139,amd:DataCenterMember,amd:GamingMember,same
+AMD,0000002488-23-000139,amd:GamingMember,amd:ClientMember,same
+AMD,0000002488-23-000195,amd:ClientMember,amd:DataCenterMember,same
+AMD,0000002488-23-000195,amd:DataCenterMember,amd:GamingMember,same
+AMD,0000002488-23-000195,amd:GamingMember,amd:ClientMember,same
+AMD,0000002488-24-000056,amd:ClientMember,amd:DataCenterMember,same
+AMD,0000002488-24-000056,amd:DataCenterMember,amd:GamingMember,same
+AMD,0000002488-24-000056,amd:GamingMember,amd:ClientMember,same
+AMD,0000002488-24-000123,amd:ClientMember,amd:DataCenterMember,same
+AMD,0000002488-24-000123,amd:DataCenterMember,amd:GamingMember,same
+AMD,0000002488-24-000123,amd:GamingMember,amd:ClientMember,same
+AMD,0000002488-24-000163,amd:ClientMember,amd:DataCenterMember,same
+AMD,0000002488-24-000163,amd:DataCenterMember,amd:GamingMember,same
+AMD,0000002488-24-000163,amd:GamingMember,amd:ClientMember,same

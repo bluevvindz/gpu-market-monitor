@@ -99,7 +99,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
             options={{ x: 'month', y: 'v', z: 'group', series: [['Memory kits', '--seg-dc'], ['CPUs', '--ink-3']], yFormat: 'num', periodLabel: 'month', ruleY: 100,
               table: [['month', 'Month', 'month'], ['group', 'Products', 'text'], ['v', 'Index', 'num']] }}
             height={240}><Keepa slot="source" /></Chart>
-          <p class="note">Memory kits rose months before card prices did. That ordering fits memory costs reaching cards with a delay, but it is one episode, so we don't put a number on the lag. CPUs face the same retailer, the same channel and similar import rules, and show no surge.</p>
+          <p class="note">Memory kits rose months before card prices did. That ordering fits memory costs reaching cards with a delay, but it is one episode, so we don't put a number on the lag. CPUs sell through the same retailer and channel and show no surge, so the retailer and the channel don't explain the card rise. They don't test tariffs, because graphics cards and CPUs are classified and taxed differently; the tariff evidence is in the table of other drivers below.</p>
         </div>
       )}
 
@@ -119,7 +119,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
             <thead><tr><th>Card</th><th class="num">MSRP</th><th class="num">Before</th><th class="num">Now</th><th class="num">Change</th><th class="num">GB per $100</th></tr></thead>
             <tbody>{cards.map((c) => <tr><td>{c.card}</td><td class="num">{fmtUsd(c.msrp_usd)}</td><td class="num">{pct(c.premium_pct_base)}</td><td class="num">{pct(c.premium_pct_late)}</td><td class="num">{c.change_pp > 0 ? '+' : ''}{Math.round(c.change_pp)} pts</td><td class="num">{c.gb_per_100usd.toFixed(1)}</td></tr>)}</tbody>
           </table>
-          {aiLast && <p class="note" style="padding:0 16px">Not in this table: the RTX 5090, at {fmtUsd(aiLast.price)} in {ml(aiLast.month)} ({pct(aiLast.premium_pct)} over its {fmtUsd(aiLast.msrp_usd)} MSRP). That rise is consistent with AI builders buying the consumer card with the most memory, which <a href="https://techradar.com/pro/rtx-5090s-are-going-for-as-much-as-usd9000-as-ai-server-builders-reportedly-buy-nvidias-flagship-by-the-pallet-but-the-photos-behind-the-story-may-be-ai-generated" rel="noopener">trade press has reported</a>, but we have no data on who buys it, so it is kept out of the averages above. <Keepa /></p>}
+          {aiLast && <p class="note" style="padding:0 16px">Not in this table: the RTX 5090, at {fmtUsd(aiLast.price)} in {ml(aiLast.month)} ({pct(aiLast.premium_pct)} over its {fmtUsd(aiLast.msrp_usd)} MSRP). That rise is consistent with AI builders buying the consumer card with the most memory, which trade press has reported, but we have no data on who buys it, so it is kept out of the averages above. <Keepa /></p>}
         </div>
       )}
     </Section>

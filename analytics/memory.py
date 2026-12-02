@@ -119,8 +119,8 @@ def control_index(controls: pd.DataFrame, base_month: str = "2025-09-01") -> pd.
     """Monthly retail indexes (base month = 100) for desktop memory kits and, as a control, desktop CPUs.
 
     Each product's monthly value is the median over days of its cheapest tracked listing; a group's index
-    is the median of its products' indexes. CPUs sell through the same retailer and channel and carry the
-    same kind of import exposure, but have no graphics memory. Keepa statistic only: no prices or listings."""
+    is the median of its products' indexes. CPUs sell through the same retailer and channel but have no
+    graphics memory (they don't test tariffs: different classification). Keepa statistic only: no prices or listings."""
     if controls is None or controls.empty:
         return pd.DataFrame()
     k = controls.assign(date=pd.to_datetime(controls["price_date"]))

@@ -217,3 +217,13 @@ def test_results_overdue_uses_filing_lag_and_release_dates():
     rel = pd.DataFrame({"ticker": ["NVDA", "NVDA"], "filed": ["2026-08-26", "2026-11-17"]})
     hit = run.results_overdue(co, rel, today="2026-11-18")
     assert hit["NVDA"]["newer_release_filed"] == "2026-11-17"
+
+
+def test_export_never_writes_non_finite_numbers(tmp_path, monkeypatch):
+    import json
+    import pandas as pd
+    from analytics import export
+    monkeypatch.setattr(export, "OUT", tmp_path)
+    p = export.write("x", pd.DataFrame({"a": [1.0, float("inf"), float("-inf"), float("nan")]}))
+    assert json.loads(p.read_text(), parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c))) is not None
+    assert "Infinity" not in p.read_text() and "NaN" not in p.read_text()

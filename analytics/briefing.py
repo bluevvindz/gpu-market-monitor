@@ -38,6 +38,7 @@ DRAFTER_VERSION = 9          # bump when the prompt or checker changes: held mon
 # "draft": briefings are written, checked and saved for review but not shown on the site.
 # "auto": they publish on their own once the fact checker and the sceptic pass both clear them.
 MODE = os.getenv("GMM_BRIEFING_MODE", "draft")
+MONTHLY_BUDGET_USD = float(os.getenv("GMM_BRIEFING_MONTHLY_BUDGET_USD", "5"))  # model calls stop for the month past this
 MAX_AI_ATTEMPTS = 3          # per month; after that the template version publishes
 RETRY_AFTER_HOURS = 20       # the pipeline runs every 3 hours; don't pay for a redraft each time
 
@@ -339,9 +340,9 @@ def facts_for_model(facts: pd.DataFrame) -> list[dict]:
 def usage_cost(usage) -> dict:
     """Tokens used by one draft and, for models priced below, what it cost."""
     out = {"input_tokens": int(usage.input_tokens), "output_tokens": int(usage.output_tokens)}
-    if MODEL in PRICE_PER_MTOK:
-        p_in, p_out = PRICE_PER_MTOK[MODEL]
-        out["cost_usd"] = round((out["input_tokens"] * p_in + out["output_tokens"] * p_out) / 1e6, 4)
+    # A model with no listed price is costed at the dearest listed one, so the monthly ceiling still bites.
+    p_in, p_out = PRICE_PER_MTOK.get(MODEL, max(PRICE_PER_MTOK.values()))
+    out["cost_usd"] = round((out["input_tokens"] * p_in + out["output_tokens"] * p_out) / 1e6, 4)
     return out
 
 

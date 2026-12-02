@@ -17,8 +17,8 @@ from typing import Any
 
 import pandas as pd
 
-from gmm.core import log, public_dir, utcnow
-from gmm.licensing import scrub_public
+from gmm.core import log, private_dir, public_dir, utcnow
+from gmm.licensing import hold_display_only, scrub_public
 from gmm.load import target, warehouse_path
 
 SCHEMA_VERSION = "1.0"
@@ -45,6 +45,7 @@ DATASETS: list[dict[str, Any]] = [
      "notes": ["share_pct is the share of ALL Steam GPUs (raw sum of listed models); share_of_identified_pct renormalises NVIDIA/AMD/Intel models to 100%.",
                "mom_change_pp / yoy_change_pp are on the share_pct basis; identified_* changes are on the share_of_identified_pct basis.",
                "is_survey_anomaly marks months where Valve's sample swung and reverted; changes involving those months are null.",
+               "discrete_* changes are on the discrete_share_of_identified_pct basis. In May 2026 Valve split RX 9070 XT and RX 9060 XT out of 'AMD Radeon(TM) Graphics' (classed integrated); discrete changes spanning that month are like for like (discrete_yoy_basis = like_for_like, discrete_lfl_share_of_identified_pct), so the relabel is not counted as a market move.",
                "The survey is opt-in and samples Steam users only; month-to-month noise of 1-2 points is normal."]},
     {"name": "gpu_model_share_monthly", "table": "fct_gpu_model_share_monthly", "order": "month, share_rank",
      "source": STEAM, "date_col": "month", "description": "Share of Steam users by GPU model."},
@@ -336,7 +337,10 @@ def keepa_publishable() -> bool:
 
 
 def export_keepa_display(q, out, generated_at: str) -> dict | None:
-    path = out / KEEPA_DISPLAY
+    # Written straight to the held (private) copy: see gmm.licensing.DISPLAY_ONLY.
+    from gmm.licensing import SITE_DISPLAY
+    (out / KEEPA_DISPLAY).unlink(missing_ok=True)
+    path = private_dir() / SITE_DISPLAY / out.name / KEEPA_DISPLAY
     mode = keepa_mode()
     if mode == "off":
         if path.exists():
@@ -418,6 +422,7 @@ def export(held: set[str] | None = None) -> dict:
         frames[spec["name"]] = df
         manifest.append(write_dataset(spec, df, out, generated_at))
     keepa_display = export_keepa_display(q, out, generated_at)
+    hold_display_only(out.parent, private_dir())
     licensing_violations = scrub_public(out.parent)
     if licensing_violations:
         raise RuntimeError(f"raw Keepa data found in the public tree and removed: {licensing_violations}")

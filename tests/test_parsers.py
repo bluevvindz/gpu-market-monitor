@@ -212,9 +212,23 @@ def test_licensing_guard_removes_raw_keepa_and_retired_files(tmp_path):
     (v1 / "analytics" / "nested.json").write_text(json.dumps({"data": [{"rows": [{"asin": "B0"}]}]}))
     ok = {"latest": [{"gpu_model": "RTX 5090", "median_price_usd": 2400}]}
     (v1 / "display" / "gpu_street_prices.json").write_text(json.dumps(ok))
+    (v1 / "analytics" / "share_vendor.json").write_text(json.dumps([{"vendor": "AMD"}]))
     bad = scrub_public(tmp_path)
-    assert sorted(b.split(":")[0] for b in bad) == ["v1/analytics/nested.json", "v1/leak.csv", "v1/leak.parquet"]
-    assert [p.name for p in tmp_path.rglob("*") if p.is_file()] == ["gpu_street_prices.json"]
+    assert sorted(b.split(":")[0] for b in bad) == ["v1/analytics/nested.json", "v1/display/gpu_street_prices.json",
+                                                   "v1/leak.csv", "v1/leak.parquet"]
+    assert [p.name for p in tmp_path.rglob("*") if p.is_file()] == ["share_vendor.json"]
+
+
+def test_display_only_files_are_held_privately(tmp_path):
+    from gmm.licensing import SITE_DISPLAY, hold_display_only, scrub_public
+    pub, priv = tmp_path / "public", tmp_path / "private"
+    (pub / "v1" / "analytics").mkdir(parents=True)
+    (pub / "v1" / "analytics" / "prices_weekly.json").write_text("[]")
+    (pub / "v1" / "analytics" / "share_vendor.json").write_text("[]")
+    assert hold_display_only(pub, priv) == ["v1/analytics/prices_weekly.json"]
+    assert (priv / SITE_DISPLAY / "v1" / "analytics" / "prices_weekly.json").read_text() == "[]"
+    assert scrub_public(pub) == []
+    assert [p.name for p in pub.rglob("*") if p.is_file()] == ["share_vendor.json"]
 
 
 def test_steam_main_page_language_rows():

@@ -57,3 +57,26 @@ def test_intel_forecast_range_and_micron_plus_minus():
                        dt.date(2026, 9, 30), 8)
     assert r["revenue_usd"] == 54.23e9 and r["period_end"] == dt.date(2026, 9, 3)
     assert (r["guide_low_usd"], r["guide_high_usd"]) == (60e9, 63e9)
+
+
+def test_amd_pct_band():
+    # AMD Q3 2026 release (Nov 3, 2026) moved to a percentage band
+    t = ("Record revenue of $13.4 billion. For the fourth quarter of 2026, AMD expects revenue to be approximately "
+         "$17 billion, plus or minus 3%, at the mid-point of the revenue range.")
+    r = parse_headline(t, dt.date(2026, 11, 3))
+    assert round(r["guide_low_usd"]) == round(16.49e9) and round(r["guide_high_usd"]) == round(17.51e9)
+
+
+def test_stored_releases_reparse_without_the_source_being_due(tmp_path, monkeypatch):
+    import pandas as pd
+
+    from gmm.sources import earnings_releases as er
+    monkeypatch.setenv("GMM_DATA_DIR", str(tmp_path))
+    store = er.raw_dir("earnings_releases") / "earnings_releases.parquet"
+    store.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame({"ticker": ["AMD"], "accn": ["a"], "filed": [dt.date(2026, 11, 3)], "parser_version": [1],
+                  "text": ["AMD expects revenue to be approximately $17 billion, plus or minus 3%."]}).to_parquet(store)
+    assert er.reparse_stored() == 1
+    df = pd.read_parquet(store)
+    assert df["parser_version"].iloc[0] == er.PARSER_VERSION and round(df["guide_high_usd"].iloc[0]) == round(17.51e9)
+    assert er.reparse_stored() == 0

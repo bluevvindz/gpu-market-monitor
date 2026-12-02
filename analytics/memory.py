@@ -165,6 +165,9 @@ def gpu_premium(prices: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
     series = by_vendor.reset_index().rename(columns={"NVIDIA": "nvidia_pct", "AMD": "amd_pct"})
     series["all_pct"] = series["month"].map(cur.groupby("month")["premium_pct"].median())
     series["cards"] = series["month"].map(cur.groupby("month").size())
+    per_vendor = cur.groupby(["month", "vendor"]).size().unstack()
+    for v in ("NVIDIA", "AMD"):
+        series[f"{v.lower()}_cards"] = series["month"].map(per_vendor[v]) if v in per_vendor else 0
     series["partial"] = series["month"].map(cur.groupby("month")["days"].median() < MIN_DAYS)
     series = _round(series[series["month"] >= "2025-03-01"])
 
@@ -233,6 +236,9 @@ def headline(dram: pd.DataFrame, gpu: pd.DataFrame, ctrl: pd.DataFrame | None = 
                  gpu_latest_pct=round(float(last["all_pct"]), 0), gpu_latest_month=pd.Timestamp(last["month"]).strftime("%Y-%m"),
                  nvidia_latest_pct=round(float(last.get("nvidia_pct")), 0) if pd.notna(last.get("nvidia_pct")) else None,
                  amd_latest_pct=round(float(last.get("amd_pct")), 0) if pd.notna(last.get("amd_pct")) else None)
+        for v in ("nvidia", "amd"):
+            if f"{v}_cards" in last and pd.notna(last[f"{v}_cards"]):
+                h[f"{v}_cards"] = int(last[f"{v}_cards"])
         since = g[g["month"] >= BASE_MONTHS[0]]
         h["cards_constant"] = bool(len(since) and since["cards"].nunique() == 1)
         h["cards"] = int(since["cards"].iloc[-1]) if len(since) else None

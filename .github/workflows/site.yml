@@ -39,6 +39,20 @@ jobs:
       - name: Require analytics output
         run: test -f data/public/v1/analytics/meta.json
 
+      # Per-model Keepa price series are display-only: the pipeline keeps them off the public
+      # data branch and caches them (see gmm/licensing.py). Copy the latest into this local
+      # build copy, which is never pushed. Without the cache the price charts are left out.
+      - name: Restore display-only price files
+        uses: actions/cache/restore@v4
+        with:
+          path: data_private/site_display
+          key: private-site-display-none
+          restore-keys: private-site-display-
+      - name: Add them to the build copy
+        run: |
+          if [ -d data_private/site_display ]; then cp -r data_private/site_display/. data/public/; ls -R data_private/site_display | head -20
+          else echo "::warning::no display-only price files cached; price charts will be empty"; fi
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22

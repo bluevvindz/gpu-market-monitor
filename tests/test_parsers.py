@@ -172,6 +172,8 @@ def test_keepa_fetches_stalest_listings_first(tmp_path, monkeypatch):
 ])
 def test_memory_kit_title_matching(title, ok):
     import re
-    kit = next(k for k in __import__("gmm.core", fromlist=["x"]).read_csv_config("memory_kits.csv") if k["kit"].startswith("DDR5-6000 32GB"))
+
+    from gmm.core import read_csv_config
+    kit = next(k for k in read_csv_config("memory_kits.csv") if k["kit"].startswith("DDR5-6000 32GB"))
     hit = bool(re.compile(kit["title_regex"], re.I).search(title)) and not keepa.NOT_A_DESKTOP_KIT.search(title)
     assert hit is ok

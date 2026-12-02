@@ -189,7 +189,7 @@ def run(cfg: dict, http: Http) -> SourceResult:
     processed = json.loads(pp.read_text()) if pp.exists() else {}
     r = http.get(SUBMISSIONS.format(cik=CIK)).json()["filings"]["recent"]
     todo = [{"accn": a, "form": f, "filed": d, "doc": p, "report_date": rd}
-            for a, f, d, p, rd in zip(r["accessionNumber"], r["form"], r["filingDate"], r["primaryDocument"], r["reportDate"])
+            for a, f, d, p, rd in zip(r["accessionNumber"], r["form"], r["filingDate"], r["primaryDocument"], r["reportDate"], strict=True)
             if f in ("10-Q", "10-K") and d >= since and processed.get(a) != PARSER_VERSION]
     todo.sort(key=lambda f: f["filed"], reverse=True)
     rows, errors = [], []

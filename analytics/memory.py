@@ -190,6 +190,14 @@ def gpu_premium(prices: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
 def card_fit(t: pd.DataFrame) -> dict:
     """How much of the per-card rise memory intensity explains, and whether it can be told apart from price."""
     out: dict = {"n_cards": int(len(t))}
+    pairs = []
+    for model, g in t.groupby("gpu_model"):
+        if len(g) == 2:
+            hi, lo = g.sort_values("gb").iloc[1], g.sort_values("gb").iloc[0]
+            pairs.append({"gpu_model": model, "extra_gb": float(hi.gb - lo.gb),
+                          "extra_rise_usd": round(float(hi.change_usd - lo.change_usd), 0),
+                          "usd_per_extra_gb": round(float((hi.change_usd - lo.change_usd) / (hi.gb - lo.gb)), 1)})
+    out["same_chip_pairs"] = pairs
     if len(t) < 6:
         return out
     import statsmodels.api as sm
@@ -200,14 +208,6 @@ def card_fit(t: pd.DataFrame) -> dict:
     out.update(usd_per_gb_controlling_price=round(float(both.params["gb"]), 1), p_value_gb_controlling_price=round(float(both.pvalues["gb"]), 3),
                gb_msrp_correlation=round(float(t["gb"].corr(t["msrp_usd"])), 2))
     out["separable"] = bool(out["p_value_gb_controlling_price"] < 0.05)
-    pairs = []
-    for model, g in t.groupby("gpu_model"):
-        if len(g) == 2:
-            hi, lo = g.sort_values("gb").iloc[1], g.sort_values("gb").iloc[0]
-            pairs.append({"gpu_model": model, "extra_gb": float(hi.gb - lo.gb),
-                          "extra_rise_usd": round(float(hi.change_usd - lo.change_usd), 0),
-                          "usd_per_extra_gb": round(float((hi.change_usd - lo.change_usd) / (hi.gb - lo.gb)), 1)})
-    out["same_chip_pairs"] = pairs
     return out
 
 

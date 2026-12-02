@@ -29,6 +29,8 @@ seeds:
       +column_types: {hs_code: varchar}
     form_8k_items:
       +column_types: {item_code: varchar}
+    steam_gpu_relabels:
+      +column_types: {first_month: date}
 
 data_tests:
   +store_failures: false

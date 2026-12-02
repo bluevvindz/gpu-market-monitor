@@ -60,7 +60,7 @@ const firstDue = fc ? [...new Set(fc.series.filter((r) => r.kind === 'forecast')
 const status = [
   squeeze.series?.length
     ? { ic: 'ok', t: 'AI squeeze test', d: `Running on ${squeeze.stats?.n_months ?? squeeze.series.length} months of price and revenue data.`, href: '/squeeze' }
-    : { ic: 'pending', t: 'AI squeeze test', d: 'Needs retail GPU prices. The price feed is being connected; the test runs once 12 months overlap.', href: '/squeeze' },
+    : { ic: 'pending', t: 'AI squeeze test', d: 'Needs retail GPU prices. The price feed is being connected; the test needs 12 quarters (three years) of overlap.', href: '/squeeze' },
   score.n
     ? { ic: 'ok', t: 'Forecast scorecard', d: `${score.rows.filter((r) => r.in_80).length} of ${score.n} forecasts landed inside their 80% range.`, href: '/forecasts#scorecard' }
     : { ic: 'pending', t: 'Forecast scorecard', d: `Forecasts are logged. The first ones are scored when ${firstDue ? qLabel(firstDue) : 'next quarter'} results are filed.`, href: '/forecasts#scorecard' },

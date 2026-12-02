@@ -33,7 +33,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
       {s.slope_ci95 && <p class="note" style="margin:12px 0 0">Slope {s.slope_pp_per_pp} pp per pp, 95% interval {s.slope_ci95[0]} to {s.slope_ci95[1]}, p = {s.p_value}, n = {s.n_months} months. {s.note}</p>}
     </div>
   ) : (
-    <Coming title="The test switches on when retail prices arrive.">The demand side is already measured (below). The price side needs daily GPU street prices, which are being connected now; a verdict appears once 12 months of both overlap.</Coming>
+    <Coming title="The test switches on when retail prices arrive.">The demand side is already measured (below). The price side needs daily GPU street prices, which are being connected now; a verdict needs 12 quarters (three years) of both.</Coming>
   )}
 
   <Section title="The two sides of the test">
@@ -92,9 +92,9 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
 
   <Section title="How the test works">
     <div class="cols-3">
-      <div class="panel"><div class="card-kicker">1 · Measure</div><h3>Line up the months</h3><p class="note" style="margin:8px 0 0">Data-center share of NVIDIA revenue (quarterly, held across its three months) next to the median premium over MSRP for tracked gaming cards.</p></div>
-      <div class="panel"><div class="card-kicker">2 · Test</div><h3>Regress, honestly</h3><p class="note" style="margin:8px 0 0">OLS with Newey-West errors, since quarterly revenue repeats across months and the real sample is about a third the size.</p></div>
-      <div class="panel"><div class="card-kicker">3 · Call it</div><h3>Only when it's strong</h3><p class="note" style="margin:8px 0 0">Conclusive needs p &lt; 0.05 and enough quarters of overlap. Until then the answer is "too early". Even a conclusive result would only say the data is consistent with a squeeze, not that AI caused it.</p></div>
+      <div class="panel"><div class="card-kicker">1 · Measure</div><h3>Line up the quarters</h3><p class="note" style="margin:8px 0 0">Each quarter's change in NVIDIA's data-center share of revenue next to the change in the median premium over MSRP for tracked gaming cards.</p></div>
+      <div class="panel"><div class="card-kicker">2 · Test</div><h3>Regress on changes</h3><p class="note" style="margin:8px 0 0">OLS with Newey-West errors on those changes. Using changes rather than levels stops two rising trends from looking linked.</p></div>
+      <div class="panel"><div class="card-kicker">3 · Call it</div><h3>Only when it's strong</h3><p class="note" style="margin:8px 0 0">Conclusive needs p &lt; 0.05 and at least 12 quarters of overlap. Until then the answer is "too early". Even a conclusive result would only say the data is consistent with a squeeze, not that AI caused it.</p></div>
     </div>
     <p class="note" style="margin-top:16px">A correlation is not proof of cause: supply shocks, tariffs and launches move prices too. Full method on the <a href={u('/methodology')}>methodology page</a>.</p>
   </Section>

@@ -36,7 +36,8 @@ def get(url, **kw):
 def keepa():
     p = Path(os.environ.get("GMM_PRIVATE_DIR", "data_private")) / "raw/keepa_prices/keepa_prices.parquet"
     if not p.exists():
-        log("keepa: no private cache found at", p); return
+        root = p.parents[2]
+        log("keepa: no private cache found at", p, "contents:", [str(x) for x in root.rglob("*")][:30] if root.exists() else "no dir"); return
     df = pd.read_parquet(p)
     log("keepa rows", len(df), "asins", df.asin.nunique(), "range", df.observed_at.min(), df.observed_at.max())
     cat = pd.read_csv("transform/seeds/gpu_catalog.csv")
@@ -121,16 +122,18 @@ def micron_xbrl_tech():
         if not x: continue
         t = x.text
         ctx = {}
-        for m in re.finditer(r'<xbrli:context id="([^"]+)">(.*?)</xbrli:context>', t, re.S):
+        for m in re.finditer(r'<(?:xbrli:)?context id="([^"]+)"[^>]*>(.*?)</(?:xbrli:)?context>', t, re.S):
             body = m.group(2)
-            mem = re.findall(r'<xbrldi:explicitMember dimension="([^"]+)">([^<]+)</xbrldi:explicitMember>', body)
-            st = re.search(r"<xbrli:startDate>([^<]+)", body); en = re.search(r"<xbrli:endDate>([^<]+)", body)
+            mem = re.findall(r'<(?:xbrldi:)?explicitMember dimension="([^"]+)"[^>]*>([^<]+)<', body)
+            st = re.search(r"<(?:xbrli:)?startDate>([^<]+)", body); en = re.search(r"<(?:xbrli:)?endDate>([^<]+)", body)
             ctx[m.group(1)] = (mem, st.group(1) if st else None, en.group(1) if en else None)
-        for m in re.finditer(r'<us-gaap:(RevenueFromContractWithCustomerExcludingAssessedTax|Revenues) [^>]*contextRef="([^"]+)"[^>]*>([^<]+)<', t):
+        if not out: log("micron xbrl", xs[0], "contexts", len(ctx), "members", sorted({mm[1] for c in ctx.values() for mm in c[0]})[:40])
+        for m in re.finditer(r'<us-gaap:(RevenueFromContractWithCustomerExcludingAssessedTax|Revenues)\b[^>]*contextRef="([^"]+)"[^>]*>([^<]+)<', t):
             mem, st, en = ctx.get(m.group(2), ([], None, None))
             if len(mem) == 1 and re.search(r"DRAM|NAND|Other", mem[0][1], re.I):
                 out.append(dict(form=f, filed=d, accn=a, axis=mem[0][0], member=mem[0][1], start=st, end=en, usd=float(m.group(3))))
         time.sleep(0.3)
+    if not out: log("micron: no technology members found"); return
     pd.DataFrame(out).drop_duplicates(["member", "start", "end"]).sort_values(["end", "member"]).to_csv(OUT / "micron_revenue_by_technology.csv", index=False)
     log("micron tech rows", len(out))
 
@@ -167,12 +170,26 @@ def bls():
             log("bls err", e)
     pd.DataFrame(data).to_csv(OUT / "bls_memory_series.csv", index=False)
 
+def census():
+    key = os.environ.get("CENSUS_API_KEY")
+    rows = []
+    for hs in ("854232", "847330", "854231"):
+        for lvl in ("HS6",):
+            r = get("https://api.census.gov/data/timeseries/intltrade/imports/hs",
+                    params={"get": "GEN_VAL_MO,GEN_QY1_MO,UNIT_QY1,CON_VAL_MO", "I_COMMODITY": hs, "COMM_LVL": lvl,
+                            "time": "from 2019-01", **({"key": key} if key else {})})
+            if not r: continue
+            j = r.json(); hdr = j[0]
+            rows += [dict(zip(hdr, v)) | {"hs": hs} for v in j[1:]]
+    pd.DataFrame(rows).to_csv(OUT / "census_imports.csv", index=False)
+    log("census rows", len(rows))
+
 def main():
-    for name, fn in [("keepa", keepa), ("micron_xbrl", micron_xbrl_tech),
-                     ("sec_MU", lambda: sec_snippets(723125, "MU", pats=(r"DRAM.*(price|ASP|bit shipment|supply|HBM)", r"HBM.*(capacity|supply|wafer|trade ratio)", r"(average selling price|ASP).*DRAM"))),
-                     ("sec_NVDA", lambda: sec_snippets(1045810, "NVDA", pats=(r"(memory|DRAM|GDDR).*(supply|constrain|cost|shortage|price)", r"Gaming.*(supply|constrain|memory)"))),
-                     ("sec_AMD", lambda: sec_snippets(2488, "AMD", pats=(r"(memory|DRAM|GDDR).*(supply|constrain|cost|shortage|price)", r"[Gg]aming.*(supply|memory|graphics)"))),
-                     ("bls", bls)]:
+    for name, fn in [("census", census), ("keepa", keepa), ("micron_xbrl", micron_xbrl_tech),
+                     # ("sec_MU", lambda: sec_snippets(723125, "MU", pats=(r"DRAM.*(price|ASP|bit shipment|supply|HBM)", r"HBM.*(capacity|supply|wafer|trade ratio)", r"(average selling price|ASP).*DRAM"))),
+                     # ("sec_NVDA", lambda: sec_snippets(1045810, "NVDA", pats=(r"(memory|DRAM|GDDR).*(supply|constrain|cost|shortage|price)", r"Gaming.*(supply|constrain|memory)"))),
+                     # ("sec_AMD", lambda: sec_snippets(2488, "AMD", pats=(r"(memory|DRAM|GDDR).*(supply|constrain|cost|shortage|price)", r"[Gg]aming.*(supply|memory|graphics)"))),
+                     ]:
         try:
             fn()
         except Exception:

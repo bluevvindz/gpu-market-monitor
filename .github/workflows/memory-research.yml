@@ -13,6 +13,7 @@ jobs:
     env:
       SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
       BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+      CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
       GMM_PRIVATE_DIR: ${{ github.workspace }}/data_private
     steps:
       - uses: actions/checkout@v4

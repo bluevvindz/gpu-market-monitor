@@ -59,7 +59,16 @@ tsmc_revenue:
   stale_after_hours: 1080   # ~45 days: one missed monthly report alerts
   critical: false
   since_year: 2015
-  max_filings_per_run: 80
+  max_filings_per_run: 300    # drains the 2015+ backfill in one or two runs; steady state is ~1 filing a month
+
+corporate_events:
+  # Every 8-K (item codes + date + SEC link) for the tracked companies: the
+  # primary-source record of CEO changes, deals, impairments and so on.
+  enabled: true
+  cadence_hours: 6
+  stale_after_hours: 0      # event-driven
+  critical: false
+  since: "2019-01-01"
 
 earnings_releases:
   # 8-K Item 2.02 Exhibit 99.1 press releases, quoted by the AI briefing.
@@ -71,8 +80,8 @@ earnings_releases:
   max_filings_per_run: 40
 
 census_trade:
-  # U.S. imports by HS code (graphics cards, AI servers). Unpublished until the
-  # codes are validated against known events (publish stays false until then).
+  # U.S. imports by HS code (graphics cards, AI servers). Codes validated
+  # 2026-12-02 against the 2024-26 AI server import surge (see publish below).
   # The API now requires a (free) key: CENSUS_API_KEY secret.
   enabled: true
   requires_env: CENSUS_API_KEY
@@ -80,7 +89,7 @@ census_trade:
   stale_after_hours: 1440   # monthly data, ~5 week lag
   critical: false
   since: "2019-01"
-  publish: false
+  publish: true             # validated 2026-12-02: 8471.50 servers $37B (2023) -> $164B (2025), Mexico/Taiwan-led AI server build-out
 
 keepa:
   # Paid: Keepa API Starter plan (EUR 49/mo, 20 tokens/min). Runs as soon as

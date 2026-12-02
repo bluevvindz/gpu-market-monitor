@@ -22,6 +22,10 @@ def test_sample_run_writes_site_files(tmp_path, monkeypatch):
     cur = json.loads((out / "prices_current.json").read_text())
     assert cur and {"gpu_model", "signal", "pct_vs_msrp"} <= cur[0].keys()
     assert all(c["signal"] in {"buy", "fair", "wait"} for c in cur)
+    import pandas as pd
+    bt = pd.read_csv(out / "downloads" / "forecast_backtest.csv")
+    assert {"series", "model", "calendar_quarter", "quarters_ahead", "forecast", "actual", "abs_pct_error"} <= set(bt.columns)
+    assert "procedure" in set(bt["model"]) and (out / "downloads" / "revenue_history.csv").exists()
 
 
 def test_warehouse_reads_marts(tmp_path):
@@ -53,6 +57,8 @@ def test_checker_blocks_typed_number_unknown_fact_and_wrong_direction():
     assert not briefing.check({"title": "t", "bullets": ["AMD holds 15% of GPUs."], "body_md": ""}, f).ok
     assert not briefing.check({"title": "t", "bullets": ["AMD holds {{an_made_up}}."], "body_md": ""}, f).ok
     assert not briefing.check({"title": "t", "bullets": ["AMD is up {{an_share_amd_yoy}}."], "body_md": ""}, f).ok
+    # nouns carry direction too: the first real draft wrote "a gain of" beside a negative figure
+    assert not briefing.check({"title": "t", "bullets": ["AMD posted a gain of {{an_share_amd_yoy}}."], "body_md": ""}, f).ok
 
 
 def test_forecast_short_history_falls_back():
@@ -66,6 +72,7 @@ def test_forecast_short_history_falls_back():
     out = forecast.run(seg, capex)
     s = out["backtest_summary"].iloc[0]
     assert s["short_history"] and s["best_model"] in forecast.SHORT_MODELS
-    assert len(out["forecasts"]) == forecast.H
+    # too few out-of-sample tests to calibrate a range: neither a range nor a number is published
+    assert out["forecasts"].empty and not s["published"] and "out-of-sample tests" in s["not_published_reason"]
     assert forecast.scenarios(out).empty
     assert forecast.run(seg.head(6), capex) is None

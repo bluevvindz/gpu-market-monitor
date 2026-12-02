@@ -337,3 +337,84 @@ def test_facts_are_tagged_with_cadence_and_freshness():
     assert t.loc["sec_1", "new_this_month"] == True and t.loc["sec_2", "new_this_month"] == False  # noqa: E712
     assert t.loc["steam_1", "new_this_month"] is None and t.loc["an_fc_nvda_total", "new_this_month"] == False  # noqa: E712
     assert "cadence" in briefing.facts_for_model(t.reset_index())[0]
+
+
+def test_guidance_is_scored_against_the_next_quarter():
+    import pandas as pd
+    from analytics import forecast
+    co = pd.DataFrame({"ticker": "NVDA", "calendar_quarter": ["2026-04-01", "2026-07-01"], "revenue": [100e9, 110e9]})
+    rel = pd.DataFrame({"ticker": "NVDA", "filed": ["2026-05-20", "2026-08-26"], "calendar_quarter": ["2026-01-01", "2026-04-01"],
+                        "guide_low_usd": [98e9, 99e9], "guide_high_usd": [102e9, 101e9]})
+    g = forecast.guidance_scores(co, rel)
+    assert list(g["calendar_quarter"].dt.strftime("%Y-%m-%d")) == ["2026-04-01", "2026-07-01"]
+    assert g["ape_pct"].round(2).tolist() == [0.0, round(10 / 110 * 100, 2)]
+    assert g["inside_range"].tolist() == [True, False]
+
+
+def test_procedure_error_and_band_calibration():
+    import numpy as np, pandas as pd
+    from analytics import forecast
+    rng = np.random.default_rng(0)
+    n = 40
+    def bt(scale):
+        return pd.DataFrame({"origin": np.repeat(np.arange(12, 12 + n), 1), "h": 1,
+                             "log_err": rng.normal(0, scale, n), "actual": 100.0}).assign(fc=lambda d: 100 / np.exp(d["log_err"]))
+    good, bad = bt(0.02), bt(0.2)
+    proc = forecast.procedure_backtest({"naive": bad, "ets": good})
+    assert (proc["model"].iloc[5:] == "ets").all()  # once errors are known, the better model is picked
+    # a band whose errors grow over time is too narrow out of sample, and gets widened
+    grow = bt(0.02).assign(log_err=lambda d: d["log_err"] * np.linspace(1, 8, n))
+    cal = forecast.calibrate_band(grow)
+    assert cal["coverage_80_pct"] < 80 and cal["band_widen_factor"] > 1
+
+
+def test_guidance_replaces_our_forecast_where_it_has_been_closer():
+    import pandas as pd
+    from analytics import run
+    q = pd.date_range("2025-01-01", periods=6, freq="QS")
+    fc = pd.DataFrame({"series": "NVDA total", "ticker": "NVDA", "segment": "total", "model": "naive",
+                       "calendar_quarter": [q[-1] + pd.offsets.QuarterBegin(1, startingMonth=1), q[-1] + pd.offsets.QuarterBegin(2, startingMonth=1)],
+                       "p50": 100.0, "p10": 90.0, "p90": 110.0, "h": [1, 2]})
+    summary = pd.DataFrame([{"series": "NVDA total", "published": True, "not_published_reason": None, "beats_naive": False,
+                             "h2_mape_pct": 10.0, "h2_repeat_yoy_mape_pct": 12.0}])
+    errors = pd.DataFrame({"calendar_quarter": q, "actual": 100.0, "fc": 85.0})
+    out = {"forecasts": fc, "backtest_summary": summary, "horizon_errors": {"NVDA total": {1: {"errors": errors}}}}
+    g = pd.DataFrame({"ticker": "NVDA", "calendar_quarter": list(q) + [fc["calendar_quarter"].iloc[0]],
+                      "guide_low": 97.0, "guide_mid": 99.0, "guide_high": 101.0,
+                      "actual": [100.0] * 6 + [None], "ape_pct": [1.0] * 6 + [None], "inside_range": [True] * 6 + [None]})
+    ours, summ, shown = run.apply_guidance(out, g, required=True)
+    assert ours.empty and summ["guidance_beats_us"].iloc[0]
+    assert shown["kind"].tolist() == ["guidance"] and shown["p50"].iloc[0] == 99.0
+    # no guidance yet, and it is required: the total waits
+    ours, summ, shown = run.apply_guidance(out, None, required=True)
+    assert ours.empty and "guidance" in summ["not_published_reason"].iloc[0]
+    # not required (sample data): ours stands
+    assert len(run.apply_guidance(out, None, required=False)[0]) == 2
+
+
+def test_price_facts_keep_variants_apart_and_leave_out_suspect_listings():
+    import pandas as pd
+    from analytics import briefing
+    share = pd.DataFrame({"month": pd.to_datetime(["2026-11-01"]), "vendor": ["NVIDIA"], "share_pct": [70.0],
+                          "mom_change_pp": [0.1], "yoy_change_pp": [-1.0]})
+    row = dict(vendor="NVIDIA", msrp_usd=429.0, price_usd=450.0, price_date="2026-12-01", pct_vs_msrp=4.9,
+               low_90d=400.0, high_90d=470.0, percentile_365d=50.0, change_30d_pct=1.0, signal="fair")
+    pc = pd.DataFrame([{**row, "gpu_model": "RTX 5060 Ti", "variant": "8GB"},
+                       {**row, "gpu_model": "RTX 5060 Ti", "variant": "16GB", "price_usd": 520.0},
+                       {**row, "gpu_model": "RTX 5090", "variant": "", "price_usd": 6550.0, "pct_vs_msrp": 227.7},
+                       {**row, "gpu_model": "Arc B580", "variant": "", "price_date": "2026-11-04"}])
+    seg = pd.DataFrame({"ticker": ["NVDA"], "segment": ["data_center"], "calendar_quarter": ["2026-07-01"], "revenue": [1e9], "revenue_yoy": [0.5]})
+    f = briefing.build_facts(share, pc, None, None, seg)
+    ids = list(f["fact_id"])
+    assert len(ids) == len(set(ids))
+    assert "an_price_rtx_5060_ti_8gb" in ids and "an_price_rtx_5060_ti_16gb" in ids
+    assert not any("5090" in i or "b580" in i for i in ids)
+    assert f.set_index("fact_id").loc["an_price_unquoted_count", "value"] == 2
+
+
+def test_a_drop_takes_no_minus_sign():
+    import pandas as pd
+    from analytics import briefing
+    f = pd.DataFrame([dict(fact_id="x", metric="m", entity="e", period="2026-11", value=-9.7, unit="pct", source="s")])
+    out = briefing.render({"title": "t", "bullets": ["The largest monthly drop was {{x}}."], "body_md": "b"}, f)
+    assert out["bullets"][0] == "The largest monthly drop was 9.7%."

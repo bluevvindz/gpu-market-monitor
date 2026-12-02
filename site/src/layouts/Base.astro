@@ -4,10 +4,10 @@ import '../styles/global.css';
 import { meta } from '../lib/data.js';
 import { news } from '../lib/news.js';
 import { u, stripBase } from '../lib/url.js';
-const { title, description = 'Is AI squeezing gamers? Measured every month from public data, with a public forecast track record.' } = Astro.props;
+const { title, description = 'Tracking whether AI demand is squeezing PC gamers, from SEC filings, Steam\'s hardware survey and retail prices. Every forecast stays on the record.' } = Astro.props;
 const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
 const primary = [
-  ['/squeeze', 'AI squeeze'], ['/earnings', 'Earnings'], ['/share', 'Market share'],
+  ['/squeeze', 'The squeeze'], ['/earnings', 'Earnings'], ['/share', 'Market share'],
   ['/forecasts', 'Forecasts'], ['/scenarios', 'Scenarios'], ['/briefings', 'Briefings'],
 ];
 const secondary = [...(news?.visible ? [['/news', 'News']] : []), ['/prices', 'Prices'], ['/methodology', 'Methodology'], ['/about', 'About']];
@@ -77,7 +77,7 @@ const fullTitle = title === 'GPU Market Monitor' ? 'GPU Market Monitor: is AI sq
       <div class="wrap">
         <div>
           <a class="brand" href={u('/')}>GPU Market Monitor</a>
-          <p>Measures whether AI data-center demand is squeezing gamers, every month, from public data, with a forecast track record that can't be rewritten.</p>
+          <p>Tracks whether AI demand is squeezing PC gamers, from public data, with a forecast track record that can't be rewritten.</p>
           <p class="fine">Last refreshed {refreshed}. Rebuilt automatically after every pipeline run.</p>
         </div>
         <div>
@@ -88,6 +88,7 @@ const fullTitle = title === 'GPU Market Monitor' ? 'GPU Market Monitor: is AI sq
           <h4>About the data</h4>
           <ul>
             {secondary.map(([href, label]) => <li><a href={u(href)}>{label}</a></li>)}
+            <li><a href={u('/methodology#downloads')}>Free data (CSV)</a></li>
             <li><a href={u('/rss.xml')}>RSS feed</a></li>
             <li><a href="https://github.com/bluevvindz/gpu-market-monitor">Source code</a></li>
           </ul>

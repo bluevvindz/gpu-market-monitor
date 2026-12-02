@@ -17,7 +17,7 @@ const monthName = (m) => new Date(m + '-01T00:00:00Z').toLocaleString('en-US', {
   <p style="margin-top:-12px"><a href={u('/rss.xml')}>Subscribe via RSS</a></p>
 
   {briefings.length === 0 && (
-    held ? <Coming title={`The ${monthName(meta.briefing.month)} briefing is held for review.`}>The automated fact check caught a problem with the draft, so it didn't publish. That's the system working as designed.</Coming>
+    held ? <Coming title={`The ${monthName(meta.briefing.month)} briefing is held for review.`}>The automated fact check caught a problem with the draft, so it was held for review instead of publishing.</Coming>
          : <Coming>The first briefing publishes once the analytics are running on live data.</Coming>
   )}
   {briefings.map((b) => (

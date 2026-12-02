@@ -75,7 +75,7 @@ def read_state_table() -> pd.DataFrame:
 def read_raw(table: str) -> pd.DataFrame:
     cols = RAW_SCHEMAS[table]
     if table == "pipeline_state":
-        return read_state_table()
+        return coerce(read_state_table(), cols)
     files = sorted((data_dir() / "raw" / table).glob("*.parquet"))
     frames = [pd.read_parquet(f) for f in files]
     frames = [f for f in frames if not f.empty]
@@ -83,7 +83,24 @@ def read_raw(table: str) -> pd.DataFrame:
     for c in cols:
         if c not in df.columns:
             df[c] = None
-    return df[list(cols)]
+    return coerce(df[list(cols)], cols)
+
+
+def coerce(df: pd.DataFrame, cols: dict[str, str]) -> pd.DataFrame:
+    """Normalise dtypes to the contract (e.g. ints that pandas made float because of NaN)."""
+    df = df.copy()
+    for c, t in cols.items():
+        if t == INT:
+            df[c] = pd.to_numeric(df[c], errors="coerce").round().astype("Int64")
+        elif t == D:
+            df[c] = pd.to_numeric(df[c], errors="coerce")
+        elif t == DATE:
+            df[c] = pd.to_datetime(df[c], errors="coerce").dt.date
+        elif t == TS:
+            df[c] = pd.to_datetime(df[c], errors="coerce", utc=True, format="ISO8601")
+        else:
+            df[c] = df[c].astype("string")
+    return df
 
 
 def load_duckdb() -> dict[str, int]:

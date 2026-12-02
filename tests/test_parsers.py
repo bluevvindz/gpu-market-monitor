@@ -150,3 +150,14 @@ def test_keepa_run_discovers_listings_and_keeps_data_private(tmp_path, monkeypat
     assert res.detail["listings"] == 1 and res.detail["tokens_used"] == 13
     assert list((tmp_path / "private" / "raw" / "keepa_prices").glob("*.parquet"))
     assert not (tmp_path / "data" / "raw" / "keepa_prices").exists()
+
+
+def test_keepa_fetches_stalest_listings_first(tmp_path, monkeypatch):
+    import pandas as pd
+
+    from gmm.sources import keepa
+    monkeypatch.setattr(keepa, "raw_dir", lambda table: tmp_path)
+    assert keepa.least_recently_fetched_first(["B", "A"]) == ["B", "A"]  # no history yet: keep order
+    pd.DataFrame({"asin": ["A", "B", "A"], "fetched_at": ["2026-12-01T00", "2026-11-30T00", "2026-12-02T00"]}
+                 ).to_parquet(tmp_path / "keepa_prices.parquet")
+    assert keepa.least_recently_fetched_first(["A", "B", "C"]) == ["C", "B", "A"]

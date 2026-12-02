@@ -14,8 +14,9 @@ What it does each run
 
 Tokens are the constraint: Starter refills 20/min into a bucket that holds at
 most an hour's worth. The source reads the live balance from Keepa's free
-/token endpoint and waits for refills (up to `max_wait_minutes`), so even the
-first, discovery-heavy run fits.
+/token endpoint and waits briefly for refills (up to `max_wait_minutes`). A run
+that runs short fetches what it can afford, stalest listings first, and the
+next run takes the rest, so Keepa never holds the pipeline for long.
 
 Keepa time = minutes since 2011-01-01 UTC. Prices are integer cents; -1 means
 no offer (out of stock). Buy Box history (csv[18]) is (time, price, shipping)
@@ -125,6 +126,18 @@ class Keepa:
         return j
 
 
+def least_recently_fetched_first(asins: list[str]) -> list[str]:
+    """Order ASINs so a token-short run fetches the stalest first and the next run picks up the rest."""
+    path = raw_dir("keepa_prices") / "keepa_prices.parquet"
+    if not path.exists():
+        return asins
+    try:
+        last = pd.read_parquet(path, columns=["asin", "fetched_at"]).groupby("asin")["fetched_at"].max().to_dict()
+    except Exception:  # unreadable history is not a reason to skip a fetch
+        return asins
+    return sorted(asins, key=lambda a: (last.get(a) or "", a))
+
+
 def listings_path():
     p = private_dir() / "raw_meta" / "keepa_listings.json"
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -172,7 +185,7 @@ def run(cfg: dict, http: Http) -> SourceResult:
     catalog = read_csv_config("gpu_catalog.csv")
     overrides = read_csv_config("keepa_asins.csv")
     excluded = {o["asin"] for o in overrides if o.get("action") == "exclude"}
-    api = Keepa(http, key, int(cfg.get("domain", 1)), float(cfg.get("max_wait_minutes", 50)),
+    api = Keepa(http, key, int(cfg.get("domain", 1)), float(cfg.get("max_wait_minutes", 5)),
                 int(cfg.get("min_tokens_reserve", 50)))
 
     lp = listings_path()
@@ -197,7 +210,7 @@ def run(cfg: dict, http: Http) -> SourceResult:
 
     buybox = bool(cfg.get("buybox", True))
     per_asin = 3 if buybox else 1  # Buy Box adds ~2 tokens per ASIN
-    asins = sorted(meta)
+    asins = least_recently_fetched_first(sorted(meta))
     fetched_at = utcnow().isoformat()
     rows, fetched = [], 0
     for i in range(0, len(asins), 100):

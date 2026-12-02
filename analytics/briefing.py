@@ -33,7 +33,7 @@ CAUSAL = re.compile(r"\b(because|due to|driven by|thanks to|as a result|shows? u
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 # Years, quarter labels and calendar dates ("November 30") are not market numbers.
 ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|S&P 500|\b(?:8|10|6|20)-[KQF]\b|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
-DRAFTER_VERSION = 15          # bump when the prompt or checker changes: held months are then redrafted at once
+DRAFTER_VERSION = 16          # bump when the prompt or checker changes: held months are then redrafted at once
 # "draft": briefings are written, checked and saved for review but not shown on the site.
 # "auto": they publish on their own once the fact checker and the sceptic pass both clear them.
 MODE = os.getenv("GMM_BRIEFING_MODE", "draft")
@@ -60,6 +60,15 @@ def build_facts(share: pd.DataFrame, prices_current: pd.DataFrame | None, squeez
         rows += [_fact(f"an_share_{v}", "steam_gpu_share", r["vendor"], m.date(), r["share_pct"], "pct", "steam_survey"),
                  _fact(f"an_share_{v}_mom", "steam_gpu_share_mom_change", r["vendor"], m.date(), r["mom_change_pp"], "pp", "steam_survey"),
                  _fact(f"an_share_{v}_yoy", "steam_gpu_share_yoy_change", r["vendor"], m.date(), r["yoy_change_pp"], "pp", "steam_survey")]
+        # The measure the share page leads with: each vendor's share of the graphics cards Steam names.
+        # Across Valve's May 2026 relabel the yearly change counts only cards listed under the same name
+        # at both ends (like for like); the all-GPU yearly change across it is not comparable and is withheld.
+        if "discrete_share_of_identified_pct" in share.columns and pd.notna(r.get("discrete_share_of_identified_pct")):
+            lfl = r.get("discrete_yoy_basis") == "like_for_like"
+            rows += [_fact(f"an_cards_{v}", "steam_share_of_graphics_cards", r["vendor"], m.date(), r["discrete_share_of_identified_pct"], "pct", "steam_survey"),
+                     _fact(f"an_cards_{v}_mom", "steam_share_of_graphics_cards_mom_change", r["vendor"], m.date(), r.get("discrete_mom_change_pp"), "pp", "steam_survey"),
+                     _fact(f"an_cards_{v}_yoy", "steam_share_of_graphics_cards_yoy_change" + ("_like_for_like" if lfl else ""),
+                           r["vendor"], m.date(), r.get("discrete_yoy_change_pp"), "pp", "steam_survey")]
     if prices_current is not None and len(prices_current):
         # A price far from MSRP or not refreshed lately is more often a bad or stale listing than a market
         # price: such cards are counted, not quoted.
@@ -91,7 +100,9 @@ def build_facts(share: pd.DataFrame, prices_current: pd.DataFrame | None, squeez
                                             "; no detectable link, and the result depends on one quarter" if squeeze_stats.get("robust") is False
                                             else "; no detectable link") + ")")
         rows.append(_fact("an_squeeze_corr", "squeeze_correlation", what, m.date(), squeeze_stats["correlation"], "corr", "analytics"))
-        rows.append(_fact("an_squeeze_months", "squeeze_months", "NVIDIA", m.date(), squeeze_stats["n_months"], "count", "analytics"))
+        # The sample is the number of quarter-over-quarter changes, not the months of prices behind them.
+        rows.append(_fact("an_squeeze_changes", "squeeze_quarterly_changes_in_sample", "NVIDIA", m.date(),
+                          squeeze_stats.get("n", squeeze_stats.get("n_months")), "count", "analytics"))
     df = pd.DataFrame(rows)
     return df[df["value"].notna()].reset_index(drop=True)
 
@@ -197,15 +208,17 @@ Hard rules:
 - Quote street prices as of the date in the price facts' "period", and say that date. Describe a price with its figure only: no "just", "only", "merely", "bargain" or "cheap", and nothing that reads as advice to buy.
 - The first time you give a growth figure for a company, say what it is against ("on a year earlier").
 - In the title, do not put a company's results and its share-price move in the same clause.
-- If the earlier squeeze correlation goes in a bullet, say there what it correlates and over how many months (an_squeeze_months); never "points the other way" without saying against what.
+- Wherever the earlier squeeze correlation appears, give its sample as "{{an_squeeze_changes}} quarter-over-quarter changes", never as a number of months. If it goes in a bullet, say there what it correlates; never "points the other way" without saying against what.
+- Never compare one card's street price or premium with the basket median: they are different lists on different dates.
 - When you quote a price, a price change or an extreme ("largest gain", "most expensive"), name the card. A figure with no product attached is no use to a reader.
+- Steam shares: FACTS whose id starts with an_cards_ are each vendor's share of the graphics cards the survey names, the measure the site's share page leads with. Use them for the Gamers paragraph: the level, the month's change and the year's change. Say once that it is the share of graphics cards the survey names. If the yearly fact's metric ends in like_for_like, call the yearly change "like for like" and say once why: Valve began listing some cards under new names in May 2026, so the yearly change counts only cards listed under the same name at both ends. You may also give a vendor's share of all Steam GPUs with its monthly change, but never a yearly change for it.
 - A monthly Steam share move smaller than 0.2 percentage points is survey noise: call it "little changed" and do not use a direction word for it.
 - If you quote any consumer price index component (computers and peripherals, software), quote in the same sentence or the next the information technology commodities index for that month and the latest semiconductor producer price index, whichever way they point. Never quote only the component that rose most.
 - FACTS whose id starts with an_news_ are approved, sourced sentences about a company event. Include each once in the filings and events paragraph, written as "On <the fact's date>, {{id}}." and followed by its source in brackets, for example "(company release)". The placeholder is the whole sentence: add nothing to it, do not paraphrase it, do not name or describe any person in your own words, and never say or imply it caused a price move. An an_news_ event is news of the month, not a footnote: give the events one bullet of their own among the first three, made only of their dates and placeholders ("On <date>, {{id}}; on <date>, {{id}}."), and name the event in the title in neutral words that name no person (for example "a chief executive change at NVIDIA"). That bullet and the title clause carry no share price and no result. When an an_news_ fact and an an_event_ filing share a date, give the an_news_ sentence and mention the filing only as "disclosed in an 8-K the same day".
 - FACTS whose id starts with an_event_ are company filings with the SEC. Report each in the filings and events paragraph as "<Company> filed {{id}}." The placeholder already contains the form, the date and the item, so do not add "filed" or a date after it. Never put one in a sentence, bullet or paragraph that also reports a share-price move, never say or imply the filing caused a move, never name or describe any person, and add nothing about the event that the fact does not say.
 - FACTS whose id starts with an_rel_ compare a stock's month with the chip index. Use one to say how much of a move was shared with the sector ("fell {{a}}, {{an_rel_x}} more than the chip index"), nothing more.
 - TSMC's monthly revenue (an_tsmc_*) is a monthly figure about TSMC. It has not been shown to predict NVIDIA's or AMD's results: report it on its own and draw no line from it to them.
-- FACTS whose id starts with an_mem_ are the memory squeeze measures and open the first paragraph even though Micron reports quarterly: name Micron's fiscal quarters with {{an_mem_dram_from}} and {{an_mem_dram_to}}. The memory figure and the card figure cover different periods: Micron's ends with its latest reported quarter, months before the card figure's month. Wherever the two appear together, in a bullet as well as the body, give each its own period in words (Micron's two quarters; for cards, September to November of the base year against the latest month) and say that the Micron series here ends with that quarter, so the months since have no memory figure beside them. Never call the two periods the same, similar, comparable or overlapping. The card figures (an_mem_gpu_*) are medians across a fixed basket of cards, not averages: write "the median card was {{id}} over MSRP" or "a median premium of {{id}}", never "averaged" or "on average". If FACTS has an_mem_gpu_cards, give the size of the basket the first time you give the median, in the bullets and in the body; if it has an_mem_gpu_nvidia_cards and an_mem_gpu_amd_cards, give those beside the vendor medians. Describe Micron's comparison as running through its {{an_mem_dram_to}} quarter, the latest quarter Micron's filings give a quarter-over-quarter price change for. If FACTS has an_squeeze_corr, give it one sentence in this paragraph in the fact's own description, whichever way it points; a negative or near-zero value does not support the squeeze reading, and the paragraph must say so. Use the description's own verdict ("no detectable link"); do not call the test conclusive or inconclusive in other words. It must not be left out. Put the measures side by side (Micron's DRAM price, memory kits, gaming cards, and desktop CPUs as the comparison that did not rise) and say the pattern is consistent with memory costs reaching card prices, not proof of it. State these limits in plain words in that paragraph: Micron's average includes high-bandwidth memory for AI servers, so part of its rise is product mix; and the CPU comparison rules out the retailer and the sales channel, not tariffs. If the retail measures are absent, report Micron's figure alone and say the retail comparison is not available.
+- FACTS whose id starts with an_mem_ are the memory squeeze measures and open the first paragraph even though Micron reports quarterly: name Micron's fiscal quarters with {{an_mem_dram_from}} and {{an_mem_dram_to}}. The memory figure and the card figure cover different periods: Micron's ends with its latest reported quarter, months before the card figure's month. Wherever the two appear together, in a bullet as well as the body, give each its own period in words (Micron's two quarters; for cards, September to November of the base year against the latest month) and say that the Micron series here ends with that quarter, so the months since have no memory price figure beside them (say "price figure": Micron has reported later revenue, not a later price change). Never call the two periods the same, similar, comparable or overlapping. The card figures (an_mem_gpu_*) are medians across a fixed basket of cards, not averages: write "the median card was {{id}} over MSRP" or "a median premium of {{id}}", never "averaged" or "on average". If FACTS has an_mem_gpu_cards, give the size of the basket the first time you give the median, in the bullets and in the body; if it has an_mem_gpu_nvidia_cards and an_mem_gpu_amd_cards, give those beside the vendor medians. Describe Micron's comparison as running through its {{an_mem_dram_to}} quarter, the latest quarter Micron's filings give a quarter-over-quarter price change for. If FACTS has an_squeeze_corr, give it one sentence in this paragraph in the fact's own description, whichever way it points; a negative or near-zero value does not support the squeeze reading, and the paragraph must say so. Use the description's own verdict ("no detectable link"); do not call the test conclusive or inconclusive in other words. It must not be left out. Put the measures side by side (Micron's DRAM price, memory kits, gaming cards, and desktop CPUs as the comparison that did not rise) and say the pattern is consistent with memory costs reaching card prices, not proof of it. State these limits in plain words in that paragraph: Micron's average includes high-bandwidth memory for AI servers, so part of its rise is product mix; and the CPU comparison rules out the retailer and the sales channel, not tariffs. If the retail measures are absent, report Micron's figure alone and say the retail comparison is not available.
 - Call companies by name (NVIDIA, AMD, Intel), not by ticker.
 - An an_event_item_ fact gives the SEC's wording for an 8-K item. Use it at most once, as its own sentence after the filings it explains.
 - Only make claims the FACTS and ANOMALIES support. If something is uncertain or inconclusive, say so.
@@ -377,6 +390,10 @@ def facts_for_model(facts: pd.DataFrame) -> list[dict]:
     if (~own).any():  # the pipeline already supplies Steam shares; don't send a second, differently-based series
         f = f[~(own & f["fact_id"].astype(str).str.startswith("an_share_"))]
         own = f["fact_id"].astype(str).str.startswith("an_")
+    if f["metric"].astype(str).str.endswith("_like_for_like").any():
+        # A yearly change that spans Valve's relabel is not comparable: only the like-for-like one is sent.
+        f = f[~f["fact_id"].astype(str).str.match(NOT_COMPARABLE_YOY)]
+        own = f["fact_id"].astype(str).str.startswith("an_")
     hist = f[~own].sort_values("period").groupby(["metric", "entity"], as_index=False).tail(1)
     cols = [c for c in ("fact_id", "metric", "entity", "period", "value", "unit", "cadence", "new_this_month") if c in f.columns]
     out = pd.concat([hist, f[own]], ignore_index=True)[cols]
@@ -468,8 +485,14 @@ def draft_template(facts: pd.DataFrame, anomalies: list[dict], month: str) -> di
             continue
         name = "AMD" if v == "amd" else ("NVIDIA" if v == "nvidia" else "Intel")
         line = f"{name} holds {{{{an_share_{v}}}}} of Steam GPUs"
-        if f"an_share_{v}_yoy" in ids:
-            yoy = facts.set_index("fact_id").loc[f"an_share_{v}_yoy", "value"]
+        by_id = facts.set_index("fact_id")
+        if f"an_cards_{v}_yoy" in ids and pd.notna(by_id.loc[f"an_cards_{v}_yoy", "value"]):
+            yoy = by_id.loc[f"an_cards_{v}_yoy", "value"]
+            lfl = str(by_id.loc[f"an_cards_{v}_yoy", "metric"]).endswith("_like_for_like")
+            line += (f" and {{{{an_cards_{v}}}}} of the graphics cards the survey names, {'up' if yoy >= 0 else 'down'} "
+                     f"{{{{an_cards_{v}_yoy}}}} on the year" + (", like for like" if lfl else ""))
+        elif f"an_share_{v}_yoy" in ids and pd.notna(by_id.loc[f"an_share_{v}_yoy", "value"]):
+            yoy = by_id.loc[f"an_share_{v}_yoy", "value"]
             line += f", {'up' if yoy >= 0 else 'down'} {{{{an_share_{v}_yoy}}}} on the year"
         bullets.append(line + ".")
     news = facts[facts["fact_id"].astype(str).str.startswith("an_news_")].sort_values("period")
@@ -511,6 +534,7 @@ def product_names(facts: pd.DataFrame) -> re.Pattern:
     return re.compile("|".join(r"\b" + re.escape(f) + r"\b" for f in sorted(forms, key=len, reverse=True)))
 
 
+NOT_COMPARABLE_YOY = r"^(?:gpu_share(?:_identified)?\..*\.yoy_pp|an_share_.*_yoy)$"
 SAME_WINDOW = re.compile(r"\b(?:same|similar|comparable|overlapping|matching)\s+(?:\w+\s+)?(?:window|span|period|time ?frame|stretch|months)\b", re.I)
 CPI_COMPONENT = re.compile(r"^price_index_yoy\.cuur0000seee0\d\.")
 CPI_BROAD, PPI_SEMIS = "price_index_yoy.cuur0000seee.", "price_index_yoy.pcu334413334413."
@@ -542,6 +566,13 @@ def framing_problems(draft: dict, facts: pd.DataFrame) -> list[str]:
     lead = set(PLACEHOLDER.findall(" ".join(draft.get("bullets", []))))
     if news and not any(i in lead for i in news):
         out.append("FACTS has approved company events (an_news_) but no bullet carries one: give them their own bullet")
+    if "metric" in facts.columns and facts["metric"].astype(str).str.endswith("_like_for_like").any():
+        for f in sorted(c for c in cited if re.match(NOT_COMPARABLE_YOY, c)):
+            out.append(f"{f} is a yearly Steam share change across Valve's May 2026 relabel, which is not comparable: "
+                       "use the like-for-like change (an_cards_<vendor>_yoy) instead")
+        for u in units:
+            if re.search(r"an_cards_\w+_yoy", u) and not re.search(r"like[- ]for[- ]like", u, re.I):
+                out.append("a like-for-like yearly share change is quoted without saying it is like for like")
     if "an_mem_gpu_latest" in cited and "an_mem_gpu_cards" in ids and "an_mem_gpu_cards" not in cited:
         out.append("the card median is quoted without the number of cards it rests on (an_mem_gpu_cards)")
     if any(f.startswith("an_mem_") for f in cited) and "an_squeeze_corr" in ids and "an_squeeze_corr" not in cited:

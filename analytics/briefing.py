@@ -84,12 +84,7 @@ def build_facts(share: pd.DataFrame, prices_current: pd.DataFrame | None, squeez
         rows += [_fact(f"an_rev_{k}", "segment_revenue", f"{tk} {s}", last["calendar_quarter"].date(), last["revenue"], "usd", "sec_edgar"),
                  _fact(f"an_rev_{k}_yoy", "segment_revenue_yoy", f"{tk} {s}", last["calendar_quarter"].date(),
                        None if pd.isna(last["revenue_yoy"]) else last["revenue_yoy"] * 100, "pct", "sec_edgar")]
-    if forecasts is not None and len(forecasts):
-        for _, f in forecasts[forecasts["h"] == 1].iterrows():
-            k = re.sub(r"[^a-z0-9]+", "_", f"{f['ticker']}_{f['segment']}".lower())
-            rows += [_fact(f"an_fc_{k}", "revenue_forecast_p50", f["series"], pd.Timestamp(f["calendar_quarter"]).date(), f["p50"], "usd", "analytics"),
-                     _fact(f"an_fc_{k}_p10", "revenue_forecast_p10", f["series"], pd.Timestamp(f["calendar_quarter"]).date(), f["p10"], "usd", "analytics"),
-                     _fact(f"an_fc_{k}_p90", "revenue_forecast_p90", f["series"], pd.Timestamp(f["calendar_quarter"]).date(), f["p90"], "usd", "analytics")]
+    # The site no longer publishes its own revenue forecasts, so none reaches the briefing (`forecasts` is unused).
     if squeeze_stats and squeeze_stats.get("correlation") is not None:
         what = ("correlation between quarter-over-quarter changes in NVIDIA's data-center share of revenue and in the gaming-card premium "
                 "(the site's earlier test" + ("" if squeeze_stats.get("conclusive") else
@@ -482,8 +477,6 @@ def draft_template(facts: pd.DataFrame, anomalies: list[dict], month: str) -> di
         bullets.append(" ".join(f"On {pd.Timestamp(r.period):%B} {pd.Timestamp(r.period).day}, {{{{{r.fact_id}}}}}." for r in news.itertuples()))
     if "an_price_unquoted_count" in ids:
         bullets.append("Of {{an_price_tracked_count}} tracked GPUs, {{an_price_unquoted_count}} listings were left out as suspect or stale.")
-    if "an_fc_nvda_data_center" in ids:
-        bullets.append("Next quarter's NVIDIA data-center revenue forecast: {{an_fc_nvda_data_center}}, range {{an_fc_nvda_data_center_p10}} to {{an_fc_nvda_data_center_p90}}.")
     body = "Flagged this month: " + ("; ".join(f"{a['kind'].replace('_', ' ')} in {a['entity']}" for a in anomalies) if anomalies else "nothing unusual.")
     return {"title": f"GPU market briefing, {pd.Timestamp(month):%B %Y}", "bullets": bullets, "body_md": body}
 

@@ -1,52 +1,174 @@
 ---
 import { u } from '../lib/url.js';
 import Base from '../layouts/Base.astro';
-import { load, loadBriefings, fmtPct, fmtPP, monthLabel } from '../lib/data.js';
+import Held from '../components/Held.astro';
+import Chart from '../components/Chart.astro';
+import Tile from '../components/Tile.astro';
+import Section from '../components/Section.astro';
+import { load, loadBriefings, meta } from '../lib/data.js';
+import { nvdaDcSplit, loadPublic, qLabel, usdB } from '../lib/view.js';
 
-const share = load('share_vendor', []);
-const lastMonth = share.map((r) => r.month).sort().at(-1);
+// --- the headline: NVIDIA's revenue mix ---
+const split = nvdaDcSplit();
+const nowQ = split.at(-1);
+const firstQ = split[0];
+const nvdaQ = loadPublic('company_quarterly').filter((r) => r.ticker === 'NVDA' && r.revenue).sort((a, b) => a.calendar_quarter.localeCompare(b.calendar_quarter)).at(-1);
+
+// --- hyperscaler capex ---
+const capex = load('hyperscaler_capex', []);
+const co = ['MSFT', 'GOOGL', 'AMZN', 'META'];
+const capexWide = [...new Set(capex.filter((r) => r.ticker === 'TOTAL' && r.calendar_quarter >= '2018-01-01').map((r) => r.calendar_quarter))].sort()
+  .map((q) => Object.fromEntries([['q', q], ...co.map((t) => [t, capex.find((r) => r.ticker === t && r.calendar_quarter === q)?.capex ?? 0])]));
+const capexTotal = capex.filter((r) => r.ticker === 'TOTAL').sort((a, b) => a.calendar_quarter.localeCompare(b.calendar_quarter));
+const capexNow = capexTotal.at(-1);
+
+// --- Steam share ---
+const share = load('share_vendor', []).slice().sort((a, b) => a.month.localeCompare(b.month));
+const lastMonth = share.at(-1)?.month;
 const latest = Object.fromEntries(share.filter((r) => r.month === lastMonth).map((r) => [r.vendor, r]));
-const squeeze = load('squeeze', { series: [] });
-const sq = squeeze.series.at(-1);
-const premium = load('price_premium_monthly', []).filter((r) => r.vendor === 'All').at(-1);
-const prices = load('prices_current', []);
-const buys = prices.filter((p) => p.signal === 'buy').length;
-const briefing = loadBriefings()[0];
-const st = squeeze.stats || {};
-const verdict = st.correlation == null ? 'Not enough overlapping data yet to say.'
-  : st.conclusive ? (st.slope_pp_per_pp > 0 ? 'Yes, the data so far supports it.' : 'No, the data so far points the other way.')
-  : 'Too early to call. The evidence is not strong enough yet.';
+const shareSpark = (v) => share.filter((r) => r.vendor === v).slice(-24).map((r) => r.share_pct);
+const monthName = lastMonth ? new Date(lastMonth + 'T00:00:00Z').toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+
+// --- forecast on record ---
+const fc = load('forecasts', null);
+const fcSeries = fc ? fc.series.filter((r) => r.series === 'NVDA data center') : [];
+const nextFc = fcSeries.filter((r) => r.kind === 'forecast');
+const ladder = load('forecast_ladder', { summary: [] }).summary.find((s) => s.series === 'NVDA data center');
 const score = load('forecast_scorecard', { n: 0, rows: [] });
-const hits = score.rows.filter((r) => r.in_80).length;
+
+// --- things still being measured (never headline empty states) ---
+const squeeze = load('squeeze', { series: [], stats: {} });
+const briefing = loadBriefings()[0];
+const bStatus = meta.briefing?.status;
+const firstDue = fc ? [...new Set(fc.series.filter((r) => r.kind === 'forecast').map((r) => r.calendar_quarter))].sort()[0] : null;
+const status = [
+  squeeze.series?.length
+    ? { ic: 'ok', t: 'AI squeeze test', d: `Running on ${squeeze.stats?.n_months ?? squeeze.series.length} months of price and revenue data.`, href: '/squeeze' }
+    : { ic: 'pending', t: 'AI squeeze test', d: 'Needs retail GPU prices. The price feed is being connected; the test runs once 12 months overlap.', href: '/squeeze' },
+  score.n
+    ? { ic: 'ok', t: 'Forecast scorecard', d: `${score.rows.filter((r) => r.in_80).length} of ${score.n} forecasts landed inside their 80% range.`, href: '/forecasts#scorecard' }
+    : { ic: 'pending', t: 'Forecast scorecard', d: `Forecasts are logged. The first ones are scored when ${firstDue ? qLabel(firstDue) : 'next quarter'} results are filed.`, href: '/forecasts#scorecard' },
+  briefing
+    ? { ic: 'ok', t: 'Monthly briefing', d: briefing.title, href: '/briefings' }
+    : { ic: bStatus === 'held for review' ? 'hold' : 'pending', t: 'Monthly briefing', d: bStatus === 'held for review' ? `The ${meta.briefing.month ? new Date(meta.briefing.month + '-01T00:00:00Z').toLocaleString('en-US', { month: 'long', timeZone: 'UTC' }) : 'latest'} draft failed an automated fact check and is held for review instead of publishing.` : 'The first AI-drafted, code-fact-checked briefing is on its way.', href: '/briefings' },
+];
 ---
 <Base title="GPU Market Monitor">
-  <h1>Is AI squeezing gamers?</h1>
-  <p class="lede">Everyone says data-center demand is pushing gaming GPUs out of reach. This site measures it every month from public data, forecasts what comes next, and keeps a public record of how those forecasts turned out.</p>
+  <Held section="revenue" />
+  <section class="hero">
+    <div>
+      <div class="eyebrow"><span class="live"></span>Updated monthly from public filings</div>
+      <h1>Is AI squeezing gamers?</h1>
+      <p class="lede">The same factories make data-center accelerators and gaming cards. This site tracks where that capacity is going, from SEC filings and Valve's hardware survey, and puts a dated forecast on the record every quarter.</p>
+    </div>
+    {nowQ && (
+      <div class="hero-stat">
+        <div class="big">{Math.round(nowQ.share)}<span>%</span></div>
+        <p>of NVIDIA's revenue came from <strong>data centers</strong> in {qLabel(nowQ.q)}. In {qLabel(firstQ.q)} it was <strong>{Math.round(firstQ.share)}%</strong>.</p>
+      </div>
+    )}
+  </section>
 
-  <div class="grid" style="margin-bottom:14px">
-    <a class="card" href={u('/squeeze')}><div class="kpi"><div class="label">This month's answer</div></div><p style="margin:6px 0 0"><strong>{verdict}</strong></p><p class="note">{st.n_months ? `Based on ${st.n_months} months of prices and revenue.` : ''} See the evidence</p></a>
-    <a class="card" href={u('/forecasts')}><div class="kpi"><div class="label">Forecast track record</div></div><p style="margin:6px 0 0"><strong>{score.n ? `${hits} of ${score.n} forecasts landed inside their stated range.` : 'No forecasts have come due yet.'}</strong></p><p class="note">Every forecast is logged when made and scored when the quarter is reported.</p></a>
-  </div>
-
-  <div class="grid">
-    <div class="card kpi"><div class="label">NVIDIA share of Steam GPUs</div><div class="value">{latest.NVIDIA ? latest.NVIDIA.share_pct.toFixed(1) + '%' : '—'}</div><div class="delta">{latest.NVIDIA && fmtPP(latest.NVIDIA.yoy_change_pp)} vs a year ago · {lastMonth && monthLabel(lastMonth)}</div></div>
-    <div class="card kpi"><div class="label">AMD share of Steam GPUs</div><div class="value">{latest.AMD ? latest.AMD.share_pct.toFixed(1) + '%' : '—'}</div><div class="delta">{latest.AMD && fmtPP(latest.AMD.yoy_change_pp)} vs a year ago</div></div>
-    <div class="card kpi"><div class="label">NVIDIA revenue from data centers</div><div class="value">{sq ? sq.dc_share_pct.toFixed(0) + '%' : '—'}</div><div class="delta">of total revenue, latest quarter</div></div>
-    <div class="card kpi"><div class="label">Typical GPU price vs MSRP</div><div class="value">{premium ? fmtPct(premium.premium_pct) : '—'}</div><div class="delta">{prices.length ? `${buys} of ${prices.length} tracked GPUs are a buy today` : 'price tracking starts with Keepa data'}</div></div>
-  </div>
-
-  <h2>This month's briefing</h2>
-  {briefing ? (
-    <div class="card"><strong>{briefing.title}</strong><ul>{briefing.bullets.map((b) => <li>{b}</li>)}</ul><a href={u(`/briefings#${briefing.month}`)}>Read the full briefing</a></div>
-  ) : (
-    <div class="card soon">The first AI-written, fact-checked monthly briefing publishes after the analytics are live. <a href={u('/briefings')}>How it works</a></div>
+  {split.length > 0 && (
+    <div class="panel">
+      <Chart
+        kind="stack"
+        title="NVIDIA quarterly revenue: data center vs everything else"
+        subtitle={`Data-center sales went from ${usdB(firstQ.dc)} to ${usdB(nowQ.dc)} a quarter. Gaming, pro graphics and auto combined: ${usdB(firstQ.rest)} then, ${usdB(nowQ.rest)} now.`}
+        legend={[['Data center', '--seg-dc'], ['Gaming, pro visualization, auto and other', '--seg-other']]}
+        data={split.map((r) => ({ q: r.q, dc: r.dc, rest: r.rest, share: r.share }))}
+        options={{ x: 'q', keys: [['rest', 'Everything else', '--seg-other'], ['dc', 'Data center', '--seg-dc']], yFormat: 'usdB', tipTotal: true,
+          tipExtra: [['share', 'Data-center share', 'pct']],
+          annotate: [{ x: '2022-10-01', label: 'ChatGPT launches' }],
+          table: [['q', 'Quarter', 'quarter'], ['dc', 'Data center', 'usdB'], ['rest', 'Everything else', 'usdB'], ['share', 'Data-center share', 'pct']] }}
+        height={360}
+        source="NVIDIA 10-Q and 10-K filings via SEC EDGAR, calendar quarters"
+        sourceHref="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001045810"
+      />
+    </div>
   )}
 
-  <h2>Explore</h2>
-  <div class="grid">
-    <a class="card" href={u('/squeeze')}><strong>The AI squeeze</strong><p class="note">Does data-center demand push gaming GPU prices up?</p></a>
-    <a class="card" href={u('/forecasts')}><strong>Forecasts and scorecard</strong><p class="note">Next two quarters of revenue, and how past forecasts did.</p></a>
-    <a class="card" href={u('/earnings')}><strong>Follow the money</strong><p class="note">Gaming vs data-center revenue for NVIDIA, AMD and Intel.</p></a>
-    <a class="card" href={u('/scenarios')}><strong>Scenario lab</strong><p class="note">Move the sliders: price cuts, capex swings, and what they'd do.</p></a>
+  <div class="tiles" style="margin-top:24px">
+    {capexNow && <Tile label="Big Tech capex, last quarter" value={usdB(capexNow.capex)} delta={capexNow.capex_yoy * 100} deltaFmt={(v) => v.toFixed(0)} deltaSuffix="%" vs="vs a year ago" goodWhen="none" spark={capexTotal.slice(-12).map((r) => r.capex)} sparkColor="--accent" />}
+    {latest.NVIDIA && <Tile label="NVIDIA share of all Steam GPUs" swatch="--nvidia" value={latest.NVIDIA.share_pct.toFixed(1)} unit="%" delta={latest.NVIDIA.yoy_change_pp} deltaSuffix=" pp" vs="in a year" spark={shareSpark('NVIDIA')} sparkColor="--nvidia" />}
+    {latest.AMD && <Tile label="AMD share of all Steam GPUs" swatch="--amd" value={latest.AMD.share_pct.toFixed(1)} unit="%" delta={latest.AMD.yoy_change_pp} deltaSuffix=" pp" vs="in a year" spark={shareSpark('AMD')} sparkColor="--amd" />}
+    {nvdaQ && <Tile label="NVIDIA revenue, last quarter" value={usdB(nvdaQ.revenue)} delta={nvdaQ.revenue_yoy * 100} deltaFmt={(v) => v.toFixed(0)} deltaSuffix="%" vs="vs a year ago" spark={split.slice(-12).map((r) => r.total)} sparkColor="--seg-dc" />}
   </div>
+  <p class="fine" style="margin-top:8px">Capex is Microsoft, Alphabet, Amazon and Meta combined. Gamer share is from Valve's Steam Hardware Survey, {monthName}.</p>
+
+  <Section title="The money behind it" more="Follow the money" moreHref={u('/earnings')}>
+    <Fragment slot="intro">Data-center revenue tracks how much the four biggest cloud buyers spend on buildings and chips. That spending has roughly tripled in two years.</Fragment>
+    <div class="cols-2">
+      <div class="panel">
+        <Chart
+          kind="stack"
+          title="Big Tech capital spending by quarter"
+          subtitle="Microsoft, Alphabet, Amazon and Meta"
+          legend={[['Microsoft', '--co-1'], ['Alphabet', '--co-2'], ['Amazon', '--co-3'], ['Meta', '--co-4']]}
+          data={capexWide}
+          options={{ x: 'q', keys: [['MSFT', 'Microsoft', '--co-1'], ['GOOGL', 'Alphabet', '--co-2'], ['AMZN', 'Amazon', '--co-3'], ['META', 'Meta', '--co-4']], yFormat: 'usdB', tipTotal: true,
+            annotate: [{ x: '2022-10-01', label: 'ChatGPT' }],
+            table: [['q', 'Quarter', 'quarter'], ['MSFT', 'Microsoft', 'usdB'], ['GOOGL', 'Alphabet', 'usdB'], ['AMZN', 'Amazon', 'usdB'], ['META', 'Meta', 'usdB']] }}
+          height={300}
+          source="SEC EDGAR, purchases of property and equipment"
+        />
+      </div>
+      <div class="panel">
+        <Chart
+          kind="lines"
+          title="Which GPUs gamers actually run"
+          subtitle="Share of GPUs in PCs on Steam, by vendor"
+          legend={[['NVIDIA', '--nvidia', true], ['AMD', '--amd', true], ['Intel', '--intel', true]]}
+          data={share}
+          options={{ x: 'month', y: 'share_pct', z: 'vendor', series: [['NVIDIA', '--nvidia'], ['AMD', '--amd'], ['Intel', '--intel']], yFormat: 'pct', yDomain: [0, 90], marginRight: 104,
+            table: [['month', 'Month', 'month'], ['vendor', 'Vendor', 'text'], ['share_pct', 'Share', 'pct']] }}
+          height={300}
+          source="Steam Hardware & Software Survey"
+          sourceHref="https://store.steampowered.com/hwsurvey"
+        />
+      </div>
+    </div>
+  </Section>
+
+  {nextFc.length > 0 && (
+    <Section title="Our forecast, on the record" more="All forecasts and backtests" moreHref={u('/forecasts')}>
+      <Fragment slot="intro">Every quarter we publish a forecast with an 80% range before the company reports, log it, and score it afterwards. No quiet edits.</Fragment>
+      <div class="panel">
+        <div class="cols-2" style="align-items:start">
+          <div>
+            <div class="card-kicker">NVIDIA data-center revenue</div>
+            <div class="fc-nums">
+              {nextFc.map((r) => (
+                <div><div class="q">{qLabel(r.calendar_quarter)}</div><div class="v">{usdB(r.p50)}</div><div class="r">{usdB(r.p10)} to {usdB(r.p90)}</div></div>
+              ))}
+            </div>
+            {ladder && <p class="note">Model: {({ naive: 'naive', seasonal_naive: 'seasonal naive', ets: 'damped-trend ETS', arima: 'ARIMA', capex_driver: 'capex-driven regression' })[ladder.best_model] || ladder.best_model}, picked from five on a rolling backtest (typical backtest error {ladder.mape_pct.toFixed(0)}%). Scored automatically when NVIDIA reports.</p>}
+          </div>
+          <Chart kind="forecast" data={fcSeries} options={{ since: '2023-01-01', color: '--seg-dc', table: [['calendar_quarter', 'Quarter', 'quarter'], ['kind', 'Type', 'text'], ['p10', 'Low (p10)', 'usdB'], ['p50', 'Middle', 'usdB'], ['p90', 'High (p90)', 'usdB']] }} height={240} label="NVIDIA data-center revenue, reported and forecast" source="Reported figures: SEC EDGAR. Forecast: GPU Market Monitor" />
+        </div>
+      </div>
+    </Section>
+  )}
+
+  <Section title="Still measuring">
+    <Fragment slot="intro">Parts of the question need more data before they can be answered honestly. Here's where each one stands.</Fragment>
+    <div class="status-list">
+      {status.map((s) => (
+        <a class="status-item" href={u(s.href)}>
+          <span class={`ic ${s.ic}`} aria-hidden="true">{s.ic === 'ok' ? '✓' : s.ic === 'hold' ? '!' : '…'}</span>
+          <span class="t">{s.t}</span>
+          <span class="d">{s.d}</span>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+      ))}
+    </div>
+  </Section>
+
+  <Section title="Explore">
+    <div class="cols-3">
+      <a class="card" href={u('/earnings')}><div class="card-kicker">Earnings</div><h3>Follow the money</h3><p>Segment revenue for NVIDIA, AMD and Intel, lined up by calendar quarter.</p></a>
+      <a class="card" href={u('/share')}><div class="card-kicker">Market share</div><h3>What gamers run</h3><p>Monthly vendor share and the 20 most common GPUs on Steam.</p></a>
+      <a class="card" href={u('/scenarios')}><div class="card-kicker">Scenarios</div><h3>What if capex shifts?</h3><p>Move a slider and see a Monte Carlo range for data-center revenue.</p></a>
+    </div>
+  </Section>
 </Base>

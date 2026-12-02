@@ -1,21 +1,44 @@
 ---
 import { u } from '../lib/url.js';
 import Base from '../layouts/Base.astro';
-import { loadBriefings } from '../lib/data.js';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+import Coming from '../components/Coming.astro';
+import { loadBriefings, meta } from '../lib/data.js';
 
 const briefings = loadBriefings();
+const held = meta.briefing?.status === 'held for review';
+const monthName = (m) => new Date(m + '-01T00:00:00Z').toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
-<Base title="Monthly briefings" description="An AI-written, code-fact-checked monthly briefing on the GPU market.">
-  <h1>Monthly briefings</h1>
-  <p class="lede">Each month an AI model drafts a short briefing from that month's data. Before it publishes, code checks every number against the source tables. If any number doesn't match, the briefing is held for human review instead of going out.</p>
-  <p><a href={u('/rss.xml')}>RSS feed</a></p>
-  {briefings.length === 0 && <div class="card soon">The first briefing publishes once the analytics are running on live data.</div>}
+<Base title="Monthly briefings" description="An AI-drafted, code-fact-checked monthly briefing on the GPU market.">
+  <PageHead eyebrow="Briefings" title="The monthly briefing">
+    Each month an AI model drafts a short briefing from that month's data. Before it publishes, code checks every number against the source tables. If anything doesn't match, it's held for human review instead of going out.
+  </PageHead>
+  <p style="margin-top:-12px"><a href={u('/rss.xml')}>Subscribe via RSS</a></p>
+
+  {briefings.length === 0 && (
+    held ? <Coming title={`The ${monthName(meta.briefing.month)} briefing is held for review.`}>The automated fact check caught a problem with the draft, so it didn't publish. That's the system working as designed.</Coming>
+         : <Coming>The first briefing publishes once the analytics are running on live data.</Coming>
+  )}
   {briefings.map((b) => (
-    <article class="card" id={b.month} style="margin-bottom:16px">
-      <h2 style="margin-top:0">{b.title}</h2>
-      <p class="note">{b.month} · {b.checks?.numbers_verified ?? 0} numbers verified against source data · {b.drafted_by === 'template' ? 'written from a fixed template, no AI model' : `drafted by ${b.drafted_by}`}</p>
-      <ul>{b.bullets.map((x) => <li>{x}</li>)}</ul>
-      <Fragment set:html={b.body_html} />
+    <article class="panel briefing" id={b.month} style="margin-top:24px">
+      <div class="card-kicker">{monthName(b.month)}</div>
+      <h2>{b.title}</h2>
+      <div class="meta">
+        <span class="badge ok">✓ {b.checks?.numbers_verified ?? 0} numbers verified against source data</span>
+        {b.checks?.corrected_after_check?.length > 0 && <span class="badge">{b.checks.corrected_after_check.length} fixed after fact check</span>}
+        <span class="badge">{b.drafted_by === 'template' ? 'Fixed template, no AI model' : `Drafted by ${b.drafted_by}`}</span>
+      </div>
+      <ul class="key">{b.bullets.map((x) => <li>{x}</li>)}</ul>
+      <div class="prose"><Fragment set:html={b.body_html} /></div>
     </article>
   ))}
+
+  <Section title="How a briefing gets made">
+    <div class="cols-3">
+      <div class="panel"><div class="card-kicker">1 · Facts</div><h3>Computed, not typed</h3><p class="note" style="margin:8px 0 0">The pipeline computes a table of facts, each with an ID, from the month's data.</p></div>
+      <div class="panel"><div class="card-kicker">2 · Draft</div><h3>The model cites IDs</h3><p class="note" style="margin:8px 0 0">The model never types a number. It writes a fact ID and code fills in the value.</p></div>
+      <div class="panel"><div class="card-kicker">3 · Check</div><h3>Blocked if anything's off</h3><p class="note" style="margin:8px 0 0">Unknown facts, hand-typed numbers or a wrong direction ("up" on a fall) block publication.</p></div>
+    </div>
+  </Section>
 </Base>

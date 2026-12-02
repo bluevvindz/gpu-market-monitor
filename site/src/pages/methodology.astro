@@ -1,19 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
 import { load, meta } from '../lib/data.js';
+import PageHead from '../components/PageHead.astro';
+const label = { edgar_companyfacts: 'SEC EDGAR · company facts', edgar_segments: 'SEC EDGAR · segments', steam_survey: 'Steam Hardware Survey', steam_players: 'Steam player counts', bls: 'BLS price indexes', prices: 'Stock prices', keepa: 'Keepa retail prices' };
+const when = (s) => s ? new Date(s).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' }) + ' UTC' : '—';
 
 const status = load('source_status', []);
 ---
 <Base title="Methodology" description="Sources, definitions, models and known limits behind GPU Market Monitor.">
-  <h1>Methodology</h1>
-  <p class="lede">How each number on this site is produced, and where it can mislead you.</p>
+  <PageHead eyebrow="Methodology" title="How the numbers are made">How each number on this site is produced, and where it can mislead you.</PageHead>
+  <div class="prose">
 
   <h2>Data health</h2>
-  <div class="card table-wrap"><table>
+  <div class="panel table-wrap" style="padding:8px 0"><table>
     <thead><tr><th>Source</th><th>Status</th><th>Last success</th></tr></thead>
-    <tbody>{status.map((s) => <tr><td>{s.source}</td><td>{s.status}</td><td>{s.last_success_at}</td></tr>)}</tbody>
+    <tbody>{status.map((s) => <tr><td>{label[s.source] || s.source}</td><td><span class={`badge ${s.status === 'ok' ? 'ok' : s.status === 'never_run' ? '' : 'hold'}`}>{s.status === 'ok' ? '✓ OK' : s.status === 'never_run' ? 'Not connected yet' : s.status}</span></td><td class="num">{when(s.last_success_at)}</td></tr>)}</tbody>
   </table></div>
-  <p class="note">The pipeline runs on a schedule in the cloud. If any data test fails, nothing is published and the site keeps its last good version. Analytics sections this run: {Object.entries(meta.sections || {}).map(([k, v]) => `${k}: ${v}`).join(' · ')}.</p>
+  <p class="note">The pipeline runs on a schedule in the cloud. If any data test fails, nothing is published and the site keeps its last good version. </p>
 
   <h2>Sources</h2>
   <ul>
@@ -37,4 +40,5 @@ const status = load('source_status', []);
 
   <h2>Monthly briefing</h2>
   <p>The drafting model sees only a table of computed facts, each with an ID. It never types a number: it writes a fact ID, and code fills in the value. A checker then blocks the briefing if it cites an unknown fact, contains a number typed by hand, or says "up" where the fact is negative. A blocked briefing is held for human review. If no AI model is configured, a fixed template is used and the briefing says so.</p>
+  </div>
 </Base>

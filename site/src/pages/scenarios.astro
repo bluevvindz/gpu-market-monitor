@@ -1,62 +1,82 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+import Coming from '../components/Coming.astro';
 import { load } from '../lib/data.js';
+import { prettySeries } from '../lib/view.js';
 
 const el = load('elasticity', { available: false });
-const share = load('share_vendor', []).filter((r) => r.vendor === 'AMD');
+const share = load('share_vendor', []).filter((r) => r.vendor === 'AMD').sort((a, b) => a.month.localeCompare(b.month));
 const amdNow = share.at(-1)?.share_pct ?? null;
 const cx = load('capex_scenarios', null);
-const pretty = (x) => x.replace(/^NVDA/, 'NVIDIA').replace(/^INTC/, 'Intel');
-const capexRows = cx ? cx.scenarios.map((r) => ({ ...r, series: pretty(r.series) })) : [];
-const drivers = cx ? cx.drivers.map((d) => ({ ...d, series: pretty(d.series), significant: d.ci95[0] > 0 || d.ci95[1] < 0 })) : [];
+const capexRows = cx ? cx.scenarios.map((r) => ({ ...r, series: prettySeries(r.series) })) : [];
+const drivers = cx ? cx.drivers.map((d) => ({ ...d, series: prettySeries(d.series), significant: d.ci95[0] > 0 || d.ci95[1] < 0 })) : [];
+const steps = [...new Set(capexRows.map((r) => Math.round(r.capex_shock_pct)))].sort((a, b) => a - b);
 ---
-<Base title="Scenario lab" description="What-if tools: GPU price cuts and hyperscaler capex swings.">
-  <h1>Scenario lab</h1>
-  <p class="lede">Move a slider to see what the models estimate. Each answer comes with its uncertainty, because these are estimates from noisy public data, not predictions you should bet on.</p>
+<Base title="Scenario lab" description="What-if tools: hyperscaler capex swings and GPU price cuts, with uncertainty ranges.">
+  <PageHead eyebrow="Scenarios" title="Scenario lab">
+    Move a slider to see what the models estimate. Each answer comes with its uncertainty, because these are estimates from noisy public data, not predictions to bet on.
+  </PageHead>
 
-  <h2>If AMD cut prices relative to NVIDIA…</h2>
-  {el.available && amdNow != null ? (
-    <div class="card" id="price-lab" data-beta={el.share_pp_per_premium_pp} data-lo={el.ci95[0]} data-hi={el.ci95[1]} data-now={amdNow}>
-      <label for="cut">AMD price cut relative to NVIDIA: <strong id="cut-out">10</strong> points</label>
-      <input id="cut" type="range" min="0" max="30" value="10" step="1" />
-      <p>Estimated AMD share of Steam GPUs after the effect plays out: <strong id="share-out"></strong>, range <span id="range-out"></span>. Today: {amdNow.toFixed(1)}%.</p>
-      <p class="note">Based on {el.n_months} months of data. {el.interpretation} R² = {el.r2}. Share on Steam reacts slowly because it measures every gamer's PC, not just new purchases.</p>
-    </div>
-  ) : (
-    <div class="card soon">The price what-if switches on once there are at least 12 months of overlapping price and share data{el.reason ? `. Right now there are ${el.reason.replace(/^only /, '').replace(/ \(need 12\)/, '')}` : ''}.</div>
-  )}
-
-  <h2>If hyperscaler capex changed…</h2>
-  {!cx ? <div class="card soon">The capex scenario appears after the first forecasting run.</div> : (
-    <div class="card" id="capex-lab" data-rows={JSON.stringify(capexRows)}>
-      <label for="shock">Hyperscaler capex versus its expected path: <strong id="shock-out">0%</strong></label>
-      <input id="shock" type="range" min="-30" max="30" value="0" step="15" />
-      <div class="table-wrap"><table>
-        <thead><tr><th>Data-center revenue, next 2 quarters</th><th class="num">Low (p10)</th><th class="num">Middle</th><th class="num">High (p90)</th><th class="num">vs baseline</th></tr></thead>
-        <tbody id="capex-body"></tbody>
-      </table></div>
-      <p class="note">This is a Monte Carlo simulation, 4,000 runs per scenario, drawing on the uncertainty in each company's sensitivity to capex and its forecast range.</p>
-      <ul class="note">{drivers.map((d) => <li>{d.series}: {d.beta.toFixed(2)}% revenue change per 1% capex change (95% range {d.ci95[0].toFixed(2)} to {d.ci95[1].toFixed(2)}, {d.n_quarters} quarters){d.significant ? '' : '. Not statistically distinguishable from zero, so treat this scenario as illustrative.'}</li>)}</ul>
+  {!cx ? <Coming>The capex scenario appears after the first forecasting run.</Coming> : capexRows.length === 0 ? <Coming title="No reliable link found.">The models found no statistically meaningful link between Big Tech capex and data-center revenue this run, so there's no scenario to show rather than a misleading one.</Coming> : (
+    <div class="panel" id="capex-lab" data-rows={JSON.stringify(capexRows)} data-steps={JSON.stringify(steps)}>
+      <div class="card-kicker">If Big Tech capex changed…</div>
+      <div class="lab-control">
+        <label for="shock">Capex versus its expected path, next two quarters</label>
+        <output id="shock-out">0%</output>
+        <input id="shock" type="range" min="0" max={steps.length - 1} value={steps.indexOf(0)} step="1" aria-describedby="shock-out" />
+        <div class="ticks">{steps.map((s) => <span>{s > 0 ? '+' : ''}{s}%</span>)}</div>
+      </div>
+      <div id="capex-cards" class="cols-2"></div>
+      <p class="note" style="margin-top:16px">Monte Carlo simulation, 4,000 runs per scenario, drawing on the uncertainty in each company's sensitivity to capex and its forecast range.</p>
+      <ul class="note" style="padding-left:1.2em;margin:0">{drivers.map((d) => <li>{d.series}: {d.beta.toFixed(2)}% revenue change per 1% capex change (95% range {d.ci95[0].toFixed(2)} to {d.ci95[1].toFixed(2)}, {d.n_quarters} quarters){d.significant ? '' : '. Not statistically distinguishable from zero, so treat this as illustrative.'}</li>)}</ul>
     </div>
   )}
+
+  <Section title="If AMD cut prices relative to NVIDIA…">
+    {el.available && amdNow != null ? (
+      <div class="panel" id="price-lab" data-beta={el.share_pp_per_premium_pp} data-lo={el.ci95[0]} data-hi={el.ci95[1]} data-now={amdNow}>
+        <div class="lab-control">
+          <label for="cut">AMD price cut relative to NVIDIA (points)</label>
+          <output id="cut-out">10</output>
+          <input id="cut" type="range" min="0" max="30" value="10" step="1" />
+        </div>
+        <p>Estimated AMD share of Steam GPUs once the effect plays out: <strong id="share-out"></strong>, range <span id="range-out"></span>. Today: {amdNow.toFixed(1)}%.</p>
+        <p class="note">Based on {el.n_months} months of data. {el.interpretation} R² = {el.r2}. Steam share reacts slowly because it measures every gamer's PC, not just new purchases.</p>
+      </div>
+    ) : (
+      <Coming title="Switches on with retail price data.">This what-if needs at least 12 months of overlapping price and share data{el.reason ? `; right now there are ${el.reason.replace(/^only /, '').replace(/ \(need 12\)/, '')}` : ''}.</Coming>
+    )}
+  </Section>
 
   <script>
     const cl = document.getElementById('capex-lab');
     if (cl) {
       const rows = JSON.parse(cl.dataset.rows);
+      const steps = JSON.parse(cl.dataset.steps);
       const input = document.getElementById('shock');
       const b = (v) => '$' + (v / 1e9).toFixed(1) + 'B';
       const draw = () => {
-        const s = Number(input.value);
+        const s = steps[Number(input.value)];
         document.getElementById('shock-out').textContent = (s > 0 ? '+' : '') + s + '%';
-        const body = document.getElementById('capex-body');
-        body.replaceChildren(...rows.filter((r) => Math.round(r.capex_shock_pct) === s).map((r) => {
-          const tr = document.createElement('tr');
+        const box = document.getElementById('capex-cards');
+        box.replaceChildren(...rows.filter((r) => Math.round(r.capex_shock_pct) === s).map((r) => {
           const d = (r.p50 / r.baseline_p50 - 1) * 100;
-          for (const [v, num] of [[r.series, false], [b(r.p10), true], [b(r.p50), true], [b(r.p90), true], [(d > 0 ? '+' : '') + d.toFixed(1) + '%', true]]) {
-            const td = document.createElement('td'); td.textContent = v; if (num) td.className = 'num'; tr.append(td);
-          }
-          return tr;
+          const lo = Math.min(r.p10, r.baseline_p50 * 0.5), hi = Math.max(r.p90, r.baseline_p50 * 1.5);
+          const pos = (v) => ((v - lo) / (hi - lo)) * 100;
+          const div = document.createElement('div');
+          div.style.cssText = 'border:1px solid var(--rule);border-radius:10px;padding:16px';
+          div.innerHTML = `<div class="card-kicker"></div><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span style="font-size:26px;font-weight:650;letter-spacing:-.02em">${b(r.p50)}</span><span class="badge ${d > 0.5 ? 'ok' : d < -0.5 ? 'bad' : ''}">${d > 0 ? '+' : ''}${d.toFixed(1)}% vs baseline</span></div>
+            <div style="position:relative;height:28px;margin-top:14px" aria-hidden="true">
+              <div style="position:absolute;top:12px;left:0;right:0;height:4px;border-radius:2px;background:var(--surface-2)"></div>
+              <div style="position:absolute;top:10px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--seg-dc) 35%,transparent);left:${pos(r.p10)}%;width:${pos(r.p90) - pos(r.p10)}%"></div>
+              <div style="position:absolute;top:4px;width:2px;height:20px;background:var(--ink-3);left:${pos(r.baseline_p50)}%" title="baseline"></div>
+              <div style="position:absolute;top:7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--seg-dc);border:2px solid var(--surface);left:${pos(r.p50)}%"></div>
+            </div>
+            <div class="note" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin-top:4px"><span>Low ${b(r.p10)}</span><span>Baseline ${b(r.baseline_p50)}</span><span>High ${b(r.p90)}</span></div>`;
+          div.querySelector('.card-kicker').textContent = r.series + ' · next 2 quarters';
+          return div;
         }));
       };
       input.addEventListener('input', draw);
@@ -69,8 +89,7 @@ const drivers = cx ? cx.drivers.map((d) => ({ ...d, series: pretty(d.series), si
       const update = () => {
         const cut = Number(input.value);
         document.getElementById('cut-out').textContent = String(cut);
-        // A cut lowers AMD's relative premium by `cut` points.
-        const est = (b) => now + b * -cut;
+        const est = (x) => now + x * -cut;
         const a = est(lo), b2 = est(hi);
         document.getElementById('share-out').textContent = est(beta).toFixed(1) + '%';
         document.getElementById('range-out').textContent = `${Math.min(a, b2).toFixed(1)}% to ${Math.max(a, b2).toFixed(1)}%`;

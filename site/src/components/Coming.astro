@@ -1,0 +1,5 @@
+---
+// A quiet "coming" note used instead of headline empty states.
+const { title } = Astro.props;
+---
+<div class="coming"><p>{title && <strong>{title} </strong>}<slot /></p></div>

@@ -56,7 +56,7 @@ const capexWide = [...new Set(capex.filter((r) => r.ticker === 'TOTAL' && r.cale
           {lastKeys.map((k) => { const y = yoy(t, k, last.q); return <Tile label={SEG[k][0]} swatch={SEG[k][1]} value={usdB(last[k])} delta={y == null ? null : y * 100} deltaFmt={(v) => v.toFixed(0)} deltaSuffix="%" vs="vs a year ago" note={y == null ? 'no year-ago comparison' : null} />; })}
         </div>
         <div class="panel">
-          <Chart kind="stack" title={`${names[t]} revenue by segment`} subtitle="Calendar quarters"
+          <Chart sources={['edgar_companyfacts', 'edgar_segments']} kind="stack" title={`${names[t]} revenue by segment`} subtitle="Calendar quarters"
             legend={[...keys].reverse().map((k) => SEG[k])}
             data={rows}
             options={{ x: 'q', keys: keys.map((k) => [k, SEG[k][0], SEG[k][1]]), yFormat: 'usdB', tipTotal: true,
@@ -70,7 +70,7 @@ const capexWide = [...new Set(capex.filter((r) => r.ticker === 'TOTAL' && r.cale
   <Section title="The demand behind data-center revenue">
     <Fragment slot="intro">Capital spending by the four largest buyers of AI accelerators. It's the main driver in the revenue forecasts.</Fragment>
     <div class="panel">
-      <Chart kind="stack" title="Big Tech capital spending by quarter" subtitle="Purchases of property and equipment"
+      <Chart sources={['edgar_companyfacts', 'edgar_segments']} kind="stack" title="Big Tech capital spending by quarter" subtitle="Purchases of property and equipment"
         legend={co.map(([, n, c]) => [n, c])}
         data={capexWide}
         options={{ x: 'q', keys: co, yFormat: 'usdB', tipTotal: true, annotate: [{ x: '2022-10-01', label: 'ChatGPT' }],

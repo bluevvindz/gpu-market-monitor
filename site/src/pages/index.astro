@@ -72,7 +72,7 @@ const status = [
 
   {split.length > 0 && (
     <div class="panel">
-      <Chart
+      <Chart sources={['edgar_companyfacts', 'edgar_segments']}
         kind="stack"
         title="NVIDIA quarterly revenue: data center vs everything else"
         subtitle={`Data-center sales went from ${usdB(firstQ.dc)} to ${usdB(nowQ.dc)} a quarter. Gaming, pro graphics and auto combined: ${usdB(firstQ.rest)} then, ${usdB(nowQ.rest)} now.`}
@@ -101,7 +101,7 @@ const status = [
     <Fragment slot="intro">Data-center revenue tracks how much the four biggest cloud buyers spend on buildings and chips. That spending has roughly tripled in two years.</Fragment>
     <div class="cols-2">
       <div class="panel">
-        <Chart
+        <Chart sources={['edgar_companyfacts', 'edgar_segments']}
           kind="stack"
           title="Big Tech capital spending by quarter"
           subtitle="Microsoft, Alphabet, Amazon and Meta"
@@ -115,7 +115,7 @@ const status = [
         />
       </div>
       <div class="panel">
-        <Chart
+        <Chart sources={['steam_survey']}
           kind="lines"
           title="Which GPUs gamers actually run"
           subtitle={`Share of GPUs in PCs on Steam, by vendor${anomalies.length ? '. Hollow dots: survey sampling swings, not market moves' : ''}`}
@@ -145,7 +145,7 @@ const status = [
             </div>
             {ladder && <p class="note">Model: {({ naive: 'naive', seasonal_naive: 'seasonal naive', ets: 'damped-trend ETS', arima: 'ARIMA', capex_driver: 'capex-driven regression' })[ladder.best_model] || ladder.best_model}, picked from five on a rolling backtest (typical backtest error {ladder.mape_pct.toFixed(0)}%). Scored automatically when NVIDIA reports.</p>}
           </div>
-          <Chart kind="forecast" data={fcSeries} options={{ since: '2023-01-01', color: '--seg-dc', table: [['calendar_quarter', 'Quarter', 'quarter'], ['kind', 'Type', 'text'], ['p10', 'Low (p10)', 'usdB'], ['p50', 'Middle', 'usdB'], ['p90', 'High (p90)', 'usdB']] }} height={240} label="NVIDIA data-center revenue, reported and forecast" source="Reported figures: SEC EDGAR. Forecast: GPU Market Monitor" />
+          <Chart sources={['edgar_companyfacts', 'edgar_segments']} kind="forecast" data={fcSeries} options={{ since: '2023-01-01', color: '--seg-dc', table: [['calendar_quarter', 'Quarter', 'quarter'], ['kind', 'Type', 'text'], ['p10', 'Low (p10)', 'usdB'], ['p50', 'Middle', 'usdB'], ['p90', 'High (p90)', 'usdB']] }} height={240} label="NVIDIA data-center revenue, reported and forecast" source="Reported figures: SEC EDGAR. Forecast: GPU Market Monitor" />
         </div>
       </div>
     </Section>

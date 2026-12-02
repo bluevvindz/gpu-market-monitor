@@ -40,3 +40,29 @@ export const prettySeries = (s) => s.replace(/^NVDA/, 'NVIDIA').replace(/^INTC/,
 export function surveyAnomalies() {
   return [...new Set(loadPublic('gpu_vendor_share_monthly').filter((r) => r.is_survey_anomaly).map((r) => String(r.month).slice(0, 10)))].sort();
 }
+
+// Pipeline source health (public/v1/status.json). is_stale may arrive as a string.
+function readStatus() {
+  const file = path.join(PUB, 'status.json');
+  if (!fs.existsSync(file)) return [];
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')).sources || []; } catch { return []; }
+}
+const STATUS = readStatus();
+const truthy = (v) => v === true || v === 'true';
+// For a chart fed by these sources: null when all fresh, else the oldest last-success date.
+export function staleAsOf(sources = []) {
+  const stale = STATUS.filter((s) => sources.includes(s.source) && truthy(s.is_stale));
+  if (!stale.length) return null;
+  const d = stale.map((s) => s.last_success_at).filter(Boolean).sort()[0];
+  return d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : 'an earlier run';
+}
+
+// Keepa licence display info from public/v1/display/gpu_street_prices.json.
+export function keepaInfo() {
+  const file = path.join(PUB, 'display', 'gpu_street_prices.json');
+  let m = {};
+  if (fs.existsSync(file)) { try { m = JSON.parse(fs.readFileSync(file, 'utf8')).meta || {}; } catch { m = {}; } }
+  const archived = m.mode === 'archived';
+  const on = m.archived_on ? new Date(String(m.archived_on).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : null;
+  return { archived, archivedOn: on, attribution: m.attribution || 'Data by Keepa' };
+}

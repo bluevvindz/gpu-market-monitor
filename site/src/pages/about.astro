@@ -1,10 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import { u } from '../lib/url.js';
 ---
 <Base title="About" description="Who builds GPU Market Monitor and how it works.">
   <PageHead eyebrow="About" title="About this project">GPU Market Monitor is built and maintained by Kevin, an analyst working in competitive intelligence, forecasting and BI. It runs itself: a scheduled pipeline pulls public data, tests it, runs the models, writes the briefing and rebuilds this site.</PageHead>
   <div class="prose">
+
+  <h2>The data, ready to use</h2>
+  <p>Segment revenue for NVIDIA, AMD and Intel, Big Tech capex, Steam GPU share, BLS price indexes and TSMC monthly revenue are pulled from the primary sources, lined up across fiscal calendars and segment re-draws, and tested on every run. They're <a href={u('/methodology#downloads')}>free to download</a>, so you don't have to rebuild them. Retail prices are licensed from Keepa and appear on this site only.</p>
 
   <h2>Under the hood</h2>
   <ul>

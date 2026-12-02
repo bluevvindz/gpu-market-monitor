@@ -56,3 +56,7 @@ jobs:
               if k in c.index and d["relevance"] < 2:
                   print(f"r{d['relevance']} {c.loc[k, 'publisher']}: {c.loc[k, 'title'][:110]}  | {d.get('why', '')}")
           EOF
+      - name: Raw output
+        run: |
+          echo "NEWS_JSON_BEGIN"; python -c "import json;print(json.dumps(json.load(open('$GMM_DATA_DIR/public/v1/analytics/news.json'))))"
+          echo "CAL_JSON_BEGIN"; python -c "import json;print(json.dumps(json.load(open('$GMM_DATA_DIR/public/v1/analytics/earnings_calendar.json'))))"

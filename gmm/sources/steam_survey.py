@@ -40,21 +40,27 @@ def _text(el) -> str:
 
 
 def anchor_months(labels: list[str], snapshot: dt.date) -> list[dt.date]:
-    """Map ['JUL',..,'NOV'] to dates, right-most = latest month <= snapshot month."""
-    last = MONTHS[labels[-1][:3].upper()]
+    """Map ['JUL',..,'NOV'] to dates. The right-most column is the latest month
+    not after the snapshot month; each earlier label is the nearest earlier month
+    with that name. Valve occasionally skips a month (e.g. NOV DEC JAN MAR), so
+    gaps are allowed, but a column more than 6 months before its neighbour is
+    rejected as a parse error."""
+    nums = []
+    for lab in labels:
+        n = MONTHS.get(lab[:3].upper())
+        if n is None:
+            raise SourceError(f"unrecognised month header {lab!r} in {labels}")
+        nums.append(n)
+    last = nums[-1]
     year = snapshot.year if last <= snapshot.month else snapshot.year - 1
-    out = []
-    y, m = year, last
-    for _ in labels:
-        out.append(dt.date(y, m, 1))
-        m -= 1
-        if m == 0:
-            y, m = y - 1, 12
-    out.reverse()
-    # sanity: labels must agree with the computed months
-    for lab, d in zip(labels, out, strict=True):
-        if MONTHS.get(lab[:3].upper()) != d.month:
-            raise SourceError(f"non-consecutive month headers: {labels}")
+    out = [dt.date(year, last, 1)]
+    for n in reversed(nums[:-1]):
+        nxt = out[0]
+        y = nxt.year if n < nxt.month else nxt.year - 1
+        d = dt.date(y, n, 1)
+        if (nxt.year - d.year) * 12 + nxt.month - d.month > 6:
+            raise SourceError(f"implausible month headers: {labels}")
+        out.insert(0, d)
     return out
 
 

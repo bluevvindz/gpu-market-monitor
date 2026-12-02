@@ -26,9 +26,13 @@ def test_steam_month_anchoring_across_year_boundary():
     assert max(r["month"] for r in rows) == dt.date(2023, 12, 1)
 
 
-def test_steam_anchor_rejects_non_consecutive_headers():
+def test_steam_anchor_allows_skipped_month_but_rejects_garbage():
+    got = steam_survey.anchor_months(["NOV", "DEC", "JAN", "MAR"], dt.date(2025, 5, 1))
+    assert got == [dt.date(2024, 11, 1), dt.date(2024, 12, 1), dt.date(2025, 1, 1), dt.date(2025, 3, 1)]
     with pytest.raises(SourceError):
-        steam_survey.anchor_months(["JUL", "SEP", "OCT", "NOV", "DEC"], dt.date(2026, 12, 2))
+        steam_survey.anchor_months(["JUL", "XYZ"], dt.date(2026, 12, 2))
+    with pytest.raises(SourceError):
+        steam_survey.anchor_months(["JAN", "DEC"], dt.date(2026, 12, 2))  # 11-month jump
 
 
 def test_steam_layout_change_is_loud():

@@ -1,4 +1,12 @@
-with base as (
+-- Windows section only (Steam also lists OSX and Linux vendor splits). Very old
+-- pages had a single unlabelled section; prefer the Windows one when both exist.
+with picked as (
+    select *,
+           dense_rank() over (partition by month order by case when section = 'PROCESSOR VENDOR (WINDOWS)' then 0 else 1 end) as pref
+    from {{ ref('int_steam_survey_latest') }}
+    where section in ('PROCESSOR VENDOR (WINDOWS)', 'PROCESSOR VENDOR')
+),
+base as (
     select
         month,
         case
@@ -7,9 +15,8 @@ with base as (
             else 'Other'
         end as vendor,
         pct
-    from {{ ref('int_steam_survey_latest') }}
-    where section like 'PROCESSOR VENDOR%'
-      and section not like '%MAC%' and section not like '%LINUX%'
+    from picked
+    where pref = 1
 ),
 agg as (
     select month, vendor, sum(pct) as share_pct from base group by month, vendor

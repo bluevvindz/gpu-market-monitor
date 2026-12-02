@@ -18,6 +18,8 @@ from gmm.sources.steam_survey import PAGES, store_snapshot
 CDX = ("https://web.archive.org/cdx/search/cdx?url={url}&output=json&fl=timestamp,statuscode"
        "&filter=statuscode:200&collapse=timestamp:6&from={since}")
 RAW = "https://web.archive.org/web/{ts}id_/{url}"
+# Bump when the parser learns new layouts so previously skipped captures are retried.
+PARSER_VERSION = 2
 
 
 def _progress_path():
@@ -31,6 +33,8 @@ def run(cfg: dict, http: Http) -> SourceResult:
     cap = int(cfg.get("max_snapshots_per_run", 30))
     pp = _progress_path()
     prog = json.loads(pp.read_text()) if pp.exists() else {"done": {}, "skipped": {}}
+    if prog.get("parser_version") != PARSER_VERSION:
+        prog["skipped"], prog["parser_version"] = {}, PARSER_VERSION
     todo = []
     for page, url in PAGES.items():
         r = http.get(CDX.format(url=url, since=since), timeout=90)

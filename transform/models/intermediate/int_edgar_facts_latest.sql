@@ -1,12 +1,13 @@
 -- One value per company x concept x period: the most recently filed figure
 -- (so restatements win). Raw keeps every vintage for as-first-reported work.
 --
--- Except a comparative figure a filing tagged with the wrong year: Amazon's
--- FY2012 10-K reported its 2012 quarters a second time under 2011 dates, so
--- "latest wins" replaced 2011's $9.857B first quarter with 2012's $13.185B.
--- The signature: the same filing states the identical value for the period one
--- year later. A real figure repeating to the dollar a year apart is not
--- plausible, so such a fact is dropped and the period keeps its other vintages.
+-- Except a comparative figure a filing tagged with the wrong year. Amazon's
+-- FY2012 10-K swapped its 2012 and 2011 quarterly revenue dates, so "latest
+-- wins" showed 2012's $13.185B as Q1 2011 (the 10-Q says $9.857B). Such a fact
+-- is dropped when (1) other filings report exactly that value for the period one
+-- year earlier or later, and (2) no other filing reports that value for this
+-- period. A genuine figure that happens to repeat a year apart still passes (2),
+-- because its own 10-Q or 10-K reports it too.
 with facts as (
     select * from {{ ref('stg_edgar_facts') }}
     where unit = 'USD'
@@ -15,13 +16,20 @@ mistagged as (
     select distinct a.accn, a.concept, a.start_date, a.end_date
     from facts a
     join facts b
-      on b.accn = a.accn
+      on b.ticker = a.ticker
      and b.concept = a.concept
+     and b.accn <> a.accn
      and b.value = a.value
-     and {{ days_between('a.end_date', 'b.end_date') }} between 360 and 371
+     and abs({{ days_between('a.end_date', 'b.end_date') }}) between 360 and 371
      and (a.start_date is null) = (b.start_date is null)
-     and (a.start_date is null or {{ days_between('a.start_date', 'b.start_date') }} between 360 and 371)
+     and (a.start_date is null or abs({{ days_between('a.start_date', 'b.start_date') }}) between 360 and 371)
     where a.value <> 0
+      and not exists (
+          select 1 from facts c
+          where c.ticker = a.ticker and c.concept = a.concept and c.accn <> a.accn
+            and c.end_date = a.end_date and c.start_date is not distinct from a.start_date
+            and c.value = a.value
+      )
 ),
 ranked as (
     select

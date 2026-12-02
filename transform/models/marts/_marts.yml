@@ -106,7 +106,12 @@ models:
               config: {severity: warn}
 
   - name: fct_gpu_share_monthly
-    description: GPU vendor share among Steam users, raw listed sum and renormalised to identified GPUs.
+    description: >
+      GPU vendor share among Steam users, raw listed sum and renormalised to identified GPUs.
+      Discrete changes that span a relabel in seed steam_gpu_relabels (May 2026: RX 9070 XT and RX 9060 XT
+      split out of "AMD Radeon(TM) Graphics") are like for like (discrete_yoy_basis), measured on the
+      pre-relabel classification; that basis leaves the split-out cards out at both ends, so any real growth
+      of those two cards is not in it either.
     data_tests:
       - unique_combination:
           arguments: {columns: ['month', 'vendor']}

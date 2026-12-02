@@ -14,7 +14,7 @@ const sq = load('squeeze', { series: [], stats: {} });
 const s = sq.stats || {};
 const has = (sq.series || []).length > 0;
 const verdict = !s.slope_pp_per_pp ? null
-  : !s.conclusive ? `There's a ${s.correlation > 0 ? 'positive' : 'negative'} association (correlation ${s.correlation}) over ${s.n_months} months, but the evidence isn't strong enough to call it yet.`
+  : !s.conclusive ? `There's a ${s.correlation > 0 ? 'positive' : 'negative'} association (correlation ${s.correlation}) over ${s.n_quarters ?? s.n_months} quarters of changes, but the evidence isn't strong enough to call it yet.`
   : s.slope_pp_per_pp > 0 ? `The data so far is consistent with a squeeze: quarters where data-center share rose more also saw gaming price premiums rise more (about ${s.slope_pp_per_pp} points per point). That is an association, not proof of cause.`
   : `The data so far is not consistent with a squeeze: gaming price premiums fell in the quarters when data-center share rose.`;
 // ---- The memory squeeze (analytics/memory.py). Every number in the copy below comes from this file.
@@ -35,6 +35,7 @@ const x = h.dram_multiple;
 const multWords = (x) => (x == null ? null : x >= 1.8 && x < 2.3 ? 'roughly doubled' : x >= 2.8 && x < 3.4 ? 'roughly tripled' : x >= 3.4 && x < 3.8 ? 'more than tripled' : x >= 3.8 && x < 4.4 ? 'roughly quadrupled' : `rose about ${x.toFixed(1)}x`);
 const dramWords = multWords(x);
 const kitWords = h.kit_index_latest != null ? multWords(h.kit_index_latest / 100) : null;
+const nAmd = cards.filter((c) => c.vendor === 'AMD').length;
 const cpuChg = h.cpu_index_latest != null ? Math.round(h.cpu_index_latest - 100) : null;
 const ml = (ym) => (ym ? monthLabel(ym.length === 7 ? ym + '-01' : ym) : '');
 const pct = (v) => (v == null ? '—' : `${Math.round(v)}%`);
@@ -67,8 +68,8 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
           {hasPrices && h.gpu_latest_pct != null && <> Gaming card prices followed: the typical current card went from {pct(h.gpu_base_pct)} over MSRP in late 2025 to {pct(h.gpu_latest_pct)} in {ml(h.gpu_latest_month)}{h.cards_constant && <>, the same {h.cards} cards in every month</>}.</>}
           {hasPrices && cpuChg != null && <> Desktop CPUs at the same retailer, which carry no graphics memory, {cpuChg < 0 ? `got ${-cpuChg}% cheaper` : cpuChg > 0 ? `rose ${cpuChg}%` : 'held flat'} over the same period.</>}
         </p>
-        {hasPrices && h.vendor_gap_pp >= 10 && <p class="note" style="margin:12px 0 0">NVIDIA and AMD didn't move in step: in {ml(h.vendor_gap_month)}, NVIDIA's cards were {pct(h.vendor_gap_nvidia_pct)} over MSRP and AMD's {pct(h.vendor_gap_amd_pct)}; in {ml(h.gpu_latest_month)}, {pct(h.nvidia_latest_pct)} and {pct(h.amd_latest_pct)}. Memory is common to both, so a gap like that points to something vendor-specific as well, such as the reported but unconfirmed cuts to GeForce supply.</p>}
-        <p class="note" style="margin:12px 0 0">What this can't show: that each card's rise is its memory cost passed through. Memory size and card price move together too closely across the {fit.n_cards || 'dozen'} current cards to separate them (details below). Micron's average price also mixes in HBM, which sells for far more per bit, so part of its rise is product mix; the retail kit prices are the direct measure. The timing, the CPU comparison and the companies' own filings point to memory; they don't prove it card by card.</p>
+        {hasPrices && h.vendor_gap_pp >= 10 && <p class="note" style="margin:12px 0 0">NVIDIA and AMD took different paths. In {ml(h.vendor_gap_month)}, NVIDIA's cards were {pct(h.vendor_gap_nvidia_pct)} over MSRP and AMD's {pct(h.vendor_gap_amd_pct)}; by {ml(h.gpu_latest_month)}, NVIDIA's were {pct(h.nvidia_latest_pct)} and AMD's {pct(h.amd_latest_pct)}{(h.vendor_gap_nvidia_pct - h.vendor_gap_amd_pct) * (h.nvidia_latest_pct - h.amd_latest_pct) < 0 ? ', so the order flipped' : ''}. {nAmd > 0 && nAmd < 6 ? `AMD's figure is a median of only ${nAmd} cards, so a single card moves it. ` : ''}We don't attribute the difference to any one cause.</p>}
+        <p class="note" style="margin:12px 0 0">What this can't show: that each card's rise is its memory cost passed through. Memory size and card price move together too closely across the {fit.n_cards || 'dozen'} current cards to separate them (details below). Micron's average price also mixes in HBM, which sells for far more per bit, so part of its rise is product mix{kitWords ? '; the retail kit prices are the direct measure' : ''}. The timing{cpuChg != null ? ', the CPU comparison' : ''} and the companies' own filings point to memory; they don't prove it card by card.</p>
       </div>
 
       <div class="cols-2">
@@ -129,7 +130,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
 
   {verdict ? (
     <div class="panel"><div class="card-kicker">Current answer</div><p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">{verdict}</p>
-      {s.slope_ci95 && <p class="note" style="margin:12px 0 0">Slope {s.slope_pp_per_pp} pp per pp, 95% interval {s.slope_ci95[0]} to {s.slope_ci95[1]}, p = {s.p_value}, n = {s.n_months} months. {s.note}</p>}
+      {s.slope_ci95 && <p class="note" style="margin:12px 0 0">Slope {s.slope_pp_per_pp} pp per pp, 95% interval {s.slope_ci95[0]} to {s.slope_ci95[1]}, p = {s.p_value}, n = {s.n_quarters ?? s.n_months} quarters. {s.note}</p>}
     </div>
   ) : (
     <Coming title="The test switches on when retail prices arrive.">The demand side is already measured (below). The price side needs daily GPU street prices, which are being connected now; a verdict needs 12 quarters (three years) of both.</Coming>

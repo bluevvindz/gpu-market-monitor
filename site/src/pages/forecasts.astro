@@ -21,6 +21,19 @@ const colorFor = (n) => (/data center/.test(n) ? '--seg-dc' : /client/.test(n) ?
 const title = (s) => prettySeries(s).replace(/\b(data center|client|total)\b/, (m) => m === 'total' ? 'total revenue' : m + ' revenue');
 const rowsOf = (name, kind) => (fc ? fc.series.filter((r) => r.series === name && r.kind === kind) : []);
 const pct = (v) => `${v.toFixed(1)}%`;
+// One decimal below $100B so a guided midpoint never rounds onto the edge of its own range.
+const usdG = (v) => (v == null ? '—' : `$${(v / 1e9).toFixed(Math.abs(v) < 1e11 ? 1 : 0)}B`);
+
+// How the company's guidance has actually landed: quarters inside the guided range, quarters
+// above its top, and the average signed miss against the midpoint (positive = beat).
+function guideRecord(name) {
+  const g = (lad.guidance || []).filter((r) => r.series === name && r.actual != null && r.guide_mid > 0);
+  if (g.length < 4) return null;
+  const inside = g.filter((r) => r.inside_range).length;
+  const above = g.filter((r) => r.guide_high != null && r.actual > r.guide_high).length;
+  const beat = g.reduce((a, r) => a + (r.actual / r.guide_mid - 1) * 100, 0) / g.length;
+  return { n: g.length, inside, above, beat };
+}
 
 // Verdict against "same as last quarter". New analytics fields (procedure error on the same origins,
 // 10% minimum gain) win; the older ladder comparison is the fallback.
@@ -46,7 +59,7 @@ function guidanceVerdict(name) {
   return { ok: !s.guidance_beats_us, label: s.guidance_beats_us ? 'Company guidance is more accurate' : 'More accurate than company guidance',
     title: `Next-quarter error on the ${s.n_guidance_same_quarters} quarters both exist: company guidance ${pct(s.guidance_same_quarters_mape_pct)}, ours ${pct(s.h1_same_quarters_mape_pct)}` };
 }
-const cards = seriesNames.map((name) => ({ name, s: summary[name] || {}, next: rowsOf(name, 'forecast'), guide: rowsOf(name, 'guidance'), nv: naiveVerdict(name), gv: guidanceVerdict(name) }));
+const cards = seriesNames.map((name) => ({ name, s: summary[name] || {}, next: rowsOf(name, 'forecast'), guide: rowsOf(name, 'guidance'), gr: guideRecord(name), nv: naiveVerdict(name), gv: guidanceVerdict(name) }));
 const published = cards.filter((c) => c.next.length > 0);
 const withheld = cards.filter((c) => c.next.length === 0 && c.guide.length === 0);
 const beat = cards.filter((c) => c.nv?.ok).length;
@@ -60,19 +73,20 @@ const firstDue = fc ? [...new Set(fc.series.filter((r) => r.kind === 'forecast')
 ---
 <Base title="Revenue forecasts" description="Next-two-quarter revenue forecasts for NVIDIA, AMD and Intel, with backtests and a public accuracy scorecard.">
   <PageHead eyebrow="Forecast track record" title="Where revenue is heading">
-    Next-two-quarter revenue, published only where it has earned it. A model must beat "same as last quarter" by at least 10% on a backtest that picks models the way we would have at the time, and where the company's own guidance has been more accurate, we show that instead. Every forecast is logged when it's made, so the scorecard can't be rewritten.
+    Next-two-quarter revenue, published only where it has earned it. A model must beat "same as last quarter" by at least 10% on a backtest that picks models the way we would have at the time, and where the company's own guidance has been more accurate, we show that instead. Every forecast is logged before results come out and scored after.
   </PageHead>
   <Held section="forecasts" />
 
   {!fc ? <Coming>Forecasts appear after the first analytics run.</Coming> : (
     <div class="fc-grid">
-      {cards.map(({ name, s, next, guide, nv, gv }) => (
+      {cards.map(({ name, s, next, guide, nv, gv, gr }) => (
         <div class="panel">
           <h3>{title(name)}</h3>
           <div class="fc-nums">
-            {guide.map((r) => <div><div class="q">{qLabel(r.calendar_quarter)} · company guidance</div><div class="v">{usdB(r.p50)}</div><div class="r">{usdB(r.p10)} to {usdB(r.p90)} guided</div></div>)}
+            {guide.map((r) => <div><div class="q">{qLabel(r.calendar_quarter)} · company guidance</div><div class="v">{usdG(r.p50)}</div><div class="r">{usdG(r.p10)} to {usdG(r.p90)} guided</div></div>)}
             {next.map((r) => <div><div class="q">{qLabel(r.calendar_quarter)} · our forecast</div><div class="v">{usdB(r.p50)}</div><div class="r">{usdB(r.p10)} to {usdB(r.p90)}</div></div>)}
           </div>
+          {guide.length > 0 && gr && <p class="note" style="margin:4px 0 8px">This is the company's own range, not a calibrated 80% range. Over the last {gr.n} quarters revenue landed inside it {gr.inside} times{gr.above > 0 ? ` and above the top ${gr.above} times` : ''}, and on average came in {gr.beat >= 0 ? '+' : ''}{gr.beat.toFixed(1)}% versus the midpoint.</p>}
           {next.length === 0 && guide.length === 0 && <p class="note" style="margin:4px 0 8px">Not published{s.not_published_reason ? `: ${s.not_published_reason}` : '.'}</p>}
           {fc.series.some((r) => r.series === name) && <Chart cad="forecast" sources={['edgar_companyfacts', 'edgar_segments']} kind="forecast" data={fc.series.filter((r) => r.series === name)} options={{ since: '2023-01-01', color: colorFor(name),
             table: [['calendar_quarter', 'Quarter', 'quarter'], ['kind', 'Type', 'text'], ['p10', 'Low', 'usdB'], ['p50', 'Middle', 'usdB'], ['p90', 'High', 'usdB']] }} height={220} label={`${name} revenue, actual and forecast`} />}
@@ -80,7 +94,7 @@ const firstDue = fc ? [...new Set(fc.series.filter((r) => r.kind === 'forecast')
             {next.length > 0 && s.best_model && <span class="badge accent">{modelName[s.best_model] || s.best_model}</span>}
             {nv && <span class={`badge ${nv.ok ? 'ok' : 'hold'}`} title={nv.title}>{nv.label}</span>}
             {gv && <span class={`badge ${gv.ok ? 'ok' : 'hold'}`} title={gv.title}>{gv.label}</span>}
-            {s.coverage_80_pct != null && s.tested > 0 && <span class={`badge ${s.coverage_80_pct < 65 ? 'hold' : 'ok'}`}>80% ranges caught {s.coverage_80_pct.toFixed(0)}% of {s.tested}{s.band_widen_factor > 1 ? `, now widened ${s.band_widen_factor}x` : s.coverage_80_pct < 65 ? ': too narrow' : ''}</span>}
+            {s.coverage_80_pct != null && s.tested > 0 && <span class={`badge ${s.coverage_80_pct < 65 ? 'hold' : 'ok'}`}>80% ranges caught {s.coverage_80_pct.toFixed(0)}% of {s.tested}{s.band_widen_factor > 1 ? `, widened ${s.band_widen_factor}x, a factor tuned on the same backtest` : s.coverage_80_pct < 65 ? ': too narrow' : ''}</span>}
             {s.short_history && <span class="badge hold">Short history: {s.n_quarters} quarters</span>}
           </div>
         </div>
@@ -92,7 +106,7 @@ const firstDue = fc ? [...new Set(fc.series.filter((r) => r.kind === 'forecast')
     <Section title="How good are these forecasts?">
       <div class="prose">
         <p>Two bars matter. The low one is "revenue next quarter equals revenue this quarter". {judged > 0 ? `Picking the best model each quarter, the way we actually would, clears it by at least 10% for ${beat} of ${judged} series.` : ''} The high one is the company's own guidance, which knows the order book. {guideJudged > 0 ? `Guidance was more accurate than our next-quarter number for ${guideWins} of ${guideJudged} series, so there we show the company's range instead of ours.` : 'We publish no company forecast of ours until it has been compared with guidance on the same quarters.'}</p>
-        {withheld.length > 0 && <p>Not published right now: {withheld.map((c) => title(c.name)).join(', ')}. A forecast needs at least twelve out-of-sample tests of its range before it goes up, and a company total also needs a comparison with the company's guidance. Quarterly revenue gives these models few points to learn from, and turning points such as a product cycle or an export ban are where they fail.</p>}
+        {withheld.length > 0 && <p>Not published right now: {withheld.map((c) => title(c.name)).join(', ')}. Each card says why. Quarterly revenue gives these models few points to learn from, and turning points such as a product cycle or an export ban are where they fail.</p>}
       </div>
     </Section>
   )}
@@ -119,6 +133,6 @@ const firstDue = fc ? [...new Set(fc.series.filter((r) => r.kind === 'forecast')
         })}</tr>
       ))}</tbody>
     </table></div></div>
-    <p class="note" style="margin-top:16px">Company totals are the sum of segment forecasts; their ranges assume independent segment errors, which likely understates risk. Revenue is quarterly, so each series has only a few dozen points. Treat the ranges seriously.</p>
+    <p class="note" style="margin-top:16px">Each series, totals included, is modelled on its own. Revenue is quarterly, so each series has only a few dozen points. Treat the ranges seriously.</p>
   </Section>
 </Base>

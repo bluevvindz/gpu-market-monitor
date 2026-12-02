@@ -36,6 +36,8 @@ REVENUE = [
 GUIDANCE = [
     # NVIDIA: "Revenue is expected to be $65.0 billion, plus or minus 2%."
     (re.compile(r"revenue is expected to be " + NUM + r",? plus or minus (\d+(?:\.\d+)?)%", re.I), "pct"),
+    # AMD (Q4 2026): "expects revenue to be approximately $17 billion, plus or minus 3%"
+    (re.compile(r"revenue to be approximately " + NUM + r",? plus or minus (\d+(?:\.\d+)?)%", re.I), "pct"),
     # AMD: "expects revenue to be approximately $9.6 billion, plus or minus $300 million"
     (re.compile(r"revenue to be approximately " + NUM + r",? plus or minus \$\s?([\d,.]+)\s?(billion|million)", re.I),
      "abs"),

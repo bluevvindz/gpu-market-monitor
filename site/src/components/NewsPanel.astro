@@ -1,0 +1,48 @@
+---
+// "What's moving": recent events screened for relevance to this site's metrics (analytics/news.py).
+// Shows nothing unless the news feed is switched on (news.show_on_site) and fresh. The page also
+// re-checks freshness in the browser, so a site that stops rebuilding never presents old items as new.
+import { u } from '../lib/url.js';
+import { news, AFFECT_PAGES, fmtDay, fmtStamp } from '../lib/news.js';
+const { limit = 12, compact = false } = Astro.props;
+const items = (news?.items ?? []).slice(0, limit);
+const gen = news?.generated_at;
+---
+{news?.visible && (
+  <div class={`news ${compact ? 'compact' : ''}`} data-news data-generated={news.feeds_ok_at || gen} data-stale-hours={news.stale_after_hours}>
+    <div class="news-meta">
+      <span class="badge accent">Updated {fmtStamp(news.feeds_ok_at || gen)}</span>
+      <span class="fine">Filings, company releases and federal rules, screened for what moves the numbers on this site. Summaries are ours; every item links to its source.</span>
+    </div>
+    {news.stale || items.length === 0 ? (
+      <p class="note">{news.stale ? `The news feed hasn't updated since ${fmtStamp(news.feeds_ok_at)}, so its items are hidden until it does.` : `Nothing in the last ${news.window_days} days passed the relevance screen.`}</p>
+    ) : (
+      <ol class="news-list" data-news-list>
+        {items.map((i) => (
+          <li class="news-item">
+            <div class="news-when"><time datetime={i.date}>{fmtDay(i.date)}</time><span class="news-src">{i.publisher}</span></div>
+            <div class="news-body">
+              <a class="news-head" href={i.url} rel="noopener nofollow" target="_blank">{i.headline}</a>
+              {i.summary && <p class="news-sum">{i.summary}</p>}
+              <div class="news-tags">
+                {(i.press_report || i.uncertain) && <span class="badge hold">{i.press_report ? 'Press report, unconfirmed' : 'Unconfirmed or forward-looking'}</span>}
+                {i.affects.map((a, k) => <a class="badge" href={u(AFFECT_PAGES[a] ?? '/')}>{i.affects_label[k]}</a>)}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    )}
+    <p class="note" data-news-stale hidden>This list hasn't refreshed in over {Math.round(news.stale_after_hours / 24)} days, so it's hidden rather than shown as current.</p>
+  </div>
+)}
+<script>
+  for (const el of document.querySelectorAll('[data-news]')) {
+    const t = Date.parse(el.dataset.generated || '');
+    const limit = Number(el.dataset.staleHours || 48) * 3600e3;
+    if (Number.isFinite(t) && Date.now() - t > limit) {
+      el.querySelector('[data-news-list]')?.setAttribute('hidden', '');
+      el.querySelector('[data-news-stale]')?.removeAttribute('hidden');
+    }
+  }
+</script>

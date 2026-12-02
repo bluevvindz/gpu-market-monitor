@@ -22,8 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      GMM_DATA_DIR: ${{ runner.temp }}/data
-      GMM_PRIVATE_DIR: ${{ runner.temp }}/private
+      GMM_DATA_DIR: ${{ github.workspace }}/preview/data
+      GMM_PRIVATE_DIR: ${{ github.workspace }}/preview/private
       SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}

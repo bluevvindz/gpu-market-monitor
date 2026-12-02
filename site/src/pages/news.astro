@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+import NewsPanel from '../components/NewsPanel.astro';
+import EarningsCalendar from '../components/EarningsCalendar.astro';
+import { news } from '../lib/news.js';
+---
+<Base title="What's moving" description="Recent filings, company releases and federal rules that bear on GPU prices, memory supply and AI chip revenue, plus the next earnings dates.">
+  <PageHead eyebrow="News" title="What's moving">
+    The data on this site updates monthly or quarterly. These are the events in between that could move it, screened for relevance and linked to their sources.
+  </PageHead>
+  {news?.visible ? (
+    <>
+      <NewsPanel limit={12} />
+      <Section title="Earnings calendar" id="calendar">
+        <Fragment slot="intro">When the companies behind these numbers report next. The site updates within hours of each release.</Fragment>
+        <EarningsCalendar />
+      </Section>
+      <Section title="How items are picked">
+        <div class="panel prose">
+          <p>Every few hours the pipeline reads new SEC filings from NVIDIA, AMD, Intel, Micron, TSMC, Microsoft, Alphabet, Amazon and Meta; their investor-relations press releases; export-control and tariff rules in the Federal Register; and a short list of established outlets via the GDELT news index.</p>
+          <p>Claude scores each item against the metrics this site tracks and most are dropped: product marketing, partnerships and financing rarely make it. It writes the one-line summaries, and code checks each one before it's shown: every number must appear in the source, and it may not copy the source's wording. A summary that fails is removed and the item shows its headline only.</p>
+          <p>News here is context, not data. No figure on this site or in the monthly briefing comes from a news item. Press reports are labelled as unconfirmed. Items leave the list after {news.window_days} days, and if the feed stops updating, the list is hidden rather than shown as current.</p>
+        </div>
+      </Section>
+    </>
+  ) : (
+    <p class="note">The news feed isn't switched on yet.</p>
+  )}
+</Base>

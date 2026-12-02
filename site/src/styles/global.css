@@ -299,3 +299,25 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; }
 .cad-badge { display: inline-block; font-weight: 600; font-size: 11px; letter-spacing: .02em; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--rule-strong); color: var(--ink-2); }
 .cad-monthly { border-color: var(--accent); color: var(--accent); }
 .cad-daily, .cad-weekly { border-style: dashed; }
+
+/* What's moving + earnings calendar */
+.news-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-bottom: var(--s4); }
+.news-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); }
+.news-item { display: grid; grid-template-columns: 112px 1fr; gap: var(--s4); padding: var(--s4) var(--s5); border-top: 1px solid var(--rule); }
+.news-item:first-child { border-top: 0; }
+.news-when { display: flex; flex-direction: column; gap: 2px; font-size: var(--f-sm); color: var(--ink-2); }
+.news-src { font-size: var(--f-xs); color: var(--ink-3); overflow-wrap: anywhere; }
+.news-head { font-weight: 600; color: var(--ink); text-decoration: none; line-height: 1.35; }
+.news-head:hover { text-decoration: underline; }
+.news-sum { margin: var(--s1) 0 0; color: var(--ink-2); font-size: 14px; max-width: 70ch; }
+.news-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s2); }
+.news-tags a.badge { text-decoration: none; }
+.news.compact .news-item { padding: var(--s3) var(--s4); }
+.cal-table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; }
+.cal-table th, .cal-table td { text-align: left; padding: 10px var(--s4); border-top: 1px solid var(--rule); vertical-align: top; }
+.cal-table thead th { border-top: 0; font-size: var(--f-xs); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); }
+.cal-table tbody th { font-weight: 600; }
+.cal .fine { margin-top: var(--s2); }
+.news-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--s5); align-items: start; }
+@media (max-width: 860px) { .news-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .news-item { grid-template-columns: 1fr; gap: var(--s1); } .news-when { flex-direction: row; gap: var(--s2); } }

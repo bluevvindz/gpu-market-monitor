@@ -1,0 +1,23 @@
+// Read side of analytics/news.py: the "What's moving" list and the earnings calendar.
+import { load } from './data.js';
+
+const raw = load('news', null);
+// Shown only when the feed is switched on in config (news.show_on_site). GMM_NEWS_PREVIEW=1 forces it
+// for local review builds.
+export const news = raw && { ...raw, visible: Boolean(raw.show || process.env.GMM_NEWS_PREVIEW === '1') };
+
+export const AFFECT_PAGES = {
+  gpu_prices: '/prices', memory: '/squeeze', supply: '/squeeze', dc_revenue: '/earnings', gaming_revenue: '/earnings',
+  capex: '/earnings', export_controls: '/earnings', gamer_share: '/share', forecasts: '/forecasts',
+};
+
+export function calendar() {
+  const c = load('earnings_calendar', null);
+  if (!c || !news?.visible) return [];
+  const key = (r) => r.next?.date ?? '9999';
+  return [...c.rows].sort((a, b) => key(a).localeCompare(key(b)));
+}
+
+export const fmtDay = (iso) => new Date(String(iso).slice(0, 10) + 'T00:00:00Z')
+  .toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+export const fmtStamp = (iso) => (iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' }) + ' UTC' : 'never');

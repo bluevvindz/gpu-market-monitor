@@ -1,0 +1,27 @@
+pc	PCU333242333242               	333242	333242	U	200312	PPI industry data for Semiconductor machinery mfg, not seasonally adjusted		2003	M12	2026	M10
+pc	PCU3332423332420              	333242	3332420	U	198706	PPI industry data for Semiconductor machinery mfg-Semiconductor machinery and parts, not seasonally adjusted		1987	M06	2026	M10
+pc	PCU333242333242M              	333242	333242M	U	200312	PPI industry data for Semiconductor machinery mfg-Miscellaneous receipts, not seasonally adjusted		2003	M12	2026	M10
+pc	PCU333242333242P              	333242	333242P	U	200312	PPI industry data for Semiconductor machinery mfg-Primary products, not seasonally adjusted		2003	M12	2026	M10
+pc	PCU333242333242S              	333242	333242S	U	200312	PPI industry data for Semiconductor machinery mfg-Secondary products, not seasonally adjusted		2003	M12	2015	M10
+pc	PCU334112334112               	334112	334112	U	200412	PPI industry data for Computer storage device mfg, not seasonally adjusted		1992	M12	2026	M10
+pc	PCU3341123341121              	334112	3341121	U	200412	PPI industry data for Computer storage device mfg-Computer storage devices (except parts, attachments and accessories), not seasonally adjusted		1992	M12	2026	M10
+pc	PCU334112334112P              	334112	334112P	U	200412	PPI industry data for Computer storage device mfg-Primary products, not seasonally adjusted		1992	M12	2026	M10
+pc	PCU334112334112S              	334112	334112S	U	200106	PPI industry data for Computer storage device mfg-Secondary products, not seasonally adjusted		2001	M06	2004	M09
+pc	PCU3344--3344--               	3344--	3344--	U	198412	PPI industry group data for Semiconductor and other electronic component mfg, not seasonally adjusted		1984	M12	2026	M10
+pc	PCU33441-33441-               	33441-	33441-	U	198412	PPI industry data for Semiconductor and other electronic component mfg, not seasonally adjusted		1984	M12	2026	M10
+pc	PCU334413334413               	334413	334413	U	199812	PPI industry data for Semiconductor and related device mfg, not seasonally adjusted		1967	M01	2026	M10
+pc	PCU3344133344131              	334413	3344131	U	199812	PPI industry data for Semiconductor and related device mfg-Integrated circuit packages, not seasonally adjusted		1975	M12	2026	M10
+pc	PCU33441333441312             	334413	33441312	U	200706	PPI industry data for Semiconductor and related device mfg-Microprocessors (including microcontrollers), not seasonally adjusted		1981	M06	2015	M03
+pc	PCU334413334413A              	334413	334413A	U	198106	PPI industry data for Semiconductor and related device mfg-Other semiconductor devices, incl. transistors, diodes, and semiconductor parts such as wafers, not seasonally adjusted		1976	M06	2026	M10
+pc	PCU334413334413M              	334413	334413M	U	199106	PPI industry data for Semiconductor and related device mfg-Miscellaneous receipts, not seasonally adjusted		1991	M06	1997	M13
+pc	PCU334413334413P              	334413	334413P	U	199812	PPI industry data for Semiconductor and related device mfg-Primary products, not seasonally adjusted		1981	M06	2026	M10
+pc	PCU334413334413SM             	334413	334413SM	U	198106	PPI industry data for Semiconductor and related device mfg-Secondary products and miscellaneous receipts, not seasonally adjusted		1981	M06	1987	M02
+pc	PCU3344193344190A             	334419	3344190A	U	201212	PPI industry data for Other electronic component mfg-Microwave components and devices, exc. antennae, tubes and semiconductors, not seasonally adjusted		2012	M12	2017	M06
+wp	WPS117847                     	11	7847	S	200506	PPI Commodity data for Machinery and equipment-Other semiconductor devices, incl. transistors, diodes, and semiconductor parts such as wafers, seasonally adjusted		2011	M01	2020	M12
+wp	WPU1152                       	11	52	U	200412	PPI Commodity data for Machinery and equipment-Computer storage devices, not seasonally adjusted		1992	M12	2026	M10
+wp	WPU115201                     	11	5201	U	200412	PPI Commodity data for Machinery and equipment-Computer storage devices (except parts, attachments and accessories), not seasonally adjusted		1992	M12	2026	M10
+wp	WPU11520101                   	11	520101	U	200412	PPI Commodity data for Machinery and equipment-Computer storage devices (except parts, attachments and accessories), not seasonally adjusted		1992	M12	2026	M10
+wp	WPU11660638                   	11	660638	U	198706	PPI Commodity data for Machinery and equipment-Semiconductor manufacturing machinery and parts, not seasonally adjusted		1987	M06	2026	M10
+wp	WPU117847                     	11	7847	U	200506	PPI Commodity data for Machinery and equipment-Other semiconductor devices, incl. transistors, diodes, and semiconductor parts such as wafers, not seasonally adjusted		2005	M06	2026	M10
+wp	WPU11784711                   	11	784711	U	200506	PPI Commodity data for Machinery and equipment-Other semiconductor devices, incl. transistors, diodes, and semiconductor parts such as wafers, not seasonally adjusted		2005	M06	2026	M10
+wp	WPU11785602                   	11	785602	U	201212	PPI Commodity data for Machinery and equipment-Microwave components and devices, exc. antennae, tubes and semiconductors, not seasonally adjusted		2012	M12	2020	M09

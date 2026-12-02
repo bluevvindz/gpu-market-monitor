@@ -1,0 +1,22 @@
+keepa: no private cache found at /home/runner/work/gpu-market-monitor/gpu-market-monitor/data_private/raw/keepa_prices/keepa_prices.parquet
+micron_xbrl FAILED Traceback (most recent call last):
+  File "/home/runner/work/gpu-market-monitor/gpu-market-monitor/research/memory/probe.py", line 177, in main
+    fn()
+  File "/home/runner/work/gpu-market-monitor/gpu-market-monitor/research/memory/probe.py", line 134, in micron_xbrl_tech
+    pd.DataFrame(out).drop_duplicates(["member", "start", "end"]).sort_values(["end", "member"]).to_csv(OUT / "micron_revenue_by_technology.csv", index=False)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/frame.py", line 9322, in sort_values
+    keys_data = list(keys)  # type: ignore[arg-type]
+                ^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/frame.py", line 9311, in <genexpr>
+    keys = (self._get_label_or_level_values(x, axis=axis) for x in by)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/generic.py", line 1708, in _get_label_or_level_values
+    raise KeyError(key)
+KeyError: 'end'
+
+MU filings 39 snippets 149
+NVDA filings 38 snippets 22
+AMD filings 45 snippets 44
+bls candidates 27
+bls msg []

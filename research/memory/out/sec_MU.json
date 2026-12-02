@@ -1,0 +1,1045 @@
+[
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "The majority of our DRAM bit production in the fourth quarter of 2026 was on our leading-edge 1\u03b3 node. 7 | 2026 10-K Table of Contents High-Bandwidth Memory (\u201cHBM\u201d) : A 3D stacked DRAM architecture that utilizes through-silicon via connections for more efficient communication, giving it the ability to achieve a higher bandwidth while consuming less power compared to other memory types."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "Data Center : CMBU sales to the data center end market are driven by server demand across the cloud market and include our portfolio of HBM, high-capacity dual in-line memory modules (\u201cDIMMs\u201d), and low-power server DRAM solutions."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "Cloud servers supporting AI and data-centric workloads require significantly increasing quantities of DRAM, including HBM, and NAND as the task of turning data into insight becomes increasingly memory-centric."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "As a result, we face the threat of increasing competition and DRAM and NAND oversupply due to significant investment in the semiconductor industry, including by the Chinese government and various state-owned or affiliated entities, such as CXMT and YMTC."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "Product design and development efforts include HBM, DDR, LPDDR, high-capacity DRAM modules, vertically stacked DRAM products for edge and data center applications and advanced graphics DRAM;"
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "Over the past five fiscal years, annual percentage changes in DRAM and NAND average selling prices have ranged from an increase of approximately 200% to a decrease of approximately 50%."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "Due to the higher performance and more complex manufacturing process, HBM requires a higher number of wafers and more cleanroom space to produce the same number of bits as conventional DRAM in the same technology node."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "If demand for HBM weakens and suppliers shift capacity from HBM to conventional DRAM, this could result in a significant increase in conventional DRAM supply."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "Conversely, as demand for DRAM, HBM, or any of our other products increases and may continue to increase, we may be unable to increase supply sufficiently to meet such demand."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "Planned investments and those underway include the following: \u2022 India: Our assembly and test facility in Gujarat commenced commercial shipments and started ramping production in 2026; \u2022 Japan: We broke ground in July 2026 on a new cleanroom project at our Hiroshima manufacturing facility as part of our ongoing modernization efforts to support future DRAM technology transitions, including HBM and other AI-driven memory products."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "The project will expand available cleanroom space and we expect initial output in late calendar 2028, enhancing our advanced memory manufacturing capabilities and supporting future customer demand; \u2022 Singapore: We broke ground in January 2025 on an HBM advanced packaging facility to meaningfully expand our total advanced packaging capacity beginning in early calendar 2027."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "This facility will provide additional cleanroom space when it becomes operational in the second half of calendar 2028, helping address growing market demand for NAND technology driven by the rapid expansion of AI and data-centric applications; and \u2022 Taiwan: We are modernizing and expanding our existing production capacity for DRAM and HBM products to meet rising market demand."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "Robust overall DRAM and NAND demand and constrained supply has led to increased pricing and improved the profitability across our portfolio."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "During 2025, we shifted a portion of our DRAM supply to the data center and hyperscale cloud markets to meet the strong demand fueled by AI, resulting in a revenue mix weighted more prominently toward segments experiencing higher growth."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "The pivot to higher-growth segments, together with our strong execution, robust overall industry DRAM demand, and constrained supply, led to improved profitability across our DRAM portfolio."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "Total revenue for 2026 increased 256% as compared to 2025 primarily due to increases in sales of both DRAM and NAND products. \u2022 Sales of DRAM products increased 252% primarily due to an approximate 180% increase in average selling prices and a mid-20% range increase in bit shipments. \u2022 Sales of NAND products increased 274% primarily due to an approximate 200% increase in average selling prices and a mid-20% range increase in bit shipments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "Total revenue for 2025 increased 49% as compared to 2024 primarily due to increases in sales of both DRAM and NAND products. \u2022 Sales of DRAM products increased 62% primarily due to a low-40% range increase in average selling prices and a mid-teen percentage increase in bit shipments. \u2022 Sales of NAND products increased 18% primarily due to a high-teen percentage increase in bit shipments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "DRAM margins improved primarily due to increases in average selling prices, an increased mix of higher-margin products, including HBM, and manufacturing cost reductions driven by improvements in product and process technology."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "Changes in revenue for each business unit for 2025 as compared to 2024 were as follows: \u2022 CMBU revenue increased 257% primarily due to increases in DRAM bit shipments and average selling prices driven by accelerating AI demand in cloud server markets for HBM, high-capacity dual in-line memory modules (\u201cDIMMS\u201d), and low-power server DRAM."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "During 2025, CMBU revenue benefited from a shift of our DRAM supply to meet the strong demand in high-value data center markets. \u2022 CDBU revenue increased 45% primarily due to increases in average selling prices for both data center DRAM and NAND and NAND bit shipments due to increased demand for data center SSDs. \u2022 MCBU revenue increased 2% primarily due to increases in DRAM and NAND revenue."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "Increases in MCBU DRAM sales due to higher average selling prices were partially offset by decreases in bit shipments as MCBU product supply was constrained to meet demand from higher-value segments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "Increases in NAND sales due to higher bit shipments were partially offset by decreases in NAND average selling prices. \u2022 AEBU revenue increased 3% primarily due to increases in DRAM and NAND bit shipments, partially offset by declines in average selling prices for both DRAM and NAND as a result of pricing pressure for certain legacy products."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "Operating income for CMBU, CDBU, and AEBU in 2026 also benefitted from higher bit shipments. 57 | 2026 10-K Table of Contents Changes in operating income or loss for each business unit for 2025 as compared to 2024 were as follows: \u2022 CMBU operating income increased primarily due to higher bit shipments and increases in average selling prices driven by robust AI demand in cloud server markets, particularly for HBM, DIMMs, and low-power server DRAM products."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "CMBU operating income benefited from a shift of our DRAM supply to meet the strong demand in high-value data center markets."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "These improvements were partially offset by higher R&D expenses. \u2022 CDBU operating income increased primarily due to increases in data center average selling prices, higher bit shipments, and manufacturing cost reductions. \u2022 MCBU operating income (loss) improved primarily due to increases in DRAM average selling prices, manufacturing cost reductions, and higher NAND bit shipments, partially offset by decreases in NAND average selling prices."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "MCBU operating income (loss) was also adversely impacted by decreases in DRAM bit shipments as MCBU product supply was constrained to meet demand from higher-value segments. \u2022 AEBU operating income increased primarily due to manufacturing cost reductions and higher bit shipments, partially offset by declines in average selling prices."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2026-10-09",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+  "text": "Cal. against Micron, Samsung Electronics Co., Ltd. and one of its subsidiaries, and SK hynix Inc. and one of its subsidiaries, on behalf of a putative class of purchasers of DRAM products, alleging that the defendants conspired to restrict the supply of, and fix prices for, DRAM products in violation of the Sherman Act and various state antitrust and consumer protection laws, for a period beginning October 26, 2022."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-06-25",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/mu-20260528.htm",
+  "text": "DRAM products include High-Bandwidth Memory (\u201cHBM\u201d), which is a 3D stacked DRAM architecture that utilizes through-silicon via (\u201cTSV\u201d) connections for more efficient communication giving it the ability to achieve a higher bandwidth while consuming less power compared to other memory types."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-06-25",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/mu-20260528.htm",
+  "text": "Robust overall DRAM and NAND demand and constrained supply has led to increased pricing and improved the profitability across our portfolio."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-06-25",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/mu-20260528.htm",
+  "text": "Total revenue for the third quarter of 2026 increased 74% as compared to the second quarter of 2026, primarily due to increases in sales of both DRAM and NAND products. \u2022 Sales of DRAM products increased 67%, primarily due to a low-60% range increase in average selling prices and a low-single-digit percentage range increase in bit shipments. \u2022 Sales of NAND products increased 99%, primarily due to a mid-80% range increase in average selling prices and a mid-single-digit percentage range increase in bit shipments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-06-25",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/mu-20260528.htm",
+  "text": "Planned investments and those underway include the following: \u2022 India: Our assembly and test facility in Gujarat commenced commercial shipments and will start ramping production in 2026; \u2022 Japan: We are modernizing our Hiroshima manufacturing facility to support future DRAM nodes and AI memory production; \u2022 Singapore: We broke ground in January 2025 on an HBM advanced packaging facility to meaningfully expand our total advanced packaging capacity beginning in the first half of calendar 2027."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-06-25",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/mu-20260528.htm",
+  "text": "This facility will provide additional cleanroom space when it becomes operational in the second half of calendar 2028, helping address growing market demand for NAND technology driven by the rapid expansion of AI and data-centric applications; and \u2022 Taiwan: We are modernizing and expanding our production capacity for DRAM and HBM products to meet rising market demand."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-06-25",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/mu-20260528.htm",
+  "text": "Over the past five fiscal years, annual percentages changes in DRAM average selling prices have ranged from an increase in the low 40% range to a decrease in the high 40% range."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-06-25",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/mu-20260528.htm",
+  "text": "DRAM average selling prices increased approximately 140% for the first nine months of 2026 compared to the first nine months of 2025."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-06-25",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/mu-20260528.htm",
+  "text": "As a result, we face the threat of increasing competition and DRAM and NAND oversupply due to significant investment in the semiconductor industry, including by the Chinese government and various state-owned or affiliated entities, such as CXMT and YMTC."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-06-25",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/mu-20260528.htm",
+  "text": "Due to the higher performance and more complex manufacturing process, HBM requires a higher number of wafers and more cleanroom space to produce the same number of bits as conventional DRAM in the same technology node."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-06-25",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/mu-20260528.htm",
+  "text": "If demand for HBM weakens and suppliers shift capacity from HBM to conventional DRAM, this could result in a significant increase in conventional DRAM supply."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-06-25",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/mu-20260528.htm",
+  "text": "Conversely, as the demand for DRAM, HBM, or any of our other products has increased and may continue to increase, we may be unable to increase supply sufficiently to meet such demand."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-03-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+  "text": "Total revenue for the second quarter of 2026 increased 75% as compared to the first quarter of 2026, primarily due to increases in sales of both DRAM and NAND products. \u2022 Sales of DRAM products increased 74%, primarily due to a mid-60% range increase in average selling prices and a mid-single-digit percentage range increase in bit shipments driven by tight industry conditions and favorable mix. \u2022 Sales of NAND products increased 82%, primarily due to a high-70% range increase in average selling prices and a low-single-digit percentage range increase in bit shipments driven by tight industry conditions and favorable mix."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-03-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+  "text": "Planned investments and those underway include the following: 33 | 2026 Q2 10-Q Table of Contents \u2022 India: Our assembly and test facility in Gujarat commenced commercial shipments and will start ramping production in 2026; \u2022 Japan: We are modernizing our Hiroshima manufacturing facility to support future DRAM nodes and AI memory production; \u2022 Singapore: We broke ground in January 2025 on an HBM advanced packaging facility to meaningfully expand our total advanced packaging capacity beginning in calendar 2027."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-03-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+  "text": "This facility will provide additional cleanroom space when it becomes operational in the second half of calendar 2028, helping address growing market demand for NAND technology driven by the rapid expansion of AI and data-centric applications; and \u2022 Taiwan: We are modernizing our production capacity for DRAM and HBM products to meet rising market demand."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-03-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+  "text": "In the past five fiscal years, annual percentage changes in DRAM average selling prices have ranged from plus low 40% to a minus high 40% range."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-03-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+  "text": "As a result, we face the threat of increasing competition and DRAM and NAND oversupply due to significant investment in the semiconductor industry, including by the Chinese government and various state-owned or affiliated entities, such as CXMT and YMTC."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-03-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+  "text": "Due to the higher performance and more complex manufacturing process, HBM requires a higher number of wafers and more cleanroom space to produce the same number of bits as conventional DRAM in the same technology node."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-03-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+  "text": "If demand for HBM weakens and suppliers shift capacity from HBM to conventional DRAM, this could result in a significant increase in conventional DRAM supply."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2026-03-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+  "text": "Conversely, as the demand for DRAM, HBM, or any of our other products has increased and may continue to increase, we may be unable to increase supply sufficiently to meet such demand."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-12-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+  "text": "We continue to shift more of our DRAM production to HBM and high-capacity modules for the data center and hyperscale cloud markets."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-12-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+  "text": "The transition to these higher-growth segments, together with our strong execution, robust overall industry DRAM demand, and constrained supply, has led to improved profitability across our DRAM portfolio."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-12-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+  "text": "Total revenue for the first quarter of 2026 increased 21% as compared to the fourth quarter of 2025 primarily due to increases in sales of both DRAM and NAND products. \u2022 Sales of DRAM products increased 20% primarily due to an approximate 20% increase in average selling prices. \u2022 Sales of NAND products increased 22% primarily due to a mid-teens percentage range increase in average selling prices and a mid-to-high single digit percentage range increase in bit shipments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-12-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+  "text": "Total revenue for the first quarter of 2026 increased 57% as compared to the first quarter of 2025 primarily due to increases in sales of both DRAM and NAND products. \u2022 Sales of DRAM products increased 69% primarily due to a mid-30% range increase in average selling prices and a mid-20% range increase in bit shipments. \u2022 Sales of NAND products increased 22% primarily due to a high-20% range increase in bit shipments, partially offset by a mid-single-digit percent range decrease in average selling prices."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-12-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+  "text": "DRAM and NAND margins improved primarily due to increases in average selling prices and manufacturing cost reductions driven by improvements in product and process technology."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-12-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+  "text": "DRAM margins improved primarily due to increases in average selling prices; an increased mix of higher-margin products, including HBM and other high-capacity data center products; and manufacturing cost reductions driven by improvements in product and process technology."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-12-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+  "text": "Changes in revenue for each business unit for the first quarter of 2026 as compared to the fourth quarter of 2025 were as follows: \u2022 CMBU revenue increased 16% primarily due to increases in DRAM average selling prices and bit shipments driven by AI demand in cloud server markets. \u2022 CDBU revenue increased 51% primarily due to increases in bit shipments and average selling prices for both data center DRAM and NAND. \u2022 MCBU revenue increased 13% primarily due to increases in DRAM and NAND average selling prices, partially offset by decreases in bit shipments. \u2022 AEBU revenue increased 20% primarily due to increases in DRAM and NAND average selling prices and DRAM bit shipments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-12-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+  "text": "Changes in revenue for each business unit for the first quarter of 2026 as compared to the first quarter of 2025 were as follows: \u2022 CMBU revenue increased 100% primarily due to increases in DRAM bit shipments and average selling prices driven by AI demand in cloud server markets for HBM, high-capacity dual in-line memory modules (\u201cDIMMS\u201d), and low-power server DRAM. \u2022 CDBU revenue increased 4% primarily due to increases in DRAM average selling prices and higher NAND bit shipments, partially offset by decreases in NAND average selling prices. \u2022 MCBU revenue increased 63% primarily due to increases in DRAM and NAND average selling prices and bit shipments. \u2022 AEBU revenue increased 49% primarily due to higher DRAM and NAND bit shipments and DRAM average selling prices, partially offset by decreases in NAND average selling prices."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-12-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+  "text": "Changes in operating income for each business unit for the first quarter of 2026 as compared to the fourth quarter of 2025 were as follows: \u2022 CMBU operating income increased primarily due to increases in DRAM average selling prices, higher bit shipments, and manufacturing cost reductions. 29 | 2026 Q1 10-Q Table of Contents \u2022 CDBU operating income increased primarily due to higher bit shipments, increases in data center average selling prices, and manufacturing cost reductions, partially offset by higher R&D expenses. \u2022 MCBU operating income increased primarily due to increases in DRAM and NAND average selling prices and manufacturing cost reductions, partially offset by lower bit shipments for both DRAM and NAND. \u2022 AEBU operating income increased primarily due to increases in DRAM and NAND average selling prices, higher DRAM bit shipments, and DRAM manufacturing cost reductions."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-12-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+  "text": "Changes in operating income for each business unit for the first quarter of 2026 as compared to the first quarter of 2025 were as follows: \u2022 CMBU operating income increased primarily due to higher bit shipments, increases in average selling prices, and manufacturing cost reductions, partially offset by higher R&D expenses. \u2022 CDBU operating income increased primarily due to increases in DRAM average selling prices and cost reductions, partially offset by declines in NAND average selling prices and higher R&D expenses. \u2022 MCBU operating income increased primarily due to increases in average selling prices, higher bit shipments, and manufacturing cost reductions. \u2022 AEBU operating income increased primarily due to higher DRAM and NAND bit shipments, manufacturing cost reductions, and increases in DRAM average selling prices, partially offset by decreases in NAND average selling prices."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-12-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+  "text": "Planned investments and those underway include the following: \u2022 India: our assembly and test facility in Gujarat has initiated pilot production and will ramp in 2026; \u2022 Japan: we are modernizing our Hiroshima manufacturing facility to support future DRAM nodes and AI memory production; \u2022 Singapore: we broke ground on an HBM advanced packaging facility to meaningfully expand our total advanced packaging capacity beginning in calendar 2027; and \u2022 Taiwan: we are modernizing our production capacity for DRAM and HBM products to meet rising market demand."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-12-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+  "text": "In the past five years, annual percentage changes in DRAM average selling prices have ranged from plus low 40% to a minus high 40% range."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-12-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+  "text": "As a result, we face the threat of increasing competition and DRAM and NAND oversupply due to significant investment in the semiconductor industry, including by the Chinese government and various state-owned or affiliated entities, such as CXMT and YMTC."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-12-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+  "text": "Due to the higher performance and more complex manufacturing process, HBM requires a higher number of wafers and more cleanroom space to produce the same number of bits as conventional DRAM in the same technology node."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-12-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+  "text": "If demand for HBM weakens and suppliers shift capacity from HBM to conventional DRAM, this could result in a significant increase in conventional DRAM supply."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-12-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+  "text": "Conversely, as the demand for DRAM, HBM, or any of our other products has increased and may continue to increase, we may be unable to increase supply sufficiently to meet such demand."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "DRAM bit shipments in future periods; actions to align our NAND business supply growth and technology node cadence with our projections of the demand environment; the impact of the Cyberspace Administration of China (\u201cCAC\u201d) decision; capital spending in 2026; the potential impact of business, economic, political, legal, and regulatory developments upon our global operations, including tariffs and trade regulations; and the sufficiency of our cash and investments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "Data Center : CMBU sales to the data center end market are driven by server demand across the cloud market and includes our portfolio of HBM, high-capacity dual in-line memory modules (\u201cDIMMs\u201d), and low-power server DRAM solutions."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "Cloud servers supporting AI and data-centric workloads require significantly increasing quantities of DRAM, including HBM, and NAND as the task of turning data into insight becomes increasingly memory-centric."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "As a result, we face the threat of increasing competition and DRAM and NAND oversupply due to significant investment in the semiconductor industry, including by the Chinese government and various state-owned or affiliated entities, such as CXMT and YMTC."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "Product design and development efforts include HBM, DDR5, LPDDR5, high-capacity MRDIMMs, compute express link (\u201cCXL\u201d) based products, and advanced graphics DRAM;"
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "In the past five years, annual percentage changes in DRAM average selling prices have ranged from plus low 40% to a minus high 40% range."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "Due to the higher performance and more complex manufacturing process, HBM requires a higher number of wafers and more cleanroom space to produce the same number of bits as conventional DRAM in the same technology node."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "If demand for HBM weakens and suppliers shift capacity from HBM to conventional DRAM, this could result in a significant increase in conventional DRAM supply."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "Planned investments and those underway include the following: \u2022 India: our construction is progressing for the assembly and test facility in Gujarat to address demand in the latter half of this decade; \u2022 Japan: we are modernizing our Hiroshima manufacturing facility to support the production of DRAM using EUV lithography; \u2022 Singapore: we broke ground on an HBM advanced packaging facility to meaningfully expand our total advanced packaging capacity beginning in calendar 2027; and \u2022 Taiwan: we are modernizing our production capacity for DRAM and HBM products to meet rising market demand."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "During 2025, we shifted a portion of our DRAM supply to the data center and hyperscale cloud markets to meet the strong demand fueled by AI, with emphasis on HBM products, resulting in a revenue mix weighted more prominently toward segments experiencing higher growth."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "The pivot to higher-growth segments, together with our strong execution, robust overall industry DRAM demand, and constrained supply, has led to improved profitability across our DRAM portfolio."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "Total revenue for 2025 increased 49% as compared to 2024 primarily due to increases in sales of both DRAM and NAND products. \u2022 Sales of DRAM products increased 62% primarily due to a low-40% range increase in average selling prices and a mid-teen percentage increase in bit shipments. \u2022 Sales of NAND products increased 18% primarily due to a high-teen percentage increase in bit shipments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "Total revenue for 2024 increased 62% as compared to 2023 primarily due to increases in sales of both DRAM and NAND products. \u2022 Sales of DRAM products increased 60% primarily due to a mid-40% range increase in bit shipments and a low-teen percentage range increase in average selling prices. \u2022 Sales of NAND products increased 72% primarily due to a low-30% range increase in bit shipments and a low-30% percentage range increase in average selling prices."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "DRAM margins improved primarily due to increases in average selling prices, an increased mix of higher-margin products, including HBM, and manufacturing cost reductions driven by improvements in product and process technology."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "Our consolidated gross margin percentage improved to 22% for 2024 from negative 9% for 2023 as a result of improvements in margins for both DRAM and NAND products, primarily due to increases in average selling prices, manufacturing cost reductions, the effects of charges to write down inventories to their NRV in 2023, and lower costs in 2024 from the sale of inventories written down in 2023 (as detailed in \u201cInventory NRV Write-Downs\u201d below). 52 Table of Contents Inventory NRV Write-Downs : Our consolidated gross margin was impacted by charges in 2023 to write down inventories to their estimated NRV as a result of declines in average selling prices for both DRAM and NAND."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "Changes in revenue for each business unit for 2025 as compared to 2024 were as follows: \u2022 CMBU revenue increased 257% primarily due to increases in DRAM bit shipments and average selling prices driven by accelerating AI demand in cloud server markets for HBM, high-capacity dual in-line memory modules (\u201cDIMMS\u201d), and low-power server DRAM."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "During 2025, CMBU revenue benefited from a shift of our DRAM supply to meet the strong demand in high-value data center markets. \u2022 CDBU revenue increased 45% primarily due to increases in average selling prices for both data center DRAM and NAND and NAND bit shipments due to increased demand for data center SSDs. \u2022 MCBU revenue increased 2% primarily due to increases in DRAM and NAND revenue."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "Increases in MCBU DRAM sales due to higher average selling prices were partially offset by decreases in bit shipments as MCBU product supply was constrained to meet demand from higher-value segments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "Increases in NAND sales due to higher bit shipments were partially offset by decreases in NAND average selling prices. \u2022 AEBU revenue increased 3% primarily due to increases in DRAM and NAND bit shipments, partially offset by declines in average selling prices for both DRAM and NAND as a result of pricing pressure for certain legacy products."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "Changes in operating income or loss for each business unit for 2025 as compared to 2024 were as follows: \u2022 CMBU operating income increased primarily due to higher bit shipments and increases in average selling prices driven by robust AI demand in cloud server markets, particularly for HBM, DIMMs, and low-power server DRAM products."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "CMBU operating income benefited from a shift of our DRAM supply to meet the strong demand in high-value data center markets."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "These improvements were partially offset by higher R&D expenses. \u2022 CDBU operating income increased primarily due to increases in data center average selling prices, higher bit shipments, and manufacturing cost reductions. \u2022 MCBU operating income (loss) improved primarily due to increases in DRAM average selling prices, manufacturing cost reductions, and higher NAND bit shipments, partially offset by decreases in NAND average selling prices."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "MCBU operating income (loss) was also adversely impacted by decreases in DRAM bit shipments as MCBU product supply was constrained to meet demand from higher-value segments. \u2022 AEBU operating income increased primarily due to manufacturing cost reductions and higher bit shipments, partially offset by declines in average selling prices."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2025-10-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+  "text": "Changes in operating income or loss for each business unit for 2024 as compared to 2023 were as follows: \u2022 CMBU operating income (loss) improved primarily due to higher bit shipments, increases in average selling prices, and manufacturing cost reductions. \u2022 CDBU operating income (loss) improved primarily due to higher NAND and DRAM bit shipments, increases in average selling prices, and manufacturing cost reductions, partially offset by higher R&D expenses. \u2022 MCBU operating income (loss) improved primarily due to increases in average selling prices, higher bit shipments, and manufacturing cost reductions. \u2022 AEBU operating income decreased primarily due to declines in average selling prices, partially offset by manufacturing cost reductions and higher bit shipments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-06-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000021/mu-20250529.htm",
+  "text": "DRAM bit shipments in future periods; actions to align our NAND supply and the pace of ramp of our new technology node, fab utilization and inventories with industry demand trends; the impact of the Cyberspace Administration of China (\u201cCAC\u201d) decision; capital spending in 2025; the potential impact of business, economic, political, legal and regulatory developments upon our global operations, including tariffs and trade regulations; and the sufficiency of our cash and investments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-06-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000021/mu-20250529.htm",
+  "text": "Industry Conditions In the third quarter of 2025, DRAM revenue improved from the prior quarter due to improvements across end markets, in particular strong sequential growth in consumer-oriented and data center markets, especially for HBM products."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-06-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000021/mu-20250529.htm",
+  "text": "Total revenue for the third quarter of 2025 increased 15% as compared to the second quarter of 2025 primarily due to increases in sales of both DRAM and NAND products. \u2022 Sales of DRAM products increased 15% primarily due to an over 20% increase in bit shipments, partially offset by a low-single-digit percent range decrease in average selling prices primarily due to a higher consumer-oriented revenue mix. \u2022 Sales of NAND products increased 16% primarily due to a mid-20% range increase in bit shipments, partially offset by a high-single-digit percent range decrease in average selling prices."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-06-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000021/mu-20250529.htm",
+  "text": "Total revenue for the third quarter of 2025 increased 37% as compared to the third quarter of 2024 primarily due to increases in sales of both DRAM and NAND products. \u2022 Sales of DRAM products increased 51% primarily due to a mid-20% range increase in average selling prices and an increase in bit shipments in the low-20% range. \u2022 Sales of NAND products increased 4% primarily due to a low-30% range increase in bit shipments, partially offset by a low-20% range decrease in average selling prices."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-06-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000021/mu-20250529.htm",
+  "text": "Total revenue for the first nine months of 2025 increased 50% as compared to the first nine months of 2024 due to increases in both DRAM and NAND sales. \u2022 Sales of DRAM products increased 60% primarily due to a high-40% range increase in average selling prices and a high-single-digit percent range increase in bit shipments. \u2022 Sales of NAND products increased 29% primarily due to a high-teen percentage range increase in bit shipments and a high-single-digit percent range increase in average selling prices. 31 | 2025 Q3 10-Q Table of Contents Consolidated Gross Margin : Our consolidated gross margin has been impacted by the factors described in the section titled \u201cIndustry Conditions\u201d above."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-06-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000021/mu-20250529.htm",
+  "text": "DRAM margins improved primarily due to an increased mix of HBM and manufacturing cost reductions driven by improvements in product and process technology."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-06-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000021/mu-20250529.htm",
+  "text": "Improvements in our consolidated gross margins for the third quarter and first nine months of 2025 compared to corresponding periods of 2024 were primarily due to increases in average selling prices for DRAM products, manufacturing cost reductions, and an increased mix in sales of high-margin cloud products, particularly HBM."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-06-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000021/mu-20250529.htm",
+  "text": "Changes in revenue for each business unit for the third quarter of 2025 as compared to the second quarter of 2025 were as follows: \u2022 CNBU revenue increased 11% primarily due to higher sales of HBM products, which increased nearly 50%, along with growth in our high-capacity DRAM and low-power server DRAM. \u2022 SBU revenue increased 4% primarily due to increases in bit shipments driven by increased demand in consumer markets. \u2022 MBU revenue increased 45% primarily due to increases in bit shipments driven by reduced customer inventories and strong demand from DRAM content growth, partially offset by declines in average selling prices for both mobile DRAM and NAND. \u2022 EBU revenue increased 20% primarily due to increases in bit shipments driven by demand in industrial and embedded consumer markets."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-06-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000021/mu-20250529.htm",
+  "text": "SBU revenue increased 57% for the first nine months of 2025 as compared to the first nine months of 2024 primarily due to increases in bit shipments and average selling prices for NAND. \u2022 MBU revenue decreased 2% for the third quarter of 2025 as compared to the third quarter of 2024 primarily due to declines in DRAM and NAND average selling prices, partially offset by increases in bit shipments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-06-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000021/mu-20250529.htm",
+  "text": "We are expanding our production capacity in Taiwan for DRAM and HBM products to meet rising market demand."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-06-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000021/mu-20250529.htm",
+  "text": "In January 2025, we broke ground on an HBM advanced packaging facility in Singapore to meaningfully expand our total advanced packaging capacity beginning in calendar 2027."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-06-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000021/mu-20250529.htm",
+  "text": "In the past five years, annual percentage changes in DRAM average selling prices have ranged from plus low-teen percentage range to a minus high-40% range."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-06-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000021/mu-20250529.htm",
+  "text": "If we or our competitors increase HBM supply at a rate that outpaces HBM demand, conversion of HBM capacity to supply other DRAM products could result in significant supply-demand imbalances."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-06-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000021/mu-20250529.htm",
+  "text": "Due to the higher performance and more complex manufacturing process, HBM requires a higher number of wafers to produce the same number of bits as conventional DRAM in the same technology node."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-06-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000021/mu-20250529.htm",
+  "text": "This could lead to declines in average selling prices for our DRAM products and could materially affect our business."
+ },
+ {
+  "ticker": "MU",
+  "form": "8-K",
+  "filed": "2025-06-25",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000019/a2025q3ex991-pressrelease.htm",
+  "text": "Fiscal Q3 2025 highlights \u2022 Revenue of $9.30 billion versus $8.05 billion for the prior quarter and $6.81 billion for the same period last year \u2022 GAAP net income of $1.89 billion, or $1.68 per diluted share \u2022 Non-GAAP net income of $2.18 billion, or $1.91 per diluted share \u2022 Operating cash flow of $4.61 billion versus $3.94 billion for the prior quarter and $2.48 billion for the same period last year \u201cMicron delivered record revenue in fiscal Q3, driven by all-time-high DRAM revenue including nearly 50% sequential growth in HBM revenue."
+ },
+ {
+  "ticker": "MU",
+  "form": "8-K",
+  "filed": "2025-06-12",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000110465925058741/tm2517778d1_ex99-1.htm",
+  "text": "Investments in Leading-Edge DRAM Manufacturing and R&D Micron Plans to Invest Approximately $200 Billion in Semiconductor Manufacturing and R&D in Idaho, New York and Virginia, Enhancing Domestic Memory Supply and Technology Leadership Micron to Build Second Leading-Edge Memory Manufacturing Fab in Idaho, Modernize and Expand Virginia Fab and Bring End-to-End High Bandwidth Memory (HBM) Manufacturing Capabilities to U.S. to Meet Anticipated AI-Driven Demand BOISE, Idaho, June 12, 2025 \u2013 Micron Technology, Inc. (Nasdaq: MU) and the Trump Administration today announced Micron\u2019s plans to expand its U.S. investments to approximately $150 billion in domestic memory manufacturing and $50 billion in R&D, creating an estimated 90,000 direct and indirect jobs."
+ },
+ {
+  "ticker": "MU",
+  "form": "8-K",
+  "filed": "2025-06-12",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000110465925058741/tm2517778d1_ex99-1.htm",
+  "text": "This investment will onshore Micron\u2019s 1-alpha DRAM node, reinforcing the company\u2019s ongoing commitment to key sectors including industrial, automotive, defense and aerospace, and medical devices. \u201cMicron's U.S. memory manufacturing and R&D plans underscore our commitment to driving innovation and strengthening the domestic semiconductor industry,\" said Micron Chairman, President and CEO Sanjay Mehrotra. \u201cThis approximately $200 billion investment will reinforce America\u2019s technological leadership, create tens of thousands of American jobs across the semiconductor ecosystem and secure a domestic supply of semiconductors\u2014critical to economic and national security."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-03-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/mu-20250227.htm",
+  "text": "DRAM bit shipments in future periods; actions to align our NAND supply and the pace of ramp of our new technology node, fab utilization and inventories with industry demand trends; the impact of the Cyberspace Administration of China (\u201cCAC\u201d) decision; capital spending in 2025; the potential impact of business, economic, political, legal and regulatory developments upon our global operations; and the sufficiency of our cash and investments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-03-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/mu-20250227.htm",
+  "text": "Industry Conditions In the second quarter of 2025, DRAM revenue declined slightly from the prior quarter primarily due to customer actions in consumer-oriented markets to reduce inventories, which was partially offset by continued strength in data center markets, particularly for HBM products."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-03-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/mu-20250227.htm",
+  "text": "Demand for leading-edge DRAM remains strong, driven by HBM and other data center DRAM."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-03-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/mu-20250227.htm",
+  "text": "Total revenue for the second quarter of 2025 decreased 8% as compared to the first quarter of 2025 primarily due to decreases in sales of both DRAM and NAND products. \u2022 Sales of DRAM products decreased 4% primarily due to a high-single-digit percent range decrease in bit shipments, partially offset by a mid-single-digit percent range increase in average selling prices driven by an increased mix of HBM and other data center products. \u2022 Sales of NAND products decreased 17% primarily due to a high-teens percent range decrease in average selling prices due to industry conditions and a mix shift to consumer-oriented products, partially offset by modestly higher bit shipments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-03-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/mu-20250227.htm",
+  "text": "Total revenue for the second quarter of 2025 increased 38% as compared to the second quarter of 2024 primarily due to increases in sales of both DRAM and NAND products. \u2022 Sales of DRAM products increased 47% primarily due to a mid-50% range increase in average selling prices, partially offset by decreases in bit shipments in the mid-single-digit percent range. \u2022 Sales of NAND products increased 18% primarily due to a mid-teens percent range increase in bit shipments and a low-single-digit percent range increase in average selling prices."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-03-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/mu-20250227.htm",
+  "text": "Total revenue for the first six months of 2025 increased 59% as compared to the first six months of 2024 due to increases in both DRAM and NAND sales. \u2022 Sales of DRAM products increased 65% primarily due to a mid-60% range increase in average selling prices. \u2022 Sales of NAND products increased 46% primarily due to a low-30% range increase in average selling prices and an approximate 10% increase in bit shipments. 31 | 2025 Q2 10-Q Table of Contents Consolidated Gross Margin : Our consolidated gross margin has been impacted by the factors described in the section titled \u201cIndustry Conditions\u201d above."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-03-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/mu-20250227.htm",
+  "text": "DRAM margins improved primarily due to an increased mix of HBM and other data center products."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-03-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/mu-20250227.htm",
+  "text": "Improvements in our consolidated gross margins for the second quarter and first six months of 2025 as compared to corresponding periods of 2024, were primarily due to increases in average selling prices for both DRAM and NAND, manufacturing cost reductions for NAND, and an increased mix in sales to high-margin cloud products, particularly HBM."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-03-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/mu-20250227.htm",
+  "text": "Changes in revenue for each business unit for the second quarter of 2025 as compared to the first quarter of 2025 were as follows: \u2022 CNBU revenue increased 4% primarily due to higher sales of HBM products, which increased more than 50%. \u2022 SBU revenue decreased 20% primarily due to lower storage investments by data center customers after several quarters of very strong growth, and overall NAND industry pricing declines. \u2022 MBU revenue decreased 30% primarily due to decreases in bit shipments, as mobile customers managed inventories lower, and declines in average selling prices for both mobile DRAM and NAND. \u2022 EBU revenue decreased 3% primarily due to decreases in automotive sales as customers managed inventories lower."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-03-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/mu-20250227.htm",
+  "text": "Changes in operating income or loss for each business unit for the second quarter of 2025 as compared to the first quarter of 2025 were as follows: \u2022 CNBU operating income increased primarily due to increases in high-value HBM products. \u2022 SBU operating income decreased primarily due to declines in average selling prices. \u2022 MBU operating income decreased primarily due to lower bit shipments and declines in average selling prices. \u2022 EBU operating income decreased primarily due to declines in average selling prices and lower DRAM bit shipments, partially offset by higher NAND bit shipments and manufacturing cost reductions."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-03-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/mu-20250227.htm",
+  "text": "Changes in operating income or loss for each business unit for the second quarter and the first six months of 2025 as compared to the corresponding periods of 2024 were as follows: \u2022 CNBU operating income (loss) improved primarily due to increases in average selling prices and high-value HBM products. \u2022 SBU operating income (loss) improved primarily due to increases in average selling prices and manufacturing cost reductions. \u2022 MBU operating income (loss) improved primarily due to increases in DRAM average selling prices and manufacturing cost reductions. \u2022 EBU operating income (loss) was relatively unchanged."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-03-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/mu-20250227.htm",
+  "text": "We are expanding our production capacity in Taiwan for DRAM and HBM products to meet rising market demand."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-03-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/mu-20250227.htm",
+  "text": "In January 2025, we broke ground on an HBM advanced packaging facility in Singapore to meaningfully expand our total advanced packaging capacity beginning in calendar 2027."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-03-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/mu-20250227.htm",
+  "text": "In the past five years, annual percentage changes in DRAM average selling prices have ranged from plus low-teen percentage range to a minus high-40% range."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-03-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/mu-20250227.htm",
+  "text": "If we or our competitors increase HBM supply at a rate that outpaces HBM demand, conversion of HBM capacity to supply other DRAM products could result in significant supply-demand imbalances."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-03-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/mu-20250227.htm",
+  "text": "Due to the higher performance and more complex manufacturing process, HBM requires a higher number of wafers to produce the same number of bits as conventional DRAM in the same technology node."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2025-03-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000009/mu-20250227.htm",
+  "text": "This could lead to declines in average selling prices for our DRAM products and could materially affect our business."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-12-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000047/mu-20241128.htm",
+  "text": "CHIPS and Science Act of 2022 2029 A Notes 5.327% Senior Notes due February 2029 DDR Double data rate DRAM 2029 B Notes 6.750% Senior Notes due November 2029 EUV Extreme ultraviolet lithography 2030 Notes 4.663% Senior Notes due February 2030 HBM High-bandwidth memory 2031 Notes 5.300% Senior Notes due January 2031 Micron Micron Technology, Inc. (Parent Company) 2032 Green Bonds 2.703% Senior Notes due April 2032 Revolving Credit Facility $2.5 billion Revolving Credit Facility due May 2026 2033 A Notes 5.875% Senior Notes due February 2033 SOFR Secured Overnight Financing Rate 2033 B Notes 5.875% Senior Notes due September 2033 SSD Solid state drive We are an industry leader in innovative memory and storage solutions transforming how the world uses information to enrich life for all ."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-12-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000047/mu-20241128.htm",
+  "text": "DRAM bit shipments in future periods; actions to align our NAND supply with industry demand trends; the impact of the Cyberspace Administration of China decision; capital spending in 2025; the potential impact of business, economic, political, legal and regulatory developments upon our global operations; and the sufficiency of our cash and investments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-12-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000047/mu-20241128.htm",
+  "text": "Leading edge DRAM demand remains tight, driven by HBM supply ramp in the industry."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-12-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000047/mu-20241128.htm",
+  "text": "Total revenue for the first quarter of 2025 increased 12% as compared to the fourth quarter of 2024 primarily due to increases in sales of DRAM products, partially offset by decreases in sales of NAND products. \u2022 Sales of DRAM products increased 20% primarily due to a low-double-digit percent range increase in bit shipments driven by demand in data center markets and a high-single-digit percent range increase in average selling prices. \u2022 Sales of NAND products decreased 5% primarily due to a low-single-digit percent range decrease in bit shipments and a low-single-digit percent range decrease in average selling prices."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-12-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000047/mu-20241128.htm",
+  "text": "Total revenue for the first quarter of 2025 increased 84% as compared to the first quarter of 2024 primarily due to increases in sales of both DRAM and NAND products. \u2022 Sales of DRAM products increased 87% primarily due to a high-70% range increase in average selling prices and increases in bit shipments in the mid-single-digit percent range. \u2022 Sales of NAND products increased 82% primarily due to a high-60% range increase in average selling prices and an approximate 10% increase in bit shipments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-12-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000047/mu-20241128.htm",
+  "text": "DRAM margins improved due to increases in average selling prices and a mix shift to high value HBM and DDR5 products."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-12-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000047/mu-20241128.htm",
+  "text": "Our consolidated gross margin percentage improved to 38% for the first quarter of 2025 from negative 1% for the first quarter of 2024 primarily due to increases in average selling prices and manufacturing cost reductions for both DRAM and NAND."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-12-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000047/mu-20241128.htm",
+  "text": "Changes in revenue for each business unit for first quarter of 2025 as compared to the fourth quarter of 2024 were as follows: \u2022 CNBU revenue increased 46% primarily due to increases in bit shipments and average selling prices driven by cloud server DRAM demand, including HBM. \u2022 SBU revenue increased 3% primarily due to increases in bit shipments driven by demand in the data center SSD end market. \u2022 MBU revenue decreased 19% primarily due to decreases in bit shipments as output was shifted to higher demand data center markets, and declines in average selling prices for both mobile DRAM and NAND. \u2022 EBU revenue decreased 10% primarily due to decreases in bit shipments for both DRAM and NAND, as auto, industrial, and consumer customers managed inventories lower, and decreases in average selling prices for NAND."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-12-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000047/mu-20241128.htm",
+  "text": "Changes in revenue for each business unit for first quarter of 2025 as compared to the first quarter of 2024 were as follows: \u2022 CNBU revenue increased 153% primarily due to increases in average selling prices and increases in bit shipments driven by improved demand, particularly in cloud server markets, including HBM. \u2022 SBU revenue increased 165% primarily due to increases in average selling prices and bit shipments for NAND. \u2022 MBU revenue increased 18% primarily due to increases in average selling prices for both DRAM and NAND, partially offset by decreases in bit shipments. \u2022 EBU revenue increased 1% primarily due to increases in bit shipments, partially offset by declines in average selling prices."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-12-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000047/mu-20241128.htm",
+  "text": "In the past five years, annual percentage changes in DRAM average selling prices have ranged from plus low-teen percentage range to a minus high-40% range."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2024-10-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000027/mu-20240829.htm",
+  "text": "Cloud servers supporting AI and data-centric workloads require significantly increasing quantities of DRAM, including HBM, and NAND as the task of turning data into insight becomes increasingly memory-centric."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2024-10-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000027/mu-20240829.htm",
+  "text": "Product design and development efforts include HBM, DDR5, LPDDR5, high-capacity MRDIMMs, CXL based products, and advanced graphics DRAM;"
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2024-10-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000027/mu-20240829.htm",
+  "text": "In the past five years, annual percentage changes in DRAM average selling prices have ranged from plus low-teen percentage range to a minus high-40% range."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2024-10-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000027/mu-20240829.htm",
+  "text": "These conditions, which began in the fourth quarter of 2022 and persisted into early 2024, led to significant reductions in average selling prices for both DRAM and NAND and reductions in bit shipments for DRAM."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2024-10-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000027/mu-20240829.htm",
+  "text": "Total revenue for 2024 increased 62% as compared to 2023 primarily due to increases in sales of both DRAM and NAND products. \u2022 Sales of DRAM products increased 60% primarily due to a mid-40% range increase in bit shipments and a low-teen percentage range increase in average selling prices. \u2022 Sales of NAND products increased 72% primarily due to a low-30% range increase in bit shipments and a low-30% percentage range increase in average selling prices."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2024-10-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000027/mu-20240829.htm",
+  "text": "Total revenue for 2023 decreased 49% as compared to 2022 primarily due to decreases in sales of both DRAM and NAND products. \u2022 Sales of DRAM products decreased 51% primarily due to a high-40% range decline in average selling prices and decreases in bit shipments in the high-single-digit percent range. \u2022 Sales of NAND products decreased 46% primarily due to a low-50% range decline in average selling prices partially offset by increases in bit shipments in the high-single-digit percent range."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2024-10-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000027/mu-20240829.htm",
+  "text": "Our consolidated gross margin percentage improved to 22% for 2024 from negative 9% for 2023, as a result of improvements in margins for both DRAM and NAND products, primarily due to increases in average selling prices, and manufacturing cost reductions, the effects of charges to write down inventories to their NRV in 2023 and lower costs in 2024 from the sale of inventories written down in 2023 (as detailed in \u201cInventory NRV write-downs\u201d below)."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2024-10-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000027/mu-20240829.htm",
+  "text": "Our consolidated gross margin percentage decreased to negative 9% for 2023 from 45% for 2022 primarily due to declines in average selling prices for both DRAM and NAND, charges to write down inventories, and $382 million of facility underutilization costs in 2023. 48 Table of Contents Inventory NRV write-downs: Our consolidated gross margin was impacted by charges in 2023 to write down inventories to their estimated NRV as a result of declines in average selling prices for both DRAM and NAND."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-K",
+  "filed": "2024-10-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000027/mu-20240829.htm",
+  "text": "Changes in revenue for each business unit for 2024 as compared to 2023 were as follows: \u2022 CNBU revenue increased 67% driven by increases in bit shipments and DRAM average selling prices. \u2022 MBU revenue increased 75% primarily due to increases in average selling prices and bit shipments for both mobile DRAM and NAND. \u2022 EBU revenue increased 27% primarily due to increases in bit shipments, partially offset by declines in average selling prices. \u2022 SBU revenue increased 80% primarily due to increases in average selling prices and bit shipments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-06-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000019/mu-20240530.htm",
+  "text": "We sell our products into various markets through our business units in numerous forms, including components, modules, SSDs, managed NAND, MCPs, HBM, and wafers."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-06-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000019/mu-20240530.htm",
+  "text": "HBM is a stacked DRAM technology optimized for memory-bandwidth intensive applications. 28 Table of Contents NAND : NAND products are non-volatile, re-writeable semiconductor storage devices that provide high-capacity, low-cost storage with a variety of performance characteristics."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-06-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000019/mu-20240530.htm",
+  "text": "This led to significant reductions in average selling prices for both DRAM and NAND and reductions in bit shipments for DRAM, resulting in declines in revenue across all our business segments and nearly all our end markets."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-06-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000019/mu-20240530.htm",
+  "text": "Total revenue for the third quarter of 2024 increased 17% as compared to the second quarter of 2024 due to increases in sales of both DRAM and NAND products. \u2022 Sales of DRAM products in the third quarter of 2024 increased 13% as compared to the second quarter of 2024 primarily due to increases in average selling prices by approximately 20%, partially offset by a mid-single-digit percent range decrease in bit shipments. \u2022 Sales of NAND products in the third quarter of 2024 increased 32% as compared to the second quarter of 2024 primarily due to an approximate 20% increase in average selling prices and a high-single-digit percent range increase in bit shipments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-06-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000019/mu-20240530.htm",
+  "text": "Our consolidated gross margin percentage improved to 27% for the third quarter of 2024 from 19% for the second quarter of 2024, as a result of improvements in margins for both DRAM and NAND products, primarily due to increases in average selling prices and NAND manufacturing cost reductions, partially offset by a reduction in the benefits from the sale of inventories previously written down to their net realizable value."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-06-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000019/mu-20240530.htm",
+  "text": "Inventory NRV write-downs: Our consolidated gross margin was impacted by charges in the second and third quarters of 2023 to write inventories down to their estimated NRV as a result of declines in average selling prices for both DRAM and NAND."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-06-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000019/mu-20240530.htm",
+  "text": "CNBU DRAM average selling prices increased for the third quarter of 2024 as compared to the third quarter of 2023 and decreased slightly for the first nine months of 2024 as compared to the first nine months of 2023. \u2022 MBU revenue increased 94% and 85%, respectively, primarily due to increases in average selling prices and bit shipments for both mobile DRAM and NAND. \u2022 EBU revenue increased 42% and 24%, respectively, primarily due to increases in bit shipments, partially offset by declines in average selling prices. \u2022 SBU revenue increased 116% and 60%, respectively, primarily due to increases in average selling prices and bit shipments."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-06-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000019/mu-20240530.htm",
+  "text": "For example, average selling prices for DRAM declined in the high-40s percent range and NAND declined in the low-50s percent range for 2023 as compared to 2022."
+ },
+ {
+  "ticker": "MU",
+  "form": "10-Q",
+  "filed": "2024-06-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000019/mu-20240530.htm",
+  "text": "Since 2017, annual percentage changes in DRAM average selling prices have ranged from plus mid-30s percent range to a minus high-40s percent range."
+ }
+]

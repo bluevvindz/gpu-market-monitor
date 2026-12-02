@@ -9,7 +9,7 @@ import Tile from '../components/Tile.astro';
 import Section from '../components/Section.astro';
 import { load, loadBriefings, meta } from '../lib/data.js';
 import { metric } from '../lib/guard.js';
-import { nvdaDcSplit, loadPublic, qLabel, usdB, surveyAnomalies, captureRatio, nvdaQEnd, roughQ, discreteShare } from '../lib/view.js';
+import { nvdaDcSplit, loadPublic, qLabel, usdB, surveyAnomalies, captureRatio, nvdaQEnd, roughQ, discreteShare, guidanceRecord } from '../lib/view.js';
 
 // --- the headline: NVIDIA's revenue mix ---
 const split = nvdaDcSplit();
@@ -50,6 +50,7 @@ const shareSpark = (v) => share.filter((r) => r.vendor === v && !anomalies.inclu
 const monthName = lastMonth ? new Date(lastMonth + 'T00:00:00Z').toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
 
 // --- forecast on record ---
+const guide = guidanceRecord('NVDA');
 const fc = load('forecasts', null);
 const fcSeries = fc ? fc.series.filter((r) => r.series === 'NVDA data center') : [];
 const nextFc = fcSeries.filter((r) => r.kind === 'forecast');
@@ -153,7 +154,7 @@ const status = [
 
   {nextFc.length > 0 && (
     <Section title="Our forecast, on the record" more="All forecasts and backtests" moreHref={u('/forecasts')}>
-      <Fragment slot="intro">Where a model beats the simple benchmarks, we publish a forecast with an 80% range before the company reports, log it, and score it once results are out. Logged forecasts are never edited. For scale: NVIDIA guides its next quarter to within about 2%, so this model is a cross-check on guidance, not a rival to it.</Fragment>
+      <Fragment slot="intro">Where a model beats the simple benchmarks, we publish a forecast with an 80% range before the company reports, log it, and score it once results are out.{guide ? ` For scale: NVIDIA has finished above the top of its own guided range in ${guide.above} of the last ${guide.n} quarters, beating the midpoint by ${guide.avgBeat.toFixed(0)}% on average, so a model built from filings is a cross-check on guidance, not a rival to it.` : ''}</Fragment>
       <div class="panel">
         <div class="cols-2" style="align-items:start">
           <div>

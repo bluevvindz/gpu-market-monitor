@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import { u } from '../lib/url.js';
+import { loadBriefings } from '../lib/data.js';
+const briefings = loadBriefings();
 ---
 <Base title="About" description="Who builds GPU Market Monitor and how it works.">
   <PageHead eyebrow="About" title="About this project">GPU Market Monitor is built and maintained by Kevin, an analyst working in competitive intelligence, forecasting and BI. It runs itself: a scheduled pipeline pulls public data, tests it, runs the models, writes the briefing and rebuilds this site.</PageHead>
@@ -14,11 +16,7 @@ import { u } from '../lib/url.js';
   <ul>
     <li><strong>Data engineering:</strong> Python ingestion, dbt models with data tests, Postgres, and GitHub Actions on a schedule.</li>
     <li><strong>Analytics:</strong> price signals, the AI squeeze test, and revenue forecasts with backtests and a public scorecard.</li>
-    <li><strong>AI automation:</strong> a monthly briefing grounded in computed facts, with code that verifies every number before it publishes.</li>
-    <li><strong>BI:</strong> a companion Power BI report on the same data (in progress).</li>
+    <li><strong>AI automation:</strong> a monthly briefing grounded in computed facts, with code that checks every number before it can publish{briefings.length ? '' : ' (the first one is still in review)'}.</li>
   </ul>
-
-  <h2>Case studies</h2>
-  <p class="note">Links to the code, the Power BI walkthrough video and the executive memos will appear here as each project ships.</p>
   </div>
 </Base>

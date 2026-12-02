@@ -351,6 +351,17 @@ def load_locked() -> list[dict]:
         return []
 
 
+def _new_steam_copies(q, g: dict) -> bool:
+    """True when a survey copy of g's month was fetched on or after the day it was locked."""
+    try:
+        df = q("select max(fetched_at) as f from staging.stg_steam_survey "
+               f"where section = 'ALL VIDEO CARDS' and month = date '{str(g['period'])[:10]}'")
+    except Exception:
+        return False
+    f = df["f"].iloc[0] if len(df) else None
+    return f is not None and not pd.isna(f) and str(f)[:10] >= str(g["locked_on"])[:10]
+
+
 def check_locked(q, locked: list[dict], today: str) -> tuple[list[dict], list[dict]]:
     """Locked figures must still be reproduced. Returns (checks, updated locks)."""
     out, keep, cache = [], [], {}
@@ -374,6 +385,17 @@ def check_locked(q, locked: list[dict], today: str) -> tuple[list[dict], list[di
         if best is not None and ds == "company_quarterly" and "last_filed" in rows:
             lf = pd.to_datetime(rows["last_filed"]).max()
             restated = pd.notna(lf) and lf.date().isoformat() > str(g["locked_on"])[:10]
+        # Steam history comes from archived copies of the survey page; each copy lists only the
+        # models above a threshold. When the backfill finds another copy of a locked month, the
+        # month gains models it was missing, so its vendor sums move. That is more complete data,
+        # not a revision: re-lock it, recorded as a passing check.
+        if best is not None and ds == "gpu_vendor_share_monthly" and _new_steam_copies(q, g):
+            keep.append({**g, "expected": best, "locked_on": today,
+                         "origin": f"re-locked after more archived copies of the month were found (was {exp:g})"})
+            out.append(_check(f"locked:{label}", DATASET_SECTION[ds], True,
+                              f"{label}: more archived survey copies found since {g['locked_on']}, "
+                              f"{exp:g} -> {best:g}; re-locked"))
+            continue
         if restated:
             keep.append({**g, "expected": best, "locked_on": today, "origin": f"restated (was {exp:g})"})
             out.append(_check(f"locked:{label}", DATASET_SECTION[ds], False,

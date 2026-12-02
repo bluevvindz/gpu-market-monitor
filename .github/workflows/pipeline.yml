@@ -110,6 +110,13 @@ jobs:
       # Only main publishes. A dispatch from a feature branch is a dry run:
       # it builds and tests but must not overwrite the live data with
       # whatever transform code that branch carries.
+      # Keepa T&C s.18(7): no listing-level Keepa data may ever be published.
+      # Runs after every writer (export and analytics) and before the commit:
+      # removes any offending file and fails the run so it alerts.
+      - name: Licensing guard (no raw Keepa data in public)
+        if: always() && github.ref == 'refs/heads/main'
+        run: python -m gmm.licensing data/public
+
       - name: Commit data snapshot
         if: always() && github.ref == 'refs/heads/main'
         run: |

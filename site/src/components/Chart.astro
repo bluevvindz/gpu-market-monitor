@@ -18,7 +18,7 @@ const payload = JSON.stringify({ kind, data, options: { ...options, height } });
   )}
   {legend.length > 0 && (
     <div class="legend" aria-hidden="true">
-      {legend.map(([name, c, line]) => <span><i class={`swatch${line ? ' line' : ''}`} style={`background:var(${c})`}></i>{name}</span>)}
+      {legend.map(([name, c, kind]) => <span><i class={`swatch${kind === 'ring' ? ' ring' : kind ? ' line' : ''}`} style={kind === 'ring' ? `border-color:var(${c})` : `background:var(${c})`}></i>{name}</span>)}
     </div>
   )}
   <div class="plot" style={`--h:${height}px`}></div>

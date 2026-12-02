@@ -19,11 +19,17 @@ import pandas as pd
 from statsmodels.tsa.seasonal import STL
 
 MODEL = os.getenv("GMM_BRIEFING_MODEL", "claude-sonnet-5-5")
+EFFORT = os.getenv("GMM_BRIEFING_EFFORT", "medium")
+PRICE_PER_MTOK = {"claude-sonnet-5-5": (2.0, 10.0), "claude-opus-5-5": (4.0, 20.0), "claude-haiku-5-5": (0.10, 0.50)}  # USD in, out
 PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}")
 UP_WORDS = {"up", "rose", "gained", "grew", "increased", "climbed"}
 DOWN_WORDS = {"down", "fell", "lost", "dropped", "declined", "slipped", "shrank"}
 DIRECTION = re.compile(r"\b(" + "|".join(sorted(UP_WORDS | DOWN_WORDS)) + r")\b(?:\s+\w+){0,2}?\s+\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}", re.I)
-ALLOWED_NUMBERS = re.compile(r"\b(?:19|20)\d{2}\b|\bQ[1-4]\b")
+MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
+# Years, quarter labels and calendar dates ("November 30") are not market numbers.
+ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
+MAX_AI_ATTEMPTS = 3          # per month; after that the template version publishes
+RETRY_AFTER_HOURS = 20       # the pipeline runs every 3 hours; don't pay for a redraft each time
 
 
 # ---------- facts ----------
@@ -137,20 +143,61 @@ Hard rules:
 - Never type a number, percentage, price or amount. Wherever a number belongs, write the placeholder {{fact_id}} using an id from FACTS. Code replaces it with the exact value and unit (for example "$4.2 billion", "12.5%", "1.3 percentage points").
 - A percentage-point fact is rendered without a sign, so say "up" or "down" in words, based on the sign of the fact's value.
 - Only make claims the FACTS and ANOMALIES support. If something is uncertain or inconclusive, say so.
-- Years and quarter labels like Q3 are allowed as plain text. No other digits.
+- Years, quarter labels like Q3 and calendar dates like November 30 are allowed as plain text. No other digits.
 Return only JSON: {"title": str, "bullets": [3 to 5 short strings], "body_md": "2 to 4 short paragraphs of Markdown"}."""
 
 
-def draft_with_claude(facts: pd.DataFrame, anomalies: list[dict], month: str) -> dict:
-    import anthropic
+def facts_for_model(facts: pd.DataFrame) -> list[dict]:
+    """The facts worth sending: the latest period of each metric and entity, without history.
 
-    client = anthropic.Anthropic()
-    payload = {"month": month, "FACTS": facts.to_dict(orient="records"), "ANOMALIES": anomalies}
-    msg = client.messages.create(model=MODEL, max_tokens=1500, system=SYSTEM,
-                                 messages=[{"role": "user", "content": json.dumps(payload, default=str)}])
-    text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
-    text = re.sub(r"^```(?:json)?|```$", "", text, flags=re.M).strip()
-    return json.loads(text)
+    The checker still validates against the full table; this only keeps the prompt small.
+    """
+    f = facts.copy()
+    if "metric" not in f.columns:
+        return f.to_dict(orient="records")
+    own = f["fact_id"].astype(str).str.startswith("an_")
+    if (~own).any():  # the pipeline already supplies Steam shares; don't send a second, differently-based series
+        f = f[~(own & f["fact_id"].astype(str).str.startswith("an_share_"))]
+        own = f["fact_id"].astype(str).str.startswith("an_")
+    hist = f[~own].sort_values("period").groupby(["metric", "entity"], as_index=False).tail(1)
+    cols = [c for c in ("fact_id", "metric", "entity", "period", "value", "unit") if c in f.columns]
+    out = pd.concat([hist, f[own]], ignore_index=True)[cols]
+    return json.loads(out.to_json(orient="records", double_precision=4))
+
+
+def usage_cost(usage) -> dict:
+    """Tokens used by one draft and, for models priced below, what it cost."""
+    out = {"input_tokens": int(usage.input_tokens), "output_tokens": int(usage.output_tokens)}
+    if MODEL in PRICE_PER_MTOK:
+        p_in, p_out = PRICE_PER_MTOK[MODEL]
+        out["cost_usd"] = round((out["input_tokens"] * p_in + out["output_tokens"] * p_out) / 1e6, 4)
+    return out
+
+
+def draft_with_claude(facts: pd.DataFrame, anomalies: list[dict], month: str) -> dict:
+    """Draft with Claude. Tries keyless sign-in first, then the API key. Adds `_auth` to the draft."""
+    from . import llm_auth
+
+    payload = {"month": month, "FACTS": facts_for_model(facts), "ANOMALIES": anomalies}
+    modes, last = llm_auth.available(), None
+    for i, mode in enumerate(modes):
+        try:
+            # max_tokens covers the model's thinking as well as the short JSON answer.
+            msg = llm_auth.client(mode).messages.create(
+                model=MODEL, max_tokens=16000, system=SYSTEM, output_config={"effort": EFFORT},
+                messages=[{"role": "user", "content": json.dumps(payload, default=str, separators=(",", ":"))}])
+        except Exception as e:  # a failed keyless exchange must not cost us the briefing
+            last = e
+            if i + 1 < len(modes):
+                print(f"briefing auth: {mode} failed ({type(e).__name__}: {e}); trying {modes[i + 1]}")
+                continue
+            raise
+        if msg.stop_reason != "end_turn":
+            raise RuntimeError(f"model stopped early: {msg.stop_reason}")
+        text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
+        text = re.sub(r"^```(?:json)?|```$", "", text, flags=re.M).strip()
+        return {**json.loads(text), "_auth": mode, "_usage": usage_cost(msg.usage)}
+    raise RuntimeError(f"no Claude credentials configured ({last})")
 
 
 def draft_template(facts: pd.DataFrame, anomalies: list[dict], month: str) -> dict:

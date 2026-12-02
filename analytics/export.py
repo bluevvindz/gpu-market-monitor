@@ -43,3 +43,12 @@ def write(name: str, obj) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(_clean(obj), indent=1, allow_nan=False))
     return path
+
+
+def write_csv(name: str, df: pd.DataFrame) -> Path:
+    """A plain CSV next to the JSON, for people who want to pull a table into their own model."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / f"{name}.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(path, index=False, date_format="%Y-%m-%d", float_format="%.6g")
+    return path

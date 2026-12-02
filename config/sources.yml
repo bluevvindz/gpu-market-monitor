@@ -107,3 +107,18 @@ keepa:
   # deletes the stored Keepa data within the 60 days s.18(8) allows.
   terminated_on: null
   purge_after_days: 30      # delete stored Keepa data this long after terminated_on (terms allow 60)
+
+news:
+  # Current events for the "What's moving" panel and the earnings calendar: SEC 8-Ks,
+  # company IR press-release feeds, the Federal Register, and a few GDELT press reports.
+  # Candidates only; analytics/news.py filters, summarises and publishes. Headlines,
+  # links and our own one-line summaries are all that reach the site.
+  enabled: true
+  cadence_hours: 2.5
+  stale_after_hours: 30     # the panel hides itself after 48h without a refresh
+  critical: false
+  lookback_days: 45
+  max_filing_fetches: 25    # 8-K bodies read per run (only new filings)
+  federal_register: true
+  gdelt: true
+  show_on_site: false     # the panel stays hidden until Kevin has reviewed a sample

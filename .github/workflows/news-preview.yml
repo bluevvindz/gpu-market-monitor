@@ -1,0 +1,63 @@
+name: news-preview
+
+# Dry run of the "What's moving" panel against the live sources: fetch candidates, let Claude
+# screen them, and print what the panel and the earnings calendar would show. Writes nothing
+# anywhere (no data branch, no site). Use it to judge relevance before changing the rubric.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: ["gmm/sources/news.py", "analytics/news.py", ".github/workflows/news-preview.yml"]
+
+permissions:
+  contents: read
+  id-token: write   # keyless Claude sign-in, same as the pipeline
+
+concurrency:
+  group: news-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GMM_DATA_DIR: ${{ runner.temp }}/data
+      GMM_PRIVATE_DIR: ${{ runner.temp }}/private
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+      ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+      ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+      ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt -r analytics/requirements.txt
+      - name: Fetch candidates
+        run: python -m gmm ingest --only news --force
+      - name: Screen and print
+        run: |
+          python - <<'EOF'
+          import json
+          from analytics import news, export
+          print(news.run())
+          doc = json.load(open(export.OUT / "news.json"))
+          print(json.dumps(doc["run"], indent=1))
+          for i in doc["items"]:
+              print(f"\n[{i['date']}] r{i['relevance']} {i['publisher']}{' (press report)' if i['press_report'] else ''}: {i['headline']}")
+              print(f"   {i['summary'] or '(headline only)'}")
+              print(f"   affects: {', '.join(i['affects_label'])}  uncertain: {i['uncertain']}  {i['url']}")
+          print("\n--- calendar")
+          for r in json.load(open(export.OUT / "earnings_calendar.json"))["rows"]:
+              print(r["ticker"], "last", r["last_reported"], "next", r["next"])
+          print("\n--- rejected (relevance < 2), for calibration")
+          dec = json.load(open(export.STATE / "news_decisions.json"))
+          import pandas as pd
+          from analytics.news import candidates
+          c = candidates().set_index("id")
+          for k, d in sorted(dec.items(), key=lambda kv: -kv[1]["relevance"]):
+              if k in c.index and d["relevance"] < 2:
+                  print(f"r{d['relevance']} {c.loc[k, 'publisher']}: {c.loc[k, 'title'][:110]}  | {d.get('why', '')}")
+          EOF

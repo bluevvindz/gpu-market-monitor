@@ -31,7 +31,8 @@ def data_dir() -> Path:
 
 # Licensed data we may not redistribute (Keepa) lives outside the public data
 # branch. In CI this is a runner directory persisted with actions/cache.
-PRIVATE_TABLES = {"keepa_prices"}
+# News candidates hold company feed descriptions and filing excerpts we read but do not republish.
+PRIVATE_TABLES = {"keepa_prices", "news_candidates"}
 
 
 def private_dir() -> Path:

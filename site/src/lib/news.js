@@ -30,7 +30,7 @@ export const fmtCal = (iso) => {
 
 // Event studies (analytics/events.py). Shown with the news feed.
 const ev = load('events', null);
-export const events = ev && news?.visible ? ev : null;
+export const events = ev && news?.visible && (ev.show || process.env.GMM_NEWS_PREVIEW === '1') ? ev : null;
 
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 // Series names for one study: the stock, what its benchmark implied for it, and the benchmark.

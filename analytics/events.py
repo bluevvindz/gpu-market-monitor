@@ -315,8 +315,10 @@ def run(prices: pd.DataFrame, now: pd.Timestamp | None = None) -> str:
     done.sort(key=lambda e: e["date"], reverse=True)
     public = [e for e in done if e["approved"]]
     review = [e for e in done if not e["approved"]]
+    from gmm.core import load_sources_config
     export.write("events", {
         "generated_at": now.isoformat(timespec="minutes"),
+        "show": bool(load_sources_config().get("news", {}).get("show_events", False)),
         "method": {"benchmark": es.BENCH, "robustness": es.ROBUST, "estimation_days": list(es.EST),
                    "windows": {k: list(v) for k, v in es.WINDOWS.items()}, "alpha": es.ALPHA,
                    "attention_elevated_multiple": ATTN_ELEVATED},

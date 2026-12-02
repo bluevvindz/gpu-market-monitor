@@ -30,10 +30,12 @@ import { news, events } from '../lib/news.js';
           <p>A small Claude model scores each item against the metrics this site tracks, and most are dropped: product marketing, partnerships and financing rarely make it. For the few that are kept, a larger model writes the one-line summary, and code checks it before it's shown: it may contain no figures and may not copy the source's wording. A summary that fails is removed and the item shows its headline only.</p>
           <p>Press stories appear only when several outlets, including at least one established one, report a dated fact attributed on the record, and they are labelled as press reports. Rumours, unnamed-source reports and allegations about people are never published automatically; they go to an editor's review list.</p>
           <p>News here is context, not data. No figure on this site or in the monthly briefing comes from a news item. Items leave the list after {news.window_days} days, and if the feed stops updating, the list is hidden rather than shown as current.</p>
+          {events && (<>
           <h3 id="event-method">How the event studies work</h3>
           <p>We fit how each stock usually moves with chip stocks (the iShares Semiconductor ETF, SOXX) over the year before the event, then compare what it actually did around the event with what that relationship predicted. Day 0 is the first trading session after the news became public. The gap is called the abnormal return.</p>
           <p>A move counts as unusual only when two checks agree: a standard t-test, and a count of how often a gap that large happened over the prior year, which doesn't assume returns are well behaved. We repeat the test against the S&amp;P 500 and say so when the answer changes. SOXX holds NVIDIA and AMD themselves, which makes their gaps look smaller, never larger.</p>
           <p>When other events fall in the same window, such as earnings, we list them and say the move can't be tied to one event. Attention comes from daily Wikipedia pageviews of the company or its CEO, and the news cycle is the run of days with at least three times the usual views. Coverage counts come from GDELT, which samples up to 250 articles per search, so outlet counts are a floor.</p>
+          </>)}
         </div>
       </Section>
     </>

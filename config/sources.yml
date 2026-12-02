@@ -130,7 +130,8 @@ news:
   max_filing_fetches: 25    # 8-K bodies read per run (only new filings)
   federal_register: true
   gdelt: false             # GDELT rate-limits GitHub's shared runner IPs (429 on every try in Dec 2026 tests)
-  show_on_site: false     # the panel stays hidden until Kevin has reviewed a sample
+  show_on_site: true      # Kevin approved the panel (Dec 2, 2026)
+  show_events: false      # event studies stay hidden until Kevin has reviewed the sample
 
 news_search:
   # Broad daily news search (GDELT topic searches), Wikipedia pageviews for attention, and the

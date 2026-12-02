@@ -21,7 +21,7 @@ export function loadPublic(name, fallback = []) {
 export function nvdaDcSplit() {
   const pre = load('nvda_dc_share', null);
   if (Array.isArray(pre) && pre.length) {
-    return pre.map((r) => ({ q: r.calendar_quarter, dc: r.dc_revenue, rest: r.total_revenue - r.dc_revenue, total: r.total_revenue, share: r.dc_share_pct }));
+    return pre.map((r) => ({ q: String(r.calendar_quarter).slice(0, 10), dc: r.dc_revenue, rest: r.total_revenue - r.dc_revenue, total: r.total_revenue, share: r.dc_share_pct }));
   }
   const seg = load('segment_revenue', []).filter((r) => r.ticker === 'NVDA' && r.segment === 'data_center');
   const tot = new Map(loadPublic('company_quarterly').filter((r) => r.ticker === 'NVDA' && r.revenue).map((r) => [r.calendar_quarter, r.revenue]));

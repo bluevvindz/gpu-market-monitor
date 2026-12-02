@@ -418,3 +418,23 @@ def test_a_drop_takes_no_minus_sign():
     f = pd.DataFrame([dict(fact_id="x", metric="m", entity="e", period="2026-11", value=-9.7, unit="pct", source="s")])
     out = briefing.render({"title": "t", "bullets": ["The largest monthly drop was {{x}}."], "body_md": "b"}, f)
     assert out["bullets"][0] == "The largest monthly drop was 9.7%."
+
+
+def test_event_tsmc_and_relative_return_facts():
+    import pandas as pd
+    from analytics import briefing
+    ev = pd.DataFrame({"ticker": ["NVDA", "NVDA", "NVDA", "MSFT"], "filed": ["2026-11-12", "2026-11-17", "2026-10-02", "2026-11-12"],
+                       "item_code": ["5.02", "2.02", "5.02", "5.02"],
+                       "item_label": ["Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers"] * 4})
+    e = briefing.event_facts(ev, "2026-11", {"NVDA", "AMD", "INTC"})
+    assert list(e["fact_id"]) == ["an_event_nvda_20261112_502"]
+    assert e["value"].iloc[0].startswith("an 8-K filed November 12, 2026 under Item 5.02 (Departure of Directors")
+    t = briefing.tsmc_facts(pd.DataFrame({"month": ["2026-09-01", "2026-10-01"], "revenue_ntd_m": [511860.0, 586890.0],
+                                          "yoy_pct": [54.6, 59.7], "mom_pct": [-0.6, 14.7]}))
+    assert briefing.format_fact(t.iloc[0].to_dict()) == "NT$586.9 billion" and t["period"].iloc[0] == "2026-10"
+    f = pd.DataFrame([dict(fact_id=f"return_1m.{k}", metric="total_return_1m", entity=k.upper(), period="2026-11-30", value=v, unit="ratio", source="prices")
+                      for k, v in {"nvda": -0.2545, "soxx": -0.1225, "spy": -0.03}.items()])
+    r = briefing.relative_return_facts(f)
+    assert list(r["fact_id"]) == ["an_rel_nvda_vs_soxx_1m"] and round(r["value"].iloc[0], 1) == -13.2
+    tagged = briefing.tag_cadence(pd.concat([e, t, r], ignore_index=True), "2026-11", set()).set_index("fact_id")
+    assert tagged.loc["an_event_nvda_20261112_502", "cadence"] == "event" and tagged.loc["an_tsmc_revenue", "cadence"] == "monthly"

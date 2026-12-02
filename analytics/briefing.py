@@ -34,7 +34,7 @@ CAUSAL = re.compile(r"\b(because|due to|driven by|thanks to|as a result|shows? u
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 # Years, quarter labels and calendar dates ("November 30") are not market numbers.
 ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|S&P 500|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
-DRAFTER_VERSION = 6          # bump when the prompt or checker changes: held months are then redrafted at once
+DRAFTER_VERSION = 7          # bump when the prompt or checker changes: held months are then redrafted at once
 # "draft": briefings are written, checked and saved for review but not shown on the site.
 # "auto": they publish on their own once the fact checker and the sceptic pass both clear them.
 MODE = os.getenv("GMM_BRIEFING_MODE", "draft")
@@ -119,6 +119,8 @@ def format_fact(f: dict, absolute: bool = False) -> str:
         return f"${v:,.0f}"
     if u == "pct":
         return f"{v:.1f}%"
+    if u == "ntd_m":  # TSMC reports in millions of New Taiwan dollars
+        return f"NT${v / 1e3:,.1f} billion"
     if u == "pp":
         return f"{abs(v):.1f} percentage points"
     if u == "count":
@@ -180,9 +182,60 @@ Hard rules:
 - When you quote a price, a price change or an extreme ("largest gain", "most expensive"), name the card. A figure with no product attached is no use to a reader.
 - A monthly Steam share move smaller than 0.2 percentage points is survey noise: call it "little changed" and do not use a direction word for it.
 - If you quote one component of a price index, quote the broader index for the same month beside it when FACTS has it.
+- FACTS whose id starts with an_event_ are company filings with the SEC. You may put one next to a market move from the same weeks, giving its date and what the filing covers in the fact's own words. Never say or imply the filing caused the move, never name or describe any person, and add nothing about the event that the fact does not say.
+- FACTS whose id starts with an_rel_ compare a stock's month with the chip index. Use one to say how much of a move was shared with the sector ("fell {{a}}, {{an_rel_x}} more than the chip index"), nothing more.
+- TSMC's monthly revenue (an_tsmc_*) is a monthly figure about TSMC. It has not been shown to predict NVIDIA's or AMD's results: report it on its own and draw no line from it to them.
 - Only make claims the FACTS and ANOMALIES support. If something is uncertain or inconclusive, say so.
 - Years, quarter labels like Q3 and calendar dates like November 30 are allowed as plain text. No other digits.
 Return only JSON: {"title": str, "bullets": [3 to 5 short strings], "body_md": "2 to 4 short paragraphs of Markdown"}."""
+
+
+EVENT_ITEMS = {"5.02"}   # 8-K items worth a line in a monthly briefing: changes of directors or officers
+
+
+def tsmc_facts(tsmc: pd.DataFrame) -> pd.DataFrame:
+    """TSMC's latest monthly revenue: a monthly series in its own right. It has not been shown to
+    predict NVIDIA's or AMD's quarter, and the briefing is told not to use it that way."""
+    t = tsmc.assign(month=pd.to_datetime(tsmc["month"])).sort_values("month")
+    if t.empty:
+        return pd.DataFrame()
+    r, period = t.iloc[-1], f"{t['month'].iloc[-1]:%Y-%m}"
+    rows = [_fact("an_tsmc_revenue", "tsmc_monthly_revenue", "TSMC", period, r["revenue_ntd_m"], "ntd_m", "tsmc"),
+            _fact("an_tsmc_revenue_yoy", "tsmc_monthly_revenue_yoy", "TSMC", period, r.get("yoy_pct"), "pct", "tsmc"),
+            _fact("an_tsmc_revenue_mom", "tsmc_monthly_revenue_mom", "TSMC", period, r.get("mom_pct"), "pct", "tsmc")]
+    return pd.DataFrame([x for x in rows if x["value"] is not None and not pd.isna(x["value"])])
+
+
+def event_facts(events: pd.DataFrame, month: str, tickers) -> pd.DataFrame:
+    """Dated company filings (8-K items) from the briefing month onward, in the SEC's own wording."""
+    need = {"ticker", "filed", "item_code", "item_label"}
+    if events is None or not len(events) or not need <= set(events.columns):
+        return pd.DataFrame()
+    e = events.assign(filed=pd.to_datetime(events["filed"]), item_code=events["item_code"].astype(str))
+    e = e[e["ticker"].isin(tickers) & e["item_code"].isin(EVENT_ITEMS) & (e["filed"] >= pd.Timestamp(month + "-01"))]
+    rows = []
+    for r in e.sort_values("filed").drop_duplicates(["ticker", "filed", "item_code"]).itertuples():
+        d = r.filed
+        label = f"an 8-K filed {d:%B} {d.day}, {d.year} under Item {r.item_code} ({str(r.item_label).strip().rstrip('.')})"
+        rows.append(_fact(f"an_event_{r.ticker.lower()}_{d:%Y%m%d}_{r.item_code.replace('.', '')}", "sec_8k_filing",
+                          r.ticker, d.date(), label, "label", "sec_8k"))
+    return pd.DataFrame(rows)
+
+
+def relative_return_facts(facts: pd.DataFrame, benchmark: str = "SOXX") -> pd.DataFrame:
+    """Each chip stock's one-month return minus the chip index's, in percentage points."""
+    if "metric" not in facts.columns:
+        return pd.DataFrame()
+    r = facts[facts["metric"] == "total_return_1m"]
+    r = r[r["period"] == r["period"].max()] if len(r) else r
+    base = r[r["entity"] == benchmark]
+    if base.empty:
+        return pd.DataFrame()
+    b = float(base["value"].iloc[0])
+    rows = [_fact(f"an_rel_{x.entity.lower()}_vs_{benchmark.lower()}_1m", "return_1m_minus_chip_index", x.entity, x.period,
+                  (float(x.value) - b) * 100, "pp", "prices")
+            for x in r.itertuples() if x.entity in ("NVDA", "AMD", "INTC")]
+    return pd.DataFrame(rows)
 
 
 def tag_cadence(facts: pd.DataFrame, month: str, fresh: set[str] | None = None) -> pd.DataFrame:
@@ -192,10 +245,11 @@ def tag_cadence(facts: pd.DataFrame, month: str, fresh: set[str] | None = None) 
     fresh = {t.upper() for t in (fresh or set())}
     f = facts.copy()
     period, fid = f["period"].astype(str), f["fact_id"].astype(str)
-    quarterly = (period.str.contains("Q") | f["source"].astype(str).isin(["sec", "sec_edgar", "sec_8k_press_release"])
+    quarterly = ~fid.str.startswith("an_event_") & (period.str.contains("Q") | f["source"].astype(str).isin(["sec", "sec_edgar", "sec_8k_press_release"])
                  | fid.str.startswith(("an_rev_", "an_fc_", "an_release_")))
     daily = ~quarterly & period.str.match(r"^\d{4}-\d{2}-\d{2}") & f["source"].astype(str).isin(["prices", "keepa"])
-    f["cadence"] = np.where(quarterly, "quarterly", np.where(daily, "daily", "monthly"))
+    f["cadence"] = np.where(fid.str.startswith("an_event_"), "event",
+                            np.where(quarterly, "quarterly", np.where(daily, "daily", "monthly")))
     ticker = f["entity"].astype(str).str.split().str[0].str.upper()
     f["new_this_month"] = np.where(quarterly, ticker.isin(fresh) & ~fid.str.startswith("an_fc_"), None)
     return f

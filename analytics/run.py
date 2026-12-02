@@ -284,7 +284,8 @@ def retract_outdated_briefings() -> list[str]:
 
 
 def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue: dict | None = None,
-                 press: pd.DataFrame | None = None, reported: set[str] | None = None) -> dict:
+                 press: pd.DataFrame | None = None, reported: set[str] | None = None,
+                 tsmc: pd.DataFrame | None = None, events: pd.DataFrame | None = None) -> dict:
     month = str(pd.to_datetime(share["month"]).max().date())[:7]
     retracted = [] if sample else retract_outdated_briefings()
     if overdue:
@@ -302,6 +303,14 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
         cols = ["fact_id", "metric", "entity", "period", "value", "unit", "source"]
         pf = pf[pf["value"].notna()]
         facts = pd.concat([pf[[c for c in cols if c in pf.columns]], facts], ignore_index=True)
+    extra = [briefing.relative_return_facts(facts)]
+    if tsmc is not None and len(tsmc):
+        extra.append(briefing.tsmc_facts(tsmc))
+    if events is not None and len(events):
+        extra.append(briefing.event_facts(events, month, CHIP_TICKERS))
+    extra = [x for x in extra if len(x)]
+    if extra:
+        facts = pd.concat([facts, *extra], ignore_index=True)
     fresh = set(press.loc[pd.to_datetime(press["last_filed"]) >= pd.Timestamp(month + "-01"), "ticker"]) if press is not None and len(press) else set()
     facts = briefing.tag_cadence(facts, month, fresh | set(reported or ()))
     anomalies = briefing.detect_anomalies(share, prices_current, None)
@@ -573,6 +582,16 @@ def main(argv=None) -> int:
             export.write("share_models", ms[ms["month"] == ms["month"].max()].sort_values("rank").head(20)
                          [["rank", "gpu_model", "vendor", "share_pct"]])
 
+    if wh.has("fct_tsmc_revenue_monthly"):
+        @section("tsmc")
+        def _():
+            t = wh.read("fct_tsmc_revenue_monthly")
+            export.write("tsmc_monthly", {
+                "series": t[[c for c in ("month", "revenue_ntd_m", "yoy_pct", "mom_pct", "basis") if c in t.columns]],
+                "note": "TSMC's own monthly revenue, in millions of New Taiwan dollars. Tested against NVIDIA's and AMD's "
+                        "quarterly revenue growth: no usable relationship for NVIDIA, a modest same-quarter one for AMD. "
+                        "Shown as a series in its own right, not as a predictor."})
+
     @section("revenue")
     def _():
         export.write("segment_revenue", seg[["ticker", "calendar_quarter", "segment", "revenue", "revenue_yoy"]])
@@ -668,7 +687,9 @@ def main(argv=None) -> int:
         if held:  # never draft a public briefing on numbers the accuracy check is holding back
             return "held: waiting on verification of " + ", ".join(sorted(held))
         meta["briefing"] = run_briefing(share, seg, state["current"], state["sq_stats"], state.get("fc"), args.sample, overdue, press,
-                                        reported_since(co_ext, share) if co_ext is not None else None)
+                                        reported_since(co_ext, share) if co_ext is not None else None,
+                                        tsmc=wh.read("fct_tsmc_revenue_monthly") if wh.has("fct_tsmc_revenue_monthly") else None,
+                                        events=wh.read("fct_corporate_events") if wh.has("fct_corporate_events") else None)
         return meta["briefing"]["status"]
 
     meta["sections"].update(held)

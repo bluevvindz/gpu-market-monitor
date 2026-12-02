@@ -19,6 +19,8 @@ import pandas as pd
 from statsmodels.tsa.seasonal import STL
 
 MODEL = os.getenv("GMM_BRIEFING_MODEL", "claude-sonnet-5-5")
+EFFORT = os.getenv("GMM_BRIEFING_EFFORT", "medium")
+PRICE_PER_MTOK = {"claude-sonnet-5-5": (2.0, 10.0), "claude-opus-5-5": (4.0, 20.0), "claude-haiku-5-5": (0.10, 0.50)}  # USD in, out
 PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}")
 UP_WORDS = {"up", "rose", "gained", "grew", "increased", "climbed"}
 DOWN_WORDS = {"down", "fell", "lost", "dropped", "declined", "slipped", "shrank"}
@@ -141,16 +143,39 @@ Hard rules:
 Return only JSON: {"title": str, "bullets": [3 to 5 short strings], "body_md": "2 to 4 short paragraphs of Markdown"}."""
 
 
-def draft_with_claude(facts: pd.DataFrame, anomalies: list[dict], month: str) -> dict:
-    import anthropic
+def usage_cost(usage) -> dict:
+    """Tokens used by one draft and, for models priced below, what it cost."""
+    out = {"input_tokens": int(usage.input_tokens), "output_tokens": int(usage.output_tokens)}
+    if MODEL in PRICE_PER_MTOK:
+        p_in, p_out = PRICE_PER_MTOK[MODEL]
+        out["cost_usd"] = round((out["input_tokens"] * p_in + out["output_tokens"] * p_out) / 1e6, 4)
+    return out
 
-    client = anthropic.Anthropic()
+
+def draft_with_claude(facts: pd.DataFrame, anomalies: list[dict], month: str) -> dict:
+    """Draft with Claude. Tries keyless sign-in first, then the API key. Adds `_auth` to the draft."""
+    from . import llm_auth
+
     payload = {"month": month, "FACTS": facts.to_dict(orient="records"), "ANOMALIES": anomalies}
-    msg = client.messages.create(model=MODEL, max_tokens=1500, system=SYSTEM,
-                                 messages=[{"role": "user", "content": json.dumps(payload, default=str)}])
-    text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
-    text = re.sub(r"^```(?:json)?|```$", "", text, flags=re.M).strip()
-    return json.loads(text)
+    modes, last = llm_auth.available(), None
+    for i, mode in enumerate(modes):
+        try:
+            # max_tokens covers the model's thinking as well as the short JSON answer.
+            msg = llm_auth.client(mode).messages.create(
+                model=MODEL, max_tokens=16000, system=SYSTEM, output_config={"effort": EFFORT},
+                messages=[{"role": "user", "content": json.dumps(payload, default=str)}])
+        except Exception as e:  # a failed keyless exchange must not cost us the briefing
+            last = e
+            if i + 1 < len(modes):
+                print(f"briefing auth: {mode} failed ({type(e).__name__}: {e}); trying {modes[i + 1]}")
+                continue
+            raise
+        if msg.stop_reason != "end_turn":
+            raise RuntimeError(f"model stopped early: {msg.stop_reason}")
+        text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
+        text = re.sub(r"^```(?:json)?|```$", "", text, flags=re.M).strip()
+        return {**json.loads(text), "_auth": mode, "_usage": usage_cost(msg.usage)}
+    raise RuntimeError(f"no Claude credentials configured ({last})")
 
 
 def draft_template(facts: pd.DataFrame, anomalies: list[dict], month: str) -> dict:

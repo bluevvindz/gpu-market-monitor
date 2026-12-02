@@ -19,6 +19,7 @@ on:
 permissions:
   contents: write   # push the data branch
   issues: write     # failure alerts
+  id-token: write   # keyless sign-in to the Claude API for the briefing (no stored key)
 
 concurrency:
   group: pipeline
@@ -35,7 +36,13 @@ jobs:
       KEEPA_API_KEY: ${{ secrets.KEEPA_API_KEY }}
       NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
       HEALTHCHECKS_PING_URL: ${{ secrets.HEALTHCHECKS_PING_URL }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # fallback; delete the secret once keyless works
+      # Keyless sign-in (Workload Identity Federation). These are ids, not secrets:
+      # set them under Settings > Secrets and variables > Actions > Variables.
+      ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+      ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+      ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+      ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
       GMM_WAREHOUSE: ${{ github.workspace }}/warehouse/gmm.duckdb
       DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
     steps:

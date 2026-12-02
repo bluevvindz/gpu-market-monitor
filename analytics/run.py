@@ -342,8 +342,9 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
     status["mode"] = mode
     # A saved draft is rewritten when the prompt changes or a company reports; otherwise at most weekly,
     # so daily price moves don't trigger a new model call on every run.
-    rel = facts[facts["fact_id"].astype(str).str.startswith("an_release_")].sort_values("fact_id")
-    fingerprint = hashlib.sha256(rel.to_json(orient="records").encode()).hexdigest()[:16]
+    # ... or when an approved event sentence is added or changed.
+    rel = facts[facts["fact_id"].astype(str).str.startswith(("an_release_", "an_news_"))].sort_values("fact_id")
+    fingerprint = hashlib.sha256(rel[["fact_id", "period", "value"]].astype(str).to_json(orient="records").encode()).hexdigest()[:16]
     draft_path = export.STATE / "briefing_drafts" / f"{month}.json"
     saved = json.loads(draft_path.read_text()) if draft_path.exists() else {}
     use_llm_now = bool(llm_auth.available())

@@ -39,6 +39,9 @@ def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame):
     log_path = export.STATE / "forecast_log.csv"
     log = (pd.read_csv(log_path, parse_dates=["calendar_quarter", "origin_quarter", "logged_at"])
            if log_path.exists() else fc.iloc[0:0])
+    # Entries logged before this time were made from segment data later found to be mislabelled at
+    # the source (see README, "Forecast log"), before any had come due. They are voided, not scored.
+    log = log[pd.to_datetime(log["logged_at"]) >= FORECAST_LOG_VALID_FROM]
     key = ["series", "origin_quarter", "h"]
     new = fc.merge(log[key], on=key, how="left", indicator=True)
     new = new[new["_merge"] == "left_only"].drop(columns="_merge")
@@ -89,7 +92,9 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool) -> dict
     else:
         held_path = export.STATE / f"briefing_held_{month}.json"
         held = json.loads(held_path.read_text()) if held_path.exists() else {}
-        attempts = int(held.get("attempts", 1 if held else 0))
+        if held.get("drafter_version") != briefing.DRAFTER_VERSION:
+            held = {}  # the prompt or checker changed since the last attempt: start again
+        attempts = int(held.get("attempts", 0))
         last = pd.Timestamp(held["last_attempt"]) if held.get("last_attempt") else None
         use_llm = bool(llm_auth.available())
         if use_llm and attempts >= briefing.MAX_AI_ATTEMPTS:
@@ -104,6 +109,22 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool) -> dict
                 if f"_{k}" in draft:
                     status[k] = draft.pop(f"_{k}")
             result = briefing.check(draft, facts)
+            if use_llm and not result.ok:  # one chance to fix what the checker found
+                status["first_draft_problems"] = result.problems
+                # The model saying "fell" about a figure the data shows rising can mean the data is wrong
+                # (it has been). Keep a record for a human instead of only making the words agree.
+                disputes = [p for p in result.problems if p.startswith("direction word")]
+                if disputes:
+                    status["data_disputes"] = disputes
+                    export.STATE.mkdir(parents=True, exist_ok=True)
+                    with open(export.STATE / "briefing_data_disputes.jsonl", "a") as fh:
+                        fh.write(json.dumps({"month": month, "at": pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes"),
+                                             "disputes": disputes}) + "\n")
+                draft = briefing.draft_with_claude(facts, anomalies, month, previous=draft, problems=result.problems)
+                draft.pop("_auth", None)
+                for k, v in draft.pop("_usage", {}).items():
+                    status["usage"][k] = round(status["usage"].get(k, 0) + v, 4)
+                result = briefing.check(draft, facts)
         except Exception as e:  # malformed model output counts as a failed check
             draft, result = {}, briefing.CheckResult(ok=False, problems=[f"draft failed: {e}"])
         status.update(drafted_by=briefing.MODEL if use_llm else "template", problems=result.problems)
@@ -111,13 +132,15 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool) -> dict
             doc = {"month": month, **briefing.render(draft, facts), "anomalies": anomalies,
                    "drafted_by": status["drafted_by"], "sample": sample,
                    "published_at": pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes"),
-                   "checks": {"numbers_verified": result.numbers_verified, "problems": []}}
+                   "checks": {"numbers_verified": result.numbers_verified, "problems": [],
+                              "corrected_after_check": status.get("first_draft_problems", [])}}
             export.write(f"briefings/{month}", doc)
             status["status"] = "published"
         else:
             export.STATE.mkdir(parents=True, exist_ok=True)
             held_path.write_text(json.dumps(
                 {"draft": draft, "problems": result.problems, "attempts": attempts + 1,
+                 "drafter_version": briefing.DRAFTER_VERSION,
                  "last_attempt": pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes")}, default=str, indent=1))
             status["attempts"] = attempts + 1
             status["status"] = "held for review"
@@ -125,9 +148,35 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool) -> dict
     return status
 
 
+COMBINED_GROUPS = {"edge": {"gaming"}, "client_gaming": {"client", "gaming"}}
+# Lines that can legitimately push the segment sum above reported revenue (Intel Foundry is mostly
+# sales to Intel itself, eliminated on consolidation), so they are left out of the sum check.
+INTERSEGMENT_GROUPS = {"other"}
+FORECAST_LOG_VALID_FROM = pd.Timestamp("2026-12-02 03:00")  # UTC
+SEGMENT_SUM_TOLERANCE = 0.05
+
+
+def segment_sum_check(seg: pd.DataFrame, co: pd.DataFrame, quarters: int = 8) -> list[dict]:
+    """Quarters where a company's segments add up to more than its reported revenue.
+
+    That cannot be true, so it means a subtotal or a mislabelled member got in. Segments that
+    add up to less than the total are normal (not every line is mapped), so only overshoot counts.
+    """
+    seg = seg[~seg["segment"].isin(INTERSEGMENT_GROUPS)]
+    s = seg.assign(calendar_quarter=pd.to_datetime(seg["calendar_quarter"])).groupby(
+        ["ticker", "calendar_quarter"], as_index=False)["revenue"].sum().rename(columns={"revenue": "segments"})
+    t = co[co["revenue"].notna()].assign(calendar_quarter=pd.to_datetime(co["calendar_quarter"]))[
+        ["ticker", "calendar_quarter", "revenue"]].rename(columns={"revenue": "total"})
+    m = s.merge(t, on=["ticker", "calendar_quarter"]).sort_values("calendar_quarter")
+    m = m.groupby("ticker").tail(quarters)
+    bad = m[m["segments"] > m["total"] * (1 + SEGMENT_SUM_TOLERANCE)]
+    return [{"ticker": r.ticker, "quarter": str(r.calendar_quarter.date()),
+             "segments_over_total_pct": round((r.segments / r.total - 1) * 100, 1)} for r in bad.itertuples()]
+
+
 FORECAST_GROUPS = {"data_center", "gaming", "client"}
-# data_center_detail rows are subtotals of data_center, so summing them would double count.
-EXCLUDED_GROUPS = {"reportable_segment", "legacy", "unmapped", "data_center_detail"}
+# data_center_detail and subtotal rows are sums of other rows, so including them would double count.
+EXCLUDED_GROUPS = {"reportable_segment", "legacy", "unmapped", "data_center_detail", "subtotal"}
 CHIP_TICKERS = {"NVDA", "AMD", "INTC"}
 
 
@@ -144,6 +193,12 @@ def normalize_segments(seg: pd.DataFrame) -> pd.DataFrame:
         # The same segment can be reported on two XBRL axes. Keep one row, preferring the product axis.
         seg = (seg.sort_values("axis_kind").drop_duplicates(["ticker", "segment", "calendar_quarter"], keep="first"))
     out = seg.groupby(["ticker", "calendar_quarter", "segment_group"], as_index=False)["revenue"].sum()
+    # Companies regroup segments over time, and restated filings report the old and new grouping for the
+    # same quarter. Where a combined line and one of its parts both exist, keep the parts.
+    for combined, parts in COMBINED_GROUPS.items():
+        has_part = out[out["segment_group"].isin(parts)][["ticker", "calendar_quarter"]].drop_duplicates().assign(_p=True)
+        out = out.merge(has_part, on=["ticker", "calendar_quarter"], how="left")
+        out = out[~((out["segment_group"] == combined) & out["_p"].eq(True))].drop(columns="_p")
     out = out.rename(columns={"segment_group": "segment"}).sort_values(["ticker", "segment", "calendar_quarter"])
     out["calendar_quarter"] = pd.to_datetime(out["calendar_quarter"])
     prev = out.assign(calendar_quarter=out["calendar_quarter"] + pd.DateOffset(years=1))[
@@ -151,6 +206,21 @@ def normalize_segments(seg: pd.DataFrame) -> pd.DataFrame:
     out = out.merge(prev, on=["ticker", "segment", "calendar_quarter"], how="left")
     out["revenue_yoy"] = out["revenue"] / out["prev"] - 1
     return out.drop(columns="prev")
+
+
+def nvda_dc_share(seg: pd.DataFrame, co: pd.DataFrame) -> pd.DataFrame:
+    """NVIDIA data-center revenue as a share of company revenue, by quarter.
+
+    Uses reported company revenue as the denominator, not the sum of segments,
+    because NVIDIA has regrouped its other segments over time.
+    """
+    dc = seg[(seg["ticker"] == "NVDA") & (seg["segment"] == "data_center")][["calendar_quarter", "revenue"]]
+    tot = co[(co["ticker"] == "NVDA") & co["revenue"].notna()][["calendar_quarter", "revenue"]]
+    dc = dc.assign(calendar_quarter=pd.to_datetime(dc["calendar_quarter"])).rename(columns={"revenue": "dc_revenue"})
+    tot = tot.assign(calendar_quarter=pd.to_datetime(tot["calendar_quarter"])).rename(columns={"revenue": "total_revenue"})
+    out = dc.merge(tot, on="calendar_quarter").sort_values("calendar_quarter")
+    out["dc_share_pct"] = (out["dc_revenue"] / out["total_revenue"] * 100).round(1)
+    return out[(out["dc_share_pct"] > 0) & (out["dc_share_pct"] <= 100)]
 
 
 def company_totals(co: pd.DataFrame) -> pd.DataFrame:
@@ -199,6 +269,8 @@ def main(argv=None) -> int:
     @section("revenue")
     def _():
         export.write("segment_revenue", seg[["ticker", "calendar_quarter", "segment", "revenue", "revenue_yoy"]])
+        if wh.has("fct_company_quarterly"):
+            export.write("nvda_dc_share", nvda_dc_share(seg, wh.read("fct_company_quarterly")))
         export.write("hyperscaler_capex", capex[["calendar_quarter", "ticker", "capex", "capex_yoy"]])
 
     @section("prices")
@@ -225,9 +297,17 @@ def main(argv=None) -> int:
         def _():
             export.write("elasticity", elasticity.amd_share_elasticity(share, state["prem"]))
 
+    suspect = set()
+    if wh.has("fct_company_quarterly"):
+        meta["data_checks"] = {"segments_exceed_company_revenue": segment_sum_check(seg, wh.read("fct_company_quarterly"))}
+        suspect = {d["ticker"] for d in meta["data_checks"]["segments_exceed_company_revenue"]}
+        if suspect:
+            print("data check: segments exceed company revenue for", sorted(suspect), "- their segment forecasts are skipped")
+
     @section("forecasts")
     def _():
-        series = seg[seg["segment"].isin(FORECAST_GROUPS)]
+        # Don't forecast, or log to the public scorecard, segment series that fail the sum check.
+        series = seg[seg["segment"].isin(FORECAST_GROUPS) & ~seg["ticker"].isin(suspect)]
         if wh.has("fct_company_quarterly"):
             series = pd.concat([series, company_totals(wh.read("fct_company_quarterly"))], ignore_index=True)
         res = run_forecasts(series, capex)
@@ -239,6 +319,9 @@ def main(argv=None) -> int:
     def _():
         meta["briefing"] = run_briefing(share, seg, state["current"], state["sq_stats"], state.get("fc"), args.sample)
         return meta["briefing"]["status"]
+
+    if not args.sample and llm_auth.available():
+        meta["claude_sign_in"] = llm_auth.probe(briefing.MODEL)
 
     if wh.has("pipeline_source_status"):
         export.write("source_status", wh.read("pipeline_source_status")[["source", "status", "last_success_at"]])

@@ -102,3 +102,73 @@ def test_model_gets_latest_period_only():
         {"fact_id": "an_fc_x", "metric": "fc", "entity": "NVDA", "period": "2026-Q4", "value": 4.0, "unit": "usd"},
     ])
     assert [f["fact_id"] for f in briefing.facts_for_model(facts)] == ["s.2026-11", "an_fc_x"]
+
+
+def test_probe_reports_first_working_mode(monkeypatch):
+    class Client:
+        def __init__(self, mode):
+            self.mode, self.messages = mode, self
+
+        def count_tokens(self, **kw):
+            if self.mode == "keyless":
+                raise RuntimeError("Authentication failed")
+
+    monkeypatch.setattr(llm_auth, "available", lambda: ["keyless", "api_key"])
+    monkeypatch.setattr(llm_auth, "client", Client)
+    assert llm_auth.probe("m") == {"ok": True, "mode": "api_key", "tried": ["keyless", "api_key"]}
+    monkeypatch.setattr(llm_auth, "available", lambda: ["keyless"])
+    assert llm_auth.probe("m") == {"ok": False, "mode": None, "tried": ["keyless"]}
+
+
+def test_empty_optional_variables_are_hidden_from_the_sdk(monkeypatch):
+    import os
+
+    import anthropic
+
+    seen = {}
+
+    def fake(**kw):
+        seen.update({k: os.environ.get(k) for k in ("ANTHROPIC_SERVICE_ACCOUNT_ID", "ANTHROPIC_WORKSPACE_ID", "ANTHROPIC_API_KEY")})
+
+    for k, v in FED.items():
+        monkeypatch.setenv(k, v)
+    monkeypatch.setenv("ANTHROPIC_IDENTITY_TOKEN", jwt("repo:o/r:ref:refs/heads/main"))
+    monkeypatch.setenv("ANTHROPIC_SERVICE_ACCOUNT_ID", "")
+    monkeypatch.setenv("ANTHROPIC_WORKSPACE_ID", "wrkspc_x")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
+    monkeypatch.setattr(anthropic, "Anthropic", fake)
+    llm_auth.client("keyless")
+    assert seen == {"ANTHROPIC_SERVICE_ACCOUNT_ID": None, "ANTHROPIC_WORKSPACE_ID": "wrkspc_x", "ANTHROPIC_API_KEY": None}
+
+
+def test_format_fact_units():
+    f = lambda v, u: briefing.format_fact({"value": v, "unit": u})
+    assert f(0.2607, "ratio") == "26.1%"
+    assert f(-0.0302, "ratio") == "-3.0%"
+    assert f("FY2026 Q3", "label") == "FY2026 Q3"
+    assert f(732.92, "usd") == "$732.92"
+    assert f(64601000000.0, "usd") == "$64.6 billion"
+
+
+def test_nvda_dc_share_uses_company_revenue():
+    from analytics.run import nvda_dc_share
+    seg = pd.DataFrame([
+        {"ticker": "NVDA", "calendar_quarter": "2026-04-01", "segment": "data_center", "revenue": 80.0},
+        {"ticker": "NVDA", "calendar_quarter": "2026-04-01", "segment": "edge", "revenue": 30.0},
+        {"ticker": "AMD", "calendar_quarter": "2026-04-01", "segment": "data_center", "revenue": 5.0},
+    ])
+    co = pd.DataFrame([{"ticker": "NVDA", "calendar_quarter": "2026-04-01", "revenue": 100.0}])
+    out = nvda_dc_share(seg, co)
+    assert out["dc_share_pct"].tolist() == [80.0]
+
+
+def test_segment_sum_check_flags_only_overshoot():
+    from analytics.run import segment_sum_check
+    seg = pd.DataFrame([
+        {"ticker": "INTC", "calendar_quarter": "2026-07-01", "segment": "client", "revenue": 90.0},
+        {"ticker": "INTC", "calendar_quarter": "2026-07-01", "segment": "data_center", "revenue": 40.0},
+        {"ticker": "AMD", "calendar_quarter": "2026-07-01", "segment": "data_center", "revenue": 40.0},
+    ])
+    co = pd.DataFrame([{"ticker": "INTC", "calendar_quarter": "2026-07-01", "revenue": 100.0},
+                       {"ticker": "AMD", "calendar_quarter": "2026-07-01", "revenue": 100.0}])
+    assert segment_sum_check(seg, co) == [{"ticker": "INTC", "quarter": "2026-07-01", "segments_over_total_pct": 30.0}]

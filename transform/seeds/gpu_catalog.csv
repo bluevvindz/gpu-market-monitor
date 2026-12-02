@@ -1,0 +1,35 @@
+gpu_model,variant,vendor,generation,launch_month,msrp_usd,source_url
+NVIDIA GeForce RTX 5090,32GB,NVIDIA,RTX 50 (Blackwell),2025-01,1999,https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-50-series-opens-new-world-of-ai-computer-graphics
+NVIDIA GeForce RTX 5080,16GB,NVIDIA,RTX 50 (Blackwell),2025-01,999,https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-50-series-opens-new-world-of-ai-computer-graphics
+NVIDIA GeForce RTX 5070 Ti,16GB,NVIDIA,RTX 50 (Blackwell),2025-02,749,https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-50-series-opens-new-world-of-ai-computer-graphics
+NVIDIA GeForce RTX 5070,12GB,NVIDIA,RTX 50 (Blackwell),2025-03,549,https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-50-series-opens-new-world-of-ai-computer-graphics
+NVIDIA GeForce RTX 5060 Ti,16GB,NVIDIA,RTX 50 (Blackwell),2025-04,429,https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-arrives-for-every-gamer-starting-at-299
+NVIDIA GeForce RTX 5060 Ti,8GB,NVIDIA,RTX 50 (Blackwell),2025-04,379,https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-arrives-for-every-gamer-starting-at-299
+NVIDIA GeForce RTX 5060,8GB,NVIDIA,RTX 50 (Blackwell),2025-05,299,https://nvidianews.nvidia.com/news/nvidia-blackwell-geforce-rtx-arrives-for-every-gamer-starting-at-299
+NVIDIA GeForce RTX 5050,8GB,NVIDIA,RTX 50 (Blackwell),2025-07,249,https://www.nvidia.com/en-us/geforce/news/rtx-5050-desktop-gpu-and-laptops/
+NVIDIA GeForce RTX 4090,24GB,NVIDIA,RTX 40 (Ada),2022-10,1599,https://nvidianews.nvidia.com/news/nvidia-delivers-quantum-leap-in-performance-introduces-new-era-of-neural-rendering-with-geforce-rtx-40-series
+NVIDIA GeForce RTX 4080,16GB,NVIDIA,RTX 40 (Ada),2022-11,1199,https://nvidianews.nvidia.com/news/nvidia-delivers-quantum-leap-in-performance-introduces-new-era-of-neural-rendering-with-geforce-rtx-40-series
+NVIDIA GeForce RTX 4080 SUPER,16GB,NVIDIA,RTX 40 (Ada),2024-01,999,https://nvidianews.nvidia.com/news/geforce-rtx-40-super-series
+NVIDIA GeForce RTX 4070 Ti SUPER,16GB,NVIDIA,RTX 40 (Ada),2024-01,799,https://nvidianews.nvidia.com/news/geforce-rtx-40-super-series
+NVIDIA GeForce RTX 4070 Ti,12GB,NVIDIA,RTX 40 (Ada),2023-01,799,https://www.nvidia.com/en-us/geforce/news/geforce-rtx-4070-ti/
+NVIDIA GeForce RTX 4070 SUPER,12GB,NVIDIA,RTX 40 (Ada),2024-01,599,https://nvidianews.nvidia.com/news/geforce-rtx-40-super-series
+NVIDIA GeForce RTX 4070,12GB,NVIDIA,RTX 40 (Ada),2023-04,599,https://nvidianews.nvidia.com/news/nvidia-geforce-rtx-4070-brings-power-of-ada-lovelace-architecture-and-dlss-3-to-millions-more-gamers-and-creators-starting-at-599
+NVIDIA GeForce RTX 4060 Ti,16GB,NVIDIA,RTX 40 (Ada),2023-07,499,https://nvidianews.nvidia.com/news/geforce-rtx-4060-family-is-here-nvidias-revolutionary-ada-lovelace-architecture-comes-to-core-gamers-everywhere-starting-at-299
+NVIDIA GeForce RTX 4060 Ti,8GB,NVIDIA,RTX 40 (Ada),2023-05,399,https://nvidianews.nvidia.com/news/geforce-rtx-4060-family-is-here-nvidias-revolutionary-ada-lovelace-architecture-comes-to-core-gamers-everywhere-starting-at-299
+NVIDIA GeForce RTX 4060,8GB,NVIDIA,RTX 40 (Ada),2023-07,299,https://nvidianews.nvidia.com/news/geforce-rtx-4060-family-is-here-nvidias-revolutionary-ada-lovelace-architecture-comes-to-core-gamers-everywhere-starting-at-299
+AMD Radeon RX 9070 XT,16GB,AMD,RX 9000 (RDNA 4),2025-03,599,https://ir.amd.com/news-events/press-releases/detail/1238/amd-unveils-next-generation-amd-rdna-4-architecture-with-the-launch-of-amd-radeon-rx-9000-series-graphics-cards
+AMD Radeon RX 9070,16GB,AMD,RX 9000 (RDNA 4),2025-03,549,https://ir.amd.com/news-events/press-releases/detail/1238/amd-unveils-next-generation-amd-rdna-4-architecture-with-the-launch-of-amd-radeon-rx-9000-series-graphics-cards
+AMD Radeon RX 9060 XT,16GB,AMD,RX 9000 (RDNA 4),2025-06,349,https://www.tomshardware.com/pc-components/gpus/amd-radeon-rx-9060-xt-launches-on-june-5-starting-at-usd299
+AMD Radeon RX 9060 XT,8GB,AMD,RX 9000 (RDNA 4),2025-06,299,https://www.tomshardware.com/pc-components/gpus/amd-radeon-rx-9060-xt-launches-on-june-5-starting-at-usd299
+AMD Radeon RX 7900 XTX,24GB,AMD,RX 7000 (RDNA 3),2022-12,999,https://ir.amd.com/news-events/press-releases/detail/1099/amd-unveils-worlds-most-advanced-gaming-graphics-cards-built-on-groundbreaking-amd-rdna-3-architecture-chiplet-design
+AMD Radeon RX 7900 XT,20GB,AMD,RX 7000 (RDNA 3),2022-12,899,https://ir.amd.com/news-events/press-releases/detail/1099/amd-unveils-worlds-most-advanced-gaming-graphics-cards-built-on-groundbreaking-amd-rdna-3-architecture-chiplet-design
+AMD Radeon RX 7900 GRE,16GB,AMD,RX 7000 (RDNA 3),2024-02,549,https://www.tomshardware.com/pc-components/gpus/amd-radeon-rx-7900-gre-goes-global-arrives-on-us-shores-tuesday-says-report
+AMD Radeon RX 7800 XT,16GB,AMD,RX 7000 (RDNA 3),2023-09,499,https://ir.amd.com/news-events/press-releases/detail/1153/amd-unveils-new-amd-radeon-rx-7800-xt-and-rx-7700-xt-graphics-cards
+AMD Radeon RX 7700 XT,12GB,AMD,RX 7000 (RDNA 3),2023-09,449,https://ir.amd.com/news-events/press-releases/detail/1153/amd-unveils-new-amd-radeon-rx-7800-xt-and-rx-7700-xt-graphics-cards
+AMD Radeon RX 7600 XT,16GB,AMD,RX 7000 (RDNA 3),2024-01,329,https://ir.amd.com/news-events/press-releases/detail/1176/amd-unveils-amd-radeon-rx-7600-xt-graphics-card-incredible-1080p-and-beyond-for-under-350
+AMD Radeon RX 7600,8GB,AMD,RX 7000 (RDNA 3),2023-05,269,https://ir.amd.com/news-events/press-releases/detail/1133/amd-introduces-amd-radeon-rx-7600-graphics-card-for
+Intel Arc B580,12GB,Intel,Arc B (Battlemage),2024-12,249,https://newsroom.intel.com/client-computing/intel-launches-arc-b-series-graphics-cards
+Intel Arc B570,10GB,Intel,Arc B (Battlemage),2025-01,219,https://newsroom.intel.com/client-computing/intel-launches-arc-b-series-graphics-cards
+Intel Arc A770,16GB,Intel,Arc A (Alchemist),2022-10,349,https://game.intel.com/stories/intel-arc-graphics-a7series-perf-per-dollar/
+Intel Arc A770,8GB,Intel,Arc A (Alchemist),2022-10,329,https://game.intel.com/stories/intel-arc-graphics-a7series-perf-per-dollar/
+Intel Arc A750,8GB,Intel,Arc A (Alchemist),2022-10,289,https://game.intel.com/stories/intel-arc-graphics-a7series-perf-per-dollar/

@@ -30,3 +30,9 @@
 {% macro nearest_month_end(end_col) -%}
     {{ add_days(trunc_to('month', add_days(end_col, 15)), -1) }}
 {%- endmacro %}
+
+{% macro median_of(col) -%}
+    {%- if target.type == 'duckdb' -%} median({{ col }})
+    {%- else -%} percentile_cont(0.5) within group (order by {{ col }})
+    {%- endif -%}
+{%- endmacro %}

@@ -24,7 +24,8 @@ import traceback
 from gmm.core import Http, SourceResult, State, data_dir, load_sources_config, log, utcnow
 
 ORDER = ["edgar_companyfacts", "edgar_segments", "prices", "bls", "steam_survey",
-         "steam_survey_backfill", "steam_players", "keepa"]
+         "steam_survey_backfill", "steam_players", "tsmc_revenue", "earnings_releases", "census_trade",
+         "keepa"]
 
 
 def make_http(offline: bool):
@@ -32,6 +33,12 @@ def make_http(offline: bool):
         from gmm.testing import FixtureHttp
         return FixtureHttp()
     return Http()
+
+
+def missing_secret(c: dict) -> str | None:
+    """Name of the env var a source needs but doesn't have (e.g. a paid key not added yet)."""
+    env = c.get("requires_env")
+    return env if env and not os.environ.get(env) else None
 
 
 def ingest(only: list[str] | None, force: bool, offline: bool) -> dict:
@@ -44,6 +51,13 @@ def ingest(only: list[str] | None, force: bool, offline: bool) -> dict:
             continue
         if not c.get("enabled") and not (only and force):
             results[name] = {"status": "disabled"}
+            continue
+        if name == "keepa" and c.get("terminated_on"):
+            results[name] = {"status": "archived", "terminated_on": str(c["terminated_on"])}
+            continue
+        if missing_secret(c):
+            # Waiting for a secret is a setup state, not a failure: no alert.
+            results[name] = {"status": "waiting_for_secret", "secret": missing_secret(c)}
             continue
         since = state.hours_since_success(name)
         if not force and since is not None and since < float(c.get("cadence_hours", 0)):
@@ -59,7 +73,7 @@ def ingest(only: list[str] | None, force: bool, offline: bool) -> dict:
             if res.last_data_date:
                 s["last_data_date"] = res.last_data_date
             results[name] = {"status": "ok", "rows": res.rows, "detail": res.detail}
-            log.info("%s: ok (%s rows)", name, res.rows)
+            log.info("%s: ok (%s rows) %s", name, res.rows, json.dumps(res.detail, default=str)[:3000])
         except Exception as e:  # isolate: one source failing never stops the others
             s.update({"status": "failed", "last_error": f"{type(e).__name__}: {e}"[:1000],
                       "consecutive_failures": int(s.get("consecutive_failures", 0)) + 1})
@@ -74,13 +88,56 @@ def stale_sources() -> list[dict]:
     out = []
     for name, c in cfg.items():
         limit = float(c.get("stale_after_hours") or 0)
-        if not c.get("enabled") or limit <= 0:
+        if not c.get("enabled") or limit <= 0 or missing_secret(c) or c.get("terminated_on"):
             continue
         h = state.hours_since_success(name)
         if h is None or h > limit:
             out.append({"source": name, "hours_since_success": None if h is None else round(h, 1),
                         "stale_after_hours": limit, "last_error": state.source(name).get("last_error")})
     return out
+
+
+def catalog_gaps() -> dict:
+    """New GPUs missing from the catalog, and catalog GPUs Keepa found no listings for."""
+    from gmm.core import private_dir, read_csv_config
+    from gmm.export import connect
+
+    out: dict = {"steam_models_missing": [], "variants_without_listings": []}
+    try:
+        df = connect()("select gpu_model, vendor, first_seen, latest_share_pct from marts.catalog_gaps order by 4 desc")
+        out["steam_models_missing"] = json.loads(df.to_json(orient="records", date_format="iso"))
+    except Exception as e:  # never let the gap check break a run
+        log.warning("catalog gap check failed: %s", e)
+    lp = private_dir() / "raw_meta" / "keepa_listings.json"
+    if lp.exists():
+        listings = json.loads(lp.read_text())
+        for c in read_csv_config("gpu_catalog.csv"):
+            v = listings.get(f"{c['gpu_model']}|{c['variant']}")
+            if v is not None and not v.get("asins"):
+                out["variants_without_listings"].append(f"{c['gpu_model']} {c['variant']}")
+    return out
+
+
+def purge_keepa_if_due() -> dict | None:
+    """Keepa T&C s.18(8): delete stored API data within 60 days of the end of the
+    subscription. Runs unattended once keepa.terminated_on is set; the workflow
+    then deletes the private caches too (it looks for the .purged marker)."""
+    import datetime as dt
+    import shutil
+
+    from gmm.core import private_dir
+    c = load_sources_config().get("keepa", {})
+    if not c.get("terminated_on"):
+        return None
+    due = dt.date.fromisoformat(str(c["terminated_on"])) + dt.timedelta(days=int(c.get("purge_after_days", 30)))
+    if utcnow().date() < due:
+        return {"purge_due": str(due)}
+    for p in (private_dir() / "raw" / "keepa_prices", private_dir() / "raw_meta"):
+        shutil.rmtree(p, ignore_errors=True)
+    private_dir().mkdir(parents=True, exist_ok=True)
+    (private_dir() / ".purged").write_text(utcnow().isoformat())
+    log.warning("keepa data purged (terminated_on %s)", c["terminated_on"])
+    return {"purged": True}
 
 
 def cmd_run(args) -> int:
@@ -90,6 +147,7 @@ def cmd_run(args) -> int:
 
     report: dict = {"run_at": utcnow().isoformat(), "target": ld.target(), "published": False}
     report["ingest"] = ingest(args.only, args.force, args.offline)
+    report["keepa_purge"] = purge_keepa_if_due()
     try:
         report["load"] = ld.load()
         report["dbt"] = tr.build()
@@ -121,6 +179,8 @@ def cmd_run(args) -> int:
         report["gate"] = "blocked"
         log.error("publish gate BLOCKED: public data left at last good version")
     report["stale"] = stale_sources()
+    report["catalog_gaps"] = catalog_gaps() if report["gate"] == "passed" else None
+    log.info("catalog gaps: %s", json.dumps(report["catalog_gaps"], default=str))
     critical_failed = [n for n, r in report["ingest"].items() if r.get("status") == "failed" and r.get("critical")]
     other_failed = [n for n, r in report["ingest"].items() if r.get("status") == "failed" and not r.get("critical")]
     if report["gate"] == "blocked" or critical_failed:

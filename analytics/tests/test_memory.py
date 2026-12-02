@@ -1,5 +1,4 @@
 """Memory squeeze analytics: the DRAM index chain, labels, and the card and kit summaries."""
-import math
 
 import pandas as pd
 import pytest
@@ -63,7 +62,9 @@ def test_card_premiums_exclude_the_5090_and_pair_up_same_chips():
     fit = memory.card_fit(cards)
     pairs = {p["gpu_model"]: p["extra_rise_usd"] for p in fit["same_chip_pairs"]}
     assert pairs["NVIDIA GeForce RTX 5060 Ti"] == pytest.approx((800 - 440) - (480 - 370))
-    assert memory.headline(pd.DataFrame(), series)["gpu_latest_pct"] is not None
+    h = memory.headline(pd.DataFrame(), series)
+    assert h["gpu_latest_pct"] is not None
+    assert h["nvidia_cards"] + h["amd_cards"] == h["cards"]
 
 
 def test_control_index_is_relative_and_never_prices():

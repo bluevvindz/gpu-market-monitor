@@ -10,18 +10,18 @@ concurrency: {group: research-bottlenecks, cancel-in-progress: true}
 jobs:
   tw:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 8
       matrix:
-        years: ["probe"]
+        years: ["2010 2011", "2012 2013", "2014 2015", "2016 2017", "2018 2019", "2020 2021", "2022 2023", "2024 2025 2026"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install pandas requests
-      - run: python -u research/bottlenecks/fetch.py probe
+      - run: timeout 36m python -u research/bottlenecks/fetch.py tw 2>&1 | tail -5
         env:
           TW_YEARS: ${{ matrix.years }}
       - if: always()

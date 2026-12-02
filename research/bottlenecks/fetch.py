@@ -29,7 +29,7 @@ def tw():
                 for suf in ("_0.html", ".html"):
                     url = f"https://mopsov.twse.com.tw/nas/t21/{mkt}/t21sc03_{y-1911}_{m}{suf}"
                     try:
-                        r = S.get(url, timeout=12)
+                        r = S.get(url, timeout=45)
                     except Exception as e:
                         log.append(f"{url} ERR {e}"); fails += 1
                         if fails > 15 and not rows: raise RuntimeError("MOPS unreachable: " + "; ".join(log[-3:]))

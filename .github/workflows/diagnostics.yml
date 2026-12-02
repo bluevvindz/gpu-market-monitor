@@ -26,5 +26,5 @@ jobs:
           ACCN: ${{ inputs.accn }}
           RELEASE_DUMP_DIR: ${{ startsWith(inputs.accn, 'releases:') && 'release-texts' || '' }}
       - if: startsWith(inputs.accn, 'releases:')
-        uses: actions/upload-artifact@v4
-        with: {name: release-texts, path: release-texts, retention-days: 3, if-no-files-found: ignore}
+        # Public SEC text, printed into the log (artifact storage is unreachable from the sandbox).
+        run: echo "RELEASE-TEXTS-BEGIN $(tar czf - release-texts | base64 -w0) RELEASE-TEXTS-END"

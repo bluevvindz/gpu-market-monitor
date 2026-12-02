@@ -1,0 +1,19 @@
+name: overlap-guard
+
+# Parallel threads: fail a PR that silently drops lines main gained in the last
+# 24h (see scripts/overlap_guard.py). Its own workflow so that editing the PR
+# body to declare "Overrides: <file> because <reason>" re-runs just this check.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+jobs:
+  overlap-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, ref: "${{ github.event.pull_request.head.sha }}"}
+      - run: python scripts/overlap_guard.py "origin/${{ github.base_ref }}" "${{ github.event.pull_request.head.sha }}"
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}

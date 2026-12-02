@@ -207,6 +207,22 @@ models:
   - name: fct_earnings_releases
     description: Earnings press releases (8-K Ex. 99.1) metadata; text stays in the raw table.
 
+  - name: fct_corporate_events
+    description: >
+      One row per Form 8-K item filed by a tracked company since 2019 (item 9.01, exhibits only, dropped).
+      item_label is the SEC's fixed item title; nothing is read from the filing body.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: ['accn', 'item_code']}
+
+  - name: fct_steam_language_monthly
+    description: >
+      Steam survey respondents by client language (combined survey page), monthly. change_pp is versus the
+      previous published month; null when that month is missing (Valve skips months, backfill fills in).
+    data_tests:
+      - unique_combination:
+          arguments: {columns: ['month', 'language']}
+
   - name: fct_us_imports_monthly
     description: U.S. monthly imports by HS code and country (Census). Unpublished until validated.
 

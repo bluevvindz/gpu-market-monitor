@@ -195,3 +195,34 @@ def test_cpu_control_title_matching(product, title, ok):
     row = next(k for k in read_csv_config("retail_controls.csv") if k["product"] == product)
     hit = bool(re.compile(row["title_regex"], re.I).search(title)) and not keepa.NOT_A_RETAIL_CONTROL.search(title)
     assert hit is ok
+
+
+def test_licensing_guard_removes_raw_keepa_and_retired_files(tmp_path):
+    import json
+
+    import pandas as pd
+
+    from gmm.licensing import scrub_public
+    v1 = tmp_path / "v1"
+    (v1 / "display").mkdir(parents=True)
+    (v1 / "gpu_prices_daily.csv").write_text("price_date,gpu_model\n")  # retired name: always removed
+    (v1 / "leak.csv").write_text("price_date,ASIN,price_usd\n")
+    pd.DataFrame({"buy_box_price_usd": [1.0]}).to_parquet(v1 / "leak.parquet")
+    (v1 / "analytics").mkdir()
+    (v1 / "analytics" / "nested.json").write_text(json.dumps({"data": [{"rows": [{"asin": "B0"}]}]}))
+    ok = {"latest": [{"gpu_model": "RTX 5090", "median_price_usd": 2400}]}
+    (v1 / "display" / "gpu_street_prices.json").write_text(json.dumps(ok))
+    bad = scrub_public(tmp_path)
+    assert sorted(b.split(":")[0] for b in bad) == ["v1/analytics/nested.json", "v1/leak.csv", "v1/leak.parquet"]
+    assert [p.name for p in tmp_path.rglob("*") if p.is_file()] == ["gpu_street_prices.json"]
+
+
+def test_steam_main_page_language_rows():
+    import datetime as dt
+
+    from gmm.sources.steam_survey import parse_main_page
+    html = (Path(__file__).parent / "fixtures" / "steam_main_language.html").read_text()
+    rows = {r["item"]: r for r in parse_main_page(html)}
+    assert set(rows) == {"English", "Russian", "Simplified Chinese", "Polish"}  # resolution rows ignored
+    assert rows["Simplified Chinese"]["pct"] == 21.9 and rows["English"]["pct"] == 39.5
+    assert rows["English"]["month"] == dt.date(2026, 11, 1) and rows["English"]["section"] == "LANGUAGE"

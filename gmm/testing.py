@@ -44,9 +44,10 @@ class FixtureHttp:
                 return FakeResponse(json.dumps({"filings": {"recent": {"form": [], "filingDate": [],
                                     "accessionNumber": [], "reportDate": [], "primaryDocument": []}}}))
             return FakeResponse(json.dumps({"filings": {"recent": {
-                "form": ["10-Q", "4"], "filingDate": ["2025-11-19", "2025-11-20"],
-                "accessionNumber": ["0001045810-25-000230", "x"], "reportDate": ["2025-10-26", ""],
-                "primaryDocument": ["nvda-20251026.htm", "x"]}, "files": []}}))
+                "form": ["10-Q", "4", "8-K"], "filingDate": ["2025-11-19", "2025-11-20", "2025-11-12"],
+                "accessionNumber": ["0001045810-25-000230", "x", "0001045810-25-000225"],
+                "reportDate": ["2025-10-26", "", "2025-11-11"], "items": ["", "", "5.02,9.01"],
+                "primaryDocument": ["nvda-20251026.htm", "x", "nvda-20251111.htm"]}, "files": []}}))
         if url.endswith("/index.json"):
             return FakeResponse(json.dumps({"directory": {"item": [
                 {"name": "nvda-20251026.htm", "size": "100"}, {"name": "nvda-20251026_htm.xml", "size": "90"},
@@ -67,6 +68,8 @@ class FixtureHttp:
             return FakeResponse("")
         if "hwsurvey/videocard" in url:
             return FakeResponse((FIX / "steam_videocard.html").read_text())
+        if "Steam-Hardware-Software-Survey-Welcome-to-Steam" in url and "web.archive.org" not in url:
+            return FakeResponse((FIX / "steam_main_language.html").read_text())
         if "hwsurvey/processormfg" in url:
             return FakeResponse((FIX / "steam_processormfg.html").read_text())
         if m := re.search(r"GetNumberOfCurrentPlayers/v1/\?appid=(\d+)", url):

@@ -35,6 +35,8 @@ RAW_SCHEMAS: dict[str, dict[str, str]] = {
                        "last_success_at": TS, "last_data_date": DATE, "rows": INT, "consecutive_failures": INT,
                        "stale_after_hours": D, "is_stale": T, "last_error": T},
     "tsmc_revenue": {"month": DATE, "revenue_ntd_m": D, "basis": T, "accn": T, "filed": DATE, "fetched_at": TS},
+    "corporate_events": {"ticker": T, "cik": INT, "accn": T, "form": T, "filed": DATE, "report_date": DATE,
+                         "items": T, "url": T, "fetched_at": T},
     "earnings_releases": {"ticker": T, "accn": T, "filed": DATE, "report_date": DATE, "url": T, "title": T,
                           "text": T, "chars": INT, "fetched_at": TS, "revenue_usd": D, "period_end": DATE,
                           "guide_low_usd": D, "guide_high_usd": D, "parse_note": T, "parser_version": INT},

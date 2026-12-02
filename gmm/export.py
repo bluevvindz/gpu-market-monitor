@@ -18,6 +18,7 @@ from typing import Any
 import pandas as pd
 
 from gmm.core import log, public_dir, utcnow
+from gmm.licensing import scrub_public
 from gmm.load import target, warehouse_path
 
 SCHEMA_VERSION = "1.0"
@@ -30,6 +31,7 @@ STEAMAPI = {"name": "Steam Web API (concurrent players)", "url": "https://partne
 TSMC = {"name": "TSMC monthly revenue reports (SEC Form 6-K)",
         "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001046179&type=6-K"}
 SEC8K = {"name": "Company earnings press releases (SEC Form 8-K, Exhibit 99.1)", "url": "https://www.sec.gov/edgar"}
+SEC8K_ALL = {"name": "SEC EDGAR filing index (Form 8-K item codes)", "url": "https://www.sec.gov/edgar"}
 CENSUS = {"name": "U.S. Census Bureau, international trade (imports by HS code)",
           "url": "https://www.census.gov/foreign-trade/data/index.html"}
 MICRON = {"name": "Micron Technology 10-Q / 10-K filings (SEC EDGAR)",
@@ -90,6 +92,17 @@ DATASETS: list[dict[str, Any]] = [
      "notes": ["fiscal_quarter 0 = full fiscal year. Micron's fiscal year ends around the start of September.",
                "basis: qoq = vs the prior quarter, yoy = vs the same quarter a year earlier, fy = full year vs prior year.",
                "asp_low/asp_high translate Micron's wording (e.g. 'mid-60% range' = 64-66). Ranges are Micron's precision, not ours."]},
+    {"name": "corporate_events", "table": "fct_corporate_events", "order": "filed, ticker, accn, item_code",
+     "source": SEC8K_ALL, "date_col": "filed", "optional": True,
+     "description": ("Dated corporate events: every Form 8-K item the tracked companies filed (e.g. 5.02 officer "
+                     "changes, 1.01 material agreements), with the SEC link. Item code and date only."),
+     "notes": ["item_label is the SEC's fixed Form 8-K item title, not a description of the specific event; "
+               "read the filing at url for what happened."]},
+    {"name": "steam_language_monthly", "table": "fct_steam_language_monthly", "order": "month, language",
+     "source": STEAM, "date_col": "month", "optional": True,
+     "description": "Steam survey respondents by client language, monthly (share and month-over-month change).",
+     "notes": ["A control for sampling swings: a GPU share move that coincides with a Simplified Chinese "
+               "swing is likely survey sampling, not the market."]},
     {"name": "us_imports_monthly", "table": "fct_us_imports_monthly", "order": "hs_code, month, cty_code",
      "source": CENSUS, "date_col": "month", "optional": True, "requires": ("census_trade", "publish"),
      "description": "U.S. imports of graphics-card and server customs codes by country of origin."},
@@ -405,6 +418,9 @@ def export(held: set[str] | None = None) -> dict:
         frames[spec["name"]] = df
         manifest.append(write_dataset(spec, df, out, generated_at))
     keepa_display = export_keepa_display(q, out, generated_at)
+    licensing_violations = scrub_public(out.parent)
+    if licensing_violations:
+        raise RuntimeError(f"raw Keepa data found in the public tree and removed: {licensing_violations}")
     facts = build_facts(frames)
     if held:
         old_facts = (_read_json(out / "facts.json") or {}).get("data") or []

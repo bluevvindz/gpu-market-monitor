@@ -27,6 +27,8 @@ seeds:
     +schema: reference
     census_hs_codes:
       +column_types: {hs_code: varchar}
+    form_8k_items:
+      +column_types: {item_code: varchar}
 
 data_tests:
   +store_failures: false

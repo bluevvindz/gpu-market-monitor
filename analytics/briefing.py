@@ -21,9 +21,11 @@ from statsmodels.tsa.seasonal import STL
 MODEL = os.getenv("GMM_BRIEFING_MODEL", "claude-opus-5-5")
 EFFORT = os.getenv("GMM_BRIEFING_EFFORT", "medium")
 PRICE_PER_MTOK = {"claude-sonnet-5-5": (2.0, 10.0), "claude-opus-5-5": (4.0, 20.0), "claude-haiku-5-5": (0.10, 0.50)}  # USD in, out
+PRICE_SUSPECT_ABOVE_MSRP_PCT = 100   # more than double MSRP: treat as a listing problem until confirmed
+PRICE_STALE_DAYS = 10
 PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}")
-UP_WORDS = {"up", "rose", "gained", "grew", "increased", "climbed"}
-DOWN_WORDS = {"down", "fell", "lost", "dropped", "declined", "slipped", "shrank"}
+UP_WORDS = {"up", "rose", "gained", "grew", "increased", "climbed", "gain", "rise", "increase"}
+DOWN_WORDS = {"down", "fell", "lost", "dropped", "declined", "slipped", "shrank", "drop", "decline", "fall", "loss", "decrease", "slide"}
 DIRECTION = re.compile(r"\b(" + "|".join(sorted(UP_WORDS | DOWN_WORDS)) + r")\b(?:\s+\w+){0,2}?\s+\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}", re.I)
 # "a {{x}} decline": the direction word can also follow the number.
 DOWN_AFTER = re.compile(r"(\{\{\s*[A-Za-z0-9_.\-]+\s*\}\})(?=(?:\s+\w+)?\s+(?:decline|drop|fall|loss|decrease|slide)\b)", re.I)
@@ -32,7 +34,7 @@ CAUSAL = re.compile(r"\b(because|due to|driven by|thanks to|as a result|shows? u
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 # Years, quarter labels and calendar dates ("November 30") are not market numbers.
 ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|S&P 500|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
-DRAFTER_VERSION = 5          # bump when the prompt or checker changes: held months are then redrafted at once
+DRAFTER_VERSION = 6          # bump when the prompt or checker changes: held months are then redrafted at once
 # "draft": briefings are written, checked and saved for review but not shown on the site.
 # "auto": they publish on their own once the fact checker and the sceptic pass both clear them.
 MODE = os.getenv("GMM_BRIEFING_MODE", "draft")
@@ -59,11 +61,20 @@ def build_facts(share: pd.DataFrame, prices_current: pd.DataFrame | None, squeez
                  _fact(f"an_share_{v}_mom", "steam_gpu_share_mom_change", r["vendor"], m.date(), r["mom_change_pp"], "pp", "steam_survey"),
                  _fact(f"an_share_{v}_yoy", "steam_gpu_share_yoy_change", r["vendor"], m.date(), r["yoy_change_pp"], "pp", "steam_survey")]
     if prices_current is not None and len(prices_current):
-        for _, p in prices_current.iterrows():
-            k = re.sub(r"[^a-z0-9]+", "_", p["gpu_model"].lower()).strip("_")
-            rows += [_fact(f"an_price_{k}", "gpu_price", p["gpu_model"], p["price_date"], p["price_usd"], "usd", "keepa"),
-                     _fact(f"an_price_{k}_vs_msrp", "gpu_price_vs_msrp", p["gpu_model"], p["price_date"], p["pct_vs_msrp"], "pct", "keepa"),
-                     _fact(f"an_price_{k}_30d", "gpu_price_30d_change", p["gpu_model"], p["price_date"], p["change_30d_pct"], "pct", "keepa")]
+        # A price far from MSRP or not refreshed lately is more often a bad or stale listing than a market
+        # price: such cards are counted, not quoted.
+        pc = prices_current.copy()
+        age = (pd.to_datetime(pc["price_date"]).max() - pd.to_datetime(pc["price_date"])).dt.days
+        suspect = (pc["pct_vs_msrp"] > PRICE_SUSPECT_ABOVE_MSRP_PCT) | (pc["pct_vs_msrp"] < -50) | (age > PRICE_STALE_DAYS)
+        for _, p in pc[~suspect].iterrows():
+            variant = str(p["variant"]).strip() if "variant" in pc.columns and pd.notna(p.get("variant")) else ""
+            name = f"{p['gpu_model']} {variant}".strip()  # 8 GB and 16 GB versions are different products
+            k = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+            rows += [_fact(f"an_price_{k}", "gpu_price", name, p["price_date"], p["price_usd"], "usd", "keepa"),
+                     _fact(f"an_price_{k}_vs_msrp", "gpu_price_vs_msrp", name, p["price_date"], p["pct_vs_msrp"], "pct", "keepa"),
+                     _fact(f"an_price_{k}_30d", "gpu_price_30d_change", name, p["price_date"], p["change_30d_pct"], "pct", "keepa")]
+        rows.append(_fact("an_price_unquoted_count", "gpus_left_out_as_suspect_or_stale", "all", pc["price_date"].max(),
+                          int(suspect.sum()), "count", "keepa"))
         rows.append(_fact("an_price_buy_count", "gpus_with_buy_signal", "all", prices_current["price_date"].max(),
                           int((prices_current["signal"] == "buy").sum()), "count", "keepa"))
         rows.append(_fact("an_price_tracked_count", "gpus_tracked", "all", prices_current["price_date"].max(),
@@ -140,8 +151,10 @@ def detect_anomalies(share: pd.DataFrame, prices_current: pd.DataFrame | None, f
     if prices_current is not None and len(prices_current) >= 5:
         rz = robust_z(prices_current["change_30d_pct"].astype(float))
         for i, r in prices_current[rz.abs() >= z].iterrows():
-            k = re.sub(r"[^a-z0-9]+", "_", r["gpu_model"].lower()).strip("_")
-            out.append(dict(kind="price_move", entity=r["gpu_model"], period=r["price_date"], score=round(float(rz[i]), 1),
+            variant = str(r["variant"]).strip() if "variant" in prices_current.columns and pd.notna(r.get("variant")) else ""
+            name = f"{r['gpu_model']} {variant}".strip()
+            k = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+            out.append(dict(kind="price_move", entity=name, period=r["price_date"], score=round(float(rz[i]), 1),
                             fact_ids=[f"an_price_{k}_30d", f"an_price_{k}"]))
     if forecast_log_vs_actual is not None and len(forecast_log_vs_actual):
         miss = forecast_log_vs_actual[~forecast_log_vs_actual["in_80"]]
@@ -164,6 +177,9 @@ Hard rules:
 - Report what moved, never why. No causal links between facts (no "because", "due to", "driven by", "as a result", "that demand shows up at"). Two facts can sit side by side; do not say one explains the other.
 - The site runs on a monthly cadence. Each fact carries "cadence" (monthly, daily or quarterly). Lead the title, the first bullets and the opening paragraph with this month's monthly and daily signals. A quarterly fact belongs in the briefing only when its "new_this_month" is true (the company reported during or after the briefing month); otherwise leave it out, or give it one clause of background that names its quarter. Never describe a quarterly figure as a monthly move, and never spread it across months.
 - FACTS whose id starts with an_release_ come from a company's earnings press release and are its most recent results, newer than the segment figures. If one was filed in or after the briefing month, lead with it: reported revenue, growth, and the company's own guidance for the next quarter. Say plainly that segment detail for that quarter is not in the data yet.
+- When you quote a price, a price change or an extreme ("largest gain", "most expensive"), name the card. A figure with no product attached is no use to a reader.
+- A monthly Steam share move smaller than 0.2 percentage points is survey noise: call it "little changed" and do not use a direction word for it.
+- If you quote one component of a price index, quote the broader index for the same month beside it when FACTS has it.
 - Only make claims the FACTS and ANOMALIES support. If something is uncertain or inconclusive, say so.
 - Years, quarter labels like Q3 and calendar dates like November 30 are allowed as plain text. No other digits.
 Return only JSON: {"title": str, "bullets": [3 to 5 short strings], "body_md": "2 to 4 short paragraphs of Markdown"}."""

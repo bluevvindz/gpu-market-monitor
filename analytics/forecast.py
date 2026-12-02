@@ -185,7 +185,8 @@ def calibrate_band(bt: pd.DataFrame) -> dict:
     The factor is chosen on the same backtest it is scored on, so the widened coverage is a floor
     we aimed for, not an independent result; `coverage_80_pct` stays the unwidened, honest figure."""
     base = rolling_coverage(bt)
-    out = {**base, "band_widen_factor": 1.0, "band_method": "past errors"}
+    out = {**base, "band_widen_factor": 1.0, "band_method": "past errors", "band_widening_in_sample": False,
+           "coverage_after_widening_holdout_pct": None, "holdout_tests": 0}
     if base["tested"] < MIN_COVERAGE_TESTS:
         return {**out, "band_method": "not enough history to test a range"}
     if base["coverage_80_pct"] >= 80:
@@ -194,8 +195,30 @@ def calibrate_band(bt: pd.DataFrame) -> dict:
         c = rolling_coverage(bt, widen=k)
         if c["coverage_80_pct"] >= 80 or k == WIDEN_GRID[-1]:
             return {**out, "band_widen_factor": k, "coverage_after_widening_pct": c["coverage_80_pct"],
+                    "band_widening_in_sample": True, **holdout_coverage(bt),
                     "band_method": f"past errors, widened {k:g}x because the plain band caught too few outcomes"}
     return out
+
+
+def holdout_coverage(bt: pd.DataFrame) -> dict:
+    """An honest check on the widening: choose the factor on the earlier half of the backtest origins,
+    then count how often the widened band caught the outcome on the later half, which played no part
+    in the choice."""
+    origins = sorted(bt["origin"].unique())
+    cut = origins[len(origins) // 2] if len(origins) >= 4 else None
+    if cut is None:
+        return {"coverage_after_widening_holdout_pct": None, "holdout_tests": 0}
+    early, k = bt[bt["origin"] < cut], WIDEN_GRID[-1]
+    for cand in WIDEN_GRID:
+        if (rolling_coverage(early, widen=cand)["coverage_80_pct"] or 0) >= 80:
+            k = cand
+            break
+    full, first = rolling_coverage(bt, widen=k), rolling_coverage(early, widen=k)
+    n = full["tested"] - first["tested"]
+    if n <= 0:
+        return {"coverage_after_widening_holdout_pct": None, "holdout_tests": 0}
+    hits = full["coverage_80_pct"] / 100 * full["tested"] - (first["coverage_80_pct"] or 0) / 100 * first["tested"]
+    return {"coverage_after_widening_holdout_pct": float(hits / n * 100), "holdout_tests": int(n), "holdout_widen_factor": k}
 
 
 def procedure_pick(bts: dict[str, pd.DataFrame], origin: int, min_known: int = 3) -> str:
@@ -342,6 +365,9 @@ def run(seg: pd.DataFrame, capex: pd.DataFrame) -> dict:
                               h1_mape_pct=h_err[1]["mape_pct"], h2_mape_pct=h_err.get(2, {}).get("mape_pct"),
                               h2_repeat_yoy_mape_pct=h_err.get(2, {}).get("repeat_yoy_mape_pct"),
                               n_procedure=int(len(proc)), beats_naive=beats_naive, min_gain_pct=MIN_GAIN * 100,
+                              # How close the call was: the error the procedure had to beat, and by how much it did.
+                              gate_threshold_mape_pct=None if naive_mape is None else (1 - MIN_GAIN) * naive_mape,
+                              gate_margin_pts=None if naive_mape is None or proc_mape is None else (1 - MIN_GAIN) * naive_mape - proc_mape,
                               beats_seasonal_naive=bool(sn and results[best][0]["mase"] < sn["mase"]), **cov))
         if c is not None and not short:
             drivers.append(dict(series=name, **driver_beta(y, c)))
@@ -390,7 +416,11 @@ def scenarios(out: dict, shocks=(-0.30, -0.15, 0.0, 0.15, 0.30), n_sims: int = 4
     for _, d in out["capex_drivers"].iterrows():
         if not driver_usable(d):
             continue
-        base = fc[(fc["series"] == d["series"])]
+        base = fc[(fc["series"] == d["series"])] if len(fc) else fc
+        # No published forecast for this series means no baseline to shock: publish no scenario
+        # rather than one built on an empty sum.
+        if len(base) < H or not (base["p50"] > 0).all():
+            continue
         base_sum = base["p50"].sum()
         se = (d["ci95"][1] - d["ci95"][0]) / (2 * 1.96)
         spread = (np.log(base["p90"].sum()) - np.log(base["p10"].sum())) / (2 * 1.2816)

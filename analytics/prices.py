@@ -67,3 +67,56 @@ def monthly_premium(prices: pd.DataFrame) -> pd.DataFrame:
     by_vendor = best.groupby(["month", "vendor"], as_index=False)["premium_pct"].median()
     overall = best.groupby("month", as_index=False)["premium_pct"].median().assign(vendor="All")
     return pd.concat([by_vendor, overall], ignore_index=True)
+
+
+MIN_BASKET = 5        # a month-to-month step needs at least this many cards priced in both months
+EOL_GRACE_MONTHS = 6  # a card leaves the basket this long after its maker's next generation first appears
+
+
+def in_production(card_month: pd.DataFrame) -> pd.Series:
+    """True while a card is still a current product: until EOL_GRACE_MONTHS after the first month
+    its vendor's next generation is on sale. End-of-life cards trade on a few leftover listings at
+    prices that say nothing about the market. Without a generation column every card counts."""
+    if "generation" not in card_month.columns:
+        return pd.Series(True, index=card_month.index)
+    first = card_month.groupby(["vendor", "generation"])["month"].min().reset_index().sort_values(["vendor", "month"])
+    first["next_gen_month"] = first.groupby("vendor")["month"].shift(-1)
+    cutoff = card_month.merge(first[["vendor", "generation", "next_gen_month"]], on=["vendor", "generation"], how="left")["next_gen_month"]
+    cutoff = pd.to_datetime(cutoff) + pd.DateOffset(months=EOL_GRACE_MONTHS)
+    return pd.Series((cutoff.isna() | (card_month["month"].values < cutoff.values)).values, index=card_month.index)
+
+
+def matched_premium(prices: pd.DataFrame) -> pd.DataFrame:
+    """Premium over MSRP on a like-for-like basket, for the squeeze test.
+
+    A plain monthly median mixes two things: prices moving, and the set of tracked cards changing
+    (one card in 2022, dozens now). Here each month-to-month step is the median change in premium
+    among the same cards priced in both months, end-of-life cards excluded, and the steps are
+    chained from the first month with a full step. Columns: month, premium_pct, cards (in the step
+    into that month), vendor ("All")."""
+    best = daily_best_price(prices)
+    cols = [c for c in ("generation",) if c in prices.columns]
+    if cols:
+        best = best.merge(prices[KEYS[:1] + cols].drop_duplicates(KEYS[:1]), on=KEYS[:1], how="left")
+    best["month"] = best["date"].dt.to_period("M").dt.to_timestamp()
+    cm = best.groupby(KEYS + ["vendor", "month"] + cols, dropna=False).agg(price=("price_usd", "median"), msrp=("msrp_usd", "first")).reset_index()
+    cm["premium_pct"] = (cm["price"] / cm["msrp"] - 1) * 100
+    cm = cm[in_production(cm)]
+    wide = cm.pivot_table(index="month", columns=KEYS, values="premium_pct")
+    rows, level = [], None
+    months = list(wide.index)
+    for prev, cur in zip(months, months[1:]):
+        if (cur.to_period("M") - prev.to_period("M")).n != 1:
+            rows, level = [], None   # a gap in the months breaks the chain: start again after it
+            continue
+        both = wide.loc[[prev, cur]].dropna(axis=1)
+        if both.shape[1] < MIN_BASKET:
+            if level is not None:
+                rows, level = [], None
+            continue
+        if level is None:
+            level = float(both.loc[prev].median())
+            rows.append(dict(month=prev, premium_pct=level, cards=int(both.shape[1])))
+        level += float((both.loc[cur] - both.loc[prev]).median())
+        rows.append(dict(month=cur, premium_pct=level, cards=int(both.shape[1])))
+    return pd.DataFrame(rows, columns=["month", "premium_pct", "cards"]).assign(vendor="All")

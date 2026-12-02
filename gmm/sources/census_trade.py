@@ -51,7 +51,13 @@ def run(cfg: dict, http: Http) -> SourceResult:
             params["key"] = os.environ["CENSUS_API_KEY"]
         try:
             r = http.get(URL, params=params, timeout=120, ok_statuses=(200, 204))
-            frames.append(parse(r.json() if r.status_code == 200 else [], c["hs_code"], fetched_at))
+            if r.status_code == 204 or not r.content.strip():
+                continue
+            try:
+                body = r.json()
+            except ValueError:
+                raise SourceError(f"non-JSON reply ({r.headers.get('content-type')}): {r.text[:300]!r}") from None
+            frames.append(parse(body, c["hs_code"], fetched_at))
         except Exception as e:
             errors.append(f"{c['hs_code']}: {e}")
     df = pd.concat([f for f in frames if not f.empty], ignore_index=True) if frames else pd.DataFrame()

@@ -147,6 +147,17 @@ def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame, guidance: pd.DataFrame
     g = guidance if guidance is not None else pd.DataFrame()
     if len(g):
         g = g.assign(series=g["ticker"] + " total")
+    # Tables for analysts who want to build their own view: clean history, every backtest forecast
+    # with its outcome, and company guidance against what was reported.
+    downloads = {"revenue_history": out["history"].sort_values(["series", "calendar_quarter"]),
+                 "forecast_backtest": out["backtest_rows"]}
+    if len(g):
+        downloads["guidance_vs_actual"] = g
+    for name, df in downloads.items():
+        if len(df):
+            export.write_csv(f"downloads/{name}", df)
+    export.write("downloads/index", [{"file": f"downloads/{n}.csv", "rows": int(len(d)), "columns": list(d.columns)}
+                                     for n, d in downloads.items() if len(d)])
     export.write("forecast_ladder", {"ladder": out["ladder"], "summary": summary,
                                      "guidance": g, "method_version": forecast.METHOD_VERSION})
     drivers = out["capex_drivers"]

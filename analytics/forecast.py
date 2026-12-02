@@ -263,6 +263,7 @@ def run(seg: pd.DataFrame, capex: pd.DataFrame) -> dict:
     cap = cap.set_index("calendar_quarter")["capex"].sort_index()
 
     ladder, forecasts, history, drivers, backtests, horizon_errors = [], [], [], [], [], {}
+    backtest_rows = []
     for tk, s, g in _series(seg):
         name = f"{tk} {s.replace('_', ' ')}"
         y = np.log(g.values)
@@ -285,6 +286,15 @@ def run(seg: pd.DataFrame, capex: pd.DataFrame) -> dict:
             continue
         bts = {m: r[1] for m, r in results.items()}
         proc = procedure_backtest(bts)
+        # Every backtest forecast next to what happened, so anyone can recompute the scores.
+        for m, b in {**bts, "procedure": proc}.items():
+            if len(b):
+                backtest_rows.append(pd.DataFrame({
+                    "series": name, "model": m, "picked_model": b["model"] if "model" in b.columns else m,
+                    "made_after_quarter": [g.index[int(o) - 1] for o in b["origin"]],
+                    "calendar_quarter": [g.index[int(t)] for t in b["origin"] + b["h"] - 1],
+                    "quarters_ahead": b["h"].astype(int), "forecast": b["fc"], "actual": b["actual"],
+                    "abs_pct_error": (b["fc"] - b["actual"]).abs() / b["actual"] * 100}))
         # Compare like with like: the procedure and naive on the same origins.
         naive_same = bts["naive"][bts["naive"]["origin"].isin(proc["origin"])] if "naive" in bts else pd.DataFrame()
         proc_mape, naive_mape = _mape(proc), (_mape(naive_same) if len(naive_same) else None)
@@ -354,6 +364,7 @@ def run(seg: pd.DataFrame, capex: pd.DataFrame) -> dict:
         "ladder": pd.DataFrame(ladder),
         "backtest_summary": pd.DataFrame(backtests),
         "horizon_errors": horizon_errors,
+        "backtest_rows": pd.concat(backtest_rows, ignore_index=True) if backtest_rows else pd.DataFrame(),
         "capex_drivers": pd.DataFrame(drivers),
         "capex_baseline": {"last_quarter": cap.index[-1], "last_value": float(cap.iloc[-1]),
                            "next_two_quarters": [float(v) for v in capex_fc]},

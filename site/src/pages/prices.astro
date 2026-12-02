@@ -19,7 +19,7 @@ const label = { buy: 'Buy', fair: 'Fair', wait: 'Wait' };
 const why = (p) => p.signal === 'buy' ? 'near its lowest price this year and at or below MSRP'
   : p.signal === 'wait' ? (p.pct_vs_msrp > 20 ? 'well above MSRP' : 'expensive versus its own history') : 'an ordinary price';
 ---
-<Base title="GPU prices: buy or wait?" description="Today's GPU street prices against MSRP and their own history, with a buy-or-wait signal.">
+<Base title="GPU street prices vs MSRP" description="Today's GPU street prices against MSRP and their own history, with a buy-or-wait signal.">
   <PageHead eyebrow="Inputs" title="Prices behind the squeeze">The street prices that feed the <a href={u('/squeeze')}>AI squeeze</a> analysis: lowest in-stock Amazon US price for each current GPU against its MSRP and its own last 12 months. For shopping, a dedicated price tracker will serve you better.</PageHead>
 
   {current.length === 0 ? <Coming title="Price tracking switches on once the retail price feed is connected.">This page then fills in automatically, with each card's street price against MSRP and its own last 12 months.</Coming> : (

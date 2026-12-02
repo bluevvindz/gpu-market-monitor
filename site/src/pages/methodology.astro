@@ -29,8 +29,8 @@ const status = load('source_status', []);
   <h2>Buy-or-wait signal</h2>
   <p>We take the lowest in-stock price across listings for each GPU each day. <strong>Buy</strong> means today's price is in the cheapest quarter of its last 12 months and no more than 5% over MSRP. <strong>Wait</strong> means it's in the priciest quarter, or more than 20% over MSRP. A new card's 12-month history starts at launch, so early signals are less reliable.</p>
 
-  <h2>AI squeeze index</h2>
-  <p>We compare NVIDIA's data-center share of revenue with the median premium over MSRP across tracked gaming GPUs, by month. It's an OLS regression with Newey-West standard errors. Revenue is quarterly, so each quarter's value repeats across three months, and the effective sample is about a third of the month count. We only call a result conclusive at p &lt; 0.05 with at least 24 months.</p>
+  <h2>AI squeeze test</h2>
+  <p>We compare NVIDIA's data-center share of revenue with the median premium over MSRP across tracked gaming GPUs, quarter by quarter. The test runs on quarter-over-quarter changes rather than levels, so two series that both trend upward don't look linked by accident. It's an OLS regression with Newey-West standard errors. We only call a result conclusive at p &lt; 0.05 with at least 12 quarters of overlap, and even then it shows the data is consistent with a squeeze, not that AI caused it.</p>
 
   <h2>Definitions that trip people up</h2>
   <ul>

@@ -11,7 +11,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write   # keyless Claude sign-in, same as the pipeline
 
 concurrency:
   group: news-preview-${{ github.ref }}
@@ -25,11 +24,7 @@ jobs:
       GMM_DATA_DIR: ${{ github.workspace }}/preview/data
       GMM_PRIVATE_DIR: ${{ github.workspace }}/preview/private
       SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
-      ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
-      ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
-      ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # key only: identity tokens are reserved for the pipeline (tests/test_workflow_security.py)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

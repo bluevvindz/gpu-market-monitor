@@ -267,13 +267,13 @@ def gdelt(http: Http, seen: set[str], days: int = 7) -> list[dict]:
     q = {"query": f"{GDELT_QUERY} ({domains}) sourcelang:english", "mode": "artlist", "format": "json",
          "maxrecords": "75", "timespan": f"{days}d", "sort": "datedesc"}
     url = f"{GDELT}?{urlencode(q)}"
-    for _attempt in range(2):  # GDELT allows one request per 5 seconds per client; wait once, then give up
+    for _attempt in range(3):  # GDELT allows one request per 5 seconds per client (shared runner IPs hit it); ~20 s max
         r = http.get(url, timeout=30, retries=0, ok_statuses=(200, 429))
         if r.status_code == 200:
             break
         time.sleep(6)
     else:
-        raise RuntimeError("GDELT rate-limited twice")
+        raise RuntimeError("GDELT rate-limited three times")
     try:
         arts = r.json().get("articles", [])
     except ValueError:  # GDELT answers malformed queries with plain text

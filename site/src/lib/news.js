@@ -8,7 +8,7 @@ export const news = raw && { ...raw, visible: Boolean(raw.show || process.env.GM
 
 export const AFFECT_PAGES = {
   gpu_prices: '/prices', memory: '/squeeze', supply: '/squeeze', dc_revenue: '/earnings', gaming_revenue: '/earnings',
-  capex: '/earnings', export_controls: '/earnings', gamer_share: '/share', forecasts: '/forecasts',
+  capex: '/earnings', export_controls: '/earnings', gamer_share: '/share',
 };
 
 export function calendar() {

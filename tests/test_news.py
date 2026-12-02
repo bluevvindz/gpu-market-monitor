@@ -50,10 +50,10 @@ def test_ingest_offline_keeps_descriptions_private_and_dates_public(env):
 def test_summary_guard():
     from analytics.news import check_summary
     src_text = "Example Corp Reports Third Quarter Financial Results\nRevenue was 12.5 billion dollars, up 20 percent."
-    assert check_summary("Example Corp reported quarterly revenue of 12.5 billion dollars.", src_text) is None
-    assert "numbers" in check_summary("Revenue rose 35 percent.", src_text)
-    body = "Revenue was 12.5 billion dollars, up 20 percent from a year ago in the quarter."
-    assert check_summary("It said revenue was 12.5 billion dollars, up 20 percent from a year ago.", src_text, body) == "copies the source"
+    assert check_summary("Example Corp reported results for its third quarter of 2026.", src_text) is None
+    assert "figures" in check_summary("Revenue was 12.5 billion dollars.", src_text)
+    body = "Revenue was higher than a year ago in every one of the segments the company reports."
+    assert check_summary("It said revenue was higher than a year ago in every one of the segments.", src_text, body) == "copies the source"
     assert check_summary("", src_text) is None
 
 

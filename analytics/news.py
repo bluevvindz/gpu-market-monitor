@@ -40,7 +40,7 @@ MAX_ITEMS = 12
 MAX_PRESS = 3
 MAX_NEW_PER_RUN = 60      # cost cap: candidates read by Claude per run (backlog drains next run)
 BATCH = 20
-DECIDER_VERSION = 1       # bump when the prompt or rubric changes: items are re-read
+DECIDER_VERSION = 2       # bump when the prompt or rubric changes: items are re-read
 
 AFFECTS = {
     "gpu_prices": "Retail GPU prices",
@@ -51,7 +51,6 @@ AFFECTS = {
     "supply": "Wafer and packaging supply",
     "export_controls": "Export controls",
     "gamer_share": "What gamers run",
-    "forecasts": "Our forecasts",
 }
 COMPANIES = {"NVDA": "NVIDIA", "AMD": "AMD", "INTC": "Intel", "MU": "Micron", "TSM": "TSMC",
              "MSFT": "Microsoft", "GOOGL": "Alphabet", "AMZN": "Amazon", "META": "Meta"}
@@ -69,8 +68,8 @@ relevance:
  0 = noise: product marketing, partnerships and collaborations without figures, research or software announcements, conferences, awards, debt or share offerings, routine governance, anything about other industries.
 Be strict. Most corporate press releases are 0 or 1. When unsure between two scores, pick the lower.
 
-summary: one sentence of at most 30 words, in your own words, saying what happened according to the ITEM text only. Never add a number, name, date, cause or consequence that is not in the ITEM text. Do not copy more than six consecutive words from it. No speculation and no "this could". If the text is too thin to summarise accurately, return "".
-affects: up to two of: gpu_prices, memory, dc_revenue, gaming_revenue, capex, supply, export_controls, gamer_share, forecasts.
+summary: one sentence of at most 30 words, in plain English and your own words, saying what happened according to the ITEM text only. Never add a name, date, cause or consequence that is not in the ITEM text. Use no figures at all (no amounts, percentages or counts written in digits): the site's data pages carry the verified numbers, and the list links to the source. Spell out or skip regulatory codes and jargon (say "countries under arms embargoes", not "D:5"). Do not copy more than six consecutive words from the text. No speculation and no "this could". If the headline already says everything the text supports, or the text is too thin to summarise accurately, return "".
+affects: up to two of: gpu_prices, memory, dc_revenue, gaming_revenue, capex, supply, export_controls, gamer_share. Leave it empty when the item bears on none of them directly (a leadership change, for example).
 uncertain: true when the item reports something unconfirmed (rumour, "reportedly", unnamed sources) or is mainly a forecast or plan rather than something that happened.
 why: at most 15 words on why it matters to the tracked metrics (internal, not published).
 Return only JSON matching the schema, with one entry per ITEM id."""
@@ -133,9 +132,10 @@ def check_summary(summary: str, source_text: str, body: str | None = None) -> st
         return None
     if len(summary.split()) > 40:
         return "too long"
-    missing = _nums(summary) - _nums(source_text)
-    if missing:
-        return f"numbers not in source: {sorted(missing)}"
+    # Figures belong to the verified data pages, not to news summaries. Years are fine.
+    figures = {n for n in _nums(summary) if not re.fullmatch(r"(19|20)\d\d", n)}
+    if figures:
+        return f"contains figures: {sorted(figures)}"
     sw, tw = WORD.findall(summary.lower()), WORD.findall((source_text if body is None else body).lower())
     grams = {tuple(tw[i:i + 8]) for i in range(len(tw) - 7)}
     if any(tuple(sw[i:i + 8]) in grams for i in range(len(sw) - 7)):

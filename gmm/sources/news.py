@@ -70,13 +70,14 @@ FEDREG_TERMS = re.compile(r"semiconductor|integrated circuit|advanced comput|gra
 
 GDELT = "https://api.gdeltproject.org/api/v2/doc/doc"
 # Established outlets only. Rumor-first sites are left out on purpose.
-GDELT_DOMAINS = ["reuters.com", "bloomberg.com", "cnbc.com", "ft.com", "wsj.com", "nikkei.com",
-                 "asia.nikkei.com", "tomshardware.com", "pcgamer.com", "theverge.com", "arstechnica.com",
-                 "anandtech.com", "techpowerup.com", "digitimes.com", "trendforce.com", "koreaherald.com",
-                 "koreajoongangdaily.joins.com", "theregister.com", "eetimes.com", "semianalysis.com"]
+# Established outlets only, filtered after the query (GDELT rejects long queries). Rumor-first
+# sites are left out on purpose.
+GDELT_DOMAINS = ("reuters.com", "bloomberg.com", "cnbc.com", "ft.com", "wsj.com", "nikkei.com", "apnews.com",
+                 "tomshardware.com", "pcgamer.com", "theverge.com", "arstechnica.com", "techpowerup.com",
+                 "digitimes.com", "trendforce.com", "koreaherald.com", "joins.com", "koreatimes.co.kr",
+                 "businesskorea.co.kr", "theregister.com", "eetimes.com", "techradar.com", "pcworld.com")
 GDELT_QUERY = ('("memory shortage" OR "DRAM prices" OR "DRAM shortage" OR GDDR7 OR "HBM supply" OR '
-               '"graphics card prices" OR "GPU prices" OR "GPU shortage" OR GeForce OR Radeon OR '
-               '"export controls" OR CoWoS)')
+               '"graphics card prices" OR "GPU prices" OR "GPU shortage") sourcelang:english')
 
 RESULT_DATE = re.compile(
     r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(20\d\d)")
@@ -263,9 +264,8 @@ def federal_register(http: Http, since: dt.date, seen: set[str]) -> list[dict]:
 # --------------------------------------------------------------- GDELT
 
 def gdelt(http: Http, seen: set[str], days: int = 7) -> list[dict]:
-    domains = " OR ".join(f"domainis:{d}" for d in GDELT_DOMAINS)
-    q = {"query": f"{GDELT_QUERY} ({domains}) sourcelang:english", "mode": "artlist", "format": "json",
-         "maxrecords": "75", "timespan": f"{days}d", "sort": "datedesc"}
+    q = {"query": GDELT_QUERY, "mode": "artlist", "format": "json",
+         "maxrecords": "150", "timespan": f"{days}d", "sort": "datedesc"}
     url = f"{GDELT}?{urlencode(q)}"
     for _attempt in range(3):  # GDELT allows one request per 5 seconds per client (shared runner IPs hit it); ~20 s max
         r = http.get(url, timeout=30, retries=0, ok_statuses=(200, 429))
@@ -280,7 +280,8 @@ def gdelt(http: Http, seen: set[str], days: int = 7) -> list[dict]:
         raise RuntimeError(f"GDELT returned non-JSON: {r.text[:120]!r}") from None
     out = []
     for a in arts:
-        if not a.get("url") or _id(a["url"]) in seen:
+        dom = (a.get("domain") or "").lower()
+        if not a.get("url") or _id(a["url"]) in seen or not any(dom == d or dom.endswith("." + d) for d in GDELT_DOMAINS):
             continue
         pub = pd.Timestamp(a["seendate"]).tz_localize("UTC").to_pydatetime() if a.get("seendate") else None
         out.append(cand("gdelt", a.get("domain", ""), a["url"], a.get("title", ""), pub, kind="press_report",

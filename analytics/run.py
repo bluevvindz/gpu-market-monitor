@@ -798,7 +798,7 @@ def main(argv=None) -> int:
             sq_df, state["sq_stats"] = squeeze.squeeze_index(seg, state["matched_prem"], dc)
             # Data-center share is quarterly: the published monthly series carries prices only, and the
             # comparison is published by quarter, so no quarterly figure is spread across months.
-            export.write("squeeze", {"series": sq_df[["month", "premium_pct"]].round(2), "quarterly": squeeze.quarterly_levels(sq_df),
+            export.write("squeeze", {"series": sq_df[["month", "premium_pct", "segment"]].round(2), "quarterly": squeeze.quarterly_levels(sq_df),
                                      "stats": state["sq_stats"]})
 
 

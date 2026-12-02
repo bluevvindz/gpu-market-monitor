@@ -94,32 +94,44 @@ def matched_premium(prices: pd.DataFrame) -> pd.DataFrame:
 
     A plain monthly median mixes two things: prices moving, and the set of tracked cards changing
     (one card in 2022, dozens now). Here each month-to-month step is the median change in premium
-    among the same cards priced in both months, end-of-life cards excluded, and the steps are
-    chained from the first month with a full step. Columns: month, premium_pct, cards (in the step
-    into that month), vendor ("All")."""
-    best = daily_best_price(prices)
+    among the same cards priced in both months, end-of-life cards excluded.
+
+    Keepa records price changes, and the daily table carries each price forward until the next
+    one. A card with no recorded change in either month of a step adds a zero that was never
+    measured, so it is left out of that step. A step with fewer than MIN_BASKET measured cards is
+    missing, not flat: the chain stops there and starts again, at the measured median, as a new
+    segment. Columns: month, premium_pct, cards (measured cards in the step into that month),
+    segment (steps chained together), vendor ("All")."""
+    best = daily_best_price(prices).sort_values(KEYS + ["date"])
     cols = [c for c in ("generation",) if c in prices.columns]
     if cols:
         best = best.merge(prices[KEYS[:1] + cols].drop_duplicates(KEYS[:1]), on=KEYS[:1], how="left")
     best["month"] = best["date"].dt.to_period("M").dt.to_timestamp()
-    cm = best.groupby(KEYS + ["vendor", "month"] + cols, dropna=False).agg(price=("price_usd", "median"), msrp=("msrp_usd", "first")).reset_index()
+    # A day "moved" when its price differs from the card's previous priced day. A card's first day
+    # is not a move: there is nothing before it to compare with.
+    prev_price = best.groupby(KEYS)["price_usd"].shift()
+    best["moved"] = prev_price.notna() & (best["price_usd"] != prev_price)
+    cm = best.groupby(KEYS + ["vendor", "month"] + cols, dropna=False).agg(
+        price=("price_usd", "median"), msrp=("msrp_usd", "first"), moved=("moved", "any")).reset_index()
     cm["premium_pct"] = (cm["price"] / cm["msrp"] - 1) * 100
     cm = cm[in_production(cm)]
     wide = cm.pivot_table(index="month", columns=KEYS, values="premium_pct")
-    rows, level = [], None
+    moved = cm.pivot_table(index="month", columns=KEYS, values="moved", aggfunc="any").reindex_like(wide).fillna(False).astype(bool)
+    rows, level, seg = [], None, 0
     months = list(wide.index)
-    for prev, cur in zip(months, months[1:]):
-        if (cur.to_period("M") - prev.to_period("M")).n != 1:
-            rows, level = [], None   # a gap in the months breaks the chain: start again after it
+    for prev, cur in zip(months, months[1:], strict=False):
+        priced = wide.loc[[prev, cur]].notna().all()
+        measured = priced & (moved.loc[prev] | moved.loc[cur])
+        if (cur.to_period("M") - prev.to_period("M")).n != 1 or measured.sum() < MIN_BASKET:
+            level = None   # missing step: end this segment rather than carry a value across it
             continue
-        both = wide.loc[[prev, cur]].dropna(axis=1)
-        if both.shape[1] < MIN_BASKET:
-            if level is not None:
-                rows, level = [], None
-            continue
+        both = wide.loc[[prev, cur], measured[measured].index]
         if level is None:
+            seg += 1
             level = float(both.loc[prev].median())
-            rows.append(dict(month=prev, premium_pct=level, cards=int(both.shape[1])))
+            rows.append(dict(month=prev, premium_pct=level, cards=int(both.shape[1]), segment=seg))
         level += float((both.loc[cur] - both.loc[prev]).median())
-        rows.append(dict(month=cur, premium_pct=level, cards=int(both.shape[1])))
-    return pd.DataFrame(rows, columns=["month", "premium_pct", "cards"]).assign(vendor="All")
+        rows.append(dict(month=cur, premium_pct=level, cards=int(both.shape[1]), segment=seg))
+    out = pd.DataFrame(rows, columns=["month", "premium_pct", "cards", "segment"])
+    # A month that ends one segment and starts the next appears twice; keep the later, measured start.
+    return out.drop_duplicates("month", keep="last").reset_index(drop=True).assign(vendor="All")

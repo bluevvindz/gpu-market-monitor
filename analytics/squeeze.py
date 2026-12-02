@@ -1,7 +1,8 @@
 """AI squeeze index: does data-center demand line up with gaming GPU price premiums?
 
-Exploratory. Reports a correlation and an OLS slope with HAC (Newey-West) errors,
-and says plainly when the overlap is too short to conclude anything.
+Exploratory. Reports a correlation and an OLS slope with HAC (Newey-West) and plain OLS errors.
+A verdict needs both to agree and has to survive dropping any single quarter; otherwise the
+result is reported as no detectable link.
 """
 from __future__ import annotations
 
@@ -49,31 +50,78 @@ def squeeze_index(seg: pd.DataFrame, premium: pd.DataFrame, dc_share: pd.DataFra
                            for r in q.itertuples() for k in range(3)])
     else:
         dc = nvda_dc_share_monthly(seg)
-    prem = premium[premium["vendor"] == "All"][["month", "premium_pct"]]
+    keep = ["month", "premium_pct"] + (["segment"] if "segment" in premium.columns else [])
+    prem = premium[premium["vendor"] == "All"][keep]
+    if "segment" not in prem.columns:
+        prem = prem.assign(segment=1)
     df = dc.merge(prem, on="month", how="inner").sort_values("month")
-    qd = df.assign(quarter=pd.to_datetime(df["month"]).dt.to_period("Q")).groupby("quarter").agg(
-        dc_share_pct=("dc_share_pct", "first"), premium_pct=("premium_pct", "mean"), months=("month", "size"))
-    qd = qd[qd["months"] == 3].diff().dropna()
+    qd = quarterly_changes(df)
     # The sample is the quarter-over-quarter changes the test runs on. Months of prices are how much
     # data feeds each quarter, not the number of observations.
     stats: dict = {"n": int(len(qd)), "n_unit": "quarter-over-quarter changes", "n_quarters": int(len(qd)),
-                   "n_months_of_prices": int(len(df)), "n_months": int(len(df)), "min_quarters": MIN_QUARTERS, "conclusive": False}
+                   "n_months_of_prices": int(len(df)), "n_months": int(len(df)), "min_quarters": MIN_QUARTERS,
+                   "conclusive": False, "robust": None}
+    if len(df):
+        stats["last_month"] = pd.Timestamp(df["month"].max()).strftime("%Y-%m")
+        stats["segments"] = int(df["segment"].nunique())
     if "cards" in premium.columns and len(df):
         cards = premium.loc[premium["vendor"] == "All"].set_index("month")["cards"].reindex(df["month"]).dropna()
         if len(cards):
-            stats["basket"] = {"method": "same cards priced in both months of each step, end-of-life cards excluded",
+            stats["basket"] = {"method": "same cards priced in both months of each step, end-of-life cards excluded; "
+                                         "a card counts only in steps where its price was recorded changing",
                                "start_month": pd.Timestamp(df["month"].min()).strftime("%Y-%m"),
                                "min_cards": int(cards.min()), "median_cards": int(cards.median()), "max_cards": int(cards.max())}
     if len(qd) >= MIN_QUARTERS and qd["dc_share_pct"].std() > 0:
-        fit = sm.OLS(qd["premium_pct"], sm.add_constant(qd["dc_share_pct"])).fit(cov_type="HAC", cov_kwds={"maxlags": 1})
-        lo, hi = fit.conf_int().loc["dc_share_pct"]
+        hac, ols = _fit(qd, "HAC"), _fit(qd, "nonrobust")
+        lo, hi = hac.conf_int().loc["dc_share_pct"]
         stats.update(
             correlation=round(float(qd["dc_share_pct"].corr(qd["premium_pct"])), 2),
-            slope_pp_per_pp=round(float(fit.params["dc_share_pct"]), 3),
+            slope_pp_per_pp=round(float(hac.params["dc_share_pct"]), 3),
             slope_ci95=[round(float(lo), 3), round(float(hi), 3)],
-            p_value=round(float(fit.pvalues["dc_share_pct"]), 3),
+            p_value=round(float(hac.pvalues["dc_share_pct"]), 3),
+            p_value_ols=round(float(ols.pvalues["dc_share_pct"]), 3),
         )
-        stats["conclusive"] = bool(stats["p_value"] < 0.05)
-    stats["note"] = ("Tested on quarter-over-quarter changes. A significant result means the data is consistent with "
-                     "the squeeze story, not that data-center demand caused the price moves.")
+        # Leave-one-out: refit without each quarter in turn. The quarter whose removal moves the
+        # p-value most is reported, and a verdict that one quarter can flip is not a verdict.
+        loo = []
+        for i in qd.index:
+            r = qd.drop(index=i)
+            if r["dc_share_pct"].std() > 0:
+                f = _fit(r, "HAC")
+                loo.append((str(i), float(f.params["dc_share_pct"]), float(f.pvalues["dc_share_pct"])))
+        sig = stats["p_value"] < 0.05 and stats["p_value_ols"] < 0.05
+        if loo:
+            worst = max(loo, key=lambda t: t[2]) if sig else min(loo, key=lambda t: t[2])
+            stats["most_influential_quarter"] = worst[0]
+            stats["slope_without_it"] = round(worst[1], 3)
+            stats["p_value_without_it"] = round(worst[2], 3)
+            stats["robust"] = bool(sig == (worst[2] < 0.05) and (worst[1] > 0) == (stats["slope_pp_per_pp"] > 0))
+        stats["conclusive"] = bool(sig and stats["robust"])
+    stats["note"] = ("Tested on quarter-over-quarter changes. A verdict needs p < 0.05 with both Newey-West and plain "
+                     "errors and must survive dropping any one quarter. Even then it would show an association, not "
+                     "that data-center demand caused the price moves.")
     return df, stats
+
+
+def quarterly_changes(df: pd.DataFrame) -> pd.DataFrame:
+    """Quarter-over-quarter changes, only between adjacent quarters whose three months all sit in
+    the same unbroken stretch of the price chain. Indexed by the later quarter ("2025Q1")."""
+    if df.empty:
+        return pd.DataFrame(columns=["dc_share_pct", "premium_pct"])
+    q = df.assign(quarter=pd.to_datetime(df["month"]).dt.to_period("Q")).groupby("quarter").agg(
+        dc_share_pct=("dc_share_pct", "first"), premium_pct=("premium_pct", "mean"),
+        months=("month", "size"), segment=("segment", "first"), segments=("segment", "nunique"))
+    q = q[(q["months"] == 3) & (q["segments"] == 1)]
+    d = q[["dc_share_pct", "premium_pct"]].diff()
+    idx, segs = list(q.index), list(q["segment"])
+    adjacent = [i > 0 and (idx[i] - idx[i - 1]).n == 1 and segs[i] == segs[i - 1] for i in range(len(idx))]
+    d = d[adjacent]
+    d.index = d.index.astype(str)
+    return d
+
+
+def _fit(qd: pd.DataFrame, cov: str):
+    x = sm.add_constant(qd["dc_share_pct"])
+    if cov == "HAC":
+        return sm.OLS(qd["premium_pct"], x).fit(cov_type="HAC", cov_kwds={"maxlags": 1})
+    return sm.OLS(qd["premium_pct"], x).fit()

@@ -145,12 +145,15 @@ def test_matched_premium_ignores_basket_changes_and_end_of_life_cards():
     # one leftover listing of an old card at a silly price after its successor is long out
     rows += _price_rows("Old 0", "NVIDIA", "Gen 1", 500, [], flat)
     p = pd.DataFrame(rows)
+    # prices wobble within each month (Keepa records changes), so every card is measured; the monthly median stays put
+    p["min_price_usd"] *= 1 + p["price_date"].dt.day.map({2: 0.0, 11: 0.002, 21: -0.002})
     p.loc[(p["gpu_model"] == "Old 0") & (p["price_date"] >= "2025-09-01"), "min_price_usd"] = 5000
     plain = prices.monthly_premium(p)
     plain = plain[plain["vendor"] == "All"].set_index("month")["premium_pct"]
     assert plain.loc["2025-06-01"] > plain.loc["2024-06-01"] + 10          # the plain median jumps when new cards join
     m = prices.matched_premium(p).set_index("month")
     assert abs(m["premium_pct"].max() - m["premium_pct"].min()) < 1e-6      # like for like, nothing moved
+    assert m["segment"].nunique() == 1
     assert m["cards"].min() >= prices.MIN_BASKET
     # old-generation cards leave the basket six months after the new generation first appears
     assert m.loc["2025-12-01", "cards"] == 6
@@ -192,3 +195,43 @@ def test_forecast_log_chain_detects_an_edit():
     # appending keeps earlier hashes unchanged
     more = run.chain_log(pd.concat([chained, log.iloc[[0]].assign(series="INTC total")], ignore_index=True))
     assert list(more["row_hash"][:2]) == list(chained["row_hash"])
+
+
+def test_matched_premium_treats_unrecorded_months_as_missing_not_flat():
+    import pandas as pd
+    from analytics import prices, squeeze
+    months = pd.date_range("2023-01-01", "2026-06-01", freq="MS")
+    rows = []
+    for i in range(6):
+        rows += _price_rows(f"Card {i}", "NVIDIA", "Gen 1", 500, months, lambda m: 10.0 + (m.month % 3))
+    p = pd.DataFrame(rows)
+    p["min_price_usd"] *= 1 + p["price_date"].dt.day.map({2: 0.0, 11: 0.002, 21: -0.002})
+    # Keepa recorded nothing for most cards from Feb to Nov 2024: the daily table carries one price forward
+    stale = (p["price_date"] >= "2024-02-01") & (p["price_date"] < "2024-12-01") & (p["gpu_model"] != "Card 0")
+    first = p[stale].sort_values("price_date").groupby("gpu_model")["min_price_usd"].transform("first")
+    p.loc[stale, "min_price_usd"] = first
+    m = prices.matched_premium(p).set_index("month")
+    assert not any(pd.Timestamp("2024-04-01") <= t <= pd.Timestamp("2024-10-01") for t in m.index)   # missing, not flat
+    assert m["segment"].nunique() == 2
+    dc = pd.DataFrame({"calendar_quarter": pd.date_range("2023-01-01", "2026-04-01", freq="QS"), "dc_share_pct": range(14)})
+    _, st = squeeze.squeeze_index(pd.DataFrame(), m.reset_index(), dc)
+    q = squeeze.quarterly_changes(squeeze.squeeze_index(pd.DataFrame(), m.reset_index(), dc)[0])
+    assert not any(k.startswith("2024") and k[-1] in "234" for k in q.index)   # no change spans the gap
+    assert st["segments"] == 2
+
+
+def test_squeeze_verdict_needs_to_survive_dropping_one_quarter():
+    import numpy as np
+    import pandas as pd
+    from analytics import squeeze
+    dx = [0.5, -0.4, 0.3, -0.2, 0.6, -0.5, 0.1, -0.3, 0.4, -0.1, 0.2, -0.6, 5.0]   # one launch quarter: both jump
+    dy = [0.3, 0.8, -0.6, -0.2, -0.4, 0.5, 0.7, -0.8, -0.3, 0.6, -0.5, 0.2, 40.0]
+    dc_lv, pr_lv = np.cumsum([80.0] + dx), np.cumsum([5.0] + dy)
+    q = pd.date_range("2022-01-01", periods=len(dc_lv), freq="QS")
+    dc = pd.DataFrame({"calendar_quarter": q, "dc_share_pct": dc_lv})
+    df = pd.DataFrame({"month": [t + pd.DateOffset(months=k) for t in q for k in range(3)],
+                       "premium_pct": np.repeat(pr_lv, 3), "vendor": "All", "segment": 1})
+    _, st = squeeze.squeeze_index(pd.DataFrame(), df, dc)
+    assert st["n"] == 13 and st["p_value"] < 0.05
+    assert st["most_influential_quarter"] == "2025Q2" and st["p_value_without_it"] >= 0.05
+    assert st["robust"] is False and not st["conclusive"]

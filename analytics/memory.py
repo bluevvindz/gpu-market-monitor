@@ -11,7 +11,7 @@ Four pieces of evidence, each published with what it can and cannot show:
 3. Current-generation gaming card premium over launch MSRP, by vendor, monthly, plus
    the change per card. The RTX 5090 is reported separately: its premium is AI buyers
    bidding for 32GB cards directly, a different channel from memory costs.
-4. Steam adoption pace of RTX 50 vs RTX 40 at the same age (supply, or buyers priced out).
+Steam adoption by generation lives on the share page (analytics/run.py), one definition for the site.
 
 Nothing here claims per-card cost pass-through: across a dozen cards, memory size and
 price are too correlated to separate. The output says so.
@@ -30,7 +30,6 @@ CURRENT_GEN = ("RTX 50", "RX 9000")
 AI_CHANNEL = ("NVIDIA GeForce RTX 5090",)
 BASE_MONTHS = ("2025-09-01", "2025-11-30")  # card premiums before the surge reached retail
 MIN_DAYS = 20  # a month with fewer priced days is shown as partial and left out of comparisons
-FAMILIES = {"RTX 50": "2025-01-01", "RTX 40": "2022-10-01"}  # first desktop launch month
 
 
 def fq_label(fy: int, fq: int) -> str:
@@ -211,33 +210,6 @@ def card_fit(t: pd.DataFrame) -> dict:
     return out
 
 
-def steam_adoption(model_share: pd.DataFrame, glitches: set[str]) -> tuple[pd.DataFrame, dict]:
-    """Desktop share of each family by months since launch, and its average monthly gain in year 1 vs year 2."""
-    if model_share is None or model_share.empty:
-        return pd.DataFrame(), {}
-    s = model_share.copy()
-    s["month"] = pd.to_datetime(s["month"])
-    if "is_laptop" in s.columns:
-        s = s[~s["is_laptop"].fillna(False).astype(bool)]
-    rows = []
-    for fam, launch in FAMILIES.items():
-        f = s[s["gpu_model"].str.contains(fam, regex=False)].groupby("month")["share_pct"].sum().reset_index()
-        f = f[~f["month"].dt.strftime("%Y-%m").isin(glitches)]
-        L = pd.Timestamp(launch)
-        f["months_since_launch"] = (f["month"].dt.year - L.year) * 12 + f["month"].dt.month - L.month
-        rows.append(f.assign(family=fam))
-    df = pd.concat(rows)
-    df = df[df["months_since_launch"].between(0, 36)]
-    pace = {}
-    for fam, g in df.groupby("family"):
-        for name, (a, b) in {"months_1_12": (1, 12), "months_13_24": (13, 24)}.items():
-            w = g[g["months_since_launch"].between(a, b)]
-            if len(w) >= 6:
-                pace.setdefault(fam, {})[name] = round(float(np.polyfit(w["months_since_launch"], w["share_pct"], 1)[0]), 2)
-                pace[fam][name + "_n"] = int(len(w))
-    return df.sort_values(["family", "month"])[["family", "month", "months_since_launch", "share_pct"]].round({"share_pct": 2}), pace
-
-
 def lag_test(gpu: pd.DataFrame, kits: pd.DataFrame, max_lag: int = 6, min_n: int = 18) -> dict:
     """Do memory kit price changes lead GPU premium changes? Correlation of monthly changes by lag.
 
@@ -293,11 +265,10 @@ def headline(dram: pd.DataFrame, gpu: pd.DataFrame) -> dict:
     return h
 
 
-def build(asp, seg_raw, kits, prices, model_share, glitches) -> dict:
+def build(asp, seg_raw, kits, prices) -> dict:
     dram = dram_price_index(asp)
     series, ai, cards = gpu_premium(prices)
     kidx = kit_index(kits)
-    adoption, pace = steam_adoption(model_share, glitches)
     statements = pd.DataFrame()
     if asp is not None and not asp.empty:
         statements = asp[asp["basis"].isin(["qoq", "fy"])].sort_values(["fiscal_year", "fiscal_quarter"], ascending=False)
@@ -315,8 +286,6 @@ def build(asp, seg_raw, kits, prices, model_share, glitches) -> dict:
         "cards": cards.drop(columns=["gpu_model"], errors="ignore"),
         "card_window": {"base": list(BASE_MONTHS), "late": cards.attrs.get("late_months", [])},
         "card_fit": card_fit(cards) if len(cards) else {},
-        "steam_adoption": adoption,
-        "steam_pace": pace,
         "lag_test": lag_test(series, kidx),
         "micron_statements": statements,
         "notes": [

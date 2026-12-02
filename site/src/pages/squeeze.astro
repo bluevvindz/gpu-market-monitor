@@ -24,8 +24,6 @@ const dram = mem.dram_index || [];
 const gp = (mem.gpu_premium || []).filter((r) => !r.partial);
 const gpLong = gp.flatMap((r) => [{ month: r.month, vendor: 'NVIDIA', v: r.nvidia_pct }, { month: r.month, vendor: 'AMD', v: r.amd_pct }]).filter((r) => r.v != null);
 const kits = (mem.memory_kits || []).filter((r) => !r.partial);
-const adoption = mem.steam_adoption || [];
-const pace = mem.steam_pace || {};
 const cards = mem.cards || [];
 const fit = mem.card_fit || {};
 const ai = (mem.ai_channel || []).filter((r) => r.days >= 20);
@@ -43,7 +41,6 @@ const lagMonths = surgeStart && h.gpu_first_step_month ? monthsBetween(surgeStar
 const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const ml = (ym) => (ym ? monthLabel(ym.length === 7 ? ym + '-01' : ym) : '');
 const pct = (v) => (v == null ? '—' : `${Math.round(v)}%`);
-const pace50 = pace['RTX 50'] || {}, pace40 = pace['RTX 40'] || {};
 // Filing language from NVIDIA and AMD, quoted verbatim with the filing it comes from.
 const COMPANY_QUOTES = [
   { who: 'NVIDIA, 10-Q for the quarter ended Jul 26, 2026', text: 'The increases were driven by strong sales of Blackwell workstations, partially offset by slower consumer PC sales that were tempered by elevated memory and systems prices.', url: 'https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm' },
@@ -56,7 +53,7 @@ const recent = split.slice(-9);
 const flatLo = recent.length ? Math.min(...recent.map((r) => r.share)) : null;
 const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
 ---
-<Base title="The AI squeeze" description="Did AI's demand for memory reach gaming card prices? Micron's filings, retail prices and Steam adoption, with what the data can't show.">
+<Base title="The AI squeeze" description="Did AI's demand for memory reach gaming card prices? Micron's filings and retail prices, with what the data can't show.">
   <PageHead eyebrow="The core question" title="Is AI demand squeezing gamers?">
     AI accelerators and gaming cards draw on the same memory makers, the same TSMC wafers and the same NVIDIA. In 2026 the squeeze that reached gamers ran through memory. This page measures that channel from primary sources, then runs a broader statistical test and says how weak it still is.
   </PageHead>
@@ -106,24 +103,10 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
         </div>
       )}
 
-      <div class="cols-2">
-        <div class="panel">
-          {adoption.length > 0 && (
-            <Chart cad="adoption" sources={['steam_survey']} kind="lines" title="Supply: how fast each generation spread" subtitle="Share of Steam desktop GPUs, by months since launch"
-              data={adoption} legend={[['RTX 50', '--seg-gaming', true], ['RTX 40', '--ink-3', true]]}
-              options={{ x: 'months_since_launch', xNumeric: true, xLabel: 'Months since launch', xTipPrefix: 'Month ', y: 'share_pct', z: 'family', series: [['RTX 50', '--seg-gaming'], ['RTX 40', '--ink-3']], yFormat: 'pct',
-                table: [['months_since_launch', 'Months since launch', 'num'], ['family', 'Generation', 'text'], ['share_pct', 'Share', 'pct']] }}
-              height={240} source="Steam Hardware Survey" />
-          )}
-          {pace50.months_13_24 != null && pace40.months_13_24 != null && (
-            <p class="note">RTX 50 gained {pace50.months_1_12} points of share a month in its first year and {pace50.months_13_24} in its second. At the same age RTX 40 sped up, from {pace40.months_1_12} to {pace40.months_13_24}. Slower adoption fits reduced supply or buyers priced out; both are the squeeze. Survey glitch months are left out.</p>
-          )}
-        </div>
-        <div class="panel prose">
+      <div class="panel prose">
           <div class="card-kicker">In the companies' own words</div>
           {COMPANY_QUOTES.map((q) => <blockquote style="margin:0 0 12px"><p style="margin:0">"{q.text}"</p><p class="note" style="margin:4px 0 0"><a href={q.url} rel="noopener">{q.who}</a></p></blockquote>)}
-          <p class="note">NVIDIA has not confirmed the reported cuts to GeForce supply (reports put them at 15 to 40%), so we show them only as reports, not data.</p>
-        </div>
+          <p class="note">NVIDIA has not confirmed the reported cuts to GeForce supply (reports put them at 15 to 40%), so we show them only as reports, not data. For supply reaching gamers, see <a href={u('/share')}>how fast RTX 50 is spreading on Steam</a> compared with earlier generations at the same age.</p>
       </div>
 
       {cards.length > 0 && (
@@ -191,7 +174,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
     <div class="prose">
       <ul>
         <li><strong>The demand measure has stopped moving.</strong> {flatLo != null ? `Data-center share of NVIDIA revenue has stayed between ${Math.round(flatLo)}% and ${Math.round(flatHi)}% for ${recent.length} quarters. ` : ''}A regression on a near-constant can't find much. It also rose sharply in 2022 for a reason that had nothing to do with AI: crypto-era gaming sales collapsed.</li>
-        <li><strong>The AI-to-gamer channel in 2026 ran through memory, which this regression doesn't include.</strong> The memory evidence is measured separately at the top of this page, from Micron's filings, retail prices and Steam adoption.</li>
+        <li><strong>The AI-to-gamer channel in 2026 ran through memory, which this regression doesn't include.</strong> The memory evidence is measured separately at the top of this page, from Micron's filings and retail prices.</li>
         <li><strong>Prices move for other reasons too.</strong> Tariffs, launch cycles and clearance sales all shift a median price over MSRP. Next: track a fixed set of cards by months since launch, compare each generation at the same age (RTX 30 in the 2021 crypto shortage is the benchmark for what a real squeeze looks like), and subtract the same retailer's CPU price premium, which faces the same tariffs and channel but uses no graphics memory.</li>
         <li><strong>One retailer, one country.</strong> Prices are Amazon US only, so US tariffs are baked in.</li>
       </ul>

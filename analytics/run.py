@@ -617,8 +617,8 @@ def main(argv=None) -> int:
         # The memory squeeze. SEC parts always publish; Keepa-derived parts only while Keepa may be shown.
         live = args.sample or keepa_publishable()
         read = lambda t: wh.read(t) if wh.has(t) else pd.DataFrame()  # noqa: E731
-        out = memory.build(read("fct_micron_dram_asp"), seg_raw, read("fct_memory_kit_prices_daily") if live else None,
-                           read(PRICES_TABLE) if live else None, read("fct_gpu_model_share_monthly"), glitch_months(share))
+        out = memory.build(read("fct_micron_dram_asp"), seg_raw, read("fct_retail_control_prices_daily") if live else None,
+                           read(PRICES_TABLE) if live else None)
         export.write("memory_squeeze", out)
         if out["dram_index"] is None or len(out["dram_index"]) == 0:
             return "no Micron DRAM statements yet"

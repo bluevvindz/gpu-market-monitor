@@ -11,7 +11,11 @@ import os
 import traceback
 from pathlib import Path
 
+import sys
+
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 OUT = Path("research/memory/out2"); OUT.mkdir(parents=True, exist_ok=True)
 LOG = []

@@ -27,7 +27,8 @@ DOWN_WORDS = {"down", "fell", "lost", "dropped", "declined", "slipped", "shrank"
 DIRECTION = re.compile(r"\b(" + "|".join(sorted(UP_WORDS | DOWN_WORDS)) + r")\b(?:\s+\w+){0,2}?\s+\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}", re.I)
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 # Years, quarter labels and calendar dates ("November 30") are not market numbers.
-ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
+ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|S&P 500|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
+DRAFTER_VERSION = 2          # bump when the prompt or checker changes: held months are then redrafted at once
 MAX_AI_ATTEMPTS = 3          # per month; after that the template version publishes
 RETRY_AFTER_HOURS = 20       # the pipeline runs every 3 hours; don't pay for a redraft each time
 
@@ -142,6 +143,7 @@ Audience: market watchers, retail investors and PC builders. Plain, specific, no
 Hard rules:
 - Never type a number, percentage, price or amount. Wherever a number belongs, write the placeholder {{fact_id}} using an id from FACTS. Code replaces it with the exact value and unit (for example "$4.2 billion", "12.5%", "1.3 percentage points").
 - A percentage-point fact is rendered without a sign, so say "up" or "down" in words, based on the sign of the fact's value.
+- Before writing a direction word (up, down, rose, fell, grew, shrank and so on) next to a placeholder, look at the sign of that fact's value: positive means up, negative means down.
 - Only make claims the FACTS and ANOMALIES support. If something is uncertain or inconclusive, say so.
 - Years, quarter labels like Q3 and calendar dates like November 30 are allowed as plain text. No other digits.
 Return only JSON: {"title": str, "bullets": [3 to 5 short strings], "body_md": "2 to 4 short paragraphs of Markdown"}."""
@@ -174,11 +176,20 @@ def usage_cost(usage) -> dict:
     return out
 
 
-def draft_with_claude(facts: pd.DataFrame, anomalies: list[dict], month: str) -> dict:
-    """Draft with Claude. Tries keyless sign-in first, then the API key. Adds `_auth` to the draft."""
+def draft_with_claude(facts: pd.DataFrame, anomalies: list[dict], month: str,
+                      previous: dict | None = None, problems: list[str] | None = None) -> dict:
+    """Draft with Claude. Tries keyless sign-in first, then the API key. Adds `_auth` and `_usage`.
+
+    Pass `previous` and `problems` to ask for a corrected version of a draft the checker rejected.
+    """
     from . import llm_auth
 
     payload = {"month": month, "FACTS": facts_for_model(facts), "ANOMALIES": anomalies}
+    if previous and problems:
+        payload["REJECTED_DRAFT"] = previous
+        payload["CHECKER_PROBLEMS"] = problems
+        payload["TASK"] = ("The automatic fact checker rejected REJECTED_DRAFT for CHECKER_PROBLEMS. Return the corrected "
+                           "JSON. Fix every problem and re-check each up/down word against the sign of its fact's value.")
     modes, last = llm_auth.available(), None
     for i, mode in enumerate(modes):
         try:

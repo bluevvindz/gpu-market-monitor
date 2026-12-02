@@ -366,3 +366,27 @@ def test_procedure_error_and_band_calibration():
     grow = bt(0.02).assign(log_err=lambda d: d["log_err"] * np.linspace(1, 8, n))
     cal = forecast.calibrate_band(grow)
     assert cal["coverage_80_pct"] < 80 and cal["band_widen_factor"] > 1
+
+
+def test_guidance_replaces_our_forecast_where_it_has_been_closer():
+    import pandas as pd
+    from analytics import run
+    q = pd.date_range("2025-01-01", periods=6, freq="QS")
+    fc = pd.DataFrame({"series": "NVDA total", "ticker": "NVDA", "segment": "total", "model": "naive",
+                       "calendar_quarter": [q[-1] + pd.offsets.QuarterBegin(1, startingMonth=1), q[-1] + pd.offsets.QuarterBegin(2, startingMonth=1)],
+                       "p50": 100.0, "p10": 90.0, "p90": 110.0, "h": [1, 2]})
+    summary = pd.DataFrame([{"series": "NVDA total", "published": True, "not_published_reason": None, "beats_naive": False,
+                             "h2_mape_pct": 10.0, "h2_repeat_yoy_mape_pct": 12.0}])
+    errors = pd.DataFrame({"calendar_quarter": q, "actual": 100.0, "fc": 85.0})
+    out = {"forecasts": fc, "backtest_summary": summary, "horizon_errors": {"NVDA total": {1: {"errors": errors}}}}
+    g = pd.DataFrame({"ticker": "NVDA", "calendar_quarter": list(q) + [fc["calendar_quarter"].iloc[0]],
+                      "guide_low": 97.0, "guide_mid": 99.0, "guide_high": 101.0,
+                      "actual": [100.0] * 6 + [None], "ape_pct": [1.0] * 6 + [None], "inside_range": [True] * 6 + [None]})
+    ours, summ, shown = run.apply_guidance(out, g, required=True)
+    assert ours.empty and summ["guidance_beats_us"].iloc[0]
+    assert shown["kind"].tolist() == ["guidance"] and shown["p50"].iloc[0] == 99.0
+    # no guidance yet, and it is required: the total waits
+    ours, summ, shown = run.apply_guidance(out, None, required=True)
+    assert ours.empty and "guidance" in summ["not_published_reason"].iloc[0]
+    # not required (sample data): ours stands
+    assert len(run.apply_guidance(out, None, required=False)[0]) == 2

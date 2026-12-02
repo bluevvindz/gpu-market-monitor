@@ -40,11 +40,64 @@ def quarter_end(q) -> pd.Series:
     return pd.to_datetime(q) + pd.DateOffset(months=3)
 
 
-def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame, guidance: pd.DataFrame | None = None):
+MIN_GUIDANCE_QUARTERS = 4
+
+
+def apply_guidance(out: dict, guidance: pd.DataFrame | None, required: bool):
+    """Hold our total-revenue forecasts to the company's own guidance, quarter for quarter.
+
+    Where guidance has been closer than our one-quarter-ahead forecast on the same quarters, the
+    company's current guidance is shown for the next quarter (labelled as guidance) and ours is
+    withdrawn. Our two-quarter-ahead figure stays only if it beats repeating last year's growth.
+    When `required` and no guidance is available yet, total-revenue forecasts wait."""
+    fc, summary = out["forecasts"].copy(), out["backtest_summary"].copy()
+    shown = []
+    for i, row in summary[summary["series"].str.endswith(" total")].iterrows():
+        name, tk = row["series"], row["series"].split()[0]
+        mine = fc["series"] == name
+        g = guidance[guidance["ticker"] == tk] if guidance is not None and len(guidance) else pd.DataFrame()
+        if not len(g):
+            if required:
+                fc = fc[~mine]
+                summary.loc[i, ["published", "not_published_reason"]] = [False, "waiting on the comparison with company guidance"]
+            continue
+        scored = g[g["actual"].notna()]
+        ours = out["horizon_errors"][name][1]["errors"]
+        ours = ours.assign(calendar_quarter=pd.to_datetime(ours["calendar_quarter"]))
+        both = scored.merge(ours, on="calendar_quarter", suffixes=("", "_ours"))
+        summary.loc[i, "n_guidance"] = len(scored)
+        summary.loc[i, "guidance_mape_pct"] = scored["ape_pct"].mean() if len(scored) else None
+        summary.loc[i, "guidance_inside_range_pct"] = float(scored["inside_range"].astype(float).mean() * 100) if len(scored) else None
+        summary.loc[i, "n_guidance_same_quarters"] = len(both)
+        if len(both) < MIN_GUIDANCE_QUARTERS:
+            continue
+        g_mape = float(both["ape_pct"].mean())
+        o_mape = float(((both["actual_ours"] - both["fc"]).abs() / both["actual_ours"]).mean() * 100)
+        wins = g_mape < o_mape
+        summary.loc[i, ["guidance_same_quarters_mape_pct", "h1_same_quarters_mape_pct", "guidance_beats_us"]] = [g_mape, o_mape, wins]
+        if not wins:
+            continue
+        nxt = fc.loc[mine & (fc["h"] == 1), "calendar_quarter"]
+        fc = fc[~(mine & (fc["h"] == 1))]
+        h2, h2_yoy = row.get("h2_mape_pct"), row.get("h2_repeat_yoy_mape_pct")
+        # A naive two-quarter figure next to fresher guidance says nothing: keep ours only if it is a
+        # real model that beats repeating last year's growth.
+        if not (bool(row.get("beats_naive")) and pd.notna(h2) and pd.notna(h2_yoy) and h2 < h2_yoy):
+            fc = fc[~(fc["series"] == name)]
+        cur = g[g["actual"].isna() & g["calendar_quarter"].isin(pd.to_datetime(nxt))] if len(nxt) else g.iloc[0:0]
+        for r in cur.itertuples():
+            shown.append(dict(series=name, calendar_quarter=r.calendar_quarter, p50=r.guide_mid, p10=r.guide_low,
+                              p90=r.guide_high, kind="guidance"))
+    return fc.reset_index(drop=True), summary, pd.DataFrame(shown, columns=["series", "calendar_quarter", "p50", "p10", "p90", "kind"])
+
+
+def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame, guidance: pd.DataFrame | None = None, require_guidance: bool = False):
     out = forecast.run(seg, capex)
     if out is None:
         return f"not enough history yet (need {forecast.MIN_LEN} quarters per series)"
-    fc = out["forecasts"].copy()
+    fc, summary, guide_rows = apply_guidance(out, guidance, require_guidance)
+    out["forecasts"] = fc
+    fc = fc.copy()
     origin = pd.to_datetime(out["history"]["calendar_quarter"]).max()
     fc["origin_quarter"] = origin
     fc["logged_at"] = pd.Timestamp.now(tz="UTC").tz_localize(None)
@@ -80,23 +133,19 @@ def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame, guidance: pd.DataFrame
     sc["in_80"] = (sc["actual"] >= sc["p10"]) & (sc["actual"] <= sc["p90"])
     export.write("forecast_scorecard", {"rows": sc.sort_values("calendar_quarter", ascending=False)
                                         [["series", "calendar_quarter", "h", "model", "method_version", "p50", "p10", "p90", "actual", "ape_pct", "in_80"]],
-                                        "n": int(len(sc))})
+                                        "n": int(len(sc)), "method_version": forecast.METHOD_VERSION,
+                                        "n_current_method": int((sc["method_version"] == forecast.METHOD_VERSION).sum())})
 
     series = pd.concat([
         hist.assign(p50=hist["actual"], p10=None, p90=None, kind="actual"),
         fc.assign(kind="forecast")[["series", "calendar_quarter", "p50", "p10", "p90", "kind"]],
+        guide_rows,  # the company's own range, shown where it has been closer than our forecast
     ], ignore_index=True)
     export.write("forecasts", {"series": series[["series", "calendar_quarter", "p50", "p10", "p90", "kind"]],
                                "company_totals": out["company_totals"],
                                "origin_quarter": origin})
-    summary = out["backtest_summary"]
     g = guidance if guidance is not None else pd.DataFrame()
     if len(g):
-        # Company guidance is for total revenue: set it beside our total-revenue forecasts.
-        scored = g[g["actual"].notna()].groupby("ticker").agg(
-            guidance_mape_pct=("ape_pct", "mean"), n_guidance=("ape_pct", "size"),
-            guidance_inside_range_pct=("inside_range", lambda x: float(pd.Series(x).astype(float).mean() * 100)))
-        summary = summary.merge(scored.rename(index=lambda t: f"{t} total"), left_on="series", right_index=True, how="left")
         g = g.assign(series=g["ticker"] + " total")
     export.write("forecast_ladder", {"ladder": out["ladder"], "summary": summary,
                                      "guidance": g, "method_version": forecast.METHOD_VERSION})
@@ -593,7 +642,7 @@ def main(argv=None) -> int:
         guidance = None
         if co_ext is not None and not args.sample and wh.has("fct_earnings_releases"):
             guidance = forecast.guidance_scores(co_ext, wh.read("fct_earnings_releases"))
-        res = run_forecasts(series, capex, guidance)
+        res = run_forecasts(series, capex, guidance, require_guidance=not args.sample)
         if isinstance(res, tuple):
             res, state["fc"] = res
         return res

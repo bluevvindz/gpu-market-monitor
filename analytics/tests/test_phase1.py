@@ -66,6 +66,7 @@ def test_forecast_short_history_falls_back():
     out = forecast.run(seg, capex)
     s = out["backtest_summary"].iloc[0]
     assert s["short_history"] and s["best_model"] in forecast.SHORT_MODELS
-    assert len(out["forecasts"]) == forecast.H
+    # too few out-of-sample tests to calibrate a range: neither a range nor a number is published
+    assert out["forecasts"].empty and not s["published"] and "out-of-sample tests" in s["not_published_reason"]
     assert forecast.scenarios(out).empty
     assert forecast.run(seg.head(6), capex) is None

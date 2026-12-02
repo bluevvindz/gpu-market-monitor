@@ -166,6 +166,15 @@ def tsmc6k():
                     out.append({"filed": date, "url": base + i["name"], "sentence": m.group(0).strip()[:600]})
     pd.DataFrame(out).drop_duplicates(["filed", "sentence"]).to_csv(f"{OUT}/tsmc_6k_sentences.csv", index=False); print("tsmc6k", len(out))
 
+def probe():
+    for url in ["https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_113_1_0.html", "https://mops.twse.com.tw/nas/t21/sii/t21sc03_113_1_0.html",
+                "https://mopsov.twse.com.tw/server-java/FileDownLoad?step=9&filePath=/home/html/nas/t21/sii/&fileName=t21sc03_113_1.csv",
+                "https://openapi.twse.com.tw/v1/opendata/t187ap05_L", "https://www.twse.com.tw/", "https://mopsov.twse.com.tw/mops/web/t21sc04_ifrs"]:
+        t0 = time.time()
+        try:
+            r = S.get(url, timeout=20); print(url, r.status_code, len(r.content), round(time.time()-t0, 1), r.content[:200], flush=True)
+        except Exception as e: print(url, "ERR", repr(e)[:200], round(time.time()-t0, 1), flush=True)
+
 for w in what:
     try: globals()[w]()
     except Exception as e: print("FAILED", w, repr(e))

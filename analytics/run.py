@@ -17,13 +17,17 @@ import traceback
 from . import briefing, elasticity, export, forecast, llm_auth, prices, squeeze
 from .db import Warehouse
 
-SEED_MSRP = Path(__file__).parent / "seeds" / "gpu_msrp.csv"
+PRICES_TABLE = "fct_gpu_model_prices_daily"
+PRICE_OUTPUTS = ("prices_current", "prices_weekly", "price_premium_monthly", "squeeze", "elasticity")
 
 
-def load_msrp(wh: Warehouse, sample: bool) -> pd.DataFrame:
-    if sample:
-        return wh.read("sample_gpu_msrp")
-    return pd.read_csv(SEED_MSRP)
+def keepa_publishable() -> bool:
+    """Keepa's licence lets us show prices and statistics, and only while the pipeline says so."""
+    try:
+        from gmm.export import keepa_publishable as ok
+    except ImportError:
+        return False
+    return bool(ok())
 
 
 def quarter_end(q) -> pd.Series:
@@ -317,16 +321,19 @@ def main(argv=None) -> int:
 
     @section("prices")
     def _():
-        msrp = load_msrp(wh, args.sample)
-        raw = wh.read("fct_gpu_prices_daily") if wh.has("fct_gpu_prices_daily") else pd.DataFrame()
-        raw = raw.rename(columns={"price_date": "date"})
-        if raw.empty or msrp.empty or raw.merge(msrp, on="gpu_model").empty:
+        if not args.sample and not keepa_publishable():
             meta["sections"].update(squeeze="needs price data", elasticity="needs price data")
-            return "no price data yet" if raw.empty else "no MSRPs for the tracked models yet"
-        state["current"], weekly = prices.price_signals(raw, msrp)
+            for name in PRICE_OUTPUTS:  # nothing Keepa-derived stays public once publishing is off
+                (export.OUT / f"{name}.json").unlink(missing_ok=True)
+            return "price publishing is off"
+        raw = wh.read(PRICES_TABLE) if wh.has(PRICES_TABLE) else pd.DataFrame()
+        if raw.empty:
+            meta["sections"].update(squeeze="needs price data", elasticity="needs price data")
+            return "no price data yet"
+        state["current"], weekly = prices.price_signals(raw)
         export.write("prices_current", state["current"])
         export.write("prices_weekly", weekly)
-        state["prem"] = prices.monthly_premium(raw, msrp)
+        state["prem"] = prices.monthly_premium(raw)
         export.write("price_premium_monthly", state["prem"])
 
     if "prem" in state:

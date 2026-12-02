@@ -90,7 +90,8 @@ def gpu_share() -> tuple[pd.DataFrame, pd.DataFrame]:
     return df, pd.DataFrame(models)
 
 
-def gpu_prices() -> tuple[pd.DataFrame, pd.DataFrame]:
+def gpu_prices() -> pd.DataFrame:
+    """Model-level daily prices in the shape of the pipeline's fct_gpu_model_prices_daily."""
     msrp = pd.DataFrame([
         ("Sample-N60", "NVIDIA", "2025-04-01", 299), ("Sample-N70", "NVIDIA", "2025-03-01", 549),
         ("Sample-N80", "NVIDIA", "2025-01-30", 999), ("Sample-A70", "AMD", "2025-03-06", 549),
@@ -106,7 +107,15 @@ def gpu_prices() -> tuple[pd.DataFrame, pd.DataFrame]:
             for d, price in zip(days, p):
                 rows.append(dict(date=d, asin=f"{r.gpu_model}-{k}", gpu_model=r.gpu_model, vendor=r.vendor,
                                  price_usd=round(float(price), 2), in_stock=bool(RNG.random() > 0.05)))
-    return pd.DataFrame(rows), msrp
+    l = pd.DataFrame(rows)
+    l = l[l["in_stock"]]
+    agg = l.groupby(["date", "gpu_model", "vendor"], as_index=False).agg(
+        listings_in_stock=("price_usd", "size"), min_price_usd=("price_usd", "min"),
+        median_price_usd=("price_usd", "median")).rename(columns={"date": "price_date"})
+    agg = agg.merge(msrp[["gpu_model", "msrp_usd"]], on="gpu_model").assign(variant="")
+    for c in ("min", "median"):
+        agg[f"{c}_vs_msrp_pct"] = 100 * (agg[f"{c}_price_usd"] / agg["msrp_usd"] - 1)
+    return agg
 
 
 def price_index() -> pd.DataFrame:
@@ -121,12 +130,12 @@ def price_index() -> pd.DataFrame:
 def build(path: str = "warehouse/sample.duckdb") -> str:
     co, seg = company_quarterly()
     share, model_share = gpu_share()
-    prices, msrp = gpu_prices()
+    prices = gpu_prices()
     tables = {
         "fct_company_quarterly": co, "fct_segment_revenue_quarterly": seg,
         "fct_hyperscaler_capex_quarterly": capex(), "fct_gpu_share_monthly": share,
-        "fct_gpu_model_share_monthly": model_share, "fct_gpu_prices_daily": prices,
-        "fct_price_index_monthly": price_index(), "sample_gpu_msrp": msrp,
+        "fct_gpu_model_share_monthly": model_share, "fct_gpu_model_prices_daily": prices,
+        "fct_price_index_monthly": price_index(),
         "pipeline_source_status": pd.DataFrame([
             dict(source=s, status="ok", last_success_at=pd.Timestamp("2026-12-01 06:00"))
             for s in ["sec_edgar", "steam_survey", "bls", "keepa"]]),

@@ -102,8 +102,8 @@ export const nvdaQLabel = (iso) => {
 export const OTHER_DRIVERS = [
   { when: '2021 to mid-2022', what: 'Crypto mining boom, then bust', effect: 'Gaming card prices far above MSRP in 2021, then a gaming revenue collapse and channel inventory glut in 2022. Any gaming-share or price series that starts in 2021 starts at an extreme.' },
   { when: 'Oct 2022 onward', what: 'US export controls on AI chips to China, tightened in 2023 and 2025', effect: 'Reshape NVIDIA data-center revenue by region; the 2025 H20 restrictions brought a multi-billion-dollar charge that dents the series.' },
-  { when: '2025', what: 'US tariffs on imported electronics and graphics cards', effect: 'Raise US street prices and several MSRPs regardless of AI demand. US-only retail prices carry this directly.' },
-  { when: 'Late 2025 to 2026', what: 'DRAM and graphics-memory shortage as memory makers shift capacity to HBM for AI', effect: 'Trade press reported NVIDIA cutting GeForce RTX 50 supply and delaying a refresh. This is the most direct AI-to-gamer channel, and it runs through memory, not GPU wafers.' },
+  { when: '2025 to 2026', what: 'US tariff threats on Chinese-made computer parts', effect: "USTR keeps deferring Section 301 tariffs on some Chinese-made products through exclusions, and extended its remaining 178 exclusions to January 9, 2027 (Federal Register 2026-22925). The notices don't say which exclusion covers graphics cards, so we don't claim one does. We found no change in tariffs on graphics cards during 2026, but can't confirm their exact duty status. A new tariff would land straight in US-only street prices." },
+  { when: 'Late 2025 to 2026', what: 'DRAM and graphics-memory shortage as memory makers shift capacity to HBM for AI', effect: 'Micron says it moved DRAM supply to data-center and HBM products; trade press reported, without confirmation from NVIDIA, that GeForce RTX 50 supply was cut. Measured on this page.' },
   { when: 'Each GPU generation', what: 'Launch and end-of-life cycles', effect: 'New cards sell above MSRP for months; outgoing cards get discounted. A price index over a changing set of cards moves with the cycle.' },
   { when: 'Segment changes', what: 'Companies redraw their reporting lines', effect: 'NVIDIA stopped reporting Gaming on its own in fiscal 2027; AMD merged Client and Gaming in 2025; Intel recast its segments in 2024 and 2025. Growth rates across a redraw are not like for like.' },
 ];
@@ -163,4 +163,33 @@ export function hyperscaleShare() {
   return seg.filter((r) => r.segment_raw === 'HyperscaleMember' && dc.get(String(r.calendar_quarter).slice(0, 10)))
     .map((r) => { const q = String(r.calendar_quarter).slice(0, 10); return { q, hyperscale: r.revenue, dc: dc.get(q), pct: (r.revenue / dc.get(q)) * 100 }; })
     .sort((a, b) => a.q.localeCompare(b.q));
+}
+
+// Free downloads, read from the pipeline's manifest so new datasets appear on their own.
+// Allow-list by source: SEC filings, Steam, BLS, TSMC and Census only. Retail prices are
+// licensed from Keepa for display on this site and must never be offered as a download,
+// and market prices (Yahoo/Stooq) aren't ours to redistribute.
+const RAW = 'https://raw.githubusercontent.com/bluevvindz/gpu-market-monitor/data/public/v1/';
+const FREE_SOURCE = /SEC|EDGAR|Steam|Valve|Bureau of Labor|TSMC|Census/i;
+const NEVER = /keepa|amazon|street|gpu_prices|stock_prices/i;
+export function downloads() {
+  const file = path.join(PUB, 'manifest.json');
+  let m = { datasets: [] };
+  if (fs.existsSync(file)) { try { m = readJson(file); } catch { m = { datasets: [] }; } }
+  const ds = (m.datasets || [])
+    .filter((d) => d.source && FREE_SOURCE.test(d.source.name) && !NEVER.test(d.name + ' ' + d.source.name) && d.name !== 'companies')
+    .map((d) => ({ name: d.name, description: d.description, source: d.source.name, sourceUrl: d.source.url, csv: (d.files || []).find((f) => f.endsWith('.csv')), last: d.last_data_date }))
+    .filter((d) => d.csv)
+    .map((d) => ({ ...d, href: RAW + d.csv }));
+  const extraFile = path.join(PUB, 'analytics', 'downloads', 'index.json');
+  let extra = [];
+  if (fs.existsSync(extraFile)) { try { extra = readJson(extraFile); } catch { extra = []; } }
+  const EXTRA = {
+    'downloads/revenue_history.csv': 'Clean quarterly revenue history for every series we forecast, from SEC filings.',
+    'downloads/forecast_backtest.csv': 'Every backtest forecast with what actually happened, per model and for the model-picking procedure.',
+    'downloads/guidance_vs_actual.csv': 'Each company\'s revenue guidance against what it then reported, from its earnings releases.',
+  };
+  const ex = (Array.isArray(extra) ? extra : []).filter((e) => EXTRA[e.file] && !NEVER.test(e.file))
+    .map((e) => ({ name: e.file.replace(/^downloads\/|\.csv$/g, ''), description: EXTRA[e.file], source: 'SEC filings, analysed by GPU Market Monitor', href: RAW + 'analytics/' + e.file }));
+  return [...ds, ...ex];
 }

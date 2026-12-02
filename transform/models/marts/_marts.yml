@@ -195,6 +195,15 @@ models:
       - unique_combination:
           arguments: {columns: ['month']}
 
+  - name: fct_retail_control_prices_daily
+    description: Daily Amazon price of the retail controls, desktop DDR5/DDR4 kits and CPUs (Keepa, private; analytics publishes only monthly indexes).
+
+  - name: fct_micron_dram_asp
+    description: Micron's own statement of how its DRAM average selling price changed, per period and comparison basis.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: ['fiscal_year', 'fiscal_quarter', 'compare_fy', 'compare_fq']}
+
   - name: fct_earnings_releases
     description: Earnings press releases (8-K Ex. 99.1) metadata; text stays in the raw table.
 
@@ -205,6 +214,14 @@ models:
     data_tests:
       - unique_combination:
           arguments: {columns: ['accn', 'item_code']}
+
+  - name: fct_steam_language_monthly
+    description: >
+      Steam survey respondents by client language (combined survey page), monthly. change_pp is versus the
+      previous published month; null when that month is missing (Valve skips months, backfill fills in).
+    data_tests:
+      - unique_combination:
+          arguments: {columns: ['month', 'language']}
 
   - name: fct_us_imports_monthly
     description: U.S. monthly imports by HS code and country (Census). Unpublished until validated.

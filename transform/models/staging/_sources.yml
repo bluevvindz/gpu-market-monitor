@@ -25,6 +25,8 @@ sources:
         description: Every 8-K the tracked companies filed since 2019, with its item codes and SEC link.
       - name: census_trade
         description: U.S. monthly imports by HS code and country (Census international trade API).
+      - name: micron_dram_asp
+        description: Micron's own statement of its DRAM average selling price change, parsed from 10-Q/10-K MD&A text, with the sentence and filing URL.
       - name: keepa_prices
         description: Amazon price change events per ASIN from Keepa (empty while disabled).
       - name: pipeline_state

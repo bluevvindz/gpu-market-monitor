@@ -17,6 +17,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: |
           if [ "$ACCN" = "list" ]; then PYTHONPATH=. python scripts/list_filings.py "$CIK" 25
+          elif [ "${ACCN%%:*}" = "probe" ]; then python scripts/probe_page.py "$CIK" "${ACCN#probe:}"
           else PYTHONPATH=. python scripts/inspect_xbrl.py "$CIK" "$ACCN"; fi
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}

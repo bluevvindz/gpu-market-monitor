@@ -33,6 +33,12 @@ class FixtureHttp:
     def _route(self, url: str) -> FakeResponse:
         if m := re.search(r"companyfacts/CIK(\d{10})", url):
             return FakeResponse(json.dumps(self.cf[self.cik_to_ticker[m.group(1)]]))
+        if "submissions/CIK0000723125" in url:  # Micron: one 10-Q whose MD&A text the micron_dram parser reads
+            return FakeResponse(json.dumps({"filings": {"recent": {
+                "form": ["10-Q"], "filingDate": ["2026-03-19"], "accessionNumber": ["0000723125-26-000006"],
+                "reportDate": ["2026-02-26"], "primaryDocument": ["mu-20260226.htm"], "items": [""]}, "files": []}}))
+        if url.endswith("/723125/000072312526000006/mu-20260226.htm"):
+            return FakeResponse((FIX / "micron_10q_snippet.html").read_bytes())
         if m := re.search(r"submissions/CIK(\d{10})", url):
             if self.cik_to_ticker[m.group(1)] != "NVDA":
                 return FakeResponse(json.dumps({"filings": {"recent": {"form": [], "filingDate": [],
@@ -62,6 +68,8 @@ class FixtureHttp:
             return FakeResponse("")
         if "hwsurvey/videocard" in url:
             return FakeResponse((FIX / "steam_videocard.html").read_text())
+        if "Steam-Hardware-Software-Survey-Welcome-to-Steam" in url and "web.archive.org" not in url:
+            return FakeResponse((FIX / "steam_main_language.html").read_text())
         if "hwsurvey/processormfg" in url:
             return FakeResponse((FIX / "steam_processormfg.html").read_text())
         if m := re.search(r"GetNumberOfCurrentPlayers/v1/\?appid=(\d+)", url):

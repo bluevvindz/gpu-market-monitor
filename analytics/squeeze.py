@@ -10,6 +10,7 @@ import pandas as pd
 import statsmodels.api as sm
 
 MIN_MONTHS = 12
+MIN_QUARTERS = 12
 
 
 def nvda_dc_share_monthly(seg: pd.DataFrame) -> pd.DataFrame:
@@ -26,22 +27,35 @@ def nvda_dc_share_monthly(seg: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(months)
 
 
-def squeeze_index(seg: pd.DataFrame, premium: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    dc = nvda_dc_share_monthly(seg)
+def squeeze_index(seg: pd.DataFrame, premium: pd.DataFrame, dc_share: pd.DataFrame | None = None) -> tuple[pd.DataFrame, dict]:
+    """Monthly series for charts, plus a test on quarter-over-quarter changes.
+
+    Data-center share is quarterly, so the test is run on quarters, and on changes rather than
+    levels: two series that both trend upward correlate in levels whether or not they are related.
+    `dc_share` is data-center revenue over reported company revenue (calendar_quarter, dc_share_pct).
+    """
+    if dc_share is not None and not dc_share.empty:
+        q = dc_share[["calendar_quarter", "dc_share_pct"]].assign(calendar_quarter=pd.to_datetime(dc_share["calendar_quarter"]))
+        dc = pd.DataFrame([dict(month=r.calendar_quarter + pd.DateOffset(months=k), dc_share_pct=r.dc_share_pct)
+                           for r in q.itertuples() for k in range(3)])
+    else:
+        dc = nvda_dc_share_monthly(seg)
     prem = premium[premium["vendor"] == "All"][["month", "premium_pct"]]
     df = dc.merge(prem, on="month", how="inner").sort_values("month")
-    stats: dict = {"n_months": int(len(df)), "conclusive": False}
-    if len(df) >= MIN_MONTHS and df["dc_share_pct"].std() > 0:
-        X = sm.add_constant(df["dc_share_pct"])
-        fit = sm.OLS(df["premium_pct"], X).fit(cov_type="HAC", cov_kwds={"maxlags": 3})
+    qd = df.assign(quarter=pd.to_datetime(df["month"]).dt.to_period("Q")).groupby("quarter").agg(
+        dc_share_pct=("dc_share_pct", "first"), premium_pct=("premium_pct", "mean"), months=("month", "size"))
+    qd = qd[qd["months"] == 3].diff().dropna()
+    stats: dict = {"n_months": int(len(df)), "n_quarters": int(len(qd)), "min_quarters": MIN_QUARTERS, "conclusive": False}
+    if len(qd) >= MIN_QUARTERS and qd["dc_share_pct"].std() > 0:
+        fit = sm.OLS(qd["premium_pct"], sm.add_constant(qd["dc_share_pct"])).fit(cov_type="HAC", cov_kwds={"maxlags": 1})
         lo, hi = fit.conf_int().loc["dc_share_pct"]
         stats.update(
-            correlation=round(float(df["dc_share_pct"].corr(df["premium_pct"])), 2),
+            correlation=round(float(qd["dc_share_pct"].corr(qd["premium_pct"])), 2),
             slope_pp_per_pp=round(float(fit.params["dc_share_pct"]), 3),
             slope_ci95=[round(float(lo), 3), round(float(hi), 3)],
             p_value=round(float(fit.pvalues["dc_share_pct"]), 3),
         )
-        stats["conclusive"] = bool(stats["p_value"] < 0.05 and len(df) >= 24)
-    stats["note"] = ("Correlation, not causation. Data-center share is quarterly and repeated across its three "
-                     "months, so the effective sample is about a third of n_months.")
+        stats["conclusive"] = bool(stats["p_value"] < 0.05)
+    stats["note"] = ("Tested on quarter-over-quarter changes. A significant result means the data is consistent with "
+                     "the squeeze story, not that data-center demand caused the price moves.")
     return df, stats

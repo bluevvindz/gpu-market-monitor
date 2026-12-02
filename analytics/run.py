@@ -137,8 +137,8 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool) -> dict
 
 
 FORECAST_GROUPS = {"data_center", "gaming", "client"}
-# data_center_detail rows are subtotals of data_center, so summing them would double count.
-EXCLUDED_GROUPS = {"reportable_segment", "legacy", "unmapped", "data_center_detail"}
+# data_center_detail and subtotal rows are sums of other rows, so including them would double count.
+EXCLUDED_GROUPS = {"reportable_segment", "legacy", "unmapped", "data_center_detail", "subtotal"}
 CHIP_TICKERS = {"NVDA", "AMD", "INTC"}
 
 
@@ -162,6 +162,21 @@ def normalize_segments(seg: pd.DataFrame) -> pd.DataFrame:
     out = out.merge(prev, on=["ticker", "segment", "calendar_quarter"], how="left")
     out["revenue_yoy"] = out["revenue"] / out["prev"] - 1
     return out.drop(columns="prev")
+
+
+def nvda_dc_share(seg: pd.DataFrame, co: pd.DataFrame) -> pd.DataFrame:
+    """NVIDIA data-center revenue as a share of company revenue, by quarter.
+
+    Uses reported company revenue as the denominator, not the sum of segments,
+    because NVIDIA has regrouped its other segments over time.
+    """
+    dc = seg[(seg["ticker"] == "NVDA") & (seg["segment"] == "data_center")][["calendar_quarter", "revenue"]]
+    tot = co[(co["ticker"] == "NVDA") & co["revenue"].notna()][["calendar_quarter", "revenue"]]
+    dc = dc.assign(calendar_quarter=pd.to_datetime(dc["calendar_quarter"])).rename(columns={"revenue": "dc_revenue"})
+    tot = tot.assign(calendar_quarter=pd.to_datetime(tot["calendar_quarter"])).rename(columns={"revenue": "total_revenue"})
+    out = dc.merge(tot, on="calendar_quarter").sort_values("calendar_quarter")
+    out["dc_share_pct"] = (out["dc_revenue"] / out["total_revenue"] * 100).round(1)
+    return out[(out["dc_share_pct"] > 0) & (out["dc_share_pct"] <= 100)]
 
 
 def company_totals(co: pd.DataFrame) -> pd.DataFrame:
@@ -210,6 +225,8 @@ def main(argv=None) -> int:
     @section("revenue")
     def _():
         export.write("segment_revenue", seg[["ticker", "calendar_quarter", "segment", "revenue", "revenue_yoy"]])
+        if wh.has("fct_company_quarterly"):
+            export.write("nvda_dc_share", nvda_dc_share(seg, wh.read("fct_company_quarterly")))
         export.write("hyperscaler_capex", capex[["calendar_quarter", "ticker", "capex", "capex_yoy"]])
 
     @section("prices")

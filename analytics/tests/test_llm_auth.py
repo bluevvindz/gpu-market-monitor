@@ -148,3 +148,15 @@ def test_format_fact_units():
     assert f("FY2026 Q3", "label") == "FY2026 Q3"
     assert f(732.92, "usd") == "$732.92"
     assert f(64601000000.0, "usd") == "$64.6 billion"
+
+
+def test_nvda_dc_share_uses_company_revenue():
+    from analytics.run import nvda_dc_share
+    seg = pd.DataFrame([
+        {"ticker": "NVDA", "calendar_quarter": "2026-04-01", "segment": "data_center", "revenue": 80.0},
+        {"ticker": "NVDA", "calendar_quarter": "2026-04-01", "segment": "edge", "revenue": 30.0},
+        {"ticker": "AMD", "calendar_quarter": "2026-04-01", "segment": "data_center", "revenue": 5.0},
+    ])
+    co = pd.DataFrame([{"ticker": "NVDA", "calendar_quarter": "2026-04-01", "revenue": 100.0}])
+    out = nvda_dc_share(seg, co)
+    assert out["dc_share_pct"].tolist() == [80.0]

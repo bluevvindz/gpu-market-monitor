@@ -5,6 +5,8 @@ import Chart from '../components/Chart.astro';
 import PageHead from '../components/PageHead.astro';
 import Section from '../components/Section.astro';
 import Coming from '../components/Coming.astro';
+import Cadence from '../components/Cadence.astro';
+import { cadenceFor } from '../lib/cadence.js';
 import Keepa from '../components/Keepa.astro';
 import { staleAsOf } from '../lib/view.js';
 const stale = staleAsOf(['keepa']);
@@ -41,12 +43,12 @@ const why = (p) => p.signal === 'buy' ? 'near its lowest price this year and at 
       </table>
     </div>
   )}
-  {current.length > 0 && <p class="fine" style="margin-top:8px"><Keepa />{stale && <span style="color:var(--warn);font-weight:600"> · Data as of {stale}, source delayed</span>}</p>}
+  {current.length > 0 && <p class="fine" style="margin-top:8px"><Cadence c={cadenceFor('prices_now', { rows: current, who: 'Prices table' })} /> · <Keepa />{stale && <span style="color:var(--warn);font-weight:600"> · Data as of {stale}, source delayed</span>}</p>}
   <p class="note" style="margin-top:16px">Buy = in the cheapest quarter of its own 12-month range and no more than 5% over MSRP. Wait = in the priciest quarter, or more than 20% over MSRP. Everything else is Fair. This is a price signal, not a performance recommendation.</p>
 
   {weekly.length > 0 && (<>
     <Section title="Price history"><div class="panel">
-    <Chart sources={['keepa']} kind="lines" title="Weekly low as a percentage of MSRP" subtitle="The dashed line is MSRP" 
+    <Chart cad="prices_weekly" sources={['keepa']} kind="lines" title="Weekly low as a percentage of MSRP" subtitle="The dashed line is MSRP" 
       data={weekly.map((r) => ({ date: r.date, gpu_model: name(r), pct_of_msrp: Math.round((r.price_usd / r.msrp_usd) * 1000) / 10 }))}
       options={{ x: 'date', y: 'pct_of_msrp', z: 'gpu_model', series: [...new Set(weekly.map((r) => name(r)))].slice(0, 3).map((m, i) => [m, ['--co-1', '--co-2', '--co-3'][i]]), ruleY: 100, yFormat: 'pct', marginRight: 180 }}><Keepa slot="source" /></Chart>
     </div></Section>

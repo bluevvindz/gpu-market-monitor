@@ -1,0 +1,26 @@
+name: research-bottlenecks
+# Research-only data pull for the bottleneck study. Runs on pushes to the research branch only.
+on:
+  push:
+    branches: [claude/project-thread-ag98b2]
+    paths: [research/bottlenecks/fetch.py, .github/workflows/research-bottlenecks.yml]
+permissions:
+  contents: write
+concurrency: {group: research-bottlenecks, cancel-in-progress: false}
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pandas requests
+      - run: python research/bottlenecks/fetch.py ${{ vars.RESEARCH_FETCH || '' }}
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/bottlenecks/data
+          git commit -m "research: bottleneck data pull" || exit 0
+          git pull --rebase origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME}

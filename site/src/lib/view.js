@@ -64,10 +64,10 @@ export function keepaInfo() {
   if (fs.existsSync(file)) { try { m = readJson(file).meta || {}; } catch { m = {}; } }
   const archived = m.mode === 'archived';
   const on = m.archived_on ? new Date(String(m.archived_on).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : null;
-  // attribution arrives as a string or as { text, url }.
+  // The export writes attribution as {text, url}; older snapshots wrote a string.
   const a = m.attribution;
-  const text = typeof a === 'string' ? a : (typeof a?.text === 'string' ? a.text : '');
-  return { archived, archivedOn: on, attribution: text || 'Data by Keepa' };
+  const attribution = typeof a === 'string' ? a : (a && typeof a.text === 'string' ? a.text : 'Data by Keepa');
+  return { archived, archivedOn: on, attribution };
 }
 
 // NVIDIA data-center revenue per dollar of Big Tech (MSFT, GOOGL, AMZN, META) capex, same calendar quarter.

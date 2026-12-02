@@ -32,7 +32,10 @@ CAUSAL = re.compile(r"\b(because|due to|driven by|thanks to|as a result|shows? u
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 # Years, quarter labels and calendar dates ("November 30") are not market numbers.
 ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|S&P 500|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
-DRAFTER_VERSION = 3          # bump when the prompt or checker changes: held months are then redrafted at once
+DRAFTER_VERSION = 4          # bump when the prompt or checker changes: held months are then redrafted at once
+# "draft": briefings are written, checked and saved for review but not shown on the site.
+# "auto": they publish on their own once the fact checker and the sceptic pass both clear them.
+MODE = os.getenv("GMM_BRIEFING_MODE", "draft")
 MAX_AI_ATTEMPTS = 3          # per month; after that the template version publishes
 RETRY_AFTER_HOURS = 20       # the pipeline runs every 3 hours; don't pay for a redraft each time
 
@@ -40,7 +43,7 @@ RETRY_AFTER_HOURS = 20       # the pipeline runs every 3 hours; don't pay for a 
 # ---------- facts ----------
 
 def _fact(fid, metric, entity, period, value, unit, source):
-    return dict(fact_id=fid, metric=metric, entity=entity, period=str(period), value=None if value is None else float(value),
+    return dict(fact_id=fid, metric=metric, entity=entity, period=str(period), value=value if value is None or isinstance(value, str) else float(value),
                 unit=unit, source=source)
 
 
@@ -159,6 +162,7 @@ Hard rules:
 - Before writing a direction word (up, down, rose, fell, grew, shrank and so on) next to a placeholder, look at the sign of that fact's value: positive means up, negative means down.
 - A negative percentage is rendered without its minus sign when a down word (fell, dropped, down, declined, slipped, shrank, lost) comes just before it, so always put one there: write "AMD fell {{id}}", never a bare negative figure in a list.
 - Report what moved, never why. No causal links between facts (no "because", "due to", "driven by", "as a result", "that demand shows up at"). Two facts can sit side by side; do not say one explains the other.
+- FACTS whose id starts with an_release_ come from a company's earnings press release and are its most recent results, newer than the segment figures. If one was filed in or after the briefing month, lead with it: reported revenue, growth, and the company's own guidance for the next quarter. Say plainly that segment detail for that quarter is not in the data yet.
 - Only make claims the FACTS and ANOMALIES support. If something is uncertain or inconclusive, say so.
 - Years, quarter labels like Q3 and calendar dates like November 30 are allowed as plain text. No other digits.
 Return only JSON: {"title": str, "bullets": [3 to 5 short strings], "body_md": "2 to 4 short paragraphs of Markdown"}."""
@@ -207,12 +211,20 @@ def draft_with_claude(facts: pd.DataFrame, anomalies: list[dict], month: str,
                            "JSON. Fix every problem and re-check each up/down word against the sign of its fact's value. "
                            "If you believe a fact's value is itself wrong, do not restate it either way: leave that "
                            "claim out of the briefing.")
+    out, auth, usage = _ask_claude(SYSTEM, payload)
+    return {**out, "_auth": auth, "_usage": usage}
+
+
+def _ask_claude(system: str, payload: dict) -> tuple[dict, str, dict]:
+    """One JSON-in, JSON-out call. Tries keyless sign-in first, then the API key."""
+    from . import llm_auth
+
     modes, last = llm_auth.available(), None
     for i, mode in enumerate(modes):
         try:
             # max_tokens covers the model's thinking as well as the short JSON answer.
             msg = llm_auth.client(mode).messages.create(
-                model=MODEL, max_tokens=16000, system=SYSTEM, output_config={"effort": EFFORT},
+                model=MODEL, max_tokens=16000, system=system, output_config={"effort": EFFORT},
                 messages=[{"role": "user", "content": json.dumps(payload, default=str, separators=(",", ":"))}])
         except Exception as e:  # a failed keyless exchange must not cost us the briefing
             last = e
@@ -224,8 +236,30 @@ def draft_with_claude(facts: pd.DataFrame, anomalies: list[dict], month: str,
             raise RuntimeError(f"model stopped early: {msg.stop_reason}")
         text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
         text = re.sub(r"^```(?:json)?|```$", "", text, flags=re.M).strip()
-        return {**json.loads(text), "_auth": mode, "_usage": usage_cost(msg.usage)}
+        return json.loads(text), mode, usage_cost(msg.usage)
     raise RuntimeError(f"no Claude credentials configured ({last})")
+
+
+SKEPTIC = """You are a sceptical sell-side analyst reviewing a draft monthly briefing for GPU Market Monitor before it is published. You did not write it and you gain nothing from it being published.
+You get the rendered BRIEFING and the FACTS it was allowed to use. The numbers have already been checked against FACTS by code, so do not re-check arithmetic. Look for what code cannot see:
+- overclaiming: a conclusion stronger than the facts support, or a trend asserted from one data point
+- causal or explanatory language the facts cannot establish
+- stale framing: describing an older quarter as the latest when FACTS hold a newer earnings release, or forecasting a period that FACTS show has been reported
+- a missing main event: an earnings release or guidance in FACTS for this month that the briefing ignores or buries
+- comparisons across mismatched periods or bases, and anything a reader could act on as investment advice
+- vague filler that says nothing an analyst could use
+Return only JSON: {"verdict": "pass" or "revise", "issues": [{"quote": "exact words from the briefing", "problem": "what is wrong and why", "severity": "blocker" or "minor"}], "summary": "two sentences on the draft's overall quality"}.
+Use "blocker" only for something that would mislead a reader. An empty issues list with verdict "pass" is a valid answer."""
+
+
+def critique_with_claude(doc: dict, facts: pd.DataFrame, month: str) -> dict:
+    """Independent second read of a rendered briefing. Adds `_usage`."""
+    payload = {"month": month, "BRIEFING": {k: doc[k] for k in ("title", "bullets", "body_md")},
+               "FACTS": facts_for_model(facts)}
+    out, _, usage = _ask_claude(SKEPTIC, payload)
+    issues = [i for i in out.get("issues", []) if isinstance(i, dict)]
+    return {"verdict": "revise" if any(i.get("severity") == "blocker" for i in issues) else out.get("verdict", "pass"),
+            "issues": issues, "summary": out.get("summary", ""), "_usage": usage}
 
 
 def draft_template(facts: pd.DataFrame, anomalies: list[dict], month: str) -> dict:

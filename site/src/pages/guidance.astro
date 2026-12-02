@@ -7,6 +7,7 @@ import Section from '../components/Section.astro';
 import Coming from '../components/Coming.astro';
 import { load } from '../lib/data.js';
 import { qLabel, prettySeries, regimeGate, REGIMES } from '../lib/view.js';
+import { ERAS } from '../lib/eras.js';
 
 // What each company said its next quarter would bring, against what it then reported.
 // No model forecast of ours is shown anywhere: the backtest at the bottom is the reason.
@@ -117,7 +118,7 @@ const pct = (v) => (v == null ? '—' : `${v.toFixed(1)}%`);
               <tr><td>{prettySeries(r.series)}</td>{REGIMES.map((g) => { const c = r[g.key]; return <td class="num" style={c?.clears ? 'font-weight:700' : ''}>{c ? `${c.gain >= 0 ? '+' : ''}${c.gain.toFixed(0)}%${c.clears ? ' ✓' : ''}` : '—'}<span class="note" style="display:block;font-weight:400">{c ? `${c.n} forecasts` : ''}</span></td>; })}</tr>
             ))}</tbody>
           </table></div></div>
-          <p class="note" style="margin-top:12px">{regimeText} A pass since 2023 says little on its own: when revenue multiplies, almost any trend model beats "same as last quarter". {vsGuide.length > 0 ? `The guidance comparison above is unaffected: it covers only quarters from 2023 on, where the company's guidance was more accurate for ${guideBetter.length} of ${vsGuide.length} series.` : ''} Pandemic quarters: Q2 2020 to Q1 2022. Crypto cycles: Q2 2017 to Q1 2019 and Q4 2020 to Q4 2022.</p>
+          <p class="note" style="margin-top:12px">{regimeText} A pass since 2023 says little on its own: when revenue multiplies, almost any trend model beats "same as last quarter". {vsGuide.length > 0 ? `The guidance comparison above is unaffected: it covers only quarters from 2023 on, where the company's guidance was more accurate for ${guideBetter.length} of ${vsGuide.length} series.` : ''} {ERAS.filter((e) => e.id !== 'ai').map((e) => `${e.label}: ${qLabel(e.from)} to ${qLabel(e.to)}.`).join(' ')} The dates are approximate.</p>
         </Fragment>
       )}
     </Section>

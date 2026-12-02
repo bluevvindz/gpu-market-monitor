@@ -71,7 +71,7 @@ const capexWide = [...new Set(capex.filter((r) => r.ticker === 'TOTAL' && r.cale
           <Chart cad="revenue" sources={['edgar_companyfacts', 'edgar_segments']} kind="stack" title={`${names[t]} revenue by segment`} subtitle="Calendar quarters"
             legend={[...keys].reverse().map((k) => SEG[k])}
             data={rows}
-            options={{ x: 'q', keys: keys.map((k) => [k, SEG[k][0], SEG[k][1]]), yFormat: 'usdB', tipTotal: true,
+            options={{ x: 'q', keys: keys.map((k) => [k, SEG[k][0], SEG[k][1]]), yFormat: 'usdB', tipTotal: true, eras: true,
               table: [['q', 'Quarter', 'quarter'], ...[...keys].reverse().map((k) => [k, SEG[k][0], 'usdB']), ['total', 'Total', 'usdB']] }}
             height={300} source="SEC EDGAR 10-Q and 10-K filings" sourceHref="https://www.sec.gov/edgar/search/" />
         </div>

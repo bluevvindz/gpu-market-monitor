@@ -245,3 +245,78 @@ def test_export_never_writes_non_finite_numbers(tmp_path, monkeypatch):
     p = export.write("x", pd.DataFrame({"a": [1.0, float("inf"), float("-inf"), float("nan")]}))
     assert json.loads(p.read_text(), parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c))) is not None
     assert "Infinity" not in p.read_text() and "NaN" not in p.read_text()
+
+
+def _co_and_releases():
+    import pandas as pd
+    q = pd.to_datetime(["2025-07-01", "2025-10-01", "2026-01-01", "2026-04-01", "2026-07-01"])
+    ends = pd.to_datetime(["2025-07-27", "2025-10-26", "2026-01-25", "2026-04-26", "2026-07-26"])
+    co = pd.DataFrame({"ticker": "NVDA", "calendar_quarter": q, "period_end": ends,
+                       "revenue": [50e9, 60e9, 70e9, 80e9, 90e9], "revenue_yoy": 0.5,
+                       "last_filed": ends + pd.Timedelta(days=30)})
+    rel = pd.DataFrame({"ticker": "NVDA", "filed": list(ends[2:] + pd.Timedelta(days=24)) + [pd.Timestamp("2026-11-17")],
+                        "period_end": list(ends[2:]) + [pd.Timestamp("2026-10-25")],
+                        "calendar_quarter": list(q[2:]) + [pd.Timestamp("2026-10-01")],
+                        "revenue_usd": [70e9, 80.1e9, 90e9, 115.8e9], "xbrl_revenue": [70e9, 80e9, 90e9, None],
+                        "guide_low_usd": None, "guide_high_usd": None, "url": "https://example.test/r"})
+    return co, rel
+
+
+def test_press_release_quarter_is_trusted_only_after_matching_filings():
+    from analytics import run
+    co, rel = _co_and_releases()
+    press = run.trusted_press_quarters(co, rel)
+    assert len(press) == 1 and press["revenue"].iloc[0] == 115.8e9
+    assert abs(press["revenue_yoy"].iloc[0] - (115.8 / 60 - 1)) < 1e-9
+    facts = run.release_facts(press)
+    assert "an_release_nvda_revenue" in set(facts["fact_id"])
+    # with the release quarter added, NVDA is no longer waiting on results
+    import pandas as pd
+    ext = pd.concat([co, press[co.columns]], ignore_index=True)
+    assert run.results_overdue(co, rel, today="2026-12-02") and not run.results_overdue(ext, rel, today="2026-12-02")
+    bad = rel.copy()
+    bad.loc[1, "revenue_usd"] = 85e9  # parser disagreed with the filing by more than 1%
+    assert run.trusted_press_quarters(co, bad).empty
+    wild = rel.copy()
+    wild.loc[3, "revenue_usd"] = 300e9  # implausible jump: likely a parsing error
+    assert run.trusted_press_quarters(co, wild).empty
+
+
+def test_draft_mode_saves_for_review_and_does_not_publish(tmp_path, monkeypatch):
+    from analytics import briefing, export, fixtures, run
+    from analytics.db import Warehouse
+    monkeypatch.setattr(export, "PUBLIC", tmp_path / "public")
+    monkeypatch.setattr(export, "OUT", tmp_path / "public" / "analytics")
+    monkeypatch.setattr(export, "STATE", tmp_path / "state")
+    monkeypatch.setattr(briefing, "MODE", "draft")
+    monkeypatch.setattr(run.llm_auth, "available", lambda: False)
+    monkeypatch.setattr(run, "retract_outdated_briefings", lambda: [])
+    wh = Warehouse(fixtures.build())
+    share, seg = wh.read("fct_gpu_share_monthly"), wh.read("fct_segment_revenue_quarterly")
+    st = run.run_briefing(share, seg, None, None, None, sample=False)
+    assert st["status"] == "draft ready for review" and st["mode"] == "draft"
+    assert list((tmp_path / "state" / "briefing_drafts").glob("*.json"))
+    assert not list((tmp_path / "public" / "analytics" / "briefings").glob("*.json")) if (tmp_path / "public" / "analytics" / "briefings").exists() else True
+    # unchanged figures: the saved draft is reused, not rewritten
+    monkeypatch.setattr(briefing, "draft_template", lambda *a: (_ for _ in ()).throw(AssertionError("redrafted")))
+    assert run.run_briefing(share, seg, None, None, None, sample=False)["status"] == "draft ready for review"
+
+
+def test_auto_mode_is_blocked_by_a_skeptic_blocker(tmp_path, monkeypatch):
+    from analytics import briefing, export, fixtures, run
+    from analytics.db import Warehouse
+    monkeypatch.setattr(export, "PUBLIC", tmp_path / "public")
+    monkeypatch.setattr(export, "OUT", tmp_path / "public" / "analytics")
+    monkeypatch.setattr(export, "STATE", tmp_path / "state")
+    monkeypatch.setattr(briefing, "MODE", "auto")
+    monkeypatch.setattr(run.llm_auth, "available", lambda: True)
+    monkeypatch.setattr(run, "retract_outdated_briefings", lambda: [])
+    monkeypatch.setattr(briefing, "draft_with_claude", lambda f, a, m, **k: {**briefing.draft_template(f, a, m), "_auth": "test", "_usage": {}})
+    verdict = {"verdict": "revise", "summary": "s", "_usage": {},
+               "issues": [{"quote": "q", "problem": "overclaims", "severity": "blocker"}]}
+    monkeypatch.setattr(briefing, "critique_with_claude", lambda d, f, m: dict(verdict))
+    wh = Warehouse(fixtures.build())
+    share, seg = wh.read("fct_gpu_share_monthly"), wh.read("fct_segment_revenue_quarterly")
+    st = run.run_briefing(share, seg, None, None, None, sample=False)
+    assert st["status"] == "held for review" and any("overclaims" in p for p in st["problems"])
+    assert not (tmp_path / "public" / "analytics" / "briefings").exists()

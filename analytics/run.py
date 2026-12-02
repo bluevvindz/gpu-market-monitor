@@ -4,6 +4,7 @@ Use `--sample` to run against the synthetic development warehouse.
 """
 from __future__ import annotations
 
+import hashlib
 import argparse
 import datetime as dt
 from pathlib import Path
@@ -127,6 +128,71 @@ def results_overdue(co: pd.DataFrame, releases: pd.DataFrame | None = None, toda
     return out
 
 
+PRESS_TOLERANCE_PCT = 1.0
+
+
+def trusted_press_quarters(co: pd.DataFrame, releases: pd.DataFrame | None) -> pd.DataFrame:
+    """Quarters known so far only from an earnings press release (8-K), ahead of the 10-Q.
+
+    The release parser is trusted for a company only once its revenue figure has matched the
+    later XBRL figure, within PRESS_TOLERANCE_PCT, on each of its last three checks (at least two),
+    and the new figure is between half and double the previous quarter."""
+    cols = ["ticker", "period_end", "calendar_quarter", "revenue", "revenue_yoy", "last_filed",
+            "guide_low_usd", "guide_high_usd", "url"]
+    need = {"ticker", "filed", "period_end", "calendar_quarter", "revenue_usd", "xbrl_revenue"}
+    if releases is None or not len(releases) or not need <= set(releases.columns):
+        return pd.DataFrame(columns=cols)
+    r = releases[releases["ticker"].isin(CHIP_TICKERS) & releases["revenue_usd"].notna()].copy()
+    for c in ("filed", "period_end", "calendar_quarter"):
+        r[c] = pd.to_datetime(r[c])
+    co = co[co["revenue"].notna()].assign(calendar_quarter=lambda d: pd.to_datetime(d["calendar_quarter"]))
+    rows = []
+    for ticker, g in r.groupby("ticker"):
+        checked = g[g["xbrl_revenue"].notna()].sort_values("filed").tail(3)
+        gap = (checked["revenue_usd"] / checked["xbrl_revenue"] - 1).abs() * 100
+        if len(checked) < 2 or (gap > PRESS_TOLERANCE_PCT).any():
+            continue
+        known = co[co["ticker"] == ticker].sort_values("calendar_quarter")
+        if known.empty:
+            continue
+        new = g[g["xbrl_revenue"].isna() & (g["calendar_quarter"] > known["calendar_quarter"].max())]
+        new = new.sort_values("filed").groupby("calendar_quarter", as_index=False).tail(1).sort_values("calendar_quarter")
+        prev = float(known["revenue"].iloc[-1])
+        for _, n in new.iterrows():
+            rev = float(n["revenue_usd"])
+            if not 0.5 * prev <= rev <= 2 * prev:
+                break
+            ago = known.loc[known["calendar_quarter"] == n["calendar_quarter"] - pd.DateOffset(years=1), "revenue"]
+            rows.append(dict(ticker=ticker, period_end=n["period_end"], calendar_quarter=n["calendar_quarter"],
+                             revenue=rev, revenue_yoy=rev / float(ago.iloc[0]) - 1 if len(ago) and ago.iloc[0] else None,
+                             last_filed=n["filed"], guide_low_usd=n.get("guide_low_usd"),
+                             guide_high_usd=n.get("guide_high_usd"), url=n.get("url")))
+            prev = rev
+    return pd.DataFrame(rows, columns=cols)
+
+
+def release_facts(press: pd.DataFrame) -> pd.DataFrame:
+    """Briefing facts for the newest press-release quarter of each company."""
+    rows = []
+    for ticker, g in press.groupby("ticker"):
+        n, k = g.sort_values("calendar_quarter").iloc[-1], ticker.lower()
+        period, src = pd.Timestamp(n["calendar_quarter"]).date(), "sec_8k_press_release"
+        filed = pd.Timestamp(n["last_filed"])
+        rows += [briefing._fact(f"an_release_{k}_revenue", "reported_revenue_press_release", ticker, period, n["revenue"], "usd", src),
+                 briefing._fact(f"an_release_{k}_revenue_yoy", "reported_revenue_yoy", ticker, period,
+                                None if pd.isna(n["revenue_yoy"]) else n["revenue_yoy"] * 100, "pct", src),
+                 briefing._fact(f"an_release_{k}_filed", "release_date", ticker, period, f"{filed:%B} {filed.day}, {filed.year}", "label", src),
+                 briefing._fact(f"an_release_{k}_quarter_end", "fiscal_quarter_end", ticker, period,
+                                f"{pd.Timestamp(n['period_end']):%B} {pd.Timestamp(n['period_end']).day}, {pd.Timestamp(n['period_end']).year}", "label", src)]
+        lo, hi = n.get("guide_low_usd"), n.get("guide_high_usd")
+        if pd.notna(lo) and pd.notna(hi):
+            rows += [briefing._fact(f"an_release_{k}_guide_low", "next_quarter_revenue_guidance_low", ticker, period, lo, "usd", src),
+                     briefing._fact(f"an_release_{k}_guide_high", "next_quarter_revenue_guidance_high", ticker, period, hi, "usd", src),
+                     briefing._fact(f"an_release_{k}_guide_mid", "next_quarter_revenue_guidance_midpoint", ticker, period, (lo + hi) / 2, "usd", src)]
+    df = pd.DataFrame(rows)
+    return df[df["value"].notna()].reset_index(drop=True) if len(df) else df
+
+
 def retract_outdated_briefings() -> list[str]:
     """Take down briefings written by a drafter older than MIN_PUBLISHED_VERSION."""
     out_dir = export.OUT / "briefings"
@@ -142,7 +208,8 @@ def retract_outdated_briefings() -> list[str]:
     return gone
 
 
-def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue: dict | None = None) -> dict:
+def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue: dict | None = None,
+                 press: pd.DataFrame | None = None) -> dict:
     month = str(pd.to_datetime(share["month"]).max().date())[:7]
     retracted = [] if sample else retract_outdated_briefings()
     if overdue:
@@ -151,6 +218,8 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
         return {"month": month, "retracted": retracted,
                 "status": "held: newer results are out for " + ", ".join(sorted(overdue)) + " than the data holds"}
     facts = briefing.build_facts(share, prices_current, sq_stats, fc, seg)
+    if press is not None and len(press):
+        facts = pd.concat([facts, release_facts(press)], ignore_index=True)
     pipeline_facts = export.PUBLIC / "facts.json"
     if pipeline_facts.exists():
         pf = json.loads(pipeline_facts.read_text())
@@ -163,8 +232,22 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
     out_dir = export.OUT / "briefings"
     published = {p.stem for p in out_dir.glob("*.json")} if out_dir.exists() else set()
     status = {"month": month, "anomalies": len(anomalies), "retracted": retracted}
+    mode = "auto" if sample else briefing.MODE
+    status["mode"] = mode
+    # A saved draft is rewritten when the prompt changes or a company reports; otherwise at most weekly,
+    # so daily price moves don't trigger a new model call on every run.
+    rel = facts[facts["fact_id"].astype(str).str.startswith("an_release_")].sort_values("fact_id")
+    fingerprint = hashlib.sha256(rel.to_json(orient="records").encode()).hexdigest()[:16]
+    draft_path = export.STATE / "briefing_drafts" / f"{month}.json"
+    saved = json.loads(draft_path.read_text()) if draft_path.exists() else {}
+    use_llm_now = bool(llm_auth.available())
     if month in published:
         status["status"] = "already published"
+    elif mode == "draft" and saved.get("drafter_version") == briefing.DRAFTER_VERSION \
+            and (saved.get("facts_fingerprint") == fingerprint or not use_llm_now) \
+            and pd.Timestamp.now(tz="UTC") - pd.Timestamp(saved.get("drafted_at", "2000-01-01T00:00+00:00")) < pd.Timedelta(days=7):
+        status["status"] = "draft ready for review"
+        status["skeptic"] = saved.get("checks", {}).get("skeptic", {}).get("verdict")
     else:
         held_path = export.STATE / f"briefing_held_{month}.json"
         held = json.loads(held_path.read_text()) if held_path.exists() else {}
@@ -204,18 +287,42 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
         except Exception as e:  # malformed model output counts as a failed check
             draft, result = {}, briefing.CheckResult(ok=False, problems=[f"draft failed: {e}"])
         status.update(drafted_by=briefing.MODEL if use_llm else "template", problems=result.problems)
+        blockers = []
         if result.ok:
             doc = {"month": month, **briefing.render(draft, facts), "anomalies": anomalies,
                    "drafted_by": status["drafted_by"], "sample": sample, "drafter_version": briefing.DRAFTER_VERSION,
                    "published_at": pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes"),
                    "checks": {"numbers_verified": result.numbers_verified, "problems": [],
                               "corrected_after_check": status.get("first_draft_problems", [])}}
+            if use_llm:  # an independent second read, looking for overclaiming the fact check cannot see
+                try:
+                    critique = briefing.critique_with_claude(doc, facts, month)
+                    for k, v in critique.pop("_usage", {}).items():
+                        status.setdefault("usage", {})[k] = round(status.get("usage", {}).get(k, 0) + v, 4)
+                except Exception as e:
+                    critique = {"verdict": "unavailable", "issues": [], "summary": f"skeptic pass failed: {e}"}
+                doc["checks"]["skeptic"] = critique
+                status["skeptic"] = critique["verdict"]
+                blockers = [f"skeptic: {i.get('problem', '')} ({i.get('quote', '')})"
+                            for i in critique["issues"] if i.get("severity") == "blocker"]
+                if critique["verdict"] == "unavailable" and mode == "auto":
+                    blockers = [critique["summary"]]  # in auto the skeptic is a hard gate
+        if result.ok and mode == "draft":
+            # Tuning phase: the draft and its critique are saved for review, not published.
+            doc["facts_fingerprint"] = fingerprint
+            del doc["published_at"]
+            doc["drafted_at"] = pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes")
+            draft_path.parent.mkdir(parents=True, exist_ok=True)
+            draft_path.write_text(json.dumps(export._clean(doc), default=str, indent=1, allow_nan=False))
+            status["status"] = "draft ready for review"
+        elif result.ok and not blockers:
             export.write(f"briefings/{month}", doc)
             status["status"] = "published"
         else:
+            status["problems"] = result.problems + blockers
             export.STATE.mkdir(parents=True, exist_ok=True)
             held_path.write_text(json.dumps(
-                {"draft": draft, "problems": result.problems, "attempts": attempts + 1,
+                {"draft": draft, "problems": status["problems"], "attempts": attempts + 1,
                  "drafter_version": briefing.DRAFTER_VERSION,
                  "last_attempt": pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes")}, default=str, indent=1))
             status["attempts"] = attempts + 1
@@ -421,24 +528,40 @@ def main(argv=None) -> int:
         if suspect:
             print("data check: segments exceed company revenue for", sorted(suspect), "- their segment forecasts are skipped")
 
-    overdue = {}
-    if wh.has("fct_company_quarterly") and not args.sample:
+    overdue, press, co_ext = {}, None, None
+    if wh.has("fct_company_quarterly"):
+        co_ext = wh.read("fct_company_quarterly")
+    if co_ext is not None and not args.sample:
         releases = wh.read("fct_earnings_releases") if wh.has("fct_earnings_releases") else None
-        overdue = results_overdue(wh.read("fct_company_quarterly"), releases)
-        meta.setdefault("data_checks", {})["results_out_not_ingested"] = list(overdue.values())
+        # Segment figures only arrive with the 10-Q, so segment forecasts pause on the filed data alone.
+        overdue_segments = results_overdue(co_ext, releases)
+        # Company totals and the briefing can use a quarter known from the earnings press release.
+        press = trusted_press_quarters(co_ext, releases)
+        if len(press):
+            co_ext = pd.concat([co_ext, press.drop(columns=["guide_low_usd", "guide_high_usd", "url"])], ignore_index=True)
+        overdue = results_overdue(co_ext, releases)
+        checks = meta.setdefault("data_checks", {})
+        checks["results_out_not_ingested"] = list(overdue.values())
+        checks["segments_waiting_on_10q"] = sorted(set(overdue_segments) - set(overdue))
+        checks["press_release_quarters"] = [
+            {"ticker": r.ticker, "calendar_quarter": pd.Timestamp(r.calendar_quarter).date().isoformat(),
+             "filed": pd.Timestamp(r.last_filed).date().isoformat(), "url": r.url} for r in press.itertuples()]
         if overdue:
             print("data check: newer results are public but not ingested for", sorted(overdue),
                   "- their forecasts and the briefing are paused")
+    else:
+        overdue_segments = {}
 
     @section("forecasts")
     def _():
         # Don't forecast, or log to the public scorecard, segment series that fail the sum check.
         skip = suspect | (set() if args.sample else UNRELIABLE_SEGMENT_HISTORY)
         series = seg[seg["segment"].isin(FORECAST_GROUPS) & ~seg["ticker"].isin(skip)]
-        if wh.has("fct_company_quarterly"):
-            series = pd.concat([series, company_totals(wh.read("fct_company_quarterly"))], ignore_index=True)
         # Never forecast a quarter the company has already reported.
-        series = series[~series["ticker"].isin(overdue)]
+        series = series[~series["ticker"].isin(overdue_segments)]
+        if co_ext is not None:
+            totals = company_totals(co_ext)
+            series = pd.concat([series, totals[~totals["ticker"].isin(overdue)]], ignore_index=True)
         res = run_forecasts(series, capex)
         if isinstance(res, tuple):
             res, state["fc"] = res
@@ -450,7 +573,7 @@ def main(argv=None) -> int:
     def _():
         if held:  # never draft a public briefing on numbers the accuracy check is holding back
             return "held: waiting on verification of " + ", ".join(sorted(held))
-        meta["briefing"] = run_briefing(share, seg, state["current"], state["sq_stats"], state.get("fc"), args.sample, overdue)
+        meta["briefing"] = run_briefing(share, seg, state["current"], state["sq_stats"], state.get("fc"), args.sample, overdue, press)
         return meta["briefing"]["status"]
 
     meta["sections"].update(held)

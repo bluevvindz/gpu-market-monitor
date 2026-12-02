@@ -187,3 +187,17 @@ def test_event_study_finds_a_planted_jump_and_flags_confounders():
     assert v["status"] == "unusual_confounded" and "cannot be tied" in v["text"] and "does not establish cause" in v["text"]
     # a quiet day is not flagged
     assert not es.study(ret, "NVDA", days[i0 - 40].date())["windows"]["d0"]["unusual"]
+
+
+def test_no_model_call_when_nothing_is_new(env, monkeypatch):
+    from analytics import news
+    now = pd.Timestamp("2026-12-02T00:00:00Z")
+    c = pd.DataFrame([{"id": "a", "source": "ir", "publisher": "NVIDIA", "company": "NVDA", "url": "u", "title": "t",
+                       "published": "2026-11-30T00:00:00+00:00", "kind": "press_release", "description": "", "meta": "{}"}])
+    dec = {"a": {"relevance": 0, "decided_by": "claude", "decider_version": news.DECIDER_VERSION}}
+
+    def boom(*a, **k):
+        raise AssertionError("model called")
+    monkeypatch.setattr(news, "ask_claude", boom)
+    stats = news.decide(c, dec, True, now)
+    assert stats["new"] == 0 and stats["cost_usd"] == 0 and news.SCREEN_MODEL == "claude-haiku-5-5"

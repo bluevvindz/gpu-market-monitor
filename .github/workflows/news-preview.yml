@@ -4,11 +4,7 @@ name: news-preview
 # screen them, and print what the panel and the earnings calendar would show. Writes nothing
 # anywhere (no data branch, no site). Use it to judge relevance before changing the rubric.
 on:
-  workflow_dispatch:
-  push:
-    branches: ["claude/**"]
-    paths: ["gmm/sources/news.py", "gmm/sources/news_search.py", "analytics/news.py", "analytics/events.py",
-            "analytics/event_study.py", "config/events.yml", ".github/workflows/news-preview.yml"]
+  workflow_dispatch:   # manual only: each run screens every candidate from scratch with Claude
 
 permissions:
   contents: read
@@ -90,4 +86,6 @@ jobs:
       - name: Raw output
         run: |
           echo "NEWS_JSON_BEGIN"; python -c "import json;print(json.dumps(json.load(open('$GMM_DATA_DIR/public/v1/analytics/news.json'))))"
+          echo "EVENTS_JSON_BEGIN"; python -c "import json;print(json.dumps(json.load(open('$GMM_DATA_DIR/public/v1/analytics/events.json'))))"
+          echo "REVIEW_JSON_BEGIN"; python -c "import json;print(json.dumps(json.load(open('$GMM_DATA_DIR/state/analytics/events_review.json'))))"
           echo "CAL_JSON_BEGIN"; python -c "import json;print(json.dumps(json.load(open('$GMM_DATA_DIR/public/v1/analytics/earnings_calendar.json'))))"

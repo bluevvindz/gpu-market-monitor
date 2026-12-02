@@ -239,7 +239,7 @@ def decide(cands: pd.DataFrame, decisions: dict, use_llm: bool, now: pd.Timestam
             or (use_llm and decisions[r["id"]].get("decider_version", 0) < DECIDER_VERSION)]
     todo.sort(key=lambda r: r.get("published") or "", reverse=True)
     stats["new"] = len(todo)
-    if use_llm:
+    if use_llm and todo:   # nothing new: no model call at all
         kept = []
         for start in range(0, min(len(todo), MAX_NEW_PER_RUN), BATCH):
             batch = todo[start:start + BATCH]

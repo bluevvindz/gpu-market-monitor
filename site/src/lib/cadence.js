@@ -10,6 +10,7 @@ export const METRICS = {
   capex: { cadence: 'Quarterly', what: 'company filings' },
   forecast: { cadence: 'Quarterly', what: 'reported quarters; the forecast is for the quarters after' },
   squeeze: { cadence: 'Quarterly', what: 'quarters with a full three months of prices' },
+  events: { cadence: 'Daily', what: 'closing stock prices, Wikipedia pageviews and the GDELT news index' },
 };
 const PERIOD_FIELDS = ['price_date', 'date', 'month', 'calendar_quarter', 'quarter', 'q'];
 

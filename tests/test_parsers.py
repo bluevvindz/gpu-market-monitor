@@ -186,6 +186,7 @@ def test_memory_kit_title_matching(title, ok):
     ("Intel Core Ultra 7 265K", "Intel® Core™ Ultra 7 Desktop Processor 265K - 20 cores", True),
     ("Intel Core Ultra 7 265K", "Intel® Core™ Ultra 7 Desktop Processor 265KF - 20 cores", False),  # KF is another SKU
     ("Intel Core i5-14600K", "Intel Core i5-14600K Desktop Processor 14 cores", True),
+    ("Intel Core Ultra 7 265K", "Lenovo IdeaCentre Tower Desktop Computer • 20-core Intel Ultra 7 265K Processor", False),
 ])
 def test_cpu_control_title_matching(product, title, ok):
     import re

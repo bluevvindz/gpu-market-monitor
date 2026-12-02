@@ -63,17 +63,15 @@ def test_card_premiums_exclude_the_5090_and_pair_up_same_chips():
     fit = memory.card_fit(cards)
     pairs = {p["gpu_model"]: p["extra_rise_usd"] for p in fit["same_chip_pairs"]}
     assert pairs["NVIDIA GeForce RTX 5060 Ti"] == pytest.approx((800 - 440) - (480 - 370))
-    h = memory.headline(pd.DataFrame(), series)
-    assert h["gpu_first_step_month"] == "2026-02"
+    assert memory.headline(pd.DataFrame(), series)["gpu_latest_pct"] is not None
 
 
-def test_kit_index_is_relative_and_never_prices():
-    days = pd.date_range("2025-09-01", "2025-12-31")
-    k = pd.DataFrame([dict(price_date=d, kit="DDR5 kit", memory_type="DDR5", capacity_gb=32, min_price_usd=100 if d.month < 11 else 250) for d in days])
-    out = memory.kit_index(k)
-    assert set(out.columns) >= {"month", "index", "kits"} and "price" not in out.columns
-    assert out.set_index("month").loc[pd.Timestamp("2025-12-01"), "index"] == 250
-
-
-def test_lag_test_needs_kits():
-    assert memory.lag_test(pd.DataFrame(), pd.DataFrame())["conclusive"] is False
+def test_control_index_is_relative_and_never_prices():
+    days = pd.date_range("2025-09-01", "2025-11-30")
+    rows = [dict(price_date=d, product="DDR5 kit", product_type="DDR5", min_price_usd=100 if d.month < 11 else 250) for d in days]
+    rows += [dict(price_date=d, product="Ryzen", product_type="CPU", min_price_usd=400 if d.month < 11 else 380) for d in days]
+    out = memory.control_index(pd.DataFrame(rows))
+    assert set(out.columns) >= {"month", "memory_index", "cpu_index"} and not any("price" in c for c in out.columns)
+    nov = out[out["month"] == "2025-11-01"].iloc[0]
+    assert nov["memory_index"] == 250 and nov["cpu_index"] == 95
+    assert not out["partial"].any()  # data runs to Nov 30

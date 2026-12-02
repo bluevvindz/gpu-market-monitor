@@ -53,7 +53,7 @@ LOOKS_LIKE_A_CARD = re.compile(r"graphics card|video card|\bgpu\b|gddr\d", re.I)
 # the purge covers them.
 CONTROL_VENDOR = "Control"
 NOT_A_RETAIL_CONTROL = re.compile(r"\b(so-?dimm|laptop|notebook|server|rdimm|registered|ecc|renewed|refurbished|used|"
-                               r"pre-?owned|gaming pc|desktop pc|prebuilt|heatsink only)\b", re.I)
+                               r"pre-?owned|gaming pc|desktop pc|desktop computer|all-in-one|tower|prebuilt|heatsink only)\b", re.I)
 
 
 def decode(csv_list: list | None, stride: int = 2) -> list[tuple[dt.datetime, float | None]]:

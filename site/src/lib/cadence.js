@@ -11,7 +11,7 @@ export const METRICS = {
   forecast: { cadence: 'Quarterly', what: 'reported quarters; the forecast is for the quarters after' },
   squeeze: { cadence: 'Quarterly', what: 'quarters with a full three months of prices' },
   dram_price: { cadence: 'Quarterly', what: "Micron's 10-Q and 10-K, by Micron fiscal quarter" },
-  memory_kits: { cadence: 'Monthly', what: 'retail desktop memory kit prices' },
+  retail_controls: { cadence: 'Monthly', what: 'retail desktop memory kit and CPU prices' },
 };
 const PERIOD_FIELDS = ['price_date', 'date', 'month', 'calendar_quarter', 'quarter', 'q'];
 

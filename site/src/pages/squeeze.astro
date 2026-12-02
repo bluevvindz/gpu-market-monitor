@@ -23,22 +23,19 @@ const h = mem.headline || {};
 const dram = mem.dram_index || [];
 const gp = (mem.gpu_premium || []).filter((r) => !r.partial);
 const gpLong = gp.flatMap((r) => [{ month: r.month, vendor: 'NVIDIA', v: r.nvidia_pct }, { month: r.month, vendor: 'AMD', v: r.amd_pct }]).filter((r) => r.v != null);
-const kits = (mem.memory_kits || []).filter((r) => !r.partial);
+const ctrl = (mem.retail_controls || []).filter((r) => !r.partial);
+const ctrlLong = ctrl.flatMap((r) => [{ month: r.month, group: 'Memory kits', v: r.memory_index }, { month: r.month, group: 'CPUs', v: r.cpu_index }]).filter((r) => r.v != null);
 const cards = mem.cards || [];
 const fit = mem.card_fit || {};
 const ai = (mem.ai_channel || []).filter((r) => r.days >= 20);
 const aiLast = ai.at(-1);
-const lag = mem.lag_test || {};
 const hasMem = dram.length > 0;
 const hasPrices = gp.length > 0;
 const x = h.dram_multiple;
-const dramWords = x == null ? null : x >= 2.8 && x <= 3.4 ? 'roughly tripled' : x >= 1.8 && x < 2.3 ? 'roughly doubled' : `rose about ${x}x`;
-// First quarter whose stated DRAM price rise was 15% or more: when the surge started.
-const surge = dram.find((r) => r.qoq_low != null && r.qoq_low >= 15 && r.fiscal_year >= 2025);
-const surgeStart = surge ? { 1: `${surge.fiscal_year - 1}-09-01`, 2: `${surge.fiscal_year - 1}-12-01`, 3: `${surge.fiscal_year}-03-01`, 4: `${surge.fiscal_year}-06-01` }[surge.fiscal_quarter] : null;
-const monthsBetween = (a, b) => { const A = new Date(a + 'T00:00:00Z'), B = new Date(b + (b.length === 7 ? '-01' : '') + 'T00:00:00Z'); return (B.getUTCFullYear() - A.getUTCFullYear()) * 12 + B.getUTCMonth() - A.getUTCMonth(); };
-const lagMonths = surgeStart && h.gpu_first_step_month ? monthsBetween(surgeStart, h.gpu_first_step_month) : null;
-const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const multWords = (x) => (x == null ? null : x >= 1.8 && x < 2.3 ? 'roughly doubled' : x >= 2.8 && x < 3.4 ? 'roughly tripled' : x >= 3.4 && x < 3.8 ? 'more than tripled' : x >= 3.8 && x < 4.4 ? 'roughly quadrupled' : `rose about ${x.toFixed(1)}x`);
+const dramWords = multWords(x);
+const kitWords = h.kit_index_latest != null ? multWords(h.kit_index_latest / 100) : null;
+const cpuChg = h.cpu_index_latest != null ? Math.round(h.cpu_index_latest - 100) : null;
 const ml = (ym) => (ym ? monthLabel(ym.length === 7 ? ym + '-01' : ym) : '');
 const pct = (v) => (v == null ? '—' : `${Math.round(v)}%`);
 // Filing language from NVIDIA and AMD, quoted verbatim with the filing it comes from.
@@ -66,10 +63,12 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
       <div class="panel">
         <div class="card-kicker">What the evidence shows</div>
         <p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">
-          The price Micron gets for its DRAM {dramWords} in {h.dram_months} months ({h.dram_from} to {h.dram_to}).
-          {hasPrices && h.gpu_latest_pct != null && <> {lagMonths != null ? `${(NUM[lagMonths] || lagMonths).toString().replace(/^./, (c) => c.toUpperCase())} months after the surge began, ` : 'Then '}gaming card prices started climbing: the typical current card went from {pct(h.gpu_base_pct)} over MSRP in late 2025 to {pct(h.gpu_latest_pct)} in {ml(h.gpu_latest_month)}, for NVIDIA ({pct(h.nvidia_latest_pct)}) and AMD ({pct(h.amd_latest_pct)}) alike.</>}
+          The average price Micron got for its DRAM {dramWords} in {h.dram_months} months ({h.dram_from} to {h.dram_to}){kitWords && <>, and desktop memory kits at Amazon {kitWords} between {ml('2025-09')} and {ml(h.kit_index_month)}</>}.
+          {hasPrices && h.gpu_latest_pct != null && <> Gaming card prices followed: the typical current card went from {pct(h.gpu_base_pct)} over MSRP in late 2025 to {pct(h.gpu_latest_pct)} in {ml(h.gpu_latest_month)}{h.cards_constant && <>, the same {h.cards} cards in every month</>}.</>}
+          {hasPrices && cpuChg != null && <> Desktop CPUs at the same retailer, which carry no graphics memory, {cpuChg < 0 ? `got ${-cpuChg}% cheaper` : cpuChg > 0 ? `rose ${cpuChg}%` : 'held flat'} over the same period.</>}
         </p>
-        <p class="note" style="margin:12px 0 0">What this can't show: that each card's rise is its memory cost passed through. Memory size and card price move together too closely across the {fit.n_cards || 'dozen'} current cards to separate them (details below). The timing and the companies' own filings point to memory; they don't prove it card by card.</p>
+        {hasPrices && h.vendor_gap_pp >= 10 && <p class="note" style="margin:12px 0 0">NVIDIA and AMD didn't move in step: in {ml(h.vendor_gap_month)}, NVIDIA's cards were {pct(h.vendor_gap_nvidia_pct)} over MSRP and AMD's {pct(h.vendor_gap_amd_pct)}; in {ml(h.gpu_latest_month)}, {pct(h.nvidia_latest_pct)} and {pct(h.amd_latest_pct)}. Memory is common to both, so a gap like that points to something vendor-specific as well, such as the reported but unconfirmed cuts to GeForce supply.</p>}
+        <p class="note" style="margin:12px 0 0">What this can't show: that each card's rise is its memory cost passed through. Memory size and card price move together too closely across the {fit.n_cards || 'dozen'} current cards to separate them (details below). Micron's average price also mixes in HBM, which sells for far more per bit, so part of its rise is product mix; the retail kit prices are the direct measure. The timing, the CPU comparison and the companies' own filings point to memory; they don't prove it card by card.</p>
       </div>
 
       <div class="cols-2">
@@ -82,7 +81,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
         </div>
         <div class="panel">
           {hasPrices ? (
-            <Chart cad="price_premium" sources={['keepa']} kind="lines" title="Gaming card prices vs MSRP" subtitle="RTX 50 and RX 9000 cards (not the 5090), median of each card's lowest daily price"
+            <Chart cad="price_premium" sources={['keepa']} kind="lines" title="Gaming card prices vs MSRP" subtitle={`RTX 50 and RX 9000 cards (not the 5090), median of each card's lowest daily price${h.cards_constant ? `, same ${h.cards} cards throughout` : ''}`}
               data={gpLong} legend={[['NVIDIA', '--seg-gaming', true], ['AMD', '--seg-dc', true]]}
               options={{ x: 'month', y: 'v', z: 'vendor', series: [['NVIDIA', '--seg-gaming'], ['AMD', '--seg-dc']], endLabels: false, zero: true, yFormat: 'pct', periodLabel: 'month',
                 table: [['month', 'Month', 'month'], ['vendor', 'Vendor', 'text'], ['v', 'Premium over MSRP', 'pct']] }}
@@ -93,13 +92,14 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
         </div>
       </div>
 
-      {kits.length > 0 && (
+      {ctrlLong.length > 0 && (
         <div class="panel">
-          <Chart cad="memory_kits" sources={['keepa']} kind="lines" title="Retail memory kits, same retailer" subtitle={`Desktop DDR5 and DDR4 kits, median of each kit's price index (${ml('2025-09')} = 100)`}
-            data={kits} options={{ x: 'month', y: 'index', yFormat: 'num', endValue: true, seriesName: 'Memory kit index', periodLabel: 'month', ruleY: 100,
-              table: [['month', 'Month', 'month'], ['index', 'Index', 'num'], ['kits', 'Kits', 'num']] }}
-            height={220}><Keepa slot="source" /></Chart>
-          {lag.by_lag && <p class="note">{lag.conclusive ? `Memory kit price changes lead gaming card premiums by about ${lag.best_lag_months} months (correlation ${lag.best_corr}, ${lag.n_months} months, p = ${lag.p_value}).` : `No reliable lead yet between memory kit prices and card premiums (best: ${lag.best_lag_months} months, correlation ${lag.best_corr}, ${lag.n_months} months; needs ${lag.min_months} and p < 0.05).`} {lag.note}</p>}
+          <Chart cad="retail_controls" sources={['keepa']} kind="lines" title="Memory vs a product with no graphics memory, same retailer" subtitle={`Desktop DDR5/DDR4 kits and desktop CPUs, median of each product's price index (${ml('2025-09')} = 100)`}
+            data={ctrlLong} legend={[['Memory kits', '--seg-dc', true], ['CPUs', '--ink-3', true]]}
+            options={{ x: 'month', y: 'v', z: 'group', series: [['Memory kits', '--seg-dc'], ['CPUs', '--ink-3']], yFormat: 'num', periodLabel: 'month', ruleY: 100,
+              table: [['month', 'Month', 'month'], ['group', 'Products', 'text'], ['v', 'Index', 'num']] }}
+            height={240}><Keepa slot="source" /></Chart>
+          <p class="note">Memory kits rose months before card prices did. That ordering fits memory costs reaching cards with a delay, but it is one episode, so we don't put a number on the lag. CPUs face the same retailer, the same channel and similar import rules, and show no surge.</p>
         </div>
       )}
 
@@ -112,14 +112,14 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
       {cards.length > 0 && (
         <div class="panel table-wrap" style="padding:8px 0">
           <div style="padding:8px 16px"><div class="card-kicker">Where it hit</div>
-            <p class="note" style="margin:4px 0 0">Change in each card's premium over MSRP, {ml(mem.card_window?.base?.[0])}–{ml(mem.card_window?.base?.[1])} vs {(mem.card_window?.late || []).map(ml).join(' and ')}.
-            {fit.pp_per_gb_per_100usd != null && ` Cards with more memory per dollar rose more (about ${fit.pp_per_gb_per_100usd} points per extra GB per $100 of MSRP, p = ${fit.p_value}), but memory size and price are correlated (${fit.gb_msrp_correlation}), and once price is controlled for, memory size ${fit.separable ? 'still matters' : 'is no longer distinguishable from zero'} (p = ${fit.p_value_gb_controlling_price}).`}
+            <p class="note" style="margin:4px 0 0">Change in each card's premium over MSRP, {ml(mem.card_window?.base?.[0])}–{ml(mem.card_window?.base?.[1])} average vs the {(mem.card_window?.late || []).map(ml).join(' and ')} average.
+            {fit.gb_msrp_correlation != null && ` Whether cards with more memory rose more can't be identified from these ${fit.n_cards} cards: memory size and price move together (correlation ${fit.gb_msrp_correlation}), and once price is accounted for, memory size ${fit.separable ? 'still matters' : 'is no longer distinguishable from zero'} (p = ${fit.p_value_gb_controlling_price}).`}
             {(fit.same_chip_pairs || []).length > 0 && ` Same chip, more memory: ${fit.same_chip_pairs.map((p) => `the ${p.gpu_model.replace(/^(NVIDIA GeForce|AMD Radeon) /, '')} with ${p.extra_gb} GB more rose $${p.extra_rise_usd} more`).join('; ')}. The two pairs disagree, so this can't pin down a cost per GB.`}</p></div>
           <table>
             <thead><tr><th>Card</th><th class="num">MSRP</th><th class="num">Before</th><th class="num">Now</th><th class="num">Change</th><th class="num">GB per $100</th></tr></thead>
             <tbody>{cards.map((c) => <tr><td>{c.card}</td><td class="num">{fmtUsd(c.msrp_usd)}</td><td class="num">{pct(c.premium_pct_base)}</td><td class="num">{pct(c.premium_pct_late)}</td><td class="num">{c.change_pp > 0 ? '+' : ''}{Math.round(c.change_pp)} pts</td><td class="num">{c.gb_per_100usd.toFixed(1)}</td></tr>)}</tbody>
           </table>
-          {aiLast && <p class="note" style="padding:0 16px">Not in this table: the RTX 5090, at {fmtUsd(aiLast.price)} in {ml(aiLast.month)} ({pct(aiLast.premium_pct)} over its {fmtUsd(aiLast.msrp_usd)} MSRP). That is far more than its 32 GB of memory could cost. It is AI buyers bidding directly for the largest consumer card, a separate squeeze from memory costs. <Keepa /></p>}
+          {aiLast && <p class="note" style="padding:0 16px">Not in this table: the RTX 5090, at {fmtUsd(aiLast.price)} in {ml(aiLast.month)} ({pct(aiLast.premium_pct)} over its {fmtUsd(aiLast.msrp_usd)} MSRP). That rise is consistent with AI builders buying the consumer card with the most memory, which <a href="https://techradar.com/pro/rtx-5090s-are-going-for-as-much-as-usd9000-as-ai-server-builders-reportedly-buy-nvidias-flagship-by-the-pallet-but-the-photos-behind-the-story-may-be-ai-generated" rel="noopener">trade press has reported</a>, but we have no data on who buys it, so it is kept out of the averages above. <Keepa /></p>}
         </div>
       )}
     </Section>

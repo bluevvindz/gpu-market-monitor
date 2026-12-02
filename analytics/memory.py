@@ -6,11 +6,12 @@ Four pieces of evidence, each published with what it can and cannot show:
    average-selling-price change. Quarter-over-quarter statements chain directly;
    year-over-year statements fill quarters Micron doesn't state sequentially (its 10-K
    gives no Q4-vs-Q3 change). Ranges ("mid-60%") carry through as a low/high band.
-2. Retail memory kit index (Keepa, same retailer as the GPU prices), monthly. A Keepa
-   statistic only: a median of per-kit indexes, never prices or listings.
+2. Retail indexes for desktop memory kits and, as a control, desktop CPUs (Keepa, same
+   retailer as the GPU prices), monthly. Keepa statistics only: medians of per-product
+   indexes, never prices or listings.
 3. Current-generation gaming card premium over launch MSRP, by vendor, monthly, plus
-   the change per card. The RTX 5090 is reported separately: its premium is AI buyers
-   bidding for 32GB cards directly, a different channel from memory costs.
+   the change per card. The RTX 5090 is reported separately: its rise is consistent with
+   AI builders buying it (reported, not measured), a different channel from memory costs.
 Steam adoption by generation lives on the share page (analytics/run.py), one definition for the site.
 
 Nothing here claims per-card cost pass-through: across a dozen cards, memory size and
@@ -114,24 +115,27 @@ def dram_revenue(seg_raw: pd.DataFrame) -> pd.DataFrame:
                          "yoy_pct": (m["revenue_yoy"].astype(float) * 100).round(1) if "revenue_yoy" in m else None})
 
 
-def kit_index(kits: pd.DataFrame, base_month: str = "2025-09-01") -> pd.DataFrame:
-    """Monthly retail memory kit index (base month = 100): median of per-kit indexes.
+def control_index(controls: pd.DataFrame, base_month: str = "2025-09-01") -> pd.DataFrame:
+    """Monthly retail indexes (base month = 100) for desktop memory kits and, as a control, desktop CPUs.
 
-    Each kit's monthly value is the median over days of its cheapest tracked listing."""
-    if kits is None or kits.empty:
+    Each product's monthly value is the median over days of its cheapest tracked listing; a group's index
+    is the median of its products' indexes. CPUs sell through the same retailer and channel and carry the
+    same kind of import exposure, but have no graphics memory. Keepa statistic only: no prices or listings."""
+    if controls is None or controls.empty:
         return pd.DataFrame()
-    k = kits.assign(date=pd.to_datetime(kits["price_date"]))
+    k = controls.assign(date=pd.to_datetime(controls["price_date"]))
     k["month"] = k["date"].dt.to_period("M").dt.to_timestamp()
-    m = k.groupby(["kit", "memory_type", "month"]).agg(price=("min_price_usd", "median"), days=("date", "nunique")).reset_index()
-    base = m[m["month"] == pd.Timestamp(base_month)].set_index("kit")["price"]
-    m = m[m["kit"].isin(base.index)]
-    m["kit_index"] = m["price"] / m["kit"].map(base) * 100
-    out = m.groupby("month").agg(index=("kit_index", "median"), kits=("kit", "nunique"), days=("days", "min")).reset_index()
-    by_type = m.groupby(["month", "memory_type"])["kit_index"].median().unstack()
-    for t in by_type.columns:
-        out[f"index_{t.lower()}"] = out["month"].map(by_type[t])
-    out["partial"] = out["days"] < MIN_DAYS
-    return _round(out.drop(columns="days"))
+    k["group"] = np.where(k["product_type"].eq("CPU"), "cpu", "memory")
+    m = k.groupby(["product", "group", "month"]).agg(price=("min_price_usd", "median"), days=("date", "nunique")).reset_index()
+    base = m[(m["month"] == pd.Timestamp(base_month)) & (m["days"] >= MIN_DAYS)].set_index("product")["price"]
+    m = m[m["product"].isin(base.index) & (m["days"] >= MIN_DAYS)]
+    m["idx"] = m["price"] / m["product"].map(base) * 100
+    out = m.pivot_table(index="month", columns="group", values="idx", aggfunc="median").add_suffix("_index")
+    n = m.pivot_table(index="month", columns="group", values="product", aggfunc="nunique").add_suffix("_products")
+    out = out.join(n).reset_index()
+    last = k["date"].max()
+    out["partial"] = (out["month"] == last.to_period("M").to_timestamp()) & (last.day < 28)
+    return _round(out)
 
 
 def _round(df: pd.DataFrame, n: int = 1) -> pd.DataFrame:
@@ -210,36 +214,7 @@ def card_fit(t: pd.DataFrame) -> dict:
     return out
 
 
-def lag_test(gpu: pd.DataFrame, kits: pd.DataFrame, max_lag: int = 6, min_n: int = 18) -> dict:
-    """Do memory kit price changes lead GPU premium changes? Correlation of monthly changes by lag.
-
-    Exploratory: overlapping months and a single shock make this weak, and the output says so."""
-    out: dict = {"conclusive": False, "min_months": min_n}
-    if gpu is None or gpu.empty or kits is None or kits.empty:
-        out["note"] = "Needs monthly memory kit prices; the first kit history arrives with the next Keepa run."
-        return out
-    a = gpu[~gpu["partial"]].set_index("month")["all_pct"].diff()
-    b = np.log(kits[~kits["partial"]].set_index("month")["index"]).diff() * 100
-    res = []
-    for lag in range(0, max_lag + 1):
-        j = pd.concat([a, b.shift(lag, freq="MS")], axis=1, keys=["gpu", "mem"]).dropna()
-        if len(j) >= 8:
-            res.append({"lag_months": lag, "corr": round(float(j["gpu"].corr(j["mem"])), 2), "n": int(len(j))})
-    out["by_lag"] = res
-    if res:
-        best = max(res, key=lambda r: r["corr"])
-        n = best["n"]
-        # Fisher z, then a Bonferroni correction for having picked the best of the lags tried
-        z = math.atanh(max(min(best["corr"], 0.999), -0.999)) * math.sqrt(max(n - 3, 1))
-        p = min(1.0, math.erfc(abs(z) / math.sqrt(2)) * len(res))
-        out.update(best_lag_months=best["lag_months"], best_corr=best["corr"], n_months=n, p_value=round(p, 3))
-        out["conclusive"] = bool(n >= min_n and p < 0.05 and best["corr"] > 0)
-    out["note"] = ("Correlation of month-to-month changes, memory kit prices leading GPU premiums by 0-6 months. "
-                   "A clear lead is consistent with memory costs feeding card prices, not proof of it.")
-    return out
-
-
-def headline(dram: pd.DataFrame, gpu: pd.DataFrame) -> dict:
+def headline(dram: pd.DataFrame, gpu: pd.DataFrame, ctrl: pd.DataFrame | None = None) -> dict:
     """The numbers the page's headline sentence is built from, all computed here."""
     h: dict = {}
     if dram is not None and not dram.empty:
@@ -258,17 +233,28 @@ def headline(dram: pd.DataFrame, gpu: pd.DataFrame) -> dict:
                  gpu_latest_pct=round(float(last["all_pct"]), 0), gpu_latest_month=pd.Timestamp(last["month"]).strftime("%Y-%m"),
                  nvidia_latest_pct=round(float(last.get("nvidia_pct")), 0) if pd.notna(last.get("nvidia_pct")) else None,
                  amd_latest_pct=round(float(last.get("amd_pct")), 0) if pd.notna(last.get("amd_pct")) else None)
-        jump = g[g["all_pct"] >= (h.get("gpu_base_pct") or 0) + 10]
-        jump = jump[jump["month"] > BASE_MONTHS[1]]
-        if len(jump):
-            h["gpu_first_step_month"] = pd.Timestamp(jump["month"].iloc[0]).strftime("%Y-%m")
+        since = g[g["month"] >= BASE_MONTHS[0]]
+        h["cards_constant"] = bool(len(since) and since["cards"].nunique() == 1)
+        h["cards"] = int(since["cards"].iloc[-1]) if len(since) else None
+        # The two vendors' paths: the recent month where they differed most (the page must not say "alike" blindly).
+        recent = g.tail(6).dropna(subset=["nvidia_pct", "amd_pct"])
+        if len(recent):
+            gap = recent.assign(gap=(recent["nvidia_pct"] - recent["amd_pct"]).abs()).sort_values("gap").iloc[-1]
+            h.update(vendor_gap_month=pd.Timestamp(gap["month"]).strftime("%Y-%m"), vendor_gap_nvidia_pct=round(float(gap["nvidia_pct"]), 0),
+                     vendor_gap_amd_pct=round(float(gap["amd_pct"]), 0), vendor_gap_pp=round(float(gap["gap"]), 0))
+    if ctrl is not None and not ctrl.empty:
+        c = ctrl[~ctrl["partial"]]
+        for col, key in (("memory_index", "kit"), ("cpu_index", "cpu")):
+            if col in c.columns and c[col].notna().any():
+                r = c.dropna(subset=[col]).iloc[-1]
+                h.update({f"{key}_index_latest": round(float(r[col]), 0), f"{key}_index_month": pd.Timestamp(r["month"]).strftime("%Y-%m")})
     return h
 
 
-def build(asp, seg_raw, kits, prices) -> dict:
+def build(asp, seg_raw, controls, prices) -> dict:
     dram = dram_price_index(asp)
     series, ai, cards = gpu_premium(prices)
-    kidx = kit_index(kits)
+    ctrl = control_index(controls)
     statements = pd.DataFrame()
     if asp is not None and not asp.empty:
         statements = asp[asp["basis"].isin(["qoq", "fy"])].sort_values(["fiscal_year", "fiscal_quarter"], ascending=False)
@@ -277,21 +263,21 @@ def build(asp, seg_raw, kits, prices) -> dict:
         statements = statements.assign(label=[fq_label(r.fiscal_year, r.fiscal_quarter) if r.fiscal_quarter else f"Fiscal {r.fiscal_year}"
                                               for r in statements.itertuples()])
     return {
-        "headline": headline(dram, series),
+        "headline": headline(dram, series, ctrl),
         "dram_index": dram,
         "dram_revenue": dram_revenue(seg_raw),
-        "memory_kits": kidx,
+        "retail_controls": ctrl,
         "gpu_premium": series,
         "ai_channel": ai,
         "cards": cards.drop(columns=["gpu_model"], errors="ignore"),
         "card_window": {"base": list(BASE_MONTHS), "late": cards.attrs.get("late_months", [])},
         "card_fit": card_fit(cards) if len(cards) else {},
-        "lag_test": lag_test(series, kidx),
         "micron_statements": statements,
         "notes": [
             "DRAM index: Micron's stated DRAM average-selling-price changes, chained; Jun-Aug 2025 = 100. Band = Micron's own ranges.",
             "Micron's ASP mixes HBM and conventional DRAM, so it tracks the price Micron gets, not a spot or contract quote.",
             "GPU premium: each RTX 50 / RX 9000 card's cheapest Amazon.com listing per day vs launch MSRP, monthly median, then median across cards. RTX 5090 shown separately.",
+            "Retail controls: desktop DDR5/DDR4 kits and desktop CPUs at the same retailer, each product indexed to Sep 2025 = 100, median per group. CPUs carry no graphics memory.",
             "Supply-cut reports for GeForce are unconfirmed by NVIDIA and are shown only as reports.",
         ],
     }

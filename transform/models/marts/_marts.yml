@@ -206,6 +206,14 @@ models:
       - unique_combination:
           arguments: {columns: ['accn', 'item_code']}
 
+  - name: fct_steam_language_monthly
+    description: >
+      Steam survey respondents by client language (combined survey page), monthly. change_pp is versus the
+      previous published month; null when that month is missing (Valve skips months, backfill fills in).
+    data_tests:
+      - unique_combination:
+          arguments: {columns: ['month', 'language']}
+
   - name: fct_us_imports_monthly
     description: U.S. monthly imports by HS code and country (Census). Unpublished until validated.
 

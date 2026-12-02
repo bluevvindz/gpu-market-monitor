@@ -23,7 +23,14 @@ from gmm.core import Http, SourceError, SourceResult, raw_dir, save_html, upsert
 PAGES = {
     "videocard": "https://store.steampowered.com/hwsurvey/videocard/",
     "processormfg": "https://store.steampowered.com/hwsurvey/processormfg/",
+    # Combined page: one month per capture, used for the Language category (a
+    # control for sampling swings, e.g. Simplified Chinese share).
+    "main": "https://store.steampowered.com/hwsurvey/Steam-Hardware-Software-Survey-Welcome-to-Steam",
 }
+MAIN_CATEGORIES = {"Language": "LANGUAGE"}
+MONTH_NAMES = {m: i for i, m in enumerate(
+    ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+     "November", "December"], start=1)}
 MONTHS = {m: i for i, m in enumerate(
     ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"], start=1)}
 PCT_RE = re.compile(r"(-?\d+(?:\.\d+)?)\s*%")
@@ -101,9 +108,45 @@ def parse_page(page_html: str, snapshot: dt.date) -> list[dict]:
     return rows
 
 
+def parse_main_page(page_html: str) -> list[dict]:
+    """The combined survey page: survey month from the H1, then each wanted
+    category's rows (header row holds the top item, details hold the rest)."""
+    doc = lxml_html.fromstring(page_html)
+    h1 = next((_text(h) for h in doc.iter("h1") if "Survey" in _text(h)), "")
+    m = re.search(r"Survey:\s*([A-Z][a-z]+)\s+(\d{4})", h1)
+    if not m or m.group(1) not in MONTH_NAMES:
+        raise SourceError(f"survey layout changed: no month in main-page title {h1[:80]!r}")
+    month = dt.date(int(m.group(2)), MONTH_NAMES[m.group(1)], 1)
+    rows = []
+    for row in doc.xpath('//div[contains(concat(" ", @class, " "), " stats_row ")][@id]'):
+        left = row.xpath('./div[contains(@class, "stats_col_left")]')
+        section = MAIN_CATEGORIES.get(_text(left[0])) if left else None
+        if not section:
+            continue
+        cat = row.get("id").removesuffix("_stats_row")
+        pairs = [(row.xpath('./div[contains(@class, "stats_col_mid")]//span[1]'),
+                  row.xpath('./div[contains(@class, "stats_col_right") and not(contains(@class, "right2"))]//span[1]'))]
+        details = doc.get_element_by_id(f"{cat}_details", None)
+        if details is not None:
+            mids = details.xpath('./div[contains(@class, "stats_col_mid")]')
+            rights = details.xpath('./div[contains(@class, "stats_col_right") and not(contains(@class, "right2"))]')
+            pairs += [([a], [b]) for a, b in zip(mids, rights, strict=False)]
+        for mid, right in pairs:
+            if not mid or not right:
+                continue
+            pct = PCT_RE.search(_text(right[0]))
+            item = _text(mid[0])
+            if pct and item:
+                rows.append({"section": section, "item": item, "vendor_hint": None, "month": month,
+                             "pct": float(pct.group(1))})
+    if not rows:
+        raise SourceError("survey layout changed: no Language rows on the main page")
+    return rows
+
+
 def store_snapshot(page: str, html_text: str, snapshot_at: dt.datetime, origin: str) -> int:
     snap_id = f"{origin}_{page}_{snapshot_at:%Y%m%d%H%M%S}"
-    parsed = parse_page(html_text, snapshot_at.date())
+    parsed = parse_main_page(html_text) if page == "main" else parse_page(html_text, snapshot_at.date())
     if page == "videocard" and not any(r["section"] == "ALL VIDEO CARDS" for r in parsed):
         raise SourceError("survey layout changed: ALL VIDEO CARDS section missing")
     fetched_at = utcnow().isoformat()

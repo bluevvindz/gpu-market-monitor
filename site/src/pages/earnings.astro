@@ -7,7 +7,7 @@ import PageHead from '../components/PageHead.astro';
 import Section from '../components/Section.astro';
 import { load } from '../lib/data.js';
 import { metric } from '../lib/guard.js';
-import { qLabel, usdB, captureRatio, hyperscaleShare } from '../lib/view.js';
+import { qLabel, usdB, captureRatio, hyperscaleShare, loadPublic } from '../lib/view.js';
 const cap = captureRatio();
 const hyp = hyperscaleShare().at(-1);
 const DEFS = {
@@ -17,6 +17,10 @@ const DEFS = {
 };
 
 const seg = load('segment_revenue', []);
+// Reported company revenue. Segment sums can exceed it: Intel Foundry's revenue is mostly
+// sales to Intel's own product groups, which the consolidated total eliminates.
+const companyQ = loadPublic('company_quarterly');
+const reported = (t, q) => companyQ.find((r) => r.ticker === t && String(r.calendar_quarter).slice(0, 10) === q)?.revenue ?? null;
 const capex = load('hyperscaler_capex', []);
 const names = { NVDA: 'NVIDIA', AMD: 'AMD', INTC: 'Intel' };
 // Segment display: [label, colour], bottom of stack first. Combined segments that a
@@ -59,7 +63,7 @@ const capexWide = [...new Set(capex.filter((r) => r.ticker === 'TOTAL' && r.cale
     const lastKeys = keys.filter((k) => last[k] != null).reverse();
     return (
       <Section title={names[t]}>
-        <Fragment slot="intro">Latest quarter: {qLabel(last.q)}, total {usdB(last.total)}. {DEFS[t]}</Fragment>
+        <Fragment slot="intro">Latest quarter: {qLabel(last.q)}, total revenue {usdB(reported(t, last.q) ?? last.total)}.{t === 'INTC' && reported(t, last.q) != null && last.total > reported(t, last.q) * 1.02 ? ` The segments add up to ${usdB(last.total)} because "Other" is mostly Intel Foundry, which sells chiefly to Intel's own product groups; the company total removes those internal sales, so read Other's growth as internal transfers, not outside demand.` : ''} {DEFS[t]}</Fragment>
         <div class="tiles" style={`grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:16px`}>
           {lastKeys.map((k) => { const m = metric(segRow(t, k, last.q), 'revenue', 'revenue_yoy', { section: 'revenue', scale: 100 }); return <Tile cad="revenue" asOf={last.q} label={SEG[k][0]} swatch={SEG[k][1]} value={usdB(last[k])} m={m} deltaFmt={(v) => v.toFixed(0)} deltaSuffix="%" vs="vs a year ago" note={m.delta == null ? 'no year-ago comparison' : null} />; })}
         </div>

@@ -309,6 +309,9 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
         extra.append(briefing.tsmc_facts(tsmc))
     if events is not None and len(events):
         extra.append(briefing.event_facts(events, month, CHIP_TICKERS))
+    mem = export.OUT / "memory_squeeze.json"   # written earlier in the same run by the memory section
+    if mem.exists():
+        extra.append(briefing.memory_facts((json.loads(mem.read_text()) or {}).get("headline")))
     extra = [x for x in extra if len(x)]
     if extra:
         facts = pd.concat([facts, *extra], ignore_index=True)

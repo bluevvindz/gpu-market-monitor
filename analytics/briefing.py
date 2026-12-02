@@ -34,7 +34,7 @@ CAUSAL = re.compile(r"\b(because|due to|driven by|thanks to|as a result|shows? u
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 # Years, quarter labels and calendar dates ("November 30") are not market numbers.
 ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|S&P 500|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
-DRAFTER_VERSION = 8          # bump when the prompt or checker changes: held months are then redrafted at once
+DRAFTER_VERSION = 9          # bump when the prompt or checker changes: held months are then redrafted at once
 # "draft": briefings are written, checked and saved for review but not shown on the site.
 # "auto": they publish on their own once the fact checker and the sceptic pass both clear them.
 MODE = os.getenv("GMM_BRIEFING_MODE", "draft")
@@ -121,6 +121,8 @@ def format_fact(f: dict, absolute: bool = False) -> str:
         return f"{v:.1f}%"
     if u == "ntd_m":  # TSMC reports in millions of New Taiwan dollars
         return f"NT${v / 1e3:,.1f} billion"
+    if u == "multiple":  # 3.1 means the level is 3.1 times its starting point
+        return f"{v:.1f} times"
     if u == "pp":
         return f"{abs(v):.1f} percentage points"
     if u == "count":
@@ -197,6 +199,7 @@ Hard rules:
 - FACTS whose id starts with an_event_ are company filings with the SEC. You may put one next to a market move from the same weeks, giving its date and what the filing covers in the fact's own words. Never say or imply the filing caused the move, never name or describe any person, and add nothing about the event that the fact does not say.
 - FACTS whose id starts with an_rel_ compare a stock's month with the chip index. Use one to say how much of a move was shared with the sector ("fell {{a}}, {{an_rel_x}} more than the chip index"), nothing more.
 - TSMC's monthly revenue (an_tsmc_*) is a monthly figure about TSMC. It has not been shown to predict NVIDIA's or AMD's results: report it on its own and draw no line from it to them.
+- FACTS whose id starts with an_mem_ are the memory squeeze measures and open the first paragraph even though Micron reports quarterly: name Micron's fiscal quarters with {{an_mem_dram_from}} and {{an_mem_dram_to}}. Put the measures side by side (Micron's DRAM price, memory kits, gaming cards, and desktop CPUs as the comparison that did not rise) and say the pattern is consistent with memory costs reaching card prices, not proof of it. State these limits in plain words in that paragraph: Micron's average includes high-bandwidth memory for AI servers, so part of its rise is product mix; and the CPU comparison rules out the retailer and the sales channel, not tariffs. If the retail measures are absent, report Micron's figure alone and say the retail comparison is not available.
 - Only make claims the FACTS and ANOMALIES support. If something is uncertain or inconclusive, say so.
 - Years, quarter labels like Q3 and calendar dates like November 30 are allowed as plain text. No other digits.
 - FACTS whose id starts with an_watch_ are upcoming dated items. Use them only in the closing paragraph, in the fact's own words, and add no expectation of what they will show.
@@ -217,6 +220,37 @@ def tsmc_facts(tsmc: pd.DataFrame) -> pd.DataFrame:
             _fact("an_tsmc_revenue_yoy", "tsmc_monthly_revenue_yoy", "TSMC", period, r.get("yoy_pct"), "pct", "tsmc"),
             _fact("an_tsmc_revenue_mom", "tsmc_monthly_revenue_mom", "TSMC", period, r.get("mom_pct"), "pct", "tsmc")]
     return pd.DataFrame([x for x in rows if x["value"] is not None and not pd.isna(x["value"])])
+
+
+def memory_facts(h: dict | None) -> pd.DataFrame:
+    """The memory squeeze page's headline numbers as facts, so the briefing leads with the same
+    figures the page shows. `h` is the `headline` dict of memory_squeeze.json; the retail parts are
+    only in it while Keepa-derived figures may be published, so nothing is recomputed here."""
+    h = h or {}
+    num = lambda k: h.get(k) is not None and not pd.isna(h.get(k))  # noqa: E731
+    rows = []
+    if num("dram_multiple"):
+        span, to = f"Micron's average DRAM selling price, {h.get('dram_from')} to {h.get('dram_to')}", str(h.get("dram_to"))
+        rows += [_fact("an_mem_dram_multiple", "dram_price_multiple", span, to, h["dram_multiple"], "multiple", "micron_10q"),
+                 _fact("an_mem_dram_from", "dram_price_start_quarter", "Micron fiscal quarter the comparison starts in", to, str(h.get("dram_from")), "label", "micron_10q"),
+                 _fact("an_mem_dram_to", "dram_price_end_quarter", "Micron fiscal quarter the comparison ends in", to, to, "label", "micron_10q")]
+        if num("dram_months"):
+            rows.append(_fact("an_mem_dram_months", "dram_price_span_months", span, to, int(h["dram_months"]), "count", "micron_10q"))
+    if num("gpu_latest_pct"):
+        m = str(h.get("gpu_latest_month"))
+        rows.append(_fact("an_mem_gpu_latest", "gpu_price_vs_msrp_month_avg", "tracked gaming cards at Amazon, average price over MSRP", m, h["gpu_latest_pct"], "pct", "keepa"))
+        if num("gpu_base_pct"):
+            rows.append(_fact("an_mem_gpu_base", "gpu_price_vs_msrp_late_2025", "tracked gaming cards at Amazon, average price over MSRP in late 2025", m, h["gpu_base_pct"], "pct", "keepa"))
+        for v in ("nvidia", "amd"):
+            if num(f"{v}_latest_pct"):
+                rows.append(_fact(f"an_mem_gpu_{v}_latest", "gpu_price_vs_msrp_month_avg", f"{v.upper() if v == 'amd' else 'NVIDIA'} cards, average price over MSRP", m, h[f"{v}_latest_pct"], "pct", "keepa"))
+    if num("kit_index_latest"):
+        rows.append(_fact("an_mem_kit_multiple", "memory_kit_price_multiple", "desktop memory kits at Amazon, price against September 2025",
+                          str(h.get("kit_index_month")), float(h["kit_index_latest"]) / 100, "multiple", "keepa"))
+    if num("cpu_index_latest"):
+        rows.append(_fact("an_mem_cpu_change", "cpu_price_change", "desktop CPUs at Amazon, price change since September 2025",
+                          str(h.get("cpu_index_month")), float(h["cpu_index_latest"]) - 100, "pct", "keepa"))
+    return pd.DataFrame(rows)
 
 
 def event_facts(events: pd.DataFrame, month: str, tickers) -> pd.DataFrame:

@@ -32,14 +32,30 @@ mapped as (
         accn
     from matched
     where rn = 1
+),
+-- A renamed member (Intel ClientComputingGroupMember -> ...AndPhysicalAIGroupMember,
+-- Google ...SegmentMember) maps to the same segment and can appear twice for
+-- one quarter. Keep the most recent filing's value so sums don't double count.
+deduped as (
+    select * from (
+        select
+            mapped.*,
+            row_number() over (
+                partition by ticker, axis, segment, period_end
+                order by accn desc, segment_raw
+            ) as dup_rn
+        from mapped
+    ) x
+    where dup_rn = 1
 )
 select
-    m.*,
+    m.ticker, m.axis, m.axis_kind, m.segment_raw, m.segment, m.segment_group,
+    m.period_start, m.period_end, m.calendar_quarter, m.revenue, m.derivation, m.accn,
     {{ safe_div('m.revenue - p.revenue', 'p.revenue') }} as revenue_yoy,
     {{ safe_div('m.revenue', 'c.revenue') }} as share_of_company_revenue
-from mapped m
-left join mapped p
-       on p.ticker = m.ticker and p.axis = m.axis and p.segment_raw = m.segment_raw
+from deduped m
+left join deduped p
+       on p.ticker = m.ticker and p.axis = m.axis and p.segment = m.segment
       and p.calendar_quarter = {{ add_months('m.calendar_quarter', -12) }}
 left join {{ ref('fct_company_quarterly') }} c
        on c.ticker = m.ticker and c.period_end = m.period_end

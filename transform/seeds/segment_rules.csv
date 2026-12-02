@@ -23,6 +23,9 @@ INTC,%NetworkAndEdge%,Network and Edge,other
 INTC,%Foundry%,Intel Foundry,other
 INTC,%Mobileye%,Mobileye,other
 INTC,%Altera%,Altera,other
+INTC,%ClientComputingGroupDatacenterAndAI%,Intel Products (CCG + DCAI + NEX subtotal),subtotal
+INTC,%AlteraMobileyeAndOther%,"Altera, Mobileye and other (subtotal)",subtotal
+INTC,%AllOtherSegments%,All other,other
 AMZN,%WebServices%,AWS,cloud
 AMZN,%NorthAmerica%,North America (retail),other
 AMZN,%International%,International (retail),other

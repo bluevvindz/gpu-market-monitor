@@ -70,7 +70,7 @@ models:
     description: Revenue by reportable segment or product line (e.g. NVIDIA Data Center vs Gaming) from XBRL instance documents.
     data_tests:
       - unique_combination:
-          arguments: {columns: ['ticker', 'axis', 'segment_raw', 'period_end']}
+          arguments: {columns: ['ticker', 'axis', 'segment', 'period_end']}
     columns:
       - name: revenue
         data_tests:

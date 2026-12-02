@@ -24,7 +24,7 @@ jobs:
           path: data_private
           key: private-main-none
           restore-keys: private-main-
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt -r analytics/requirements.txt
       - run: python -m gmm load && python -m gmm transform
       - run: python -m analytics.run || true
       - name: Print aggregates (vendor level only)

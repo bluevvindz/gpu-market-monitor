@@ -60,7 +60,7 @@ const firstDue = fc ? [...new Set(fc.series.filter((r) => r.kind === 'forecast')
 ---
 <Base title="Revenue forecasts" description="Next-two-quarter revenue forecasts for NVIDIA, AMD and Intel, with backtests and a public accuracy scorecard.">
   <PageHead eyebrow="Forecast track record" title="Where revenue is heading">
-    Next-two-quarter revenue for each segment with an 80% range. Five models compete on a rolling backtest per series and the most accurate one is published. Every forecast is logged when it's made, so the scorecard can't be rewritten after the fact.
+    Next-two-quarter revenue, published only where it has earned it. A model must beat "same as last quarter" by at least 10% on a backtest that picks models the way we would have at the time, and where the company's own guidance has been more accurate, we show that instead. Every forecast is logged when it's made, so the scorecard can't be rewritten.
   </PageHead>
   <Held section="forecasts" />
 

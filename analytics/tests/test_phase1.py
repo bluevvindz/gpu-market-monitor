@@ -22,6 +22,10 @@ def test_sample_run_writes_site_files(tmp_path, monkeypatch):
     cur = json.loads((out / "prices_current.json").read_text())
     assert cur and {"gpu_model", "signal", "pct_vs_msrp"} <= cur[0].keys()
     assert all(c["signal"] in {"buy", "fair", "wait"} for c in cur)
+    import pandas as pd
+    bt = pd.read_csv(out / "downloads" / "forecast_backtest.csv")
+    assert {"series", "model", "calendar_quarter", "quarters_ahead", "forecast", "actual", "abs_pct_error"} <= set(bt.columns)
+    assert "procedure" in set(bt["model"]) and (out / "downloads" / "revenue_history.csv").exists()
 
 
 def test_warehouse_reads_marts(tmp_path):

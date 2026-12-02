@@ -133,7 +133,7 @@ const DRAW = {
     const tipRows = [...byX.values()].map((t) => ({ ...t, y: Math.max(...Object.values(t.vals).filter((v) => v != null)) }));
     marks.push(Plot.tip(tipRows, Plot.pointerX({
       x: 'x', y: 'y', fill: css('--surface'), stroke: css('--rule-strong'),
-      title: (d) => [o.xNumeric ? `${o.xTipPrefix ?? ''}${d.x}${o.xTipSuffix ?? ''}` : o.periodLabel === 'quarter' ? qLabel(d.x) : mLabel(d.x), ...series.map(([n]) => (d.vals[n] == null ? null : `${n ?? o.seriesName ?? 'Value'}: ${f(d.vals[n])}`))].filter(Boolean).join('\n'),
+      title: (d) => [(o.xNumeric ? `${o.xTipPrefix ?? ''}${d.x}${o.xTipSuffix ?? ''}` : o.periodLabel === 'quarter' ? qLabel(d.x) : mLabel(d.x)) + (badSet.has(d.x.toISOString?.().slice(0, 10)) ? ' · sampling swing, not counted' : ''), ...series.map(([n]) => (d.vals[n] == null ? null : `${n ?? o.seriesName ?? 'Value'}: ${f(d.vals[n])}`))].filter(Boolean).join('\n'),
     })));
     return Plot.plot({
       ...base(width, { ...o, marginRight: labels ? (o.marginRight ?? 96) : o.endValue ? 56 : o.marginRight }),

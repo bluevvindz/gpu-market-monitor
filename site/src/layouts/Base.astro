@@ -1,0 +1,37 @@
+---
+import '../styles/global.css';
+import { meta } from '../lib/data.js';
+import { u, stripBase } from '../lib/url.js';
+const { title, description = 'Is AI squeezing gamers? Measured every month from public data, with a public forecast track record.' } = Astro.props;
+const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
+const links = [
+  ['/', 'Overview'], ['/squeeze', 'AI squeeze'], ['/forecasts', 'Forecasts'], ['/earnings', 'Earnings'],
+  ['/share', 'Market share'], ['/prices', 'Prices'], ['/scenarios', 'Scenario lab'],
+  ['/briefings', 'Briefings'], ['/methodology', 'Methodology'], ['/about', 'About'],
+];
+const refreshed = meta.refreshed_at ? new Date(meta.refreshed_at).toUTCString().replace(' GMT', ' UTC') : 'never';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title === 'GPU Market Monitor' ? title : `${title} · GPU Market Monitor`}</title>
+    <meta name="description" content={description} />
+    <link rel="alternate" type="application/rss+xml" title="GPU Market Monitor briefings" href={u('/rss.xml')} />
+  </head>
+  <body>
+    <header class="site"><div class="inner">
+      <a class="brand" href={u('/')}>GPU Market Monitor</a>
+      <nav>{links.map(([href, label]) => <a href={u(href)} aria-current={path === href ? 'page' : undefined}>{label}</a>)}</nav>
+    </div></header>
+    <main>
+      {meta.sample && <div class="banner"><strong>Sample data.</strong> This build uses synthetic numbers and fictional GPU names for development. Nothing on this page is real market data.</div>}
+      <slot />
+    </main>
+    <footer><div class="inner">
+      <span>Last refreshed {refreshed}. Updates automatically.</span>
+      <span>Sources: SEC EDGAR, Steam Hardware Survey, BLS, Keepa. <a href={u('/methodology')}>Methodology</a></span>
+    </div></footer>
+  </body>
+</html>

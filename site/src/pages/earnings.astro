@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Chart from '../components/Chart.astro';
+import { load, fmtB, fmtPct } from '../lib/data.js';
+
+const seg = load('segment_revenue', []);
+const capex = load('hyperscaler_capex', []);
+const names = { NVDA: 'NVIDIA', AMD: 'AMD', INTC: 'Intel' };
+const pretty = (s) => s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+const tickers = [...new Set(seg.map((r) => r.ticker))];
+const lastQ = (t) => { const rows = seg.filter((r) => r.ticker === t); const q = rows.map((r) => r.calendar_quarter).sort().at(-1); return rows.filter((r) => r.calendar_quarter === q); };
+const total = capex.filter((r) => r.ticker === 'TOTAL');
+---
+<Base title="Earnings: follow the money" description="Gaming vs data-center revenue for NVIDIA, AMD and Intel, and the hyperscaler capex that drives it.">
+  <h1>Follow the money</h1>
+  <p class="lede">Quarterly revenue by business segment from each company's SEC filings, grouped by calendar quarter so the three companies line up despite different fiscal years.</p>
+
+  {tickers.map((t) => (<>
+    <h2>{names[t] || t}</h2>
+    <div class="grid">{lastQ(t).map((r) => <div class="card kpi"><div class="label">{pretty(r.segment)}</div><div class="value">{fmtB(r.revenue)}</div><div class="delta">{fmtPct(r.revenue_yoy == null ? null : r.revenue_yoy * 100)} year over year</div></div>)}</div>
+    <Chart kind="bars" label={`${names[t] || t} revenue by segment`} data={seg.filter((r) => r.ticker === t).map((r) => ({ quarter: r.calendar_quarter, segment: pretty(r.segment), revenue: r.revenue }))} options={{ x: 'quarter', y: 'revenue', fill: 'segment', billions: true, yLabel: 'Revenue' }} />
+  </>))}
+
+  <h2>The demand behind data-center revenue</h2>
+  <p class="note">Combined quarterly capital spending by Microsoft, Alphabet, Amazon and Meta, the largest buyers of AI accelerators. It's the main driver in our revenue forecasts.</p>
+  <Chart kind="line" label="Hyperscaler capex by quarter" data={total} options={{ x: 'calendar_quarter', y: 'capex', billions: true, yLabel: 'Capex' }} />
+  <p class="note">Source: <a href="https://www.sec.gov/edgar/sec-api-documentation">SEC EDGAR</a> 10-Q and 10-K filings.</p>
+</Base>

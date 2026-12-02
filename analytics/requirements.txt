@@ -1,0 +1,6 @@
+duckdb>=1.1
+pandas>=2.2
+numpy>=1.26
+statsmodels>=0.14
+scipy>=1.11
+anthropic>=0.40

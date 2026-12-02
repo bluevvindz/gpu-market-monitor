@@ -1,0 +1,47 @@
+---
+import { u } from '../lib/url.js';
+import Base from '../layouts/Base.astro';
+import Chart from '../components/Chart.astro';
+import { load, fmtUsd, fmtPct } from '../lib/data.js';
+
+const current = load('prices_current', []);
+const weekly = load('prices_weekly', []);
+const label = { buy: 'Buy', fair: 'Fair', wait: 'Wait' };
+const why = (p) => p.signal === 'buy' ? 'near its lowest price this year and at or below MSRP'
+  : p.signal === 'wait' ? (p.pct_vs_msrp > 20 ? 'well above MSRP' : 'expensive versus its own history') : 'an ordinary price';
+---
+<Base title="GPU prices: buy or wait?" description="Today's GPU street prices against MSRP and their own history, with a buy-or-wait signal.">
+  <h1>Prices behind the squeeze</h1>
+  <p class="lede">The street prices that feed the <a href={u('/squeeze')}>AI squeeze</a> analysis: lowest in-stock Amazon US price for each current GPU against its MSRP and its own last 12 months. For shopping, a dedicated price tracker will serve you better.</p>
+
+  {current.length === 0 ? <div class="card soon">Price tracking switches on once the Keepa feed is connected.</div> : (
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>GPU</th><th>Signal</th><th class="num">Today</th><th class="num">MSRP</th><th class="num">vs MSRP</th><th class="num">90-day low</th><th class="num">30-day change</th><th class="num">Cheaper than</th></tr></thead>
+        <tbody>
+          {current.map((p) => (
+            <tr>
+              <td><span class="dot" style={`background:var(--${p.vendor.toLowerCase()})`}></span>{p.gpu_model}</td>
+              <td><span class={`pill ${p.signal}`} title={why(p)}>{label[p.signal]}</span></td>
+              <td class="num">{fmtUsd(p.price_usd)}</td>
+              <td class="num">{fmtUsd(p.msrp_usd)}</td>
+              <td class="num">{fmtPct(p.pct_vs_msrp)}</td>
+              <td class="num">{fmtUsd(p.low_90d)}</td>
+              <td class="num">{fmtPct(p.change_30d_pct)}</td>
+              <td class="num">{100 - p.percentile_365d}% of days</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+  <p class="note">Buy = in the cheapest quarter of its own 12-month range and no more than 5% over MSRP. Wait = in the priciest quarter, or more than 20% over MSRP. Everything else is Fair. This is a price signal, not a performance recommendation.</p>
+
+  {weekly.length > 0 && (<>
+    <h2>Price history</h2>
+    <p class="note">Weekly low, as a percentage of each card's MSRP. The dashed line is MSRP.</p>
+    <Chart kind="line" label="Weekly price as a percentage of MSRP"
+      data={weekly.map((r) => ({ date: r.date, gpu_model: r.gpu_model, pct_of_msrp: Math.round((r.price_usd / r.msrp_usd) * 1000) / 10 }))}
+      options={{ x: 'date', y: 'pct_of_msrp', z: 'gpu_model', ruleY: 100, yLabel: '% of MSRP' }} />
+  </>)}
+</Base>

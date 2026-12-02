@@ -1,0 +1,222 @@
+"""Phase 3: monthly AI briefing, grounded in computed facts and checked by code before it publishes.
+
+Flow: facts table -> anomaly flags -> LLM draft -> checker -> publish or hold.
+
+Grounding rule: the model never types a number. It writes {{fact_id}} placeholders, and code
+fills them with the exact formatted value. The checker then rejects the draft if it cites an
+unknown fact, or if any digit appears in the prose outside a placeholder (other than years and
+quarter labels). So a published briefing cannot contain a number the data doesn't support.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+from dataclasses import dataclass, field
+
+import numpy as np
+import pandas as pd
+from statsmodels.tsa.seasonal import STL
+
+MODEL = os.getenv("GMM_BRIEFING_MODEL", "claude-sonnet-5-5")
+PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}")
+UP_WORDS = {"up", "rose", "gained", "grew", "increased", "climbed"}
+DOWN_WORDS = {"down", "fell", "lost", "dropped", "declined", "slipped", "shrank"}
+DIRECTION = re.compile(r"\b(" + "|".join(sorted(UP_WORDS | DOWN_WORDS)) + r")\b(?:\s+\w+){0,2}?\s+\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}", re.I)
+ALLOWED_NUMBERS = re.compile(r"\b(?:19|20)\d{2}\b|\bQ[1-4]\b")
+
+
+# ---------- facts ----------
+
+def _fact(fid, metric, entity, period, value, unit, source):
+    return dict(fact_id=fid, metric=metric, entity=entity, period=str(period), value=None if value is None else float(value),
+                unit=unit, source=source)
+
+
+def build_facts(share: pd.DataFrame, prices_current: pd.DataFrame | None, squeeze_stats: dict | None,
+                forecasts: pd.DataFrame | None, seg: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    share = share.copy()
+    share["month"] = pd.to_datetime(share["month"])
+    m = share["month"].max()
+    for _, r in share[share["month"] == m].iterrows():
+        v = r["vendor"].lower()
+        rows += [_fact(f"an_share_{v}", "steam_gpu_share", r["vendor"], m.date(), r["share_pct"], "pct", "steam_survey"),
+                 _fact(f"an_share_{v}_mom", "steam_gpu_share_mom_change", r["vendor"], m.date(), r["mom_change_pp"], "pp", "steam_survey"),
+                 _fact(f"an_share_{v}_yoy", "steam_gpu_share_yoy_change", r["vendor"], m.date(), r["yoy_change_pp"], "pp", "steam_survey")]
+    if prices_current is not None and len(prices_current):
+        for _, p in prices_current.iterrows():
+            k = re.sub(r"[^a-z0-9]+", "_", p["gpu_model"].lower()).strip("_")
+            rows += [_fact(f"an_price_{k}", "gpu_price", p["gpu_model"], p["price_date"], p["price_usd"], "usd", "keepa"),
+                     _fact(f"an_price_{k}_vs_msrp", "gpu_price_vs_msrp", p["gpu_model"], p["price_date"], p["pct_vs_msrp"], "pct", "keepa"),
+                     _fact(f"an_price_{k}_30d", "gpu_price_30d_change", p["gpu_model"], p["price_date"], p["change_30d_pct"], "pct", "keepa")]
+        rows.append(_fact("an_price_buy_count", "gpus_with_buy_signal", "all", prices_current["price_date"].max(),
+                          int((prices_current["signal"] == "buy").sum()), "count", "keepa"))
+        rows.append(_fact("an_price_tracked_count", "gpus_tracked", "all", prices_current["price_date"].max(),
+                          len(prices_current), "count", "keepa"))
+    seg = seg.copy()
+    seg["calendar_quarter"] = pd.to_datetime(seg["calendar_quarter"])
+    for (tk, s), g in seg.groupby(["ticker", "segment"]):
+        last = g.sort_values("calendar_quarter").iloc[-1]
+        k = re.sub(r"[^a-z0-9]+", "_", f"{tk}_{s}".lower())
+        rows += [_fact(f"an_rev_{k}", "segment_revenue", f"{tk} {s}", last["calendar_quarter"].date(), last["revenue"], "usd", "sec_edgar"),
+                 _fact(f"an_rev_{k}_yoy", "segment_revenue_yoy", f"{tk} {s}", last["calendar_quarter"].date(),
+                       None if pd.isna(last["revenue_yoy"]) else last["revenue_yoy"] * 100, "pct", "sec_edgar")]
+    if forecasts is not None and len(forecasts):
+        for _, f in forecasts[forecasts["h"] == 1].iterrows():
+            k = re.sub(r"[^a-z0-9]+", "_", f"{f['ticker']}_{f['segment']}".lower())
+            rows += [_fact(f"an_fc_{k}", "revenue_forecast_p50", f["series"], pd.Timestamp(f["calendar_quarter"]).date(), f["p50"], "usd", "analytics"),
+                     _fact(f"an_fc_{k}_p10", "revenue_forecast_p10", f["series"], pd.Timestamp(f["calendar_quarter"]).date(), f["p10"], "usd", "analytics"),
+                     _fact(f"an_fc_{k}_p90", "revenue_forecast_p90", f["series"], pd.Timestamp(f["calendar_quarter"]).date(), f["p90"], "usd", "analytics")]
+    if squeeze_stats and squeeze_stats.get("correlation") is not None:
+        rows.append(_fact("an_squeeze_corr", "squeeze_correlation", "NVIDIA", m.date(), squeeze_stats["correlation"], "ratio", "analytics"))
+        rows.append(_fact("an_squeeze_months", "squeeze_months", "NVIDIA", m.date(), squeeze_stats["n_months"], "count", "analytics"))
+    df = pd.DataFrame(rows)
+    return df[df["value"].notna()].reset_index(drop=True)
+
+
+def format_fact(f: dict) -> str:
+    v, u = f["value"], f["unit"]
+    if u == "usd":
+        if abs(v) >= 1e9:
+            return f"${v / 1e9:.1f} billion"
+        if abs(v) >= 1e6:
+            return f"${v / 1e6:.0f} million"
+        return f"${v:,.0f}"
+    if u == "pct":
+        return f"{v:.1f}%"
+    if u == "pp":
+        return f"{abs(v):.1f} percentage points"
+    if u == "count":
+        return f"{int(v)}"
+    return f"{v:.2f}"
+
+
+# ---------- anomalies ----------
+
+def robust_z(x: pd.Series) -> pd.Series:
+    med = x.median()
+    mad = (x - med).abs().median() * 1.4826
+    return (x - med) / (mad if mad > 0 else np.nan)
+
+
+def detect_anomalies(share: pd.DataFrame, prices_current: pd.DataFrame | None, forecast_log_vs_actual: pd.DataFrame | None,
+                     z: float = 3.0) -> list[dict]:
+    out = []
+    share = share.copy()
+    share["month"] = pd.to_datetime(share["month"])
+    for v, g in share.groupby("vendor"):
+        s = g.set_index("month")["share_pct"].asfreq("MS").interpolate()
+        if len(s) < 36:
+            continue
+        resid = pd.Series(STL(s, period=12, robust=True).fit().resid, index=s.index)
+        rz = robust_z(resid)
+        if abs(rz.iloc[-1]) >= z:
+            out.append(dict(kind="share_shift", entity=v, period=str(s.index[-1].date()), score=round(float(rz.iloc[-1]), 1),
+                            fact_ids=[f"an_share_{v.lower()}", f"an_share_{v.lower()}_mom"]))
+    if prices_current is not None and len(prices_current) >= 5:
+        rz = robust_z(prices_current["change_30d_pct"].astype(float))
+        for i, r in prices_current[rz.abs() >= z].iterrows():
+            k = re.sub(r"[^a-z0-9]+", "_", r["gpu_model"].lower()).strip("_")
+            out.append(dict(kind="price_move", entity=r["gpu_model"], period=r["price_date"], score=round(float(rz[i]), 1),
+                            fact_ids=[f"an_price_{k}_30d", f"an_price_{k}"]))
+    if forecast_log_vs_actual is not None and len(forecast_log_vs_actual):
+        miss = forecast_log_vs_actual[~forecast_log_vs_actual["in_80"]]
+        for _, r in miss.iterrows():
+            out.append(dict(kind="forecast_miss", entity=r["series"], period=str(pd.Timestamp(r["calendar_quarter"]).date()),
+                            score=None, fact_ids=[]))
+    return out
+
+
+# ---------- drafting ----------
+
+SYSTEM = """You write the monthly briefing for GPU Market Monitor, a public site about how the AI boom is reshaping the GPU market (NVIDIA, AMD, Intel).
+Audience: market watchers, retail investors and PC builders. Plain, specific, no hype, no investment advice.
+
+Hard rules:
+- Never type a number, percentage, price or amount. Wherever a number belongs, write the placeholder {{fact_id}} using an id from FACTS. Code replaces it with the exact value and unit (for example "$4.2 billion", "12.5%", "1.3 percentage points").
+- A percentage-point fact is rendered without a sign, so say "up" or "down" in words, based on the sign of the fact's value.
+- Only make claims the FACTS and ANOMALIES support. If something is uncertain or inconclusive, say so.
+- Years and quarter labels like Q3 are allowed as plain text. No other digits.
+Return only JSON: {"title": str, "bullets": [3 to 5 short strings], "body_md": "2 to 4 short paragraphs of Markdown"}."""
+
+
+def draft_with_claude(facts: pd.DataFrame, anomalies: list[dict], month: str) -> dict:
+    import anthropic
+
+    client = anthropic.Anthropic()
+    payload = {"month": month, "FACTS": facts.to_dict(orient="records"), "ANOMALIES": anomalies}
+    msg = client.messages.create(model=MODEL, max_tokens=1500, system=SYSTEM,
+                                 messages=[{"role": "user", "content": json.dumps(payload, default=str)}])
+    text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
+    text = re.sub(r"^```(?:json)?|```$", "", text, flags=re.M).strip()
+    return json.loads(text)
+
+
+def draft_template(facts: pd.DataFrame, anomalies: list[dict], month: str) -> dict:
+    """Deterministic fallback used when no API key is configured (and in tests)."""
+    ids = set(facts["fact_id"])
+    bullets = []
+    for v in ("nvidia", "amd", "intel"):
+        if f"an_share_{v}" not in ids:
+            continue
+        name = "AMD" if v == "amd" else ("NVIDIA" if v == "nvidia" else "Intel")
+        line = f"{name} holds {{{{an_share_{v}}}}} of Steam GPUs"
+        if f"an_share_{v}_yoy" in ids:
+            yoy = facts.set_index("fact_id").loc[f"an_share_{v}_yoy", "value"]
+            line += f", {'up' if yoy >= 0 else 'down'} {{{{an_share_{v}_yoy}}}} on the year"
+        bullets.append(line + ".")
+    if "an_price_buy_count" in ids:
+        bullets.append("{{an_price_buy_count}} of {{an_price_tracked_count}} tracked GPUs are a buy at today's prices.")
+    if "an_fc_nvda_data_center" in ids:
+        bullets.append("Next quarter's NVIDIA data-center revenue forecast: {{an_fc_nvda_data_center}}, range {{an_fc_nvda_data_center_p10}} to {{an_fc_nvda_data_center_p90}}.")
+    body = "Flagged this month: " + ("; ".join(f"{a['kind'].replace('_', ' ')} in {a['entity']}" for a in anomalies) if anomalies else "nothing unusual.")
+    return {"title": f"GPU market briefing, {pd.Timestamp(month):%B %Y}", "bullets": bullets, "body_md": body}
+
+
+# ---------- checking ----------
+
+@dataclass
+class CheckResult:
+    ok: bool
+    numbers_verified: int = 0
+    problems: list[str] = field(default_factory=list)
+
+
+def check(draft: dict, facts: pd.DataFrame) -> CheckResult:
+    ids = set(facts["fact_id"])
+    problems, cited = [], 0
+    texts = [draft.get("title", ""), *draft.get("bullets", []), draft.get("body_md", "")]
+    if not draft.get("bullets"):
+        problems.append("no bullets")
+    for t in texts:
+        for fid in PLACEHOLDER.findall(t):
+            cited += 1
+            if fid not in ids:
+                problems.append(f"unknown fact {fid}")
+        for word, fid in DIRECTION.findall(t):
+            if fid in ids:
+                v = facts.loc[facts["fact_id"] == fid, "value"].iloc[0]
+                if (word.lower() in UP_WORDS and v < 0) or (word.lower() in DOWN_WORDS and v > 0):
+                    problems.append(f"direction word '{word}' contradicts {fid} = {v:.2f}")
+        bare = ALLOWED_NUMBERS.sub("", PLACEHOLDER.sub("", t))
+        if re.search(r"\d", bare):
+            problems.append(f"number typed outside a placeholder: {t[:80]!r}")
+    return CheckResult(ok=not problems, numbers_verified=cited, problems=problems)
+
+
+def render(draft: dict, facts: pd.DataFrame) -> dict:
+    lookup = {r["fact_id"]: r for r in facts.to_dict(orient="records")}
+    fill = lambda t: PLACEHOLDER.sub(lambda m: format_fact(lookup[m.group(1)]), t)
+    body = fill(draft["body_md"])
+    paras = [p.strip() for p in body.split("\n\n") if p.strip()]
+    html = "".join(f"<p>{_md_inline(p)}</p>" for p in paras)
+    return {"title": fill(draft["title"]), "bullets": [fill(b) for b in draft["bullets"]], "body_md": body, "body_html": html,
+            "cited_fact_ids": sorted(set(PLACEHOLDER.findall(" ".join([draft["title"], *draft["bullets"], draft["body_md"]]))))}
+
+
+def _md_inline(p: str) -> str:
+    import html as h
+    s = h.escape(p)
+    s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+    return re.sub(r"\*(.+?)\*", r"<em>\1</em>", s)

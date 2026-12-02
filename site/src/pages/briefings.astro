@@ -1,0 +1,21 @@
+---
+import { u } from '../lib/url.js';
+import Base from '../layouts/Base.astro';
+import { loadBriefings } from '../lib/data.js';
+
+const briefings = loadBriefings();
+---
+<Base title="Monthly briefings" description="An AI-written, code-fact-checked monthly briefing on the GPU market.">
+  <h1>Monthly briefings</h1>
+  <p class="lede">Each month an AI model drafts a short briefing from that month's data. Before it publishes, code checks every number against the source tables. If any number doesn't match, the briefing is held for human review instead of going out.</p>
+  <p><a href={u('/rss.xml')}>RSS feed</a></p>
+  {briefings.length === 0 && <div class="card soon">The first briefing publishes once the analytics are running on live data.</div>}
+  {briefings.map((b) => (
+    <article class="card" id={b.month} style="margin-bottom:16px">
+      <h2 style="margin-top:0">{b.title}</h2>
+      <p class="note">{b.month} · {b.checks?.numbers_verified ?? 0} numbers verified against source data · {b.drafted_by === 'template' ? 'written from a fixed template, no AI model' : `drafted by ${b.drafted_by}`}</p>
+      <ul>{b.bullets.map((x) => <li>{x}</li>)}</ul>
+      <Fragment set:html={b.body_html} />
+    </article>
+  ))}
+</Base>

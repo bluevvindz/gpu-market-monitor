@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Chart from '../components/Chart.astro';
+import { load, fmtPP, monthLabel } from '../lib/data.js';
+
+const share = load('share_vendor', []);
+const models = load('share_models', []);
+const lastMonth = share.map((r) => r.month).sort().at(-1);
+const latest = share.filter((r) => r.month === lastMonth).sort((a, b) => b.share_pct - a.share_pct);
+---
+<Base title="GPU market share" description="NVIDIA, AMD and Intel share of gaming PCs on Steam, monthly.">
+  <h1>Who are gamers buying?</h1>
+  <p class="lede">Share of GPUs in PCs running Steam, from Valve's monthly hardware survey. It measures the installed base of active gamers, not this month's sales, so it moves slowly and a small change matters.</p>
+
+  <div class="grid">
+    {latest.map((r) => (
+      <div class="card kpi"><div class="label"><span class="dot" style={`background:var(--${r.vendor.toLowerCase()})`}></span>{r.vendor}</div>
+        <div class="value">{r.share_pct.toFixed(1)}%</div>
+        <div class="delta">{fmtPP(r.mom_change_pp, 2)} month · {fmtPP(r.yoy_change_pp)} year</div></div>
+    ))}
+  </div>
+
+  <h2>Share over time</h2>
+  <Chart kind="line" label="GPU vendor share on Steam by month" data={share} options={{ x: 'month', y: 'share_pct', z: 'vendor', yLabel: 'Share of Steam GPUs (%)' }} />
+
+  {models.length > 0 && (<>
+    <h2>Most common GPUs, {monthLabel(lastMonth)}</h2>
+    <div class="card table-wrap"><table>
+      <thead><tr><th class="num">#</th><th>GPU</th><th>Vendor</th><th class="num">Share</th></tr></thead>
+      <tbody>{models.map((m) => <tr><td class="num">{m.rank}</td><td>{m.gpu_model}</td><td>{m.vendor}</td><td class="num">{m.share_pct.toFixed(2)}%</td></tr>)}</tbody>
+    </table></div>
+  </>)}
+  <p class="note">Source: <a href="https://store.steampowered.com/hwsurvey">Steam Hardware &amp; Software Survey</a>. History before the pipeline started is rebuilt from archived copies of the survey page.</p>
+</Base>

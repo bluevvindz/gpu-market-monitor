@@ -19,7 +19,7 @@ SUBMISSIONS = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
 INDEX_HTM = "https://www.sec.gov/Archives/edgar/data/{cik}/{accn_nd}/{accn}-index.htm"
 FILE = "https://www.sec.gov/Archives/edgar/data/{cik}/{accn_nd}/{name}"
 MAX_CHARS = 60_000
-PARSER_VERSION = 3  # bump when release_headlines changes: stored texts are re-parsed, not re-fetched
+PARSER_VERSION = 4  # bump when release_headlines changes: stored texts are re-parsed, not re-fetched
 HEADLINE_COLS = ["revenue_usd", "period_end", "guide_low_usd", "guide_high_usd", "parse_note"]
 
 
@@ -60,17 +60,26 @@ def clean_text(raw: bytes) -> str:
     return re.sub(r"\n\s*\n+", "\n\n", text).strip()[:MAX_CHARS]
 
 
+def reparse_stored() -> int:
+    """Re-parse stored releases when the headline parser changed (no re-download). Called on every
+    pipeline run, not only when the source is due, so a parser fix shows up on the next run.
+    Returns the number of releases re-parsed."""
+    store = raw_dir("earnings_releases") / "earnings_releases.parquet"
+    if not store.exists():
+        return 0
+    old = pd.read_parquet(store)
+    if "parser_version" in old and (old["parser_version"] == PARSER_VERSION).all():
+        return 0
+    add_headlines(old).to_parquet(store, index=False)
+    return len(old)
+
+
 def run(cfg: dict, http: Http) -> SourceResult:
     since = str(cfg.get("since", "2023-01-01"))
     cap = int(cfg.get("max_filings_per_run", 40))
     pp = processed_path()
     processed = json.loads(pp.read_text()) if pp.exists() else {}
-    # Re-parse stored releases when the headline parser changes (no re-download).
-    store = raw_dir("earnings_releases") / "earnings_releases.parquet"
-    if store.exists():
-        old = pd.read_parquet(store)
-        if "parser_version" not in old or (old["parser_version"] != PARSER_VERSION).any():
-            add_headlines(old).to_parquet(store, index=False)
+    reparse_stored()
     todo = []
     for c in read_csv_config("companies.csv"):
         r = http.get(SUBMISSIONS.format(cik=int(c["cik"]))).json()["filings"]["recent"]

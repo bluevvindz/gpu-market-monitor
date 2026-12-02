@@ -1,22 +1,30 @@
-keepa: no private cache found at /home/runner/work/gpu-market-monitor/gpu-market-monitor/data_private/raw/keepa_prices/keepa_prices.parquet
-micron_xbrl FAILED Traceback (most recent call last):
-  File "/home/runner/work/gpu-market-monitor/gpu-market-monitor/research/memory/probe.py", line 177, in main
-    fn()
-  File "/home/runner/work/gpu-market-monitor/gpu-market-monitor/research/memory/probe.py", line 134, in micron_xbrl_tech
-    pd.DataFrame(out).drop_duplicates(["member", "start", "end"]).sort_values(["end", "member"]).to_csv(OUT / "micron_revenue_by_technology.csv", index=False)
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/frame.py", line 9322, in sort_values
-    keys_data = list(keys)  # type: ignore[arg-type]
-                ^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/frame.py", line 9311, in <genexpr>
-    keys = (self._get_label_or_level_values(x, axis=axis) for x in by)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/generic.py", line 1708, in _get_label_or_level_values
-    raise KeyError(key)
-KeyError: 'end'
+census FAILED Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py", line 1116, in json
+    return complexjson.loads(self.text, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
 
-MU filings 39 snippets 149
-NVDA filings 38 snippets 22
-AMD filings 45 snippets 44
-bls candidates 27
-bls msg []
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/work/gpu-market-monitor/gpu-market-monitor/research/memory/probe.py", line 194, in main
+    fn()
+  File "/home/runner/work/gpu-market-monitor/gpu-market-monitor/research/memory/probe.py", line 182, in census
+    j = r.json(); hdr = j[0]
+        ^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py", line 1120, in json
+    raise RequestsJSONDecodeError(e.msg, e.doc, e.pos)
+requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+keepa rows 177162 asins 152 range 2022-10-20 21:02:00+00:00 2026-12-02 03:16:00+00:00
+keepa variant-months 891
+micron xbrl mu-20260903_htm.xml contexts 295 members ['country:CN', 'country:HK', 'country:IN', 'country:JP', 'country:MY', 'country:SG', 'country:TW', 'country:US', 'mu:A2029TermLoanAMember', 'mu:A2030RevolvingCreditFacilityMember', 'mu:AEBUMember', 'mu:AdvancedMemoryTechnologiesLLCComplaintAmendmentMember', 'mu:AdvancedMemoryTechnologiesLLCComplaintMember', 'mu:BesangIncMember', 'mu:CDBUMember', 'mu:CHIPSDirectFundingBoiseIDAndClayNYMember', 'mu:CHIPSDirectFundingManassasVAMember', 'mu:CHIPSDirectFundingMember', 'mu:CHIPSInvestmentTaxCreditMember', 'mu:CMBUMember', 'mu:CarryforwardIndefiniteMember', 'mu:DRAMProductsMember', 'mu:EquipmentnotplacedintoserviceMember', 'mu:GujaratStateFundingMember', 'mu:IndiaCentralGovernmentFundingMember', 'mu:LitigationUnderAppealMember', 'mu:MCBUMember', 'mu:NANDProductsMember', 'mu:NetlistInc.Complaint6Member', 'mu:NetlistInc.Complaint7Member', 'mu:NetlistInc.Complaint8Member', 'mu:NetlistInc.Complaint9Member', 'mu:NetlistInc.ITCComplaintMember', 'mu:NetlistIncComplaint3Member', 'mu:NetlistIncComplaint4Member', 'mu:NetlistIncComplaint5Member', 'mu:NextechSemiconductorLLCComplaintMember', 'mu:OtherAsiaPacificMember', 'mu:OtherCountriesMember', 'mu:OtherProductSalesMember']
+micron tech rows 274

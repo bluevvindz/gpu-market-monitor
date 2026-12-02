@@ -123,7 +123,7 @@ def test_keepa_run_discovers_listings_and_keeps_data_private(tmp_path, monkeypat
     monkeypatch.setenv("KEEPA_API_KEY", "test")
     monkeypatch.setattr(keepa, "read_csv_config", lambda name: {
         "gpu_catalog.csv": [{"gpu_model": "NVIDIA GeForce RTX 5070", "variant": "12GB", "vendor": "NVIDIA"}],
-        "keepa_asins.csv": []}[name])
+        "keepa_asins.csv": [], "memory_kits.csv": []}[name])
 
     class R:
         def __init__(self, j, code=200):
@@ -161,3 +161,17 @@ def test_keepa_fetches_stalest_listings_first(tmp_path, monkeypatch):
     pd.DataFrame({"asin": ["A", "B", "A"], "fetched_at": ["2026-12-01T00", "2026-11-30T00", "2026-12-02T00"]}
                  ).to_parquet(tmp_path / "keepa_prices.parquet")
     assert keepa.least_recently_fetched_first(["A", "B", "C"]) == ["C", "B", "A"]
+
+
+@pytest.mark.parametrize("title,ok", [
+    ("CORSAIR VENGEANCE RGB DDR5 RAM 32GB (2x16GB) 6000MHz CL30 Desktop Memory", True),
+    ("G.SKILL Trident Z5 RGB Series 32GB (2 x 16GB) DDR5 6000 CL36 Desktop Memory", True),
+    ("Crucial 32GB Kit (2x16GB) DDR5 5600MHz Laptop Memory SODIMM", False),   # wrong speed and laptop
+    ("Kingston FURY Beast 64GB (2x32GB) DDR5 6000MT/s Desktop Memory", False),  # other kit size
+    ("CORSAIR VENGEANCE DDR5 32GB (2x16GB) 6000MHz SO-DIMM Laptop", False),
+])
+def test_memory_kit_title_matching(title, ok):
+    import re
+    kit = next(k for k in __import__("gmm.core", fromlist=["x"]).read_csv_config("memory_kits.csv") if k["kit"].startswith("DDR5-6000 32GB"))
+    hit = bool(re.compile(kit["title_regex"], re.I).search(title)) and not keepa.NOT_A_DESKTOP_KIT.search(title)
+    assert hit is ok

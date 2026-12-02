@@ -70,6 +70,17 @@ earnings_releases:
   since: "2023-01-01"
   max_filings_per_run: 40
 
+micron_dram:
+  # Micron's DRAM average-selling-price change, in its own words, from each 10-Q/10-K
+  # (e.g. "a mid-60% range increase in average selling prices"). Ranges stay ranges.
+  # The price side of the memory squeeze; licensed DRAM price indexes can't be republished.
+  enabled: true
+  cadence_hours: 12
+  stale_after_hours: 2880   # quarterly filer: alert after ~4 months without a new filing
+  critical: false
+  since: "2019-01-01"
+  max_filings_per_run: 30
+
 census_trade:
   # U.S. imports by HS code (graphics cards, AI servers). Unpublished until the
   # codes are validated against known events (publish stays false until then).
@@ -93,6 +104,8 @@ keepa:
   domain: 1                 # 1 = amazon.com (USD, matches US launch MSRPs)
   buybox: true              # Buy Box history; costs extra tokens per ASIN
   listings_per_variant: 6   # discovered ASINs kept per GPU variant
+  memory_kits: true         # also track desktop DDR5/DDR4 kits (seeds/memory_kits.csv): the memory squeeze's monthly price
+  listings_per_kit: 4
   rediscover_days: 30       # search again for new listings this often
   min_tokens_reserve: 50    # stop a run early rather than go negative
   max_wait_minutes: 5       # cap on waiting for token refills; a short run fetches what it can afford

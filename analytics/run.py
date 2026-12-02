@@ -15,7 +15,7 @@ import json
 import os
 import traceback
 
-from . import briefing, export, forecast, llm_auth, prices, squeeze
+from . import briefing, export, forecast, llm_auth, memory, prices, squeeze
 from .db import Warehouse
 
 PRICES_TABLE = "fct_gpu_model_prices_daily"
@@ -533,6 +533,18 @@ def main(argv=None) -> int:
             sq_df, state["sq_stats"] = squeeze.squeeze_index(seg, state["prem"], dc)
             export.write("squeeze", {"series": sq_df, "stats": state["sq_stats"]})
 
+
+    @section("memory")
+    def _():
+        # The memory squeeze. SEC parts always publish; Keepa-derived parts only while Keepa may be shown.
+        live = args.sample or keepa_publishable()
+        read = lambda t: wh.read(t) if wh.has(t) else pd.DataFrame()  # noqa: E731
+        out = memory.build(read("fct_micron_dram_asp"), seg_raw, read("fct_memory_kit_prices_daily") if live else None,
+                           read(PRICES_TABLE) if live else None, read("fct_gpu_model_share_monthly"), glitch_months(share))
+        export.write("memory_squeeze", out)
+        if out["dram_index"] is None or len(out["dram_index"]) == 0:
+            return "no Micron DRAM statements yet"
+        return "ok" if live else "Micron only (price publishing is off)"
 
     suspect = set()
     if wh.has("fct_company_quarterly"):

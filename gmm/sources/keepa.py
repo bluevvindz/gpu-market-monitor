@@ -46,6 +46,12 @@ NOT_A_CARD = re.compile(
     r"tower|prebuilt|core i[3579]|ryzen [3579]|water ?block|backplate|bracket|riser|cable|fan replacement|"
     r"cooler for)\b", re.I)
 LOOKS_LIKE_A_CARD = re.compile(r"graphics card|video card|\bgpu\b|gddr\d", re.I)
+# Desktop memory kits (seeds/memory_kits.csv): the same retailer's price for plain DRAM, so the
+# memory squeeze can be timed monthly against GPU prices. Stored with vendor "Memory" in the same
+# private table, so the GPU marts (which join gpu_catalog) never see them and the purge covers them.
+MEMORY_VENDOR = "Memory"
+NOT_A_DESKTOP_KIT = re.compile(r"\b(so-?dimm|laptop|notebook|server|rdimm|registered|ecc|renewed|refurbished|used|"
+                               r"pre-?owned|gaming pc|desktop pc|prebuilt|heatsink only)\b", re.I)
 
 
 def decode(csv_list: list | None, stride: int = 2) -> list[tuple[dt.datetime, float | None]]:
@@ -178,6 +184,34 @@ def discover(api: Keepa, catalog: list[dict], listings: dict, per_variant: int, 
     return searches
 
 
+def discover_memory(api: Keepa, kits: list[dict], listings: dict, per_variant: int, rediscover_days: float,
+                    excluded: set[str]) -> int:
+    """Same as discover(), for desktop memory kits. Returns searches run."""
+    now = utcnow()
+    searches = 0
+    for k in kits:
+        vkey = f"{k['kit']}|kit"
+        entry = listings.get(vkey)
+        if entry and (now - dt.datetime.fromisoformat(entry["searched_at"])).days < rediscover_days:
+            continue
+        if not api.afford(SEARCH_COST):
+            break
+        j = api.get("search", type="product", term=k["search_term"], page=0, history=0)
+        searches += 1
+        pat = re.compile(k["title_regex"], re.I)
+        keep = {a["asin"]: a for a in (entry or {}).get("asins", [])}
+        for p in j.get("products") or []:
+            title = p.get("title") or ""
+            if p.get("asin") in excluded or not pat.search(title) or NOT_A_DESKTOP_KIT.search(title):
+                continue
+            if len(keep) >= per_variant and p["asin"] not in keep:
+                break
+            keep[p["asin"]] = {"asin": p["asin"], "title": title, "brand": p.get("brand")}
+        listings[vkey] = {"gpu_model": k["kit"], "variant": "kit", "vendor": MEMORY_VENDOR,
+                          "searched_at": now.isoformat(), "asins": list(keep.values())}
+    return searches
+
+
 def run(cfg: dict, http: Http) -> SourceResult:
     key = os.environ.get("KEEPA_API_KEY")
     if not key:
@@ -192,6 +226,13 @@ def run(cfg: dict, http: Http) -> SourceResult:
     listings = json.loads(lp.read_text()) if lp.exists() else {}
     searches = discover(api, catalog, listings, int(cfg.get("listings_per_variant", 6)),
                         float(cfg.get("rediscover_days", 30)), excluded)
+    if cfg.get("memory_kits", True):
+        try:
+            kits = read_csv_config("memory_kits.csv")
+        except FileNotFoundError:
+            kits = []
+        searches += discover_memory(api, kits, listings, int(cfg.get("listings_per_kit", 4)),
+                                    float(cfg.get("rediscover_days", 30)), excluded)
     lp.write_text(json.dumps(listings, indent=1, sort_keys=True))
 
     meta: dict[str, dict] = {}

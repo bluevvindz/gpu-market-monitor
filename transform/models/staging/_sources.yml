@@ -23,6 +23,8 @@ sources:
         description: Earnings press releases (8-K Item 2.02, Exhibit 99.1) as plain text with source URL.
       - name: census_trade
         description: U.S. monthly imports by HS code and country (Census international trade API).
+      - name: micron_dram_asp
+        description: Micron's own statement of its DRAM average selling price change, parsed from 10-Q/10-K MD&A text, with the sentence and filing URL.
       - name: keepa_prices
         description: Amazon price change events per ASIN from Keepa (empty while disabled).
       - name: pipeline_state

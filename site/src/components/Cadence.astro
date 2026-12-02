@@ -1,0 +1,5 @@
+---
+// Cadence badge ("Monthly", "Quarterly", "Daily", "Weekly") and the period the figure is as of.
+const { c } = Astro.props;
+---
+<span class="cad" title={`Updates ${c.cadence.toLowerCase()}: ${c.what}`}><b class={`cad-badge cad-${c.cadence.toLowerCase()}`}>{c.cadence}</b>{c.asOf && <span> as of {c.asOf}</span>}</span>

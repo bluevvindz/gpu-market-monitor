@@ -3,8 +3,12 @@
 // goodWhen: 'up' | 'down' | 'none' decides whether a rise is coloured as good.
 // A change must come from metric() in lib/guard.js (passed as `m`), which checks
 // that it is on the same basis as the value; a bare `delta` fails the build.
-const { label, value, unit, m, delta: rawDelta, deltaFmt = (v) => v.toFixed(1), deltaSuffix = '', vs = '', goodWhen = 'none', swatch, spark = [], sparkColor = '--ink-3', note } = Astro.props;
+import Cadence from './Cadence.astro';
+import { cadenceFor } from '../lib/cadence.js';
+const { cad, asOf, label, value, unit, m, delta: rawDelta, deltaFmt = (v) => v.toFixed(1), deltaSuffix = '', vs = '', goodWhen = 'none', swatch, spark = [], sparkColor = '--ink-3', note } = Astro.props;
 if (rawDelta != null) throw new Error(`Tile "${label}": pass the change through metric() (lib/guard.js), not as a bare delta`);
+if (asOf == null) throw new Error(`Tile "${label}": pass asOf, the period of the row the value comes from`);
+const c = cadenceFor(cad, { asOf, who: `Tile "${label}"` });
 const delta = m?.delta ?? null;
 const noteText = m?.flags?.length ? `No comparison: ${m.flags.join(', ')}` : note;
 let cls = 'flat';
@@ -29,6 +33,7 @@ if (spark.length > 1) {
   ) : noteText && <div class="delta">{noteText}</div>}
   {delta != null && noteText && <div class="delta">{noteText}</div>}
   {m?.held && <div class="delta held-note" title={m.held}>Held for verification: last verified figure</div>}
+  <div class="delta"><Cadence c={c} /></div>
   {path && (
     <svg class="spark" viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true">
       <path d={path} fill="none" stroke={`var(${sparkColor})`} stroke-width="1.75" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" />

@@ -40,3 +40,20 @@ def test_google_and_no_match():
 
 def test_calendar_fallback_january_rolls_back_year():
     assert parse_headline("x", dt.date(2026, 1, 28))["period_end"] == dt.date(2025, 12, 31)
+
+
+def test_segment_or_hedging_revenue_sentences_are_not_totals():
+    t = ("Other cost of revenues: hedging gains (losses) related to revenue were $150 million. "
+         "Consolidated Alphabet revenues increased 25% to $127.6 billion, reflecting strong performance.")
+    assert parse_headline(t, D)["revenue_usd"] == 127.6e9
+
+
+def test_intel_forecast_range_and_micron_plus_minus():
+    r = parse_headline("▪Third-quarter revenue was $16.5 billion, up 21%. ▪Forecasting fourth-quarter 2026 revenue "
+                       "of $15.0 billion to $16.0 billion; forecasting EPS.", D)
+    assert r["revenue_usd"] == 16.5e9 and (r["guide_low_usd"], r["guide_high_usd"]) == (15e9, 16e9)
+    r = parse_headline("results for its fourth quarter and full year of fiscal 2026, which ended September 3, 2026. "
+                       "•Revenue of $54.23 billion versus $41.46 billion. Outlook FQ1-27 Revenue$61.5 billion ± $1.5 billion",
+                       dt.date(2026, 9, 30), 8)
+    assert r["revenue_usd"] == 54.23e9 and r["period_end"] == dt.date(2026, 9, 3)
+    assert (r["guide_low_usd"], r["guide_high_usd"]) == (60e9, 63e9)

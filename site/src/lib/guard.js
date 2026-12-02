@@ -12,6 +12,8 @@ export const BASIS = {
   mom_change_pp: 'share_pct',
   identified_yoy_change_pp: 'share_of_identified_pct',
   identified_mom_change_pp: 'share_of_identified_pct',
+  discrete_yoy_change_pp: 'discrete_share_of_identified_pct',
+  discrete_mom_change_pp: 'discrete_share_of_identified_pct',
   revenue_yoy: 'revenue',
   revenue_qoq: 'revenue',
   capex_yoy: 'capex',

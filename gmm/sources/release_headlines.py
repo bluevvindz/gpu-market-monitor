@@ -21,11 +21,14 @@ NUM = r"\$\s?([\d,]+(?:\.\d+)?)\s?(billion|million)"
 REVENUE = [
     # NVIDIA: "reported revenue for the third quarter ended October 26, 2025, of $57.0 billion"
     re.compile(r"revenue for the [^.$]{0,120}? of " + NUM, re.I),
-    # MSFT/META/INTC: "Revenue was $77.7 billion"; AMD: "Record revenue of $9.2 billion"
-    re.compile(r"(?:^|[\s.•])(?:total |record |quarterly |third-quarter |second-quarter |first-quarter |"
-               r"fourth-quarter |quarter )*revenues? (?:was|were|of|totaled) (?:a record )?" + NUM, re.I),
-    # GOOGL: "revenues in Q3 2025 increased 16%, or 15% in constant currency, to $102.3 billion"
-    re.compile(r"revenues? in Q\d \d{4} (?:increased|decreased|grew|rose|declined)[^$]{0,80}? to " + NUM, re.I),
+    # GOOGL: "Consolidated Alphabet revenues [in Q3 2025] increased 16%, or 15% in constant currency, to $102.3 billion"
+    re.compile(r"(?:consolidated alphabet |total )revenues?(?: in Q\d \d{4})? (?:increased|decreased|grew|rose|declined)"
+               r"[^$]{0,80}? to " + NUM, re.I),
+    # MSFT/META/INTC/MU: "Revenue was $77.7 billion"; AMD: "Record revenue of $9.2 billion". Must start a
+    # sentence, bullet or clause, so "hedging gains related to revenue were $150 million" does not match.
+    re.compile(r"(?:^|[.•▪–—:“\"]\s?)(?:total |record |quarterly |third-quarter |second-quarter |first-quarter |"
+               r"fourth-quarter |quarter |fourth quarter |third quarter |second quarter |first quarter |"
+               r"we delivered )*revenues? (?:was|were|of|totaled) (?:a record )?" + NUM, re.I),
     # AMZN: "Net sales increased 13% to $180.2 billion in the third quarter"
     re.compile(r"net sales (?:increased|decreased|grew|rose|declined)[^$]{0,40}? to " + NUM, re.I),
 ]
@@ -39,11 +42,16 @@ GUIDANCE = [
     # META: "total revenue to be in the range of $56-59 billion"
     (re.compile(r"revenue to be in the range of \$\s?([\d.]+)\s?(?:billion )?(?:-|–|to)\s?\$?([\d.]+)\s?(billion|million)",
                 re.I), "range"),
+    # INTC: "Forecasting fourth-quarter 2026 revenue of $15.0 billion to $16.0 billion"
+    (re.compile(r"forecasting [^.$]{0,40}revenue of " + NUM + r" to " + NUM, re.I), "range2"),
+    # MU: "Revenue$61.5 billion ± $1.5 billion" (outlook table)
+    (re.compile(r"revenue\s?" + NUM + r"\s?±\s?\$\s?([\d,.]+)\s?(billion|million)", re.I), "abs"),
     # AMZN: "Net sales are expected to be between $206.0 billion and $213.0 billion"
     (re.compile(r"(?:net sales|revenue) (?:are|is) expected to be between " + NUM + r" and " + NUM, re.I), "range2"),
 ]
 
-QUARTER_END = re.compile(rf"(?:quarter|period) ended ({MONTHS}) (\d{{1,2}}),? (\d{{4}})", re.I)
+# "quarter ended May 29, 2025"; MU's Q4: "fourth quarter and full year of fiscal 2026, which ended September 3, 2026"
+QUARTER_END = re.compile(rf"(?:quarter|period|fiscal \d{{4}},? which) ended ({MONTHS}) (\d{{1,2}}),? (\d{{4}})", re.I)
 
 
 def _usd(num: str, unit: str) -> float:

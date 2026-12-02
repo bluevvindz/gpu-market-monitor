@@ -1,0 +1,5 @@
+dataset,entity,item,period,field,expected,tolerance,source_url,verified_on,note
+company_quarterly,NVDA,,2025-10-01,revenue,7300,0.5,tests/fixtures/companyfacts.json,2026-12-02,fixture value
+segment_revenue_quarterly,NVDA,Data Center,2025-07-01,revenue,51215000000,500000,tests/fixtures/nvda_instance.xml,2026-12-02,fixture value
+gpu_vendor_share_monthly,NVIDIA,,2026-11-01,share_pct,11.15,0.006,tests/fixtures/steam_videocard.html,2026-12-02,fixture value
+price_indexes_monthly,CUUR0000SEEE01,,2026-02-01,index_value,55,0.0005,tests/fixtures/bls.json,2026-12-02,fixture value

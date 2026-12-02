@@ -18,6 +18,7 @@ from typing import Any
 import pandas as pd
 
 from gmm.core import log, public_dir, utcnow
+from gmm.licensing import scrub_public
 from gmm.load import target, warehouse_path
 
 SCHEMA_VERSION = "1.0"
@@ -396,6 +397,9 @@ def export(held: set[str] | None = None) -> dict:
         frames[spec["name"]] = df
         manifest.append(write_dataset(spec, df, out, generated_at))
     keepa_display = export_keepa_display(q, out, generated_at)
+    licensing_violations = scrub_public(out.parent)
+    if licensing_violations:
+        raise RuntimeError(f"raw Keepa data found in the public tree and removed: {licensing_violations}")
     facts = build_facts(frames)
     if held:
         old_facts = (_read_json(out / "facts.json") or {}).get("data") or []

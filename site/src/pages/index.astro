@@ -28,7 +28,6 @@ const q2022 = split.filter((r) => r.q >= '2022-01-01' && r.q <= '2022-07-01');
 const cryptoNote = q2022.length >= 2 && q2022.at(-1).dc < q2022[0].dc * 1.1
   ? ` In 2022 the share jumped from ${Math.round(q2022[0].share)}% to ${Math.round(q2022.at(-1).share)}% while data-center sales barely moved, because crypto-driven gaming sales collapsed. That jump had nothing to do with AI.`
   : '';
-const CRYPTO = [{ from: '2021-01-01', to: '2022-09-30', label: 'Crypto boom and bust' }];
 const cap = captureRatio().slice(-10);
 const capLo = cap.length ? Math.min(...cap.map((r) => r.ratio)) : null;
 const capHi = cap.length ? Math.max(...cap.map((r) => r.ratio)) : null;
@@ -96,7 +95,7 @@ const status = [
         data={split.map((r) => ({ q: r.q, dc: r.dc, rest: r.rest, share: r.share }))}
         options={{ x: 'q', keys: [['rest', 'Everything else', '--seg-other'], ['dc', 'Data center', '--seg-dc']], yFormat: 'usdB', tipTotal: true,
           tipExtra: [['share', 'Data-center share', 'pct']],
-          annotate: [{ x: '2022-10-01', label: 'ChatGPT launches' }], shade: CRYPTO,
+          annotate: [{ x: '2022-10-01', label: 'ChatGPT launches' }], eras: true,
           table: [['q', 'Quarter', 'quarter'], ['dc', 'Data center', 'usdB'], ['rest', 'Everything else', 'usdB'], ['share', 'Data-center share', 'pct']] }}
         height={360}
         source="NVIDIA 10-Q and 10-K filings via SEC EDGAR. NVIDIA's fiscal quarters end about a month after the calendar quarters shown"

@@ -158,7 +158,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
         <Chart cad="revenue" sources={['edgar_companyfacts', 'edgar_segments']} kind="lines" title="Demand: data-center share of NVIDIA revenue" subtitle="Quarterly, from SEC filings"
           data={split.map((r) => ({ q: r.q, share: r.share }))}
           options={{ x: 'q', y: 'share', yFormat: 'pct', yDomain: [0, 100], area: true, color: '--seg-dc', endValue: true, periodLabel: 'quarter', seriesName: 'Data-center share',
-            annotate: [{ x: '2022-10-01', label: 'ChatGPT' }], annotateY: 100, shade: [{ from: '2021-01-01', to: '2022-09-30', label: 'Crypto boom and bust' }],
+            annotate: [{ x: '2022-10-01', label: 'ChatGPT' }], annotateY: 100, eras: true,
             table: [['q', 'Quarter', 'quarter'], ['share', 'Data-center share', 'pct']] }}
           height={260} source="SEC EDGAR" />
       </div>

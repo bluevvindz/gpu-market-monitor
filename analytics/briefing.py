@@ -34,7 +34,7 @@ CAUSAL = re.compile(r"\b(because|due to|driven by|thanks to|as a result|shows? u
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 # Years, quarter labels and calendar dates ("November 30") are not market numbers.
 ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|S&P 500|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
-DRAFTER_VERSION = 9          # bump when the prompt or checker changes: held months are then redrafted at once
+DRAFTER_VERSION = 10          # bump when the prompt or checker changes: held months are then redrafted at once
 # "draft": briefings are written, checked and saved for review but not shown on the site.
 # "auto": they publish on their own once the fact checker and the sceptic pass both clear them.
 MODE = os.getenv("GMM_BRIEFING_MODE", "draft")
@@ -443,10 +443,32 @@ class CheckResult:
     problems: list[str] = field(default_factory=list)
 
 
+def product_names(facts: pd.DataFrame) -> re.Pattern:
+    """Model names of the cards FACTS quotes a price for ("GeForce RTX 4080 16GB", "RX 9070 XT").
+
+    The prompt tells the model to name the card, and model numbers are digits; only names that
+    match a tracked card are let through, so an invented model number is still caught."""
+    if "entity" not in facts.columns:
+        return re.compile(r"(?!x)x")
+    ents = facts.loc[facts["fact_id"].astype(str).str.startswith("an_price_") & facts["entity"].astype(str).str.contains(r"\d"), "entity"]
+    forms = set()
+    for e in ents.astype(str).unique():
+        words = e.split()
+        short = words[:-1] if re.fullmatch(r"\d+GB", words[-1]) else words      # without the memory size
+        for w in (words, short):
+            for start in range(len(w)):                                          # with or without vendor and family
+                if re.search(r"\d", " ".join(w[start:])) and not re.fullmatch(r"\d+GB", " ".join(w[start:])) and len(w[start:]) >= 2:
+                    forms.add(" ".join(w[start:]))
+    if not forms:
+        return re.compile(r"(?!x)x")
+    return re.compile("|".join(r"\b" + re.escape(f) + r"\b" for f in sorted(forms, key=len, reverse=True)))
+
+
 def check(draft: dict, facts: pd.DataFrame) -> CheckResult:
     ids = set(facts["fact_id"])
     problems, cited = [], 0
     texts = [draft.get("title", ""), *draft.get("bullets", []), draft.get("body_md", "")]
+    names = product_names(facts)
     if not draft.get("bullets"):
         problems.append("no bullets")
     for t in texts:
@@ -461,9 +483,11 @@ def check(draft: dict, facts: pd.DataFrame) -> CheckResult:
                     problems.append(f"direction word '{word}' contradicts {fid} = {v:.2f}")
         for m in CAUSAL.finditer(t):
             problems.append(f"causal claim '{m.group(0)}': report what moved, not why")
-        bare = ALLOWED_NUMBERS.sub("", PLACEHOLDER.sub("", t))
-        if re.search(r"\d", bare):
-            problems.append(f"number typed outside a placeholder: {t[:80]!r}")
+        bare = ALLOWED_NUMBERS.sub("", names.sub("", PLACEHOLDER.sub("", t)))
+        stray = re.search(r"\d", bare)
+        if stray:
+            near = bare[max(0, stray.start() - 40):stray.start() + 20].strip()
+            problems.append(f"number typed outside a placeholder, near: {near!r}")
     return CheckResult(ok=not problems, numbers_verified=cited, problems=problems)
 
 

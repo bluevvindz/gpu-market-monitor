@@ -31,10 +31,13 @@ def daily(df: pd.DataFrame) -> pd.DataFrame:
     out = []
     for (asin, series), g in df.groupby(["asin", "series"]):
         g = g.sort_values("observed_at").drop_duplicates("observed_at", keep="last")
-        s = g.set_index("observed_at")["price_usd"]
+        # out-of-stock events are null prices: keep them as a -1 sentinel through the forward fill,
+        # so a gap after "no offer" stays a gap instead of carrying the last in-stock price forward
+        s = g.set_index("observed_at")["price_usd"].fillna(-1.0)
         s.index = s.index.floor("D"); s = s[~s.index.duplicated(keep="last")]
-        idx = pd.date_range(s.index.min(), min(s.index.max() + pd.Timedelta(days=1), pd.Timestamp.now(tz="UTC").floor("D")), freq="D")
+        idx = pd.date_range(s.index.min(), pd.Timestamp.now(tz="UTC").floor("D"), freq="D")
         d = s.reindex(idx).ffill(limit=30)
+        d = d.where(d > 0)
         m = g.iloc[0]
         out.append(pd.DataFrame({"day": idx, "asin": asin, "series": series, "price": d.values,
                                  "gpu_model": m.gpu_model, "variant": m.variant, "vendor": m.vendor}))
@@ -64,8 +67,26 @@ def gpus():
     d = daily(df).merge(cat[["gpu_model", "variant", "msrp_usd", "generation"]], on=["gpu_model", "variant"], how="left")
     d = d[(d.price > 0.5 * d.msrp_usd) & (d.price < 6 * d.msrp_usd)]
     m = month_stats(d, ["gpu_model", "variant", "vendor", "generation", "msrp_usd"])
-    m = m[m.month >= "2024-06-01"]
-    m.round(1).to_csv(OUT / "gpu_variant_month.csv", index=False)
+    m = m[(m.month >= "2025-06-01") & m.generation.fillna("").str.contains("RTX 50|RX 9000")
+          & (m.gpu_model != "NVIDIA GeForce RTX 5090") & m.vendor.isin(["NVIDIA", "AMD"])]
+    m["p_any"] = (m.any_median / m.msrp_usd - 1) * 100
+    m["p_amz"] = (m.amazon_median / m.msrp_usd - 1) * 100
+    m["card"] = m.gpu_model + " " + m.variant
+    # Aggregates only (Keepa s.18): vendor medians per month, coverage, and the card table the site shows.
+    rows = []
+    for (mo, v), g in m.groupby(["month", "vendor"]):
+        full = g[g.any_days >= 20]; amz = g[g.amazon_days.fillna(0) >= 20]
+        rows.append({"month": mo, "vendor": v, "cards": len(g), "cards_20d_any": len(full), "premium_any": full.p_any.median(),
+                     "cards_20d_amazon": len(amz), "premium_amazon": amz.p_amz.median(),
+                     "amazon_in_stock_day_share": (g.amazon_days.fillna(0) / g.any_days).median()})
+    agg = pd.DataFrame(rows)
+    allm = m[m.any_days >= 20].groupby("month").agg(all_any=("p_any", "median"), n=("card", "size"))
+    alla = m[m.amazon_days.fillna(0) >= 20].groupby("month").agg(all_amazon=("p_amz", "median"), n_amz=("card", "size"))
+    agg.round(1).to_csv(OUT / "gpu_vendor_month.csv", index=False)
+    allm.join(alla).round(1).to_csv(OUT / "gpu_all_month.csv")
+    base = m[m.month.between("2025-09-01", "2025-11-30") & (m.any_days >= 20)].groupby("card")[["p_any", "p_amz"]].mean()
+    late = m[m.month.between("2026-10-01", "2026-11-30") & (m.any_days >= 20)].groupby("card")[["p_any", "p_amz"]].mean()
+    base.join(late, lsuffix="_base", rsuffix="_late").round(0).to_csv(OUT / "gpu_card_change.csv")
     log("gpu variant-months", len(m))
 
 
@@ -113,7 +134,12 @@ def controls():
                 g[col.replace("_median", "_index")] = g[col] / base * 100
         g = g.drop(columns=[c for c in ("any_median", "amazon_median") if c in g])
         out.append(g.reset_index().rename(columns={"gpu_model": "product", "variant": "product_type"}))
-    pd.concat(out).round(1).to_csv(OUT / "control_month_index.csv", index=False)
+    ci = pd.concat(out)
+    agg = ci.groupby(["month", "product_type"]).agg(products=("product", "nunique"),
+                                                   any_index=("any_index", "median"),
+                                                   amazon_index=("amazon_index", "median") if "amazon_index" in ci else ("any_index", "size"))
+    agg.round(1).to_csv(OUT / "control_type_month_index.csv")
+    log("per-product Nov-2026 index:", ci[ci.month == "2026-11-01"][["product", "any_index"]].round(0).to_dict("records"))
 
 
 for name, fn in [("gpus", gpus), ("controls", controls)]:

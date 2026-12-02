@@ -7,7 +7,7 @@ Downstream of the dbt marts. Reads `marts.*` and writes the site JSON to `$GMM_D
     python -m analytics.run --sample   # synthetic dev warehouse, output flagged sample
     python -m pytest analytics/tests
 
-Modules: `prices` (buy-or-wait signal), `squeeze` (AI squeeze index).
+Modules: `prices` (street price against MSRP and its own 12 months, with a listing-quality flag), `squeeze` (AI squeeze index).
 Prices come from the pipeline's `fct_gpu_model_prices_daily` (per model and memory variant, already joined to the launch prices in `transform/seeds/gpu_catalog.csv`). Keepa's licence allows showing prices and statistics but not redistributing data, so price outputs are written only while `gmm.export.keepa_publishable()` is true and never per listing.
 
 ## Claude credentials for the briefing

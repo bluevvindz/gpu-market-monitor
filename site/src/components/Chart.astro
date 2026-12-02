@@ -1,7 +1,9 @@
 ---
 // A complete chart figure: title, subtitle, legend, the plot (drawn client-side by
 // src/scripts/charts.js), a source line, and a "View data" table for accessibility.
-const { kind, data, options = {}, title, subtitle, legend = [], source, sourceHref, height = 320, label } = Astro.props;
+import { staleAsOf } from '../lib/view.js';
+const { kind, data, options = {}, title, subtitle, legend = [], source, sourceHref, height = 320, label, sources = [] } = Astro.props;
+const stale = staleAsOf(sources);
 const payload = JSON.stringify({ kind, data, options: { ...options, height } });
 ---
 <figure class="figure" data-chart={payload} aria-label={label || title}>
@@ -18,7 +20,8 @@ const payload = JSON.stringify({ kind, data, options: { ...options, height } });
   )}
   <div class="plot" style={`--h:${height}px`}></div>
   <figcaption class="figure-foot">
-    {source && <span>Source: {sourceHref ? <a href={sourceHref}>{source}</a> : source}</span>}
+    {(source || Astro.slots.has('source')) && <span>Source: {sourceHref ? <a href={sourceHref}>{source}</a> : source}<slot name="source" /></span>}
+    {stale && <span class="stale">Data as of {stale}, source delayed</span>}
     {options.table && <details><summary>View data</summary><div class="data-table"></div></details>}
   </figcaption>
 </figure>

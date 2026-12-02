@@ -1,0 +1,6 @@
+---
+// Keepa licence attribution, shown wherever street prices appear.
+import { keepaInfo } from '../lib/view.js';
+const k = keepaInfo();
+---
+<span class="keepa"><a href="https://keepa.com" rel="noopener">{k.attribution.replace(/\.$/, '')}</a>{k.archived && <>{' · '}archived{k.archivedOn ? ` on ${k.archivedOn}` : ''}</>}</span>

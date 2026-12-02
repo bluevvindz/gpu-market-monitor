@@ -288,3 +288,6 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; }
 .site-footer a { color: var(--ink-2); text-decoration: none; }
 .site-footer a:hover { color: var(--ink); }
 .site-footer p { margin: var(--s2) 0 0; max-width: 46ch; }
+
+.figure-foot .stale { color: var(--warn); font-weight: 600; }
+.keepa a { color: inherit; }

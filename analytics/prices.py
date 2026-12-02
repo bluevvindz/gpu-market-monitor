@@ -53,7 +53,10 @@ def price_signals(prices: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
             signal=classify(float(last["pct_vs_msrp"]), pctile),
         ))
     current = pd.DataFrame(rows).sort_values(["vendor", "msrp_usd"])
-    weekly = (best.set_index("date").groupby(KEYS)["price_usd"].resample("W-MON").min()
+    # Weeks run Monday to Sunday and are labelled by their Monday, so the current week never
+    # carries a future date.
+    weekly = (best.set_index("date").groupby(KEYS)["price_usd"]
+              .resample("W-MON", label="left", closed="left").min()
               .reset_index().dropna())
     weekly = weekly.merge(best[KEYS + ["msrp_usd", "vendor"]].drop_duplicates(KEYS), on=KEYS)
     return current, weekly

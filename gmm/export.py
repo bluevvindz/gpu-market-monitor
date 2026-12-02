@@ -416,7 +416,7 @@ def export(held: set[str] | None = None) -> dict:
     (out / "manifest.json").write_text(json.dumps({"schema_version": SCHEMA_VERSION, "generated_at": generated_at,
                                                    "datasets": manifest,
                                                    "extras": ["facts.json", "headline.json", "status.json",
-                                                              "verification.json"]}, indent=1))
+                                                              "verification.json", "locked_figures.json"]}, indent=1))
     return {"datasets": len(manifest), "facts": len(facts), "held_datasets": kept, "keepa_display": keepa_display}
 
 

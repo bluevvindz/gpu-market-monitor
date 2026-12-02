@@ -7,6 +7,7 @@ import PageHead from '../components/PageHead.astro';
 import Section from '../components/Section.astro';
 import { load } from '../lib/data.js';
 import { qLabel, usdB } from '../lib/view.js';
+import { metric } from '../lib/guard.js';
 
 const seg = load('segment_revenue', []);
 const capex = load('hyperscaler_capex', []);
@@ -33,7 +34,7 @@ function wide(t) {
   });
 }
 const keysFor = (rows) => Object.keys(SEG).filter((k) => rows.some((r) => r[k] != null));
-const yoy = (t, segName, q) => seg.find((r) => r.ticker === t && r.segment === segName && r.calendar_quarter === q)?.revenue_yoy;
+const segRow = (t, segName, q) => seg.find((r) => r.ticker === t && r.segment === segName && r.calendar_quarter === q);
 const co = [['MSFT', 'Microsoft', '--co-1'], ['GOOGL', 'Alphabet', '--co-2'], ['AMZN', 'Amazon', '--co-3'], ['META', 'Meta', '--co-4']];
 const capexWide = [...new Set(capex.filter((r) => r.ticker === 'TOTAL' && r.calendar_quarter >= '2016-01-01').map((r) => r.calendar_quarter))].sort()
   .map((q) => Object.fromEntries([['q', q], ...co.map(([t]) => [t, capex.find((r) => r.ticker === t && r.calendar_quarter === q)?.capex ?? 0])]));
@@ -53,7 +54,7 @@ const capexWide = [...new Set(capex.filter((r) => r.ticker === 'TOTAL' && r.cale
       <Section title={names[t]}>
         <Fragment slot="intro">Latest quarter: {qLabel(last.q)}, total {usdB(last.total)}.</Fragment>
         <div class="tiles" style={`grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:16px`}>
-          {lastKeys.map((k) => { const y = yoy(t, k, last.q); return <Tile label={SEG[k][0]} swatch={SEG[k][1]} value={usdB(last[k])} delta={y == null ? null : y * 100} deltaFmt={(v) => v.toFixed(0)} deltaSuffix="%" vs="vs a year ago" note={y == null ? 'no year-ago comparison' : null} />; })}
+          {lastKeys.map((k) => { const m = metric(segRow(t, k, last.q), 'revenue', 'revenue_yoy', { section: 'revenue', scale: 100 }); return <Tile label={SEG[k][0]} swatch={SEG[k][1]} value={usdB(last[k])} m={m} deltaFmt={(v) => v.toFixed(0)} deltaSuffix="%" vs="vs a year ago" note={m.delta == null ? 'no year-ago comparison' : null} />; })}
         </div>
         <div class="panel">
           <Chart sources={['edgar_companyfacts', 'edgar_segments']} kind="stack" title={`${names[t]} revenue by segment`} subtitle="Calendar quarters"

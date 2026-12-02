@@ -15,6 +15,13 @@ with what the companies, Valve and BLS actually published:
   release     headline figures parsed from each company's latest earnings
               release (8-K exhibit 99.1) must match the data. Plain regexes per
               company, no LLM: if a release can't be parsed the check says so.
+  locked      figures that have been confirmed once stay confirmed. Every
+              figure matched by both the XBRL filing and the earnings release,
+              and every Steam / BLS month old enough not to be revised, is
+              promoted automatically to public/v1/locked_figures.json. A later
+              run that publishes a different value fails, unless a newer filing
+              restated it (then it warns, alerts, and re-locks the new value).
+              This is how the golden set grows without anyone editing it.
 
 A failed check HOLDS its section: export leaves that section's public files at
 their last verified version, public/v1/verification.json says why and since
@@ -97,18 +104,26 @@ def load_golden(path: Path | None = None) -> list[dict]:
         return [r for r in csv.DictReader(f) if r.get("dataset")]
 
 
+def _rows(q, cache: dict, g: dict) -> pd.DataFrame:
+    table, ecol, icol, pcol = TABLE[g["dataset"]]
+    if table not in cache:
+        cache[table] = q(f"select * from marts.{table}")
+    df = cache[table]
+    m = (df[ecol].astype(str) == g["entity"]) & (pd.to_datetime(df[pcol]) == pd.Timestamp(g["period"]))
+    if icol:
+        m &= df[icol].astype(str) == g["item"]
+    return df[m]
+
+
+def _values(rows: pd.DataFrame, field: str) -> list[float]:
+    return [v for v in (_num(x) for x in rows[field]) if v is not None] if field in rows else []
+
+
 def check_golden(q: Callable[[str], pd.DataFrame], golden: list[dict] | None = None) -> list[dict]:
     out, cache = [], {}
     for g in golden if golden is not None else load_golden():
         ds = g["dataset"]
-        table, ecol, icol, pcol = TABLE[ds]
-        if table not in cache:
-            cache[table] = q(f"select * from marts.{table}")
-        df = cache[table]
-        m = (df[ecol].astype(str) == g["entity"]) & (pd.to_datetime(df[pcol]) == pd.Timestamp(g["period"]))
-        if icol:
-            m &= df[icol].astype(str) == g["item"]
-        vals = [v for v in (_num(x) for x in df.loc[m, g["field"]]) if v is not None] if g["field"] in df else []
+        vals = _values(_rows(q, cache, g), g["field"])
         exp, tol = float(g["expected"]), float(g["tolerance"])
         label = f"{g['entity']} {g['item']} {g['field']} {g['period'][:7]}".replace("  ", " ")
         if not vals:
@@ -300,12 +315,108 @@ def check_edgar(q, http, today: dt.date | None = None) -> tuple[list[dict], list
                         (pd.to_datetime(seg.period_end) == pd.to_datetime(row.period_end))]
                 actual = _num(s.revenue.dropna().iloc[0]) if not s.revenue.dropna().empty else None
             ok = actual is not None and abs(actual - val) <= tol
+            src = f"https://www.sec.gov/Archives/edgar/data/{cik}/{e['accn'].replace('-', '')}/"
+            lock = None
+            if ok:
+                seg_name = field.split(":", 1)[1] if field.startswith("segment:") else ""
+                lock = {"dataset": "segment_revenue_quarterly" if seg_name else "company_quarterly",
+                        "entity": tk, "item": seg_name, "period": str(row.calendar_quarter)[:10], "field": "revenue",
+                        "expected": actual, "tolerance": max(0.5e6, abs(actual) * 1e-4),
+                        "origin": f"XBRL and earnings release {e['accn']} agree", "source_url": src}
             checks.append(_check(f"release:{tk}:{field}:{cq}", "revenue", ok,
                                  f"{tk} {field} {cq}: data {actual if actual is None else f'{actual/1e9:.3f}B'} "
-                                 f"vs earnings release {val/1e9:.3f}B ({e['accn']})"))
+                                 f"vs earnings release {val/1e9:.3f}B ({e['accn']})", lock=lock))
             if ok and field.startswith("segment:"):
                 confirmed.add((tk, field.split(":", 1)[1], cq))
     return checks, pending, confirmed
+
+
+# ---------------------------------------------------------------- locked figures
+LOCKED_FILE = "locked_figures.json"
+# Sources that never revise a published month once it is this many months old:
+# Valve does not revise past surveys; BLS CPI (not seasonally adjusted) is final
+# on release and PPI is final after four months.
+LOCK_AFTER_MONTHS = {"gpu_vendor_share_monthly": ("share_pct", 2, 0.005, "https://store.steampowered.com/hwsurvey"),
+                     "price_indexes_monthly": ("index_value", 6, 0.0005, "https://www.bls.gov/data/")}
+
+
+def _key(g: dict) -> tuple:
+    return (g["dataset"], g["entity"], g.get("item") or "", str(g["period"])[:10], g["field"])
+
+
+def load_locked() -> list[dict]:
+    try:
+        return json.loads((public_dir() / LOCKED_FILE).read_text())["figures"]
+    except Exception:
+        return []
+
+
+def check_locked(q, locked: list[dict], today: str) -> tuple[list[dict], list[dict]]:
+    """Locked figures must still be reproduced. Returns (checks, updated locks)."""
+    out, keep, cache = [], [], {}
+    unchanged: dict[str, int] = {}
+    for g in locked:
+        ds = g["dataset"]
+        rows = _rows(q, cache, g)
+        vals = _values(rows, g["field"])
+        exp, tol = float(g["expected"]), float(g["tolerance"])
+        label = f"{g['entity']} {g.get('item') or ''} {g['field']} {str(g['period'])[:7]}".replace("  ", " ")
+        best = min(vals, key=lambda v: abs(v - exp)) if vals else None
+        if best is not None and abs(best - exp) <= tol:
+            keep.append(g)
+            unchanged[ds] = unchanged.get(ds, 0) + 1
+            continue
+        # A newer filing may legitimately restate a quarter. That is news, not a
+        # bug: warn (which alerts), and lock the restated value.
+        restated = False
+        if best is not None and ds == "segment_revenue_quarterly" and "is_restated" in rows:
+            restated = bool(rows["is_restated"].fillna(False).any())
+        if best is not None and ds == "company_quarterly" and "last_filed" in rows:
+            lf = pd.to_datetime(rows["last_filed"]).max()
+            restated = pd.notna(lf) and lf.date().isoformat() > str(g["locked_on"])[:10]
+        if restated:
+            keep.append({**g, "expected": best, "locked_on": today, "origin": f"restated (was {exp:g})"})
+            out.append(_check(f"locked:{label}", DATASET_SECTION[ds], False,
+                              f"{label}: restated by a newer filing, {exp:g} -> {best:g}; re-locked", "warn"))
+            continue
+        keep.append(g)
+        out.append(_check(f"locked:{label}", DATASET_SECTION[ds], False,
+                          f"{label}: was confirmed as {exp:g} on {g['locked_on']} ({g['origin']}), data now "
+                          f"{'missing' if best is None else f'{best:g}'}",
+                          expected=exp, actual=best, source=g.get("source_url")))
+    # one summary line per dataset keeps verification.json readable
+    out += [_check(f"locked:{ds}", DATASET_SECTION[ds], True, f"{n} locked {ds} figures unchanged")
+            for ds, n in unchanged.items()]
+    return out, keep
+
+
+def promote(q, checks: list[dict], locked: list[dict], held: set[str], today: str) -> list[dict]:
+    """Add newly confirmed figures to the locked set. Nothing is promoted from a
+    section that failed a check in this run."""
+    have = {_key(g) for g in locked}
+    new = []
+
+    def add(g):
+        if DATASET_SECTION[g["dataset"]] in held or _key(g) in have:
+            return
+        have.add(_key(g))
+        new.append({**g, "locked_on": today})
+
+    for c in checks:
+        if c["status"] == "pass" and c.get("lock"):
+            add(c["lock"])
+    for ds, (field, age, tol, url) in LOCK_AFTER_MONTHS.items():
+        table, ecol, icol, pcol = TABLE[ds]
+        df = q(f"select {ecol}, {pcol}, {field} from marts.{table} where {field} is not null")
+        if df.empty:
+            continue
+        months = pd.to_datetime(df[pcol])
+        cutoff = months.max() - pd.DateOffset(months=age)
+        for (_, r), m in zip(df[months <= cutoff].iterrows(), months[months <= cutoff], strict=True):
+            add({"dataset": ds, "entity": str(r[ecol]), "item": "", "period": m.date().isoformat(), "field": field,
+                 "expected": float(r[field]), "tolerance": tol,
+                 "origin": f"published by the source; not revised after {age} months", "source_url": url})
+    return locked + new
 
 
 # ---------------------------------------------------------------- orchestration
@@ -338,15 +449,28 @@ def summarize(checks: list[dict], pending: list[dict], prev: dict, now: str) -> 
 
 def run(q, http=None, write: bool = True) -> dict:
     golden = load_golden()
+    now = utcnow()
     checks = check_golden(q, golden) + check_reconcile(q) + check_basis(q)
+    lock_checks, locked = check_locked(q, load_locked(), now.date().isoformat())
+    checks += lock_checks
     pending, confirmed = [], set()
     if http is not None:
         ec, pending, confirmed = check_edgar(q, http)
         checks += ec
     checks += check_plausible(q, golden, confirmed)
-    result = summarize(checks, pending, previous(), utcnow().isoformat())
+    result = summarize(checks, pending, previous(), now.isoformat())
+    held_now = {s for s, v in result["sections"].items() if v["status"] == "held"}
+    before = len(locked)
+    locked = promote(q, checks, locked, held_now, now.date().isoformat())
+    result["locked"] = {"total": len(locked), "added_this_run": len(locked) - before}
+    for c in checks:
+        c.pop("lock", None)
     if write:
         (public_dir() / "verification.json").write_text(json.dumps(result, indent=1, default=str))
+        (public_dir() / LOCKED_FILE).write_text(json.dumps(
+            {"about": "Figures confirmed once (by a second source, or final at the source) that every later run "
+                      "must reproduce. Maintained automatically by gmm/verify.py.",
+             "figures": locked}, indent=0, default=str))
     held = [s for s, v in result["sections"].items() if v["status"] == "held"]
     log.info("verification: %s; held sections: %s", result["counts"], held or "none")
     return result

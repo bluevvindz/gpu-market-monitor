@@ -9,6 +9,7 @@ export const METRICS = {
   revenue: { cadence: 'Quarterly', what: 'company filings' },
   capex: { cadence: 'Quarterly', what: 'company filings' },
   forecast: { cadence: 'Quarterly', what: 'reported quarters; the forecast is for the quarters after' },
+  guidance: { cadence: 'Quarterly', what: 'reported quarters; the last guided range is for the quarter in progress' },
   squeeze: { cadence: 'Quarterly', what: 'quarters with a full three months of prices' },
   dram_price: { cadence: 'Quarterly', what: "Micron's 10-Q and 10-K, by Micron fiscal quarter" },
   retail_controls: { cadence: 'Monthly', what: 'retail desktop memory kit and CPU prices' },

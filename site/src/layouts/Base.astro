@@ -4,11 +4,11 @@ import '../styles/global.css';
 import { meta } from '../lib/data.js';
 import { news } from '../lib/news.js';
 import { u, stripBase } from '../lib/url.js';
-const { title, description = 'Tracking whether AI demand is squeezing PC gamers, from SEC filings, Steam\'s hardware survey and retail prices. Every forecast stays on the record.' } = Astro.props;
+const { title, description = 'Tracking whether AI demand is squeezing PC gamers, from SEC filings, Steam\'s hardware survey and retail prices. Company guidance is checked against what was reported.' } = Astro.props;
 const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
 const primary = [
   ['/squeeze', 'The squeeze'], ['/earnings', 'Earnings'], ['/share', 'Market share'],
-  ['/forecasts', 'Forecasts'], ['/scenarios', 'Scenarios'], ['/briefings', 'Briefings'],
+  ['/guidance', 'Guidance'], ['/scenarios', 'Scenarios'], ['/briefings', 'Briefings'],
 ];
 const secondary = [...(news?.visible ? [['/news', 'News']] : []), ['/prices', 'Prices'], ['/methodology', 'Methodology'], ['/about', 'About']];
 const refreshed = meta.refreshed_at
@@ -77,7 +77,7 @@ const fullTitle = title === 'GPU Market Monitor' ? 'GPU Market Monitor: is AI sq
       <div class="wrap">
         <div>
           <a class="brand" href={u('/')}>GPU Market Monitor</a>
-          <p>Tracks whether AI demand is squeezing PC gamers, from public data, with forecasts logged before results and scored after.</p>
+          <p>Tracks whether AI demand is squeezing PC gamers, from public data, with company guidance checked against what was reported.</p>
           <p class="fine">Last refreshed {refreshed}. Rebuilt automatically after every pipeline run.</p>
         </div>
         <div>

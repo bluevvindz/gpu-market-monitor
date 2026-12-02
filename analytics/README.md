@@ -8,7 +8,7 @@ Downstream of the dbt marts. Reads `marts.*` and writes the site JSON to `$GMM_D
     python -m pytest analytics/tests
 
 Modules: `prices` (buy-or-wait signal), `squeeze` (AI squeeze index), `elasticity` (AMD share vs relative price).
-MSRPs live in `seeds/gpu_msrp.csv` (one row per model, with a source URL).
+Prices come from the pipeline's `fct_gpu_model_prices_daily` (per model and memory variant, already joined to the launch prices in `transform/seeds/gpu_catalog.csv`). Keepa's licence allows showing prices and statistics but not redistributing data, so price outputs are written only while `gmm.export.keepa_publishable()` is true and never per listing.
 
 ## Claude credentials for the briefing
 
@@ -28,3 +28,19 @@ Either way the fact checker decides whether it publishes. `analytics/llm_auth.py
 2. **`ANTHROPIC_API_KEY` repository secret.** Used when keyless is not set up, or if keyless fails.
 
 `meta.json` records which one was used (`briefing.auth`) and the tokens and cost of the draft (`briefing.usage`).
+
+## Forecast log
+
+`state/analytics/forecast_log.csv` is append-only: the first forecast made from each origin quarter is kept and later
+scored, so the scorecard cannot be rewritten. One exception is recorded here. Forecasts logged before 2026-12-02 03:00 UTC
+(the first hours after launch) were made from segment data that turned out to be mislabelled in the companies' own
+filings and in one mapping rule. None had come due. They were voided and the forecasts re-made from corrected data.
+
+## Data checks
+
+- `meta.json > data_checks.segments_exceed_company_revenue` lists quarters where a company's segments add up to more
+  than its reported revenue, which means a subtotal or mislabelled segment got in. Segment forecasts for that company
+  are skipped until it clears.
+- When the briefing's draft uses a direction word that disagrees with a fact ("fell" next to a positive figure), the
+  disagreement is written to `state/analytics/briefing_data_disputes.jsonl` and `meta.json > briefing.data_disputes`
+  before the model is asked to correct the draft. The first time this happened the model was right and the data was wrong.

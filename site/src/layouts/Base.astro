@@ -1,37 +1,115 @@
 ---
+import '@fontsource-variable/inter';
 import '../styles/global.css';
 import { meta } from '../lib/data.js';
 import { u, stripBase } from '../lib/url.js';
 const { title, description = 'Is AI squeezing gamers? Measured every month from public data, with a public forecast track record.' } = Astro.props;
 const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
-const links = [
-  ['/', 'Overview'], ['/squeeze', 'AI squeeze'], ['/forecasts', 'Forecasts'], ['/earnings', 'Earnings'],
-  ['/share', 'Market share'], ['/prices', 'Prices'], ['/scenarios', 'Scenario lab'],
-  ['/briefings', 'Briefings'], ['/methodology', 'Methodology'], ['/about', 'About'],
+const primary = [
+  ['/squeeze', 'AI squeeze'], ['/earnings', 'Earnings'], ['/share', 'Market share'],
+  ['/forecasts', 'Forecasts'], ['/scenarios', 'Scenarios'], ['/briefings', 'Briefings'],
 ];
-const refreshed = meta.refreshed_at ? new Date(meta.refreshed_at).toUTCString().replace(' GMT', ' UTC') : 'never';
+const secondary = [['/prices', 'Prices'], ['/methodology', 'Methodology'], ['/about', 'About']];
+const refreshed = meta.refreshed_at
+  ? new Date(meta.refreshed_at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC', hour12: false }) + ' UTC'
+  : 'never';
+const fullTitle = title === 'GPU Market Monitor' ? 'GPU Market Monitor: is AI squeezing gamers?' : `${title} · GPU Market Monitor`;
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title === 'GPU Market Monitor' ? title : `${title} · GPU Market Monitor`}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title="GPU Market Monitor briefings" href={u('/rss.xml')} />
+    <script is:inline>
+      try { const t = localStorage.getItem('gmm-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script>
   </head>
   <body>
-    <header class="site"><div class="inner">
-      <a class="brand" href={u('/')}>GPU Market Monitor</a>
-      <nav>{links.map(([href, label]) => <a href={u(href)} aria-current={path === href ? 'page' : undefined}>{label}</a>)}</nav>
-    </div></header>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href={u('/')} aria-label="GPU Market Monitor home">
+          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+            <rect width="26" height="26" rx="7" fill="var(--ink)" />
+            <rect x="6" y="14" width="3" height="6" rx="1" fill="var(--page)" />
+            <rect x="11.5" y="10" width="3" height="10" rx="1" fill="var(--page)" />
+            <rect x="17" y="6" width="3" height="14" rx="1" fill="var(--seg-dc)" />
+          </svg>
+          <span>GPU Market Monitor</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          {primary.map(([href, label]) => <a href={u(href)} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
+        </nav>
+        <div class="header-tools">
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+          <details class="menu">
+            <summary class="icon-btn" aria-label="Menu">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </summary>
+            <div class="menu-panel">
+              <a href={u('/')} aria-current={path === '/' ? 'page' : undefined}>Overview</a>
+              {primary.map(([href, label]) => <a href={u(href)} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
+              <hr />
+              {secondary.map(([href, label]) => <a class="minor" href={u(href)} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
+            </div>
+          </details>
+        </div>
+      </div>
+    </header>
     <main>
-      {meta.sample && <div class="banner"><strong>Sample data.</strong> This build uses synthetic numbers and fictional GPU names for development. Nothing on this page is real market data.</div>}
-      <slot />
+      <div class="wrap">
+        {meta.sample && <div class="banner"><strong>Sample data.</strong> This build uses synthetic numbers and fictional GPU names for development. Nothing on this page is real market data.</div>}
+        <slot />
+      </div>
     </main>
-    <footer><div class="inner">
-      <span>Last refreshed {refreshed}. Updates automatically.</span>
-      <span>Sources: SEC EDGAR, Steam Hardware Survey, BLS, Keepa. <a href={u('/methodology')}>Methodology</a></span>
-    </div></footer>
+    <footer class="site-footer">
+      <div class="wrap">
+        <div>
+          <a class="brand" href={u('/')}>GPU Market Monitor</a>
+          <p>Measures whether AI data-center demand is squeezing gamers, every month, from public data, with a forecast track record that can't be rewritten.</p>
+          <p class="fine">Last refreshed {refreshed}. Rebuilt automatically after every pipeline run.</p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <ul>{primary.map(([href, label]) => <li><a href={u(href)}>{label}</a></li>)}</ul>
+        </div>
+        <div>
+          <h4>About the data</h4>
+          <ul>
+            {secondary.map(([href, label]) => <li><a href={u(href)}>{label}</a></li>)}
+            <li><a href={u('/rss.xml')}>RSS feed</a></li>
+            <li><a href="https://github.com/bluevvindz/gpu-market-monitor">Source code</a></li>
+          </ul>
+          <p class="fine">Sources: SEC EDGAR, Steam Hardware Survey, BLS.</p>
+        </div>
+      </div>
+    </footer>
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById('theme-toggle');
+        const root = document.documentElement;
+        const sysDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
+        btn.addEventListener('click', () => {
+          const dark = root.dataset.theme ? root.dataset.theme === 'dark' : sysDark();
+          root.dataset.theme = dark ? 'light' : 'dark';
+          try { localStorage.setItem('gmm-theme', root.dataset.theme); } catch (e) {}
+          window.dispatchEvent(new Event('gmm-theme'));
+        });
+        document.addEventListener('click', (e) => {
+          const m = document.querySelector('.menu[open]');
+          if (m && !m.contains(e.target)) m.removeAttribute('open');
+        });
+      })();
+    </script>
   </body>
 </html>

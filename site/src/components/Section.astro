@@ -1,0 +1,13 @@
+---
+const { title, id, more, moreHref } = Astro.props;
+---
+<section class="section" id={id}>
+  <div class="section-head">
+    <div>
+      <h2>{title}</h2>
+      {Astro.slots.has('intro') && <p><slot name="intro" /></p>}
+    </div>
+    {more && <a class="more" href={moreHref}>{more} →</a>}
+  </div>
+  <slot />
+</section>

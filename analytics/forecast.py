@@ -228,6 +228,15 @@ def run(seg: pd.DataFrame, capex: pd.DataFrame) -> dict:
     }
 
 
+def driver_usable(d) -> bool:
+    """A capex driver is only good enough for what-if scenarios if more capex clearly means more revenue.
+
+    If the 95% interval includes zero or the sign is negative, a slider built on it would show
+    nonsense (a capex cut raising revenue), so no scenarios are published for that series.
+    """
+    return bool(d["ci95"][0] > 0)
+
+
 def scenarios(out: dict, shocks=(-0.30, -0.15, 0.0, 0.15, 0.30), n_sims: int = 4000, seed: int = 7) -> pd.DataFrame:
     """Monte Carlo: next-2-quarter data-center revenue under capex shocks vs baseline capex path."""
     rng = np.random.default_rng(seed)
@@ -236,6 +245,8 @@ def scenarios(out: dict, shocks=(-0.30, -0.15, 0.0, 0.15, 0.30), n_sims: int = 4
     if out["capex_drivers"].empty:
         return pd.DataFrame(rows)
     for _, d in out["capex_drivers"].iterrows():
+        if not driver_usable(d):
+            continue
         base = fc[(fc["series"] == d["series"])]
         base_sum = base["p50"].sum()
         se = (d["ci95"][1] - d["ci95"][0]) / (2 * 1.96)

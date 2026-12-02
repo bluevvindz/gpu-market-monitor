@@ -1,9 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
 ---
 <Base title="About" description="Who builds GPU Market Monitor and how it works.">
-  <h1>About</h1>
-  <p class="lede">GPU Market Monitor is built and maintained by Kevin, an analyst working in competitive intelligence, forecasting and BI. It runs itself: a scheduled pipeline pulls public data, tests it, runs the models, writes the briefing and rebuilds this site.</p>
+  <PageHead eyebrow="About" title="About this project">GPU Market Monitor is built and maintained by Kevin, an analyst working in competitive intelligence, forecasting and BI. It runs itself: a scheduled pipeline pulls public data, tests it, runs the models, writes the briefing and rebuilds this site.</PageHead>
+  <div class="prose">
 
   <h2>Under the hood</h2>
   <ul>
@@ -15,4 +16,5 @@ import Base from '../layouts/Base.astro';
 
   <h2>Case studies</h2>
   <p class="note">Links to the code, the Power BI walkthrough video and the executive memos will appear here as each project ships.</p>
+  </div>
 </Base>

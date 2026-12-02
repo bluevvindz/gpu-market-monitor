@@ -1,0 +1,55 @@
+dataset,entity,item,period,field,expected,tolerance,source_url,verified_on,note
+company_quarterly,NVDA,,2026-04-01,revenue,96200000000,50000000,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000073/q2fy27pr.htm,2026-12-02,Q2 FY27 (May-Jul 2026); release rounds to $0.1B
+company_quarterly,NVDA,,2026-04-01,net_income,59700000000,50000000,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000073/q2fy27pr.htm,2026-12-02,
+company_quarterly,NVDA,,2025-07-01,revenue,57000000000,50000000,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm,2026-12-02,Q3 FY26 comparative
+company_quarterly,AMD,,2026-07-01,revenue,13377000000,500000,https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm,2026-12-02,Q3 2026
+company_quarterly,AMD,,2026-07-01,gross_profit,7210000000,500000,https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm,2026-12-02,
+company_quarterly,AMD,,2026-07-01,operating_income,2832000000,500000,https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm,2026-12-02,
+company_quarterly,AMD,,2026-07-01,net_income,2428000000,500000,https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm,2026-12-02,
+company_quarterly,AMD,,2026-04-01,revenue,11536000000,500000,https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm,2026-12-02,Q2 2026 comparative
+company_quarterly,AMD,,2025-07-01,revenue,9246000000,500000,https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm,2026-12-02,Q3 2025 comparative
+company_quarterly,INTC,,2026-07-01,revenue,16513000000,500000,https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm,2026-12-02,Q3 2026
+company_quarterly,INTC,,2026-07-01,net_income,3320000000,500000,https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm,2026-12-02,attributable to Intel
+company_quarterly,INTC,,2025-07-01,revenue,13653000000,500000,https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm,2026-12-02,
+company_quarterly,INTC,,2026-04-01,revenue,16128000000,500000,https://www.sec.gov/Archives/edgar/data/50863/000005086326000155/q226earningsrelease.htm,2026-12-02,Q2 2026
+company_quarterly,INTC,,2026-04-01,net_income,-11000000000,50000000,https://www.sec.gov/Archives/edgar/data/50863/000005086326000155/q226earningsrelease.htm,2026-12-02,release rounds to $0.1B
+segment_revenue_quarterly,NVDA,Data Center,2026-04-01,revenue,89000000000,50000000,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000073/q2fy27pr.htm,2026-12-02,
+segment_revenue_quarterly,NVDA,Data Center,2026-04-01,revenue_yoy,1.17,0.006,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000073/q2fy27pr.htm,2026-12-02,up 117%
+segment_revenue_quarterly,NVDA,Edge Computing (gaming + other edge),2026-04-01,revenue,7200000000,50000000,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000073/q2fy27pr.htm,2026-12-02,
+segment_revenue_quarterly,NVDA,Edge Computing (gaming + other edge),2026-04-01,revenue_yoy,0.27,0.006,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000073/q2fy27pr.htm,2026-12-02,up 27%
+segment_revenue_quarterly,NVDA,Data Center,2024-10-01,revenue,35600000000,50000000,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000021/q4fy25pr.htm,2026-12-02,Q4 FY25 (Nov 2024-Jan 2025)
+segment_revenue_quarterly,NVDA,Gaming,2024-10-01,revenue,2500000000,50000000,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000021/q4fy25pr.htm,2026-12-02,
+segment_revenue_quarterly,AMD,Data Center,2026-07-01,revenue,8500000000,50000000,https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm,2026-12-02,
+segment_revenue_quarterly,AMD,Data Center,2026-07-01,revenue_yoy,0.97,0.006,https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm,2026-12-02,up 97%
+segment_revenue_quarterly,AMD,Client and Gaming,2026-07-01,revenue,3700000000,50000000,https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm,2026-12-02,
+segment_revenue_quarterly,AMD,Client and Gaming,2026-07-01,revenue_yoy,-0.08,0.006,https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm,2026-12-02,down 8%
+segment_revenue_quarterly,AMD,Embedded,2026-07-01,revenue,1100000000,50000000,https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm,2026-12-02,
+segment_revenue_quarterly,AMD,Data Center,2024-04-01,revenue,2800000000,50000000,https://www.sec.gov/Archives/edgar/data/2488/000000248824000121/q22024991.htm,2026-12-02,Q2 2024 (checks the 10-Q label-swap fix)
+segment_revenue_quarterly,AMD,Gaming,2024-04-01,revenue,648000000,500000,https://www.sec.gov/Archives/edgar/data/2488/000000248824000121/q22024991.htm,2026-12-02,
+segment_revenue_quarterly,AMD,Embedded,2024-04-01,revenue,861000000,500000,https://www.sec.gov/Archives/edgar/data/2488/000000248824000121/q22024991.htm,2026-12-02,
+segment_revenue_quarterly,AMD,Gaming,2024-10-01,revenue,563000000,500000,https://www.sec.gov/Archives/edgar/data/2488/000000248825000009/q42024991.htm,2026-12-02,Q4 2024
+segment_revenue_quarterly,AMD,Embedded,2024-10-01,revenue,923000000,500000,https://www.sec.gov/Archives/edgar/data/2488/000000248825000009/q42024991.htm,2026-12-02,
+segment_revenue_quarterly,INTC,Client Computing,2026-07-01,revenue,8097000000,500000,https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm,2026-12-02,CCPG
+segment_revenue_quarterly,INTC,Client Computing,2026-07-01,revenue_yoy,-0.05,0.006,https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm,2026-12-02,down 5% (not the +22% Intel Products subtotal)
+segment_revenue_quarterly,INTC,Data Center and AI,2026-07-01,revenue,7318000000,500000,https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm,2026-12-02,
+segment_revenue_quarterly,INTC,Intel Foundry,2026-07-01,revenue,6697000000,500000,https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm,2026-12-02,
+segment_revenue_quarterly,INTC,All other,2026-07-01,revenue,692000000,500000,https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm,2026-12-02,
+segment_revenue_quarterly,INTC,Client Computing,2025-07-01,revenue,8535000000,500000,https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm,2026-12-02,comparative on CCPG basis
+segment_revenue_quarterly,INTC,Client Computing,2026-04-01,revenue,8877000000,500000,https://www.sec.gov/Archives/edgar/data/50863/000005086326000155/q226earningsrelease.htm,2026-12-02,
+segment_revenue_quarterly,INTC,Client Computing,2026-04-01,revenue_yoy,0.13,0.006,https://www.sec.gov/Archives/edgar/data/50863/000005086326000155/q226earningsrelease.htm,2026-12-02,up 13%
+segment_revenue_quarterly,INTC,Data Center and AI,2026-04-01,revenue,6262000000,500000,https://www.sec.gov/Archives/edgar/data/50863/000005086326000155/q226earningsrelease.htm,2026-12-02,
+segment_revenue_quarterly,INTC,Client Computing,2023-10-01,revenue,8844000000,500000,https://www.sec.gov/Archives/edgar/data/50863/000005086325000004/q424_earningsrelease.htm,2026-12-02,Q4 2023 as reported in the FY2024 release (was published as $11.9B before the fix)
+segment_revenue_quarterly,INTC,Client Computing,2024-10-01,revenue_yoy,-0.09,0.006,https://www.sec.gov/Archives/edgar/data/50863/000005086325000004/q424_earningsrelease.htm,2026-12-02,down 9% (was published as -26%)
+segment_revenue_quarterly,INTC,Data Center and AI,2024-10-01,revenue_yoy,-0.03,0.006,https://www.sec.gov/Archives/edgar/data/50863/000005086325000004/q424_earningsrelease.htm,2026-12-02,down 3%
+segment_revenue_quarterly,INTC,Client Computing,2024-01-01,revenue_yoy,0.31,0.006,https://www.sec.gov/Archives/edgar/data/50863/000005086324000074/form8-kexhibit992.htm,2026-12-02,Q1 2024 up 31% on the 2024 definitions
+hyperscaler_capex_quarterly,MSFT,,2026-07-01,capex,39367000000,500000,https://www.sec.gov/Archives/edgar/data/789019/000119312526436122/msft-ex99_1.htm,2026-12-02,additions to property and equipment (excludes finance leases)
+hyperscaler_capex_quarterly,GOOGL,,2026-07-01,capex,51355000000,500000,https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm,2026-12-02,
+hyperscaler_capex_quarterly,AMZN,,2026-07-01,capex,77259000000,500000,https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/amzn-20260930xex991.htm,2026-12-02,gross purchases of property and equipment
+gpu_vendor_share_monthly,NVIDIA,,2026-11-01,share_pct,71.55,0.006,https://store.steampowered.com/hwsurvey/videocard/,2026-12-02,share of all Steam GPUs (sum of listed NVIDIA cards)
+gpu_vendor_share_monthly,AMD,,2026-11-01,share_pct,14.16,0.006,https://store.steampowered.com/hwsurvey/videocard/,2026-12-02,
+gpu_vendor_share_monthly,Intel,,2026-11-01,share_pct,5.84,0.006,https://store.steampowered.com/hwsurvey/videocard/,2026-12-02,
+gpu_vendor_share_monthly,NVIDIA,,2026-11-01,share_of_identified_pct,78.154,0.01,https://store.steampowered.com/hwsurvey/videocard/,2026-12-02,71.55 / 91.55 listed
+price_indexes_monthly,CUUR0000SEEE01,,2026-10-01,index_value,38.761,0.0005,https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SEEE01,2026-12-02,
+price_indexes_monthly,CUUR0000SEEE01,,2025-11-01,index_value,34.184,0.0005,https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SEEE01,2026-12-02,
+price_indexes_monthly,CUUR0000SA0,,2026-10-01,index_value,337.511,0.0005,https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SA0,2026-12-02,
+price_indexes_monthly,PCU334413334413,,2026-10-01,index_value,28.852,0.0005,https://api.bls.gov/publicAPI/v1/timeseries/data/PCU334413334413,2026-12-02,

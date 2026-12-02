@@ -1,28 +1,81 @@
 ---
 import Base from '../layouts/Base.astro';
+import Held from '../components/Held.astro';
 import Chart from '../components/Chart.astro';
-import { load, fmtB, fmtPct } from '../lib/data.js';
+import Tile from '../components/Tile.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+import { load } from '../lib/data.js';
+import { qLabel, usdB } from '../lib/view.js';
 
 const seg = load('segment_revenue', []);
 const capex = load('hyperscaler_capex', []);
 const names = { NVDA: 'NVIDIA', AMD: 'AMD', INTC: 'Intel' };
-const pretty = (s) => s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-const tickers = [...new Set(seg.map((r) => r.ticker))];
-const lastQ = (t) => { const rows = seg.filter((r) => r.ticker === t); const q = rows.map((r) => r.calendar_quarter).sort().at(-1); return rows.filter((r) => r.calendar_quarter === q); };
-const total = capex.filter((r) => r.ticker === 'TOTAL');
+// Segment display: [label, colour], bottom of stack first. Combined segments that a
+// company reports in some years overlap their parts, so they're dropped in any quarter
+// where the parts are present (keeps stacks from double counting).
+const SEG = {
+  other: ['Other', '--seg-other'], edge: ['Gaming & other (reported together)', '--seg-gaming'],
+  client: ['Client PCs', '--seg-client'], gaming: ['Gaming', '--seg-gaming'], client_gaming: ['Client & gaming', '--seg-gaming'],
+  data_center: ['Data center', '--seg-dc'],
+};
+const COMBINED = { edge: ['gaming', 'other'], client_gaming: ['client', 'gaming'] };
+const tickers = ['NVDA', 'AMD', 'INTC'].filter((t) => seg.some((r) => r.ticker === t));
+function wide(t) {
+  const rows = seg.filter((r) => r.ticker === t);
+  const qs = [...new Set(rows.map((r) => r.calendar_quarter))].sort();
+  return qs.map((q) => {
+    const o = { q };
+    for (const r of rows.filter((x) => x.calendar_quarter === q)) o[r.segment] = r.revenue;
+    for (const [c, parts] of Object.entries(COMBINED)) if (o[c] != null && parts.some((p) => o[p] != null)) delete o[c];
+    o.total = Object.entries(o).filter(([k]) => k !== 'q').reduce((s, [, v]) => s + v, 0);
+    return o;
+  });
+}
+const keysFor = (rows) => Object.keys(SEG).filter((k) => rows.some((r) => r[k] != null));
+const yoy = (t, segName, q) => seg.find((r) => r.ticker === t && r.segment === segName && r.calendar_quarter === q)?.revenue_yoy;
+const co = [['MSFT', 'Microsoft', '--co-1'], ['GOOGL', 'Alphabet', '--co-2'], ['AMZN', 'Amazon', '--co-3'], ['META', 'Meta', '--co-4']];
+const capexWide = [...new Set(capex.filter((r) => r.ticker === 'TOTAL' && r.calendar_quarter >= '2016-01-01').map((r) => r.calendar_quarter))].sort()
+  .map((q) => Object.fromEntries([['q', q], ...co.map(([t]) => [t, capex.find((r) => r.ticker === t && r.calendar_quarter === q)?.capex ?? 0])]));
 ---
-<Base title="Earnings: follow the money" description="Gaming vs data-center revenue for NVIDIA, AMD and Intel, and the hyperscaler capex that drives it.">
-  <h1>Follow the money</h1>
-  <p class="lede">Quarterly revenue by business segment from each company's SEC filings, grouped by calendar quarter so the three companies line up despite different fiscal years.</p>
+<Base title="Earnings: follow the money" description="Data-center vs gaming revenue for NVIDIA, AMD and Intel, and the Big Tech capex that drives it.">
+  <PageHead eyebrow="Earnings" title="Follow the money">
+    Quarterly revenue by business segment from each company's SEC filings, aligned to calendar quarters so three different fiscal years line up.
+  </PageHead>
+  <Held section="revenue" />
 
-  {tickers.map((t) => (<>
-    <h2>{names[t] || t}</h2>
-    <div class="grid">{lastQ(t).map((r) => <div class="card kpi"><div class="label">{pretty(r.segment)}</div><div class="value">{fmtB(r.revenue)}</div><div class="delta">{fmtPct(r.revenue_yoy == null ? null : r.revenue_yoy * 100)} year over year</div></div>)}</div>
-    <Chart kind="bars" label={`${names[t] || t} revenue by segment`} data={seg.filter((r) => r.ticker === t).map((r) => ({ quarter: r.calendar_quarter, segment: pretty(r.segment), revenue: r.revenue }))} options={{ x: 'quarter', y: 'revenue', fill: 'segment', billions: true, yLabel: 'Revenue' }} />
-  </>))}
+  {tickers.map((t, i) => {
+    const rows = wide(t);
+    const keys = keysFor(rows);
+    const last = rows.at(-1);
+    const lastKeys = keys.filter((k) => last[k] != null).reverse();
+    return (
+      <Section title={names[t]}>
+        <Fragment slot="intro">Latest quarter: {qLabel(last.q)}, total {usdB(last.total)}.</Fragment>
+        <div class="tiles" style={`grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:16px`}>
+          {lastKeys.map((k) => { const y = yoy(t, k, last.q); return <Tile label={SEG[k][0]} swatch={SEG[k][1]} value={usdB(last[k])} delta={y == null ? null : y * 100} deltaFmt={(v) => v.toFixed(0)} deltaSuffix="%" vs="vs a year ago" note={y == null ? 'no year-ago comparison' : null} />; })}
+        </div>
+        <div class="panel">
+          <Chart sources={['edgar_companyfacts', 'edgar_segments']} kind="stack" title={`${names[t]} revenue by segment`} subtitle="Calendar quarters"
+            legend={[...keys].reverse().map((k) => SEG[k])}
+            data={rows}
+            options={{ x: 'q', keys: keys.map((k) => [k, SEG[k][0], SEG[k][1]]), yFormat: 'usdB', tipTotal: true,
+              table: [['q', 'Quarter', 'quarter'], ...[...keys].reverse().map((k) => [k, SEG[k][0], 'usdB']), ['total', 'Total', 'usdB']] }}
+            height={300} source="SEC EDGAR 10-Q and 10-K filings" sourceHref="https://www.sec.gov/edgar/search/" />
+        </div>
+      </Section>
+    );
+  })}
 
-  <h2>The demand behind data-center revenue</h2>
-  <p class="note">Combined quarterly capital spending by Microsoft, Alphabet, Amazon and Meta, the largest buyers of AI accelerators. It's the main driver in our revenue forecasts.</p>
-  <Chart kind="line" label="Hyperscaler capex by quarter" data={total} options={{ x: 'calendar_quarter', y: 'capex', billions: true, yLabel: 'Capex' }} />
-  <p class="note">Source: <a href="https://www.sec.gov/edgar/sec-api-documentation">SEC EDGAR</a> 10-Q and 10-K filings.</p>
+  <Section title="The demand behind data-center revenue">
+    <Fragment slot="intro">Capital spending by the four largest buyers of AI accelerators. It's the main driver in the revenue forecasts.</Fragment>
+    <div class="panel">
+      <Chart sources={['edgar_companyfacts', 'edgar_segments']} kind="stack" title="Big Tech capital spending by quarter" subtitle="Purchases of property and equipment"
+        legend={co.map(([, n, c]) => [n, c])}
+        data={capexWide}
+        options={{ x: 'q', keys: co, yFormat: 'usdB', tipTotal: true, annotate: [{ x: '2022-10-01', label: 'ChatGPT' }],
+          table: [['q', 'Quarter', 'quarter'], ...co.map(([k, n]) => [k, n, 'usdB'])] }}
+        height={320} source="SEC EDGAR" />
+    </div>
+  </Section>
 </Base>

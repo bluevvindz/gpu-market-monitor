@@ -102,3 +102,118 @@ def test_model_gets_latest_period_only():
         {"fact_id": "an_fc_x", "metric": "fc", "entity": "NVDA", "period": "2026-Q4", "value": 4.0, "unit": "usd"},
     ])
     assert [f["fact_id"] for f in briefing.facts_for_model(facts)] == ["s.2026-11", "an_fc_x"]
+
+
+def test_probe_reports_first_working_mode(monkeypatch):
+    class Client:
+        def __init__(self, mode):
+            self.mode, self.messages = mode, self
+
+        def count_tokens(self, **kw):
+            if self.mode == "keyless":
+                raise RuntimeError("Authentication failed")
+
+    monkeypatch.setattr(llm_auth, "available", lambda: ["keyless", "api_key"])
+    monkeypatch.setattr(llm_auth, "client", Client)
+    assert llm_auth.probe("m") == {"ok": True, "mode": "api_key", "tried": ["keyless", "api_key"]}
+    monkeypatch.setattr(llm_auth, "available", lambda: ["keyless"])
+    assert llm_auth.probe("m") == {"ok": False, "mode": None, "tried": ["keyless"]}
+
+
+def test_empty_optional_variables_are_hidden_from_the_sdk(monkeypatch):
+    import os
+
+    import anthropic
+
+    seen = {}
+
+    def fake(**kw):
+        seen.update({k: os.environ.get(k) for k in ("ANTHROPIC_SERVICE_ACCOUNT_ID", "ANTHROPIC_WORKSPACE_ID", "ANTHROPIC_API_KEY")})
+
+    for k, v in FED.items():
+        monkeypatch.setenv(k, v)
+    monkeypatch.setenv("ANTHROPIC_IDENTITY_TOKEN", jwt("repo:o/r:ref:refs/heads/main"))
+    monkeypatch.setenv("ANTHROPIC_SERVICE_ACCOUNT_ID", "")
+    monkeypatch.setenv("ANTHROPIC_WORKSPACE_ID", "wrkspc_x")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
+    monkeypatch.setattr(anthropic, "Anthropic", fake)
+    llm_auth.client("keyless")
+    assert seen == {"ANTHROPIC_SERVICE_ACCOUNT_ID": None, "ANTHROPIC_WORKSPACE_ID": "wrkspc_x", "ANTHROPIC_API_KEY": None}
+
+
+def test_format_fact_units():
+    f = lambda v, u: briefing.format_fact({"value": v, "unit": u})
+    assert f(0.2607, "ratio") == "26.1%"
+    assert f(-0.0302, "ratio") == "-3.0%"
+    assert f("FY2026 Q3", "label") == "FY2026 Q3"
+    assert f(732.92, "usd") == "$732.92"
+    assert f(64601000000.0, "usd") == "$64.6 billion"
+
+
+def test_nvda_dc_share_uses_company_revenue():
+    from analytics.run import nvda_dc_share
+    seg = pd.DataFrame([
+        {"ticker": "NVDA", "calendar_quarter": "2026-04-01", "segment": "data_center", "revenue": 80.0},
+        {"ticker": "NVDA", "calendar_quarter": "2026-04-01", "segment": "edge", "revenue": 30.0},
+        {"ticker": "AMD", "calendar_quarter": "2026-04-01", "segment": "data_center", "revenue": 5.0},
+    ])
+    co = pd.DataFrame([{"ticker": "NVDA", "calendar_quarter": "2026-04-01", "revenue": 100.0}])
+    out = nvda_dc_share(seg, co)
+    assert out["dc_share_pct"].tolist() == [80.0]
+
+
+def test_segment_sum_check_flags_only_overshoot():
+    from analytics.run import segment_sum_check
+    seg = pd.DataFrame([
+        {"ticker": "INTC", "calendar_quarter": "2026-07-01", "segment": "client", "revenue": 90.0},
+        {"ticker": "INTC", "calendar_quarter": "2026-07-01", "segment": "data_center", "revenue": 40.0},
+        {"ticker": "AMD", "calendar_quarter": "2026-07-01", "segment": "data_center", "revenue": 40.0},
+    ])
+    co = pd.DataFrame([{"ticker": "INTC", "calendar_quarter": "2026-07-01", "revenue": 100.0},
+                       {"ticker": "AMD", "calendar_quarter": "2026-07-01", "revenue": 100.0}])
+    assert segment_sum_check(seg, co) == [{"ticker": "INTC", "quarter": "2026-07-01", "segments_over_total_pct": 30.0}]
+
+
+def test_held_sections_maps_verification_file(tmp_path):
+    from analytics import run
+    assert run.held_sections(tmp_path / "missing.json") == {}
+    f = tmp_path / "verification.json"
+    f.write_text('{"sections": {"revenue": {"status": "held", "reason": "Intel segments mislabelled", '
+                 '"since": "2026-12-02"}, "share": {"status": "ok"}}}')
+    assert run.held_sections(f) == {"revenue": "held: Intel segments mislabelled since 2026-12-02"}
+    f.write_text("not json")
+    assert run.held_sections(f) == {}
+
+
+def test_glitch_months_prefers_pipeline_flag():
+    import pandas as pd
+    from analytics import run
+    share = pd.DataFrame({"month": pd.to_datetime(["2026-03-01", "2026-04-01"]), "is_survey_anomaly": [True, False]})
+    assert run.glitch_months(share) == {"2026-03"}
+    assert run.glitch_months(share.drop(columns="is_survey_anomaly")) == run.STEAM_GLITCH_MONTHS
+
+
+def test_render_drops_sign_after_direction_word_and_flags_causal_claims():
+    import pandas as pd
+    from analytics import briefing
+    facts = pd.DataFrame([
+        dict(fact_id="a", metric="m", entity="e", period="p", value=-25.5, unit="pct", source="s"),
+        dict(fact_id="b", metric="m", entity="e", period="p", value=-3.0, unit="pct", source="s"),
+        dict(fact_id="c", metric="m", entity="e", period="p", value=-0.05, unit="ratio", source="s")])
+    draft = {"title": "t", "bullets": ["NVDA dropped {{a}} against a {{b}} decline. Margin was {{c}}."], "body_md": "x"}
+    assert briefing.render(draft, facts)["bullets"][0] == "NVDA dropped 25.5% against a 3.0% decline. Margin was -5.0%."
+    bad = {"title": "t", "bullets": ["That demand shows up at the chipmakers."], "body_md": "x"}
+    assert any("causal" in p for p in briefing.check(bad, facts).problems)
+
+
+def test_results_overdue_uses_filing_lag_and_release_dates():
+    import pandas as pd
+    from analytics import run
+    ends = pd.to_datetime(["2026-01-25", "2026-04-26", "2026-07-26"])
+    co = pd.DataFrame({"ticker": "NVDA", "period_end": ends, "last_filed": ends + pd.Timedelta(days=30),
+                       "revenue": [1.0, 2.0, 3.0]})
+    assert run.results_overdue(co, today="2026-11-10") == {}
+    assert "NVDA" in run.results_overdue(co, today="2026-12-02")
+    rel = pd.DataFrame({"ticker": ["NVDA", "NVDA"], "filed": ["2026-08-26", "2026-11-17"]})
+    hit = run.results_overdue(co, rel, today="2026-11-18")
+    assert hit["NVDA"]["newer_release_filed"] == "2026-11-17"

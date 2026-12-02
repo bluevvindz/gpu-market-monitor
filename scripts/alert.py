@@ -40,10 +40,19 @@ def describe(report: dict) -> tuple[str, str, str]:
     for s in report.get("stale", []):
         problems.append(f"- Source **{s['source']}** is stale: last success "
                         f"{s['hours_since_success']}h ago (limit {s['stale_after_hours']}h). Last error: {s.get('last_error')}")
+    ver = report.get("verification") or {}
+    if ver.get("held"):
+        problems.append(f"- **Held for verification:** {', '.join(ver['held'])}. These sections keep their last "
+                        "verified data on the site until the failing checks pass (gmm/verify.py):")
+        problems += [f"  - {d}" for d in ver.get("failed", [])[:10]]
+        if ver.get("error"):
+            problems.append(f"  - verifier error: {ver['error']}")
+    for w in ver.get("warnings", [])[:10]:
+        problems.append(f"- Check warning: {w}")
     signature = "|".join(sorted(p.split(":")[0] for p in problems))
-    title = f"Data pipeline {report.get('status')}: " + ", ".join(
-        sorted(set(report.get("failed_sources", []) + [s["source"] for s in report.get("stale", [])]))
-        or ["publish gate blocked"])
+    names = sorted(set(report.get("failed_sources", []) + [s["source"] for s in report.get("stale", [])]))
+    names += [f"held: {h}" for h in ver.get("held", [])] + (["check warnings"] if ver.get("warnings") else [])
+    title = f"Data pipeline {report.get('status')}: " + ", ".join(names or ["publish gate blocked"])
     return title[:200], "\n".join(problems), signature
 
 

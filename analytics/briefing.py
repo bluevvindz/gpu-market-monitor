@@ -18,16 +18,21 @@ import numpy as np
 import pandas as pd
 from statsmodels.tsa.seasonal import STL
 
-MODEL = os.getenv("GMM_BRIEFING_MODEL", "claude-sonnet-5-5")
+MODEL = os.getenv("GMM_BRIEFING_MODEL", "claude-opus-5-5")
 EFFORT = os.getenv("GMM_BRIEFING_EFFORT", "medium")
 PRICE_PER_MTOK = {"claude-sonnet-5-5": (2.0, 10.0), "claude-opus-5-5": (4.0, 20.0), "claude-haiku-5-5": (0.10, 0.50)}  # USD in, out
 PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}")
 UP_WORDS = {"up", "rose", "gained", "grew", "increased", "climbed"}
 DOWN_WORDS = {"down", "fell", "lost", "dropped", "declined", "slipped", "shrank"}
 DIRECTION = re.compile(r"\b(" + "|".join(sorted(UP_WORDS | DOWN_WORDS)) + r")\b(?:\s+\w+){0,2}?\s+\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}", re.I)
+# "a {{x}} decline": the direction word can also follow the number.
+DOWN_AFTER = re.compile(r"(\{\{\s*[A-Za-z0-9_.\-]+\s*\}\})(?=(?:\s+\w+)?\s+(?:decline|drop|fall|loss|decrease|slide)\b)", re.I)
+# The briefing reports what moved, not why: none of its sources can establish a cause.
+CAUSAL = re.compile(r"\b(because|due to|driven by|thanks to|as a result|shows? up (?:at|in)|led to|caused by|fuel(?:ed|ing|s)?|on the back of)\b", re.I)
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 # Years, quarter labels and calendar dates ("November 30") are not market numbers.
-ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
+ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|S&P 500|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
+DRAFTER_VERSION = 3          # bump when the prompt or checker changes: held months are then redrafted at once
 MAX_AI_ATTEMPTS = 3          # per month; after that the template version publishes
 RETRY_AFTER_HOURS = 20       # the pipeline runs every 3 hours; don't pay for a redraft each time
 
@@ -81,8 +86,17 @@ def build_facts(share: pd.DataFrame, prices_current: pd.DataFrame | None, squeez
     return df[df["value"].notna()].reset_index(drop=True)
 
 
-def format_fact(f: dict) -> str:
+def format_fact(f: dict, absolute: bool = False) -> str:
+    """`absolute` drops the sign, for a value that follows a direction word ("fell 8.1%")."""
     v, u = f["value"], f["unit"]
+    if not isinstance(v, (int, float, np.integer, np.floating)):
+        return str(v)  # labels such as "FY2026 Q3"
+    if absolute and u in ("pct", "ratio"):
+        v = abs(v)
+    if u == "ratio":  # 0.26 means 26%
+        return f"{v * 100:.1f}%"
+    if u == "usd" and abs(v) < 1000:
+        return f"${v:,.2f}"
     if u == "usd":
         if abs(v) >= 1e9:
             return f"${v / 1e9:.1f} billion"
@@ -142,6 +156,9 @@ Audience: market watchers, retail investors and PC builders. Plain, specific, no
 Hard rules:
 - Never type a number, percentage, price or amount. Wherever a number belongs, write the placeholder {{fact_id}} using an id from FACTS. Code replaces it with the exact value and unit (for example "$4.2 billion", "12.5%", "1.3 percentage points").
 - A percentage-point fact is rendered without a sign, so say "up" or "down" in words, based on the sign of the fact's value.
+- Before writing a direction word (up, down, rose, fell, grew, shrank and so on) next to a placeholder, look at the sign of that fact's value: positive means up, negative means down.
+- A negative percentage is rendered without its minus sign when a down word (fell, dropped, down, declined, slipped, shrank, lost) comes just before it, so always put one there: write "AMD fell {{id}}", never a bare negative figure in a list.
+- Report what moved, never why. No causal links between facts (no "because", "due to", "driven by", "as a result", "that demand shows up at"). Two facts can sit side by side; do not say one explains the other.
 - Only make claims the FACTS and ANOMALIES support. If something is uncertain or inconclusive, say so.
 - Years, quarter labels like Q3 and calendar dates like November 30 are allowed as plain text. No other digits.
 Return only JSON: {"title": str, "bullets": [3 to 5 short strings], "body_md": "2 to 4 short paragraphs of Markdown"}."""
@@ -174,11 +191,22 @@ def usage_cost(usage) -> dict:
     return out
 
 
-def draft_with_claude(facts: pd.DataFrame, anomalies: list[dict], month: str) -> dict:
-    """Draft with Claude. Tries keyless sign-in first, then the API key. Adds `_auth` to the draft."""
+def draft_with_claude(facts: pd.DataFrame, anomalies: list[dict], month: str,
+                      previous: dict | None = None, problems: list[str] | None = None) -> dict:
+    """Draft with Claude. Tries keyless sign-in first, then the API key. Adds `_auth` and `_usage`.
+
+    Pass `previous` and `problems` to ask for a corrected version of a draft the checker rejected.
+    """
     from . import llm_auth
 
     payload = {"month": month, "FACTS": facts_for_model(facts), "ANOMALIES": anomalies}
+    if previous and problems:
+        payload["REJECTED_DRAFT"] = previous
+        payload["CHECKER_PROBLEMS"] = problems
+        payload["TASK"] = ("The automatic fact checker rejected REJECTED_DRAFT for CHECKER_PROBLEMS. Return the corrected "
+                           "JSON. Fix every problem and re-check each up/down word against the sign of its fact's value. "
+                           "If you believe a fact's value is itself wrong, do not restate it either way: leave that "
+                           "claim out of the briefing.")
     modes, last = llm_auth.available(), None
     for i, mode in enumerate(modes):
         try:
@@ -246,6 +274,8 @@ def check(draft: dict, facts: pd.DataFrame) -> CheckResult:
                 v = facts.loc[facts["fact_id"] == fid, "value"].iloc[0]
                 if (word.lower() in UP_WORDS and v < 0) or (word.lower() in DOWN_WORDS and v > 0):
                     problems.append(f"direction word '{word}' contradicts {fid} = {v:.2f}")
+        for m in CAUSAL.finditer(t):
+            problems.append(f"causal claim '{m.group(0)}': report what moved, not why")
         bare = ALLOWED_NUMBERS.sub("", PLACEHOLDER.sub("", t))
         if re.search(r"\d", bare):
             problems.append(f"number typed outside a placeholder: {t[:80]!r}")
@@ -254,7 +284,14 @@ def check(draft: dict, facts: pd.DataFrame) -> CheckResult:
 
 def render(draft: dict, facts: pd.DataFrame) -> dict:
     lookup = {r["fact_id"]: r for r in facts.to_dict(orient="records")}
-    fill = lambda t: PLACEHOLDER.sub(lambda m: format_fact(lookup[m.group(1)]), t)
+    def fill(t: str) -> str:
+        # A figure next to a direction word loses its sign: "fell 8.1%", "a 3.0% decline".
+        mark = lambda ph: ph.replace("{{", "{{abs:", 1)
+        t = DIRECTION.sub(lambda m: m.group(0)[:m.group(0).rindex("{{")] + mark(m.group(0)[m.group(0).rindex("{{"):]), t)
+        t = DOWN_AFTER.sub(lambda m: m.group(1) if "abs:" in m.group(1) else mark(m.group(1)), t)
+        return re.sub(r"\{\{\s*(abs:)?\s*([A-Za-z0-9_.\-]+)\s*\}\}",
+                      lambda m: format_fact(lookup[m.group(2)], absolute=bool(m.group(1))), t)
+
     body = fill(draft["body_md"])
     paras = [p.strip() for p in body.split("\n\n") if p.strip()]
     html = "".join(f"<p>{_md_inline(p)}</p>" for p in paras)

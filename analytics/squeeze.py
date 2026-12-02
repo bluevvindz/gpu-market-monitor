@@ -27,6 +27,15 @@ def nvda_dc_share_monthly(seg: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(months)
 
 
+def quarterly_levels(df: pd.DataFrame) -> pd.DataFrame:
+    """One row per quarter with all three months of prices: data-center share and the mean premium."""
+    if df.empty:
+        return pd.DataFrame(columns=["quarter", "dc_share_pct", "premium_pct"])
+    q = df.assign(quarter=pd.to_datetime(df["month"]).dt.to_period("Q").dt.start_time).groupby("quarter").agg(
+        dc_share_pct=("dc_share_pct", "first"), premium_pct=("premium_pct", "mean"), months=("month", "size"))
+    return q[q["months"] == 3].drop(columns="months").reset_index()
+
+
 def squeeze_index(seg: pd.DataFrame, premium: pd.DataFrame, dc_share: pd.DataFrame | None = None) -> tuple[pd.DataFrame, dict]:
     """Monthly series for charts, plus a test on quarter-over-quarter changes.
 

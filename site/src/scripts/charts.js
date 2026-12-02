@@ -93,7 +93,8 @@ const DRAW = {
 
   // Lines with direct end labels. o.series = [[name, colorVar], ...] (z values); o.z = field.
   lines({ data, options: o }, width) {
-    const rows = data.map((r) => ({ ...r, x: toDate(r[o.x]) }));
+    // o.xNumeric: x is a plain number (e.g. months since launch), tooltip reads o.xTipPrefix + n + o.xTipSuffix.
+    const rows = data.map((r) => ({ ...r, x: o.xNumeric ? +r[o.x] : toDate(r[o.x]) }));
     const series = o.series || [[null, o.color || '--accent']];
     const zOf = (r) => (o.z ? r[o.z] : null);
     const f = fmt(o.yFormat);
@@ -132,11 +133,11 @@ const DRAW = {
     const tipRows = [...byX.values()].map((t) => ({ ...t, y: Math.max(...Object.values(t.vals).filter((v) => v != null)) }));
     marks.push(Plot.tip(tipRows, Plot.pointerX({
       x: 'x', y: 'y', fill: css('--surface'), stroke: css('--rule-strong'),
-      title: (d) => [o.periodLabel === 'quarter' ? qLabel(d.x) : mLabel(d.x), ...series.map(([n]) => (d.vals[n] == null ? null : `${n ?? o.seriesName ?? 'Value'}: ${f(d.vals[n])}`))].filter(Boolean).join('\n'),
+      title: (d) => [o.xNumeric ? `${o.xTipPrefix ?? ''}${d.x}${o.xTipSuffix ?? ''}` : o.periodLabel === 'quarter' ? qLabel(d.x) : mLabel(d.x), ...series.map(([n]) => (d.vals[n] == null ? null : `${n ?? o.seriesName ?? 'Value'}: ${f(d.vals[n])}`))].filter(Boolean).join('\n'),
     })));
     return Plot.plot({
       ...base(width, { ...o, marginRight: labels ? (o.marginRight ?? 96) : o.endValue ? 56 : o.marginRight }),
-      x: axisX(o, { ticks: width < 500 ? 3 : 7 }),
+      x: axisX(o, { ticks: width < 500 ? 3 : 7, ...(o.xNumeric ? { label: o.xLabel ?? null, labelAnchor: 'right', labelArrow: 'none' } : {}) }),
       y: gridY(o, o.yDomain ? { domain: o.yDomain } : {}),
       marks,
     });

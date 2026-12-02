@@ -7,8 +7,9 @@ import PageHead from '../components/PageHead.astro';
 import Section from '../components/Section.astro';
 import { load } from '../lib/data.js';
 import { metric } from '../lib/guard.js';
-import { qLabel, usdB, captureRatio } from '../lib/view.js';
+import { qLabel, usdB, captureRatio, hyperscaleShare } from '../lib/view.js';
 const cap = captureRatio();
+const hyp = hyperscaleShare().at(-1);
 const DEFS = {
   NVDA: 'Data center includes networking as well as AI accelerators. NVIDIA stopped reporting Gaming as its own segment in fiscal 2027; quarters since then show it within a combined line. NVIDIA\'s fiscal quarters end about a month after the calendar quarters shown.',
   AMD: 'Data center is mostly EPYC server CPUs, with Instinct AI accelerators a growing part. Gaming was mostly PlayStation and Xbox chips, not Radeon cards, so it follows the console cycle. AMD merged Client and Gaming in 2025.',
@@ -60,10 +61,10 @@ const capexWide = [...new Set(capex.filter((r) => r.ticker === 'TOTAL' && r.cale
       <Section title={names[t]}>
         <Fragment slot="intro">Latest quarter: {qLabel(last.q)}, total {usdB(last.total)}. {DEFS[t]}</Fragment>
         <div class="tiles" style={`grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:16px`}>
-          {lastKeys.map((k) => { const m = metric(segRow(t, k, last.q), 'revenue', 'revenue_yoy', { section: 'revenue', scale: 100 }); return <Tile label={SEG[k][0]} swatch={SEG[k][1]} value={usdB(last[k])} m={m} deltaFmt={(v) => v.toFixed(0)} deltaSuffix="%" vs="vs a year ago" note={m.delta == null ? 'no year-ago comparison' : null} />; })}
+          {lastKeys.map((k) => { const m = metric(segRow(t, k, last.q), 'revenue', 'revenue_yoy', { section: 'revenue', scale: 100 }); return <Tile cad="revenue" asOf={last.q} label={SEG[k][0]} swatch={SEG[k][1]} value={usdB(last[k])} m={m} deltaFmt={(v) => v.toFixed(0)} deltaSuffix="%" vs="vs a year ago" note={m.delta == null ? 'no year-ago comparison' : null} />; })}
         </div>
         <div class="panel">
-          <Chart sources={['edgar_companyfacts', 'edgar_segments']} kind="stack" title={`${names[t]} revenue by segment`} subtitle="Calendar quarters"
+          <Chart cad="revenue" sources={['edgar_companyfacts', 'edgar_segments']} kind="stack" title={`${names[t]} revenue by segment`} subtitle="Calendar quarters"
             legend={[...keys].reverse().map((k) => SEG[k])}
             data={rows}
             options={{ x: 'q', keys: keys.map((k) => [k, SEG[k][0], SEG[k][1]]), yFormat: 'usdB', tipTotal: true,
@@ -77,7 +78,7 @@ const capexWide = [...new Set(capex.filter((r) => r.ticker === 'TOTAL' && r.cale
   <Section title="The demand behind data-center revenue">
     <Fragment slot="intro">Capital spending by four of the largest buyers of AI accelerators. It is context for the level of data-center revenue, not a quarter-to-quarter predictor: the growth rates don't line up, and the published NVIDIA forecast doesn't use it. Capex includes land, buildings and power, excludes finance leases (large at Microsoft), and leaves out Oracle, the newer AI clouds and government buyers.</Fragment>
     <div class="panel">
-      <Chart sources={['edgar_companyfacts', 'edgar_segments']} kind="stack" title="Big Tech capital spending by quarter" subtitle="Purchases of property and equipment"
+      <Chart cad="capex" sources={['edgar_companyfacts', 'edgar_segments']} kind="stack" title="Big Tech capital spending by quarter" subtitle="Purchases of property and equipment"
         legend={co.map(([, n, c]) => [n, c])}
         data={capexWide}
         options={{ x: 'q', keys: co, yFormat: 'usdB', tipTotal: true, annotate: [{ x: '2022-10-01', label: 'ChatGPT' }],
@@ -87,9 +88,9 @@ const capexWide = [...new Set(capex.filter((r) => r.ticker === 'TOTAL' && r.cale
   </Section>
   {cap.length > 4 && (
     <Section title="How much of that spending NVIDIA captures">
-      <Fragment slot="intro">NVIDIA data-center revenue per dollar of capex by these four companies, same calendar quarter. It isn't a market share: NVIDIA sells to many other buyers, and capex pays for far more than chips. What matters is how steady it has been.</Fragment>
+      <Fragment slot="intro">NVIDIA data-center revenue per dollar of capex by these four companies, same calendar quarter. It isn't a market share: NVIDIA sells to many other buyers, and capex pays for far more than chips. What matters is how steady it has been.{hyp ? ` Read it as a ratio of two growing totals, not as NVIDIA's take of these four budgets: NVIDIA's own breakdown puts sales to the largest cloud providers at ${Math.round(hyp.pct)}% of data-center revenue in ${qLabel(hyp.q)} (${usdB(hyp.hyperscale)} of ${usdB(hyp.dc)}), with the rest going to AI clouds, industrial and enterprise buyers. A steady ratio partly reflects all of those buyers growing together.` : ''}</Fragment>
       <div class="panel">
-        <Chart sources={['edgar_companyfacts', 'edgar_segments']} kind="lines" title="NVIDIA data-center revenue per $1 of Big Tech capex"
+        <Chart cad="capex" sources={['edgar_companyfacts', 'edgar_segments']} kind="lines" title="NVIDIA data-center revenue per $1 of Big Tech capex"
           subtitle={`Latest: $${cap.at(-1).ratio.toFixed(2)} in ${qLabel(cap.at(-1).q)}`}
           data={cap.map((r) => ({ q: r.q, ratio: Math.round(r.ratio * 100) / 100 }))}
           options={{ x: 'q', y: 'ratio', color: '--seg-dc', endValue: true, periodLabel: 'quarter', seriesName: 'Revenue per $1 of capex', yDomain: [0, Math.max(1, ...cap.map((r) => r.ratio)) * 1.1],

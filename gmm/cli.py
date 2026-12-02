@@ -17,6 +17,7 @@ import argparse
 import importlib
 import json
 import logging
+import os
 import sys
 import traceback
 
@@ -95,10 +96,27 @@ def cmd_run(args) -> int:
     except Exception as e:
         report["dbt"] = {"ok": False, "errors": [{"node": "load/transform", "message": str(e)[:1000]}]}
     if report["dbt"].get("ok"):
+        # Checks against primary sources (golden figures, reconciliation,
+        # EDGAR freshness, earnings releases). A failure holds that section
+        # at its last verified version instead of publishing it.
+        from gmm import verify
+        if args.offline:
+            os.environ.setdefault("GMM_GOLDEN_FILE", str(verify.REPO_ROOT / "tests" / "fixtures" / "golden_offline.csv"))
+        try:
+            ver = verify.run(exp.connect(), http=None if args.offline else Http(), write=not args.no_publish)
+            held = {s for s, v in ver["sections"].items() if v["status"] == "held"}
+            report["verification"] = {"counts": ver["counts"], "held": sorted(held),
+                                      "pending_results": ver["pending_results"],
+                                      "failed": [c["detail"] for c in ver["checks"] if c["status"] == "fail"][:20],
+                                      "warnings": [c["detail"] for c in ver["checks"] if c["status"] == "warn"][:20]}
+        except Exception as e:  # the verifier itself broke: hold everything rather than publish unchecked
+            log.error("verification crashed: %s", e)
+            held = set(verify.SECTIONS)
+            report["verification"] = {"error": str(e)[:500], "held": sorted(held)}
         if not args.no_publish:
-            report["export"] = exp.export()
+            report["export"] = exp.export(held=held)
             report["published"] = True
-        report["gate"] = "passed"
+        report["gate"] = "passed" if not held else "partial"
     else:
         report["gate"] = "blocked"
         log.error("publish gate BLOCKED: public data left at last good version")
@@ -107,7 +125,8 @@ def cmd_run(args) -> int:
     other_failed = [n for n, r in report["ingest"].items() if r.get("status") == "failed" and not r.get("critical")]
     if report["gate"] == "blocked" or critical_failed:
         report["status"] = "failed"
-    elif other_failed or report["stale"]:
+    elif other_failed or report["stale"] or report.get("verification", {}).get("held") \
+            or report.get("verification", {}).get("warnings"):
         report["status"] = "degraded"
     else:
         report["status"] = "ok"

@@ -3,6 +3,7 @@ import json
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -35,7 +36,6 @@ def test_offline_run_publishes_contract(tmp_path):
 
 def test_failing_data_test_blocks_publish(tmp_path):
     # Corrupt the survey so a month sums to >100%: the gate must hold publishing.
-    from pathlib import Path
     fx = Path(__file__).parent / "fixtures" / "steam_videocard.html"
     original = fx.read_text()
     try:
@@ -49,3 +49,30 @@ def test_failing_data_test_blocks_publish(tmp_path):
     assert not (tmp_path / "data" / "public" / "v1" / "manifest.json").exists()
     status = json.loads((tmp_path / "data" / "public" / "v1" / "status.json").read_text())
     assert status["run_status"] == "failed"
+
+
+def test_failed_verification_holds_section_at_last_verified_version(tmp_path):
+    # First run publishes verified data.
+    assert run(tmp_path).returncode == 0
+    pub = tmp_path / "data" / "public" / "v1"
+    before = (pub / "company_quarterly.json").read_text()
+    # Second run: a golden figure disagrees with the data (as Intel's Q4 2023 did).
+    bad = tmp_path / "golden_bad.csv"
+    src = (Path(__file__).parent / "fixtures" / "golden_offline.csv").read_text()
+    bad.write_text(src.replace("company_quarterly,NVDA,,2025-10-01,revenue,7300,", "company_quarterly,NVDA,,2025-10-01,revenue,9999,"))
+    import os
+    os.environ["GMM_GOLDEN_FILE"] = str(bad)
+    try:
+        p = run(tmp_path)
+    finally:
+        del os.environ["GMM_GOLDEN_FILE"]
+    assert p.returncode == 0, p.stdout[-3000:]
+    report = json.loads((tmp_path / "data" / "run_report.json").read_text())
+    assert report["gate"] == "partial" and report["status"] == "degraded"
+    assert report["verification"]["held"] == ["revenue"]
+    ver = json.loads((pub / "verification.json").read_text())
+    assert ver["sections"]["revenue"]["status"] == "held" and ver["sections"]["share"]["status"] == "ok"
+    # Revenue files untouched; other sections still refresh.
+    assert (pub / "company_quarterly.json").read_text() == before
+    manifest = {d["name"]: d for d in json.loads((pub / "manifest.json").read_text())["datasets"]}
+    assert manifest["company_quarterly"].get("held") and not manifest["gpu_vendor_share_monthly"].get("held")

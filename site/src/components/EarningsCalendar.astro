@@ -1,13 +1,13 @@
 ---
 // Next results dates. "Confirmed" comes from the company's own announcement; otherwise the date is
 // estimated as the same week a year earlier and labelled as such.
-import { calendar, fmtDay } from '../lib/news.js';
+import { calendar, fmtCal as fmtDay } from '../lib/news.js';
 const rows = calendar();
 ---
 {rows.length > 0 && (
   <div class="cal">
     <table class="cal-table">
-      <thead><tr><th scope="col">Company</th><th scope="col">Next results</th><th scope="col">Last reported</th></tr></thead>
+      <thead><tr><th scope="col">Company</th><th scope="col">Next results</th><th scope="col">Last</th></tr></thead>
       <tbody>
         {rows.map((r) => (
           <tr>
@@ -23,6 +23,6 @@ const rows = calendar();
         ))}
       </tbody>
     </table>
-    <p class="fine">Confirmed dates are from each company's announcement. Estimates assume the same week as a year earlier. Last reported links to the results filing on SEC EDGAR.</p>
+    <p class="fine">Confirmed dates are from each company's announcement. Estimates assume the same week as a year earlier. Last links to the most recent results filing on SEC EDGAR.</p>
   </div>
 )}

@@ -21,3 +21,9 @@ export function calendar() {
 export const fmtDay = (iso) => new Date(String(iso).slice(0, 10) + 'T00:00:00Z')
   .toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 export const fmtStamp = (iso) => (iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' }) + ' UTC' : 'never');
+// Calendar dates: "Jan 14", with the year only when it isn't the current one.
+export const fmtCal = (iso) => {
+  const d = new Date(String(iso).slice(0, 10) + 'T00:00:00Z');
+  const sameYear = d.getUTCFullYear() === new Date().getUTCFullYear();
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }), timeZone: 'UTC' });
+};

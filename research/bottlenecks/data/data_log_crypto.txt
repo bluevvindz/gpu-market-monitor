@@ -1,0 +1,5 @@
+eth FeeTotUSD 403 {"error":{"type":"forbidden","message":"Requested metric 'FeeTotUSD' with frequency '1d' for asset 'eth' is not available with supplied credentials."}}
+eth RevUSD 403 {"error":{"type":"forbidden","message":"Requested metric 'RevUSD' with frequency '1d' for asset 'eth' is not available with supplied credentials."}}
+btc FeeTotUSD 403 {"error":{"type":"forbidden","message":"Requested metric 'FeeTotUSD' with frequency '1d' for asset 'btc' is not available with supplied credentials."}}
+btc RevUSD 403 {"error":{"type":"forbidden","message":"Requested metric 'RevUSD' with frequency '1d' for asset 'btc' is not available with supplied credentials."}}
+crypto (137, 6) ['eth_PriceUSD', 'eth_HashRate', 'eth_IssTotUSD', 'btc_PriceUSD', 'btc_HashRate', 'btc_IssTotUSD']

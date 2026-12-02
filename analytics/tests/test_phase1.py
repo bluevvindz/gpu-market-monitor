@@ -124,3 +124,71 @@ def test_approved_news_is_quoted_verbatim_and_people_cannot_be_named_otherwise()
         "On November 12, NVIDIA's board announced that Jensen Huang had resigned as chief executive, effective immediately.")
     bad = ok("Huang's exit rattled investors. {{an_news_nvda_20261112}}.")
     assert not bad.ok and "Huang" in bad.problems[0]
+
+
+def _price_rows(model, vendor, gen, msrp, months, premium):
+    import pandas as pd
+    return [dict(price_date=pd.Timestamp(m) + pd.Timedelta(days=d), gpu_model=model, variant="8GB", vendor=vendor, generation=gen,
+                 msrp_usd=msrp, min_price_usd=msrp * (1 + premium(pd.Timestamp(m)) / 100)) for m in months for d in (1, 10, 20)]
+
+
+def test_matched_premium_ignores_basket_changes_and_end_of_life_cards():
+    import pandas as pd
+    from analytics import prices, squeeze
+    months = pd.date_range("2024-01-01", "2025-12-01", freq="MS")
+    flat = lambda m: 10.0  # noqa: E731
+    rows = []
+    for i in range(6):      # six old-generation cards, flat at 10% over MSRP, on sale throughout
+        rows += _price_rows(f"Old {i}", "NVIDIA", "Gen 1", 500, months, flat)
+    for i in range(6):      # six new cards join in 2025 at 40% over MSRP, also flat
+        rows += _price_rows(f"New {i}", "NVIDIA", "Gen 2", 500, months[months >= "2025-01-01"], lambda m: 40.0)
+    # one leftover listing of an old card at a silly price after its successor is long out
+    rows += _price_rows("Old 0", "NVIDIA", "Gen 1", 500, [], flat)
+    p = pd.DataFrame(rows)
+    p.loc[(p["gpu_model"] == "Old 0") & (p["price_date"] >= "2025-09-01"), "min_price_usd"] = 5000
+    plain = prices.monthly_premium(p)
+    plain = plain[plain["vendor"] == "All"].set_index("month")["premium_pct"]
+    assert plain.loc["2025-06-01"] > plain.loc["2024-06-01"] + 10          # the plain median jumps when new cards join
+    m = prices.matched_premium(p).set_index("month")
+    assert abs(m["premium_pct"].max() - m["premium_pct"].min()) < 1e-6      # like for like, nothing moved
+    assert m["cards"].min() >= prices.MIN_BASKET
+    # old-generation cards leave the basket six months after the new generation first appears
+    assert m.loc["2025-12-01", "cards"] == 6
+    # too few cards: no series, and the test reports an empty sample instead of failing
+    thin = prices.matched_premium(p[p["gpu_model"].isin(["Old 1", "Old 2"])])
+    assert thin.empty
+    seg = pd.DataFrame({"ticker": "NVDA", "segment": ["data center", "gaming"] * 2, "revenue": [1.0, 1.0, 2.0, 1.0],
+                        "calendar_quarter": pd.to_datetime(["2025-01-01", "2025-01-01", "2025-04-01", "2025-04-01"])})
+    _, st = squeeze.squeeze_index(seg, thin)
+    assert st["n"] == 0 and st["n_unit"] == "quarter-over-quarter changes" and not st["conclusive"]
+
+
+def test_scenarios_need_a_published_base_forecast():
+    import pandas as pd
+    from analytics import forecast
+    drivers = pd.DataFrame([dict(series="AMD data center", beta=1.2, ci95=[0.6, 1.8], p_value=0.001, r2=0.5, n=30)])
+    assert forecast.driver_usable(drivers.iloc[0])
+    none = forecast.scenarios({"forecasts": pd.DataFrame(columns=["series", "p50", "p10", "p90"]), "capex_drivers": drivers})
+    assert none.empty
+    fc = pd.DataFrame([dict(series="AMD data center", p50=10e9, p10=9e9, p90=11e9), dict(series="AMD data center", p50=11e9, p10=9.5e9, p90=12.5e9)])
+    some = forecast.scenarios({"forecasts": fc, "capex_drivers": drivers})
+    assert len(some) == 5 and (some["baseline_p50"] > 0).all() and some["p50"].notna().all()
+
+
+def test_forecast_log_chain_detects_an_edit():
+    import pandas as pd
+    from analytics import run
+    log = pd.DataFrame([dict(series="NVDA total", model="ets", calendar_quarter="2027-01-01", h=2, origin_quarter="2026-07-01",
+                             p50=1.5e11, p10=1.1e11, p90=2.4e11, logged_at="2026-12-02 03:39:23.473091", method_version=2),
+                        dict(series="AMD total", model="naive", calendar_quarter="2027-01-01", h=2, origin_quarter="2026-07-01",
+                             p50=1.4e10, p10=1.2e10, p90=1.7e10, logged_at="2026-12-02 03:39:23.473091", method_version=2)])
+    chained = run.chain_log(log)
+    assert chained["prev_hash"].iloc[0] == "" and chained["prev_hash"].iloc[1] == chained["row_hash"].iloc[0]
+    assert run.verify_log_chain(chained) and run.verify_log_chain(log)             # a log from before hashing passes
+    edited = chained.copy()
+    edited.loc[0, "p50"] = 1.6e11                                                    # rewrite an old forecast
+    assert not run.verify_log_chain(edited)
+    assert not run.verify_log_chain(chained.iloc[1:])                               # or delete one
+    # appending keeps earlier hashes unchanged
+    more = run.chain_log(pd.concat([chained, log.iloc[[0]].assign(series="INTC total")], ignore_index=True))
+    assert list(more["row_hash"][:2]) == list(chained["row_hash"])

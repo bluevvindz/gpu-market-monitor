@@ -337,3 +337,32 @@ def test_facts_are_tagged_with_cadence_and_freshness():
     assert t.loc["sec_1", "new_this_month"] == True and t.loc["sec_2", "new_this_month"] == False  # noqa: E712
     assert t.loc["steam_1", "new_this_month"] is None and t.loc["an_fc_nvda_total", "new_this_month"] == False  # noqa: E712
     assert "cadence" in briefing.facts_for_model(t.reset_index())[0]
+
+
+def test_guidance_is_scored_against_the_next_quarter():
+    import pandas as pd
+    from analytics import forecast
+    co = pd.DataFrame({"ticker": "NVDA", "calendar_quarter": ["2026-04-01", "2026-07-01"], "revenue": [100e9, 110e9]})
+    rel = pd.DataFrame({"ticker": "NVDA", "filed": ["2026-05-20", "2026-08-26"], "calendar_quarter": ["2026-01-01", "2026-04-01"],
+                        "guide_low_usd": [98e9, 99e9], "guide_high_usd": [102e9, 101e9]})
+    g = forecast.guidance_scores(co, rel)
+    assert list(g["calendar_quarter"].dt.strftime("%Y-%m-%d")) == ["2026-04-01", "2026-07-01"]
+    assert g["ape_pct"].round(2).tolist() == [0.0, round(10 / 110 * 100, 2)]
+    assert g["inside_range"].tolist() == [True, False]
+
+
+def test_procedure_error_and_band_calibration():
+    import numpy as np, pandas as pd
+    from analytics import forecast
+    rng = np.random.default_rng(0)
+    n = 40
+    def bt(scale):
+        return pd.DataFrame({"origin": np.repeat(np.arange(12, 12 + n), 1), "h": 1,
+                             "log_err": rng.normal(0, scale, n), "actual": 100.0}).assign(fc=lambda d: 100 / np.exp(d["log_err"]))
+    good, bad = bt(0.02), bt(0.2)
+    proc = forecast.procedure_backtest({"naive": bad, "ets": good})
+    assert (proc["model"].iloc[5:] == "ets").all()  # once errors are known, the better model is picked
+    # a band whose errors grow over time is too narrow out of sample, and gets widened
+    grow = bt(0.02).assign(log_err=lambda d: d["log_err"] * np.linspace(1, 8, n))
+    cal = forecast.calibrate_band(grow)
+    assert cal["coverage_80_pct"] < 80 and cal["band_widen_factor"] > 1

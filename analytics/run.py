@@ -40,7 +40,7 @@ def quarter_end(q) -> pd.Series:
     return pd.to_datetime(q) + pd.DateOffset(months=3)
 
 
-def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame):
+def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame, guidance: pd.DataFrame | None = None):
     out = forecast.run(seg, capex)
     if out is None:
         return f"not enough history yet (need {forecast.MIN_LEN} quarters per series)"
@@ -48,6 +48,7 @@ def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame):
     origin = pd.to_datetime(out["history"]["calendar_quarter"]).max()
     fc["origin_quarter"] = origin
     fc["logged_at"] = pd.Timestamp.now(tz="UTC").tz_localize(None)
+    fc["method_version"] = forecast.METHOD_VERSION
 
     # Forecast log: keep the first forecast made from each origin, so the scorecard can't be rewritten.
     log_path = export.STATE / "forecast_log.csv"
@@ -56,7 +57,11 @@ def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame):
     # Entries logged before this time were made from segment data later found to be mislabelled at
     # the source (see README, "Forecast log"), before any had come due. They are voided, not scored.
     log = log[pd.to_datetime(log["logged_at"]) >= FORECAST_LOG_VALID_FROM]
-    key = ["series", "origin_quarter", "h"]
+    if "method_version" not in log.columns:
+        log["method_version"] = 1
+    log["method_version"] = log["method_version"].fillna(1).astype(int)
+    # A change of method logs a new forecast next to the old one; nothing already logged is replaced.
+    key = ["series", "origin_quarter", "h", "method_version"]
     new = fc.merge(log[key], on=key, how="left", indicator=True)
     new = new[new["_merge"] == "left_only"].drop(columns="_merge")
     # A forecast only counts if it was made before the quarter it predicts had ended. Filings arrive
@@ -74,7 +79,7 @@ def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame):
     sc["ape_pct"] = (sc["p50"] - sc["actual"]).abs() / sc["actual"] * 100
     sc["in_80"] = (sc["actual"] >= sc["p10"]) & (sc["actual"] <= sc["p90"])
     export.write("forecast_scorecard", {"rows": sc.sort_values("calendar_quarter", ascending=False)
-                                        [["series", "calendar_quarter", "h", "p50", "p10", "p90", "actual", "ape_pct", "in_80"]],
+                                        [["series", "calendar_quarter", "h", "model", "method_version", "p50", "p10", "p90", "actual", "ape_pct", "in_80"]],
                                         "n": int(len(sc))})
 
     series = pd.concat([
@@ -84,7 +89,17 @@ def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame):
     export.write("forecasts", {"series": series[["series", "calendar_quarter", "p50", "p10", "p90", "kind"]],
                                "company_totals": out["company_totals"],
                                "origin_quarter": origin})
-    export.write("forecast_ladder", {"ladder": out["ladder"], "summary": out["backtest_summary"]})
+    summary = out["backtest_summary"]
+    g = guidance if guidance is not None else pd.DataFrame()
+    if len(g):
+        # Company guidance is for total revenue: set it beside our total-revenue forecasts.
+        scored = g[g["actual"].notna()].groupby("ticker").agg(
+            guidance_mape_pct=("ape_pct", "mean"), n_guidance=("ape_pct", "size"),
+            guidance_inside_range_pct=("inside_range", lambda x: float(pd.Series(x).astype(float).mean() * 100)))
+        summary = summary.merge(scored.rename(index=lambda t: f"{t} total"), left_on="series", right_index=True, how="left")
+        g = g.assign(series=g["ticker"] + " total")
+    export.write("forecast_ladder", {"ladder": out["ladder"], "summary": summary,
+                                     "guidance": g, "method_version": forecast.METHOD_VERSION})
     drivers = out["capex_drivers"]
     weak = [d["series"] for _, d in drivers.iterrows() if not forecast.driver_usable(d)] if not drivers.empty else []
     export.write("capex_scenarios", {"drivers": drivers, "baseline": out["capex_baseline"],
@@ -575,7 +590,10 @@ def main(argv=None) -> int:
         if co_ext is not None:
             totals = company_totals(co_ext)
             series = pd.concat([series, totals[~totals["ticker"].isin(overdue)]], ignore_index=True)
-        res = run_forecasts(series, capex)
+        guidance = None
+        if co_ext is not None and not args.sample and wh.has("fct_earnings_releases"):
+            guidance = forecast.guidance_scores(co_ext, wh.read("fct_earnings_releases"))
+        res = run_forecasts(series, capex, guidance)
         if isinstance(res, tuple):
             res, state["fc"] = res
         return res

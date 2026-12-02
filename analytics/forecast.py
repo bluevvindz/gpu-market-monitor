@@ -20,10 +20,12 @@ from statsmodels.tsa.arima.model import ARIMA
 from statsmodels.tsa.holtwinters import ExponentialSmoothing
 
 H = 2
+# Bump when the way forecasts or their ranges are produced changes. The log keeps every version.
+METHOD_VERSION = 2
 MIN_TRAIN = 12        # preferred first training window, in quarters
 MIN_TRAIN_SHORT = 8    # fallback for re-segmented series with little history
 MIN_LEN = MIN_TRAIN_SHORT + 2
-SHORT_MODELS = ("naive", "seasonal_naive", "ets")  # ARIMA and the driver model need more data
+SHORT_MODELS = ("naive", "seasonal_naive", "repeat_yoy", "ets")  # ARIMA and the driver model need more data
 SEASON = 4
 QUANTILES = (0.10, 0.50, 0.90)
 
@@ -38,6 +40,14 @@ def m_naive(y, **_):
 
 def m_snaive(y, **_):
     return np.array([y[-SEASON + h] if len(y) >= SEASON else y[-1] for h in range(H)])
+
+
+def m_yoy(y, **_):
+    """Repeat the latest year-over-year growth: the benchmark for a series that is simply compounding."""
+    if len(y) <= SEASON:
+        return m_naive(y)
+    g = y[-1] - y[-1 - SEASON]
+    return np.array([y[-SEASON + h] + g for h in range(H)])
 
 
 def m_ets(y, **_):
@@ -78,7 +88,7 @@ def driver_beta(y, capex) -> dict:
             "r2": float(fit.rsquared)}
 
 
-MODELS = {"naive": m_naive, "seasonal_naive": m_snaive, "ets": m_ets, "arima": m_arima, "capex_driver": m_driver}
+MODELS = {"naive": m_naive, "seasonal_naive": m_snaive, "repeat_yoy": m_yoy, "ets": m_ets, "arima": m_arima, "capex_driver": m_driver}
 
 
 # ---------- backtest ----------
@@ -130,6 +140,85 @@ def interval_coverage(bt: pd.DataFrame) -> dict:
         lo, hi = e.quantile(0.10), e.quantile(0.90)
         hits += list(g["log_err"].between(lo, hi))
     return {"tested": len(hits), "coverage_80_pct": float(np.mean(hits) * 100) if hits else None}
+
+
+def procedure_backtest(bts: dict[str, pd.DataFrame], min_known: int = 3) -> pd.DataFrame:
+    """Errors of the procedure actually used: at each origin, pick the model with the lowest error
+    on the quarters already known at that origin, then use that model's forecast.
+
+    The best model's own backtest error flatters it, because it was chosen after seeing every error."""
+    origins = sorted(set().union(*[set(b["origin"]) for b in bts.values()])) if bts else []
+    rows = []
+    for o in origins:
+        known = {m: b[b["origin"] + b["h"] - 1 < o] for m, b in bts.items()}
+        known = {m: (k["actual"] - k["fc"]).abs().mean() for m, k in known.items() if len(k) >= min_known}
+        pick = min(known, key=known.get) if known else "naive"
+        if pick not in bts:
+            continue
+        rows.append(bts[pick][bts[pick]["origin"] == o].assign(model=pick))
+    return pd.concat(rows, ignore_index=True) if rows else pd.DataFrame(columns=["origin", "h", "log_err", "actual", "fc", "model"])
+
+
+def rolling_coverage(bt: pd.DataFrame, widen: float = 1.0, min_known: int = 4) -> dict:
+    """Out-of-sample test of the 80% band: at each origin the band is set only from errors already
+    known at that origin (the way the live band is set), then checked against what happened."""
+    hits = []
+    for o in sorted(bt["origin"].unique()):
+        for h, g in bt[bt["origin"] == o].groupby("h"):
+            known = bt[(bt["h"] == h) & (bt["origin"] + bt["h"] - 1 < o)]["log_err"]
+            if len(known) < min_known:
+                continue
+            lo, hi = known.quantile(0.10) * 1.0, known.quantile(0.90)
+            mid = (lo + hi) / 2
+            lo, hi = mid - (mid - lo) * widen, mid + (hi - mid) * widen
+            hits += list(g["log_err"].between(lo, hi))
+    return {"tested": len(hits), "coverage_80_pct": float(np.mean(hits) * 100) if hits else None}
+
+
+WIDEN_GRID = (1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0)
+MIN_COVERAGE_TESTS = 6
+
+
+def calibrate_band(bt: pd.DataFrame) -> dict:
+    """Widen the band until it would have caught at least 80% of past outcomes out of sample.
+
+    The factor is chosen on the same backtest it is scored on, so the widened coverage is a floor
+    we aimed for, not an independent result; `coverage_80_pct` stays the unwidened, honest figure."""
+    base = rolling_coverage(bt)
+    out = {**base, "band_widen_factor": 1.0, "band_method": "past errors"}
+    if base["tested"] < MIN_COVERAGE_TESTS or base["coverage_80_pct"] >= 80:
+        return out
+    for k in WIDEN_GRID[1:]:
+        c = rolling_coverage(bt, widen=k)
+        if c["coverage_80_pct"] >= 80 or k == WIDEN_GRID[-1]:
+            return {**out, "band_widen_factor": k, "coverage_after_widening_pct": c["coverage_80_pct"],
+                    "band_method": f"past errors, widened {k:g}x because the plain band caught too few outcomes"}
+    return out
+
+
+def _mape(bt: pd.DataFrame) -> float | None:
+    return float(((bt["actual"] - bt["fc"]).abs() / bt["actual"]).mean() * 100) if len(bt) else None
+
+
+def guidance_scores(co: pd.DataFrame, releases: pd.DataFrame | None) -> pd.DataFrame:
+    """How close each company's own revenue guidance came, per quarter.
+
+    A release reporting one quarter guides the next; the guided midpoint is compared with what
+    the company then reported. This is the bar a revenue forecast has to clear to be useful."""
+    cols = ["ticker", "calendar_quarter", "guide_low", "guide_mid", "guide_high", "actual", "ape_pct", "inside_range"]
+    need = {"ticker", "calendar_quarter", "guide_low_usd", "guide_high_usd", "filed"}
+    if releases is None or not len(releases) or not need <= set(releases.columns):
+        return pd.DataFrame(columns=cols)
+    r = releases[releases["guide_low_usd"].notna() & releases["guide_high_usd"].notna()].copy()
+    r["calendar_quarter"] = pd.to_datetime(r["calendar_quarter"]) + pd.offsets.QuarterBegin(1, startingMonth=1)
+    r = r.sort_values("filed").drop_duplicates(["ticker", "calendar_quarter"], keep="first")
+    a = co[co["revenue"].notna()].assign(calendar_quarter=lambda d: pd.to_datetime(d["calendar_quarter"]))
+    m = r.merge(a[["ticker", "calendar_quarter", "revenue"]], on=["ticker", "calendar_quarter"], how="left")
+    m = m.assign(guide_low=m["guide_low_usd"], guide_high=m["guide_high_usd"],
+                 guide_mid=(m["guide_low_usd"] + m["guide_high_usd"]) / 2, actual=m["revenue"])
+    m["ape_pct"] = (m["guide_mid"] - m["actual"]).abs() / m["actual"] * 100
+    m["inside_range"] = np.where(m["actual"].notna(), (m["actual"] >= m["guide_low"]) & (m["actual"] <= m["guide_high"]), None)
+    return m[cols].sort_values(["ticker", "calendar_quarter"]).reset_index(drop=True)
 
 
 # ---------- main entry ----------
@@ -186,21 +275,38 @@ def run(seg: pd.DataFrame, capex: pd.DataFrame) -> dict:
         if not results:
             continue
         best = min(results, key=lambda m: results[m][0]["mase"])
+        bts = {m: r[1] for m, r in results.items()}
+        proc = procedure_backtest(bts)
+        # Compare like with like: the procedure and naive on the same origins.
+        naive_same = bts["naive"][bts["naive"]["origin"].isin(proc["origin"])] if "naive" in bts else pd.DataFrame()
+        proc_mape, naive_mape = _mape(proc), (_mape(naive_same) if len(naive_same) else None)
+        beats_naive = bool(proc_mape is not None and naive_mape is not None and proc_mape < naive_mape)
+        selected = best
+        if not beats_naive and "naive" in results:
+            best = "naive"  # picking a model has not beaten doing nothing, so publish the naive forecast
         best_bt = results[best][1]
-        cov = interval_coverage(best_bt)
+        cov = calibrate_band(best_bt)
+        k = cov["band_widen_factor"]
         fc = MODELS[best](y, capex=c)
         last_q = g.index[-1]
         for h in range(H):
             errs = best_bt[best_bt["h"] == h + 1]["log_err"]
-            qs = {f"p{int(q * 100)}": float(np.exp(fc[h] + errs.quantile(q))) for q in (0.10, 0.90)}
+            lo, hi = errs.quantile(0.10), errs.quantile(0.90)
+            mid = (lo + hi) / 2
+            qs = {"p10": float(np.exp(fc[h] + mid - (mid - lo) * k)), "p90": float(np.exp(fc[h] + mid + (hi - mid) * k))}
             forecasts.append(dict(series=name, ticker=tk, segment=s, model=best,
                                   calendar_quarter=(last_q + pd.offsets.QuarterBegin(h + 1, startingMonth=1)),
                                   p50=float(np.exp(fc[h])), **qs, h=h + 1))
         for q, v in g.items():
             history.append(dict(series=name, calendar_quarter=q, actual=float(v)))
         sn = results.get("seasonal_naive", (None,))[0]
-        backtests.append(dict(series=name, n_quarters=int(len(y)), short_history=bool(short), best_model=best, mase=results[best][0]["mase"],
+        backtests.append(dict(series=name, n_quarters=int(len(y)), short_history=bool(short), best_model=best,
+                              selected_model=selected, mase=results[best][0]["mase"],
                               mape_pct=results[best][0]["mape_pct"],
+                              naive_mape_pct=results["naive"][0]["mape_pct"] if "naive" in results else None,
+                              repeat_yoy_mape_pct=results["repeat_yoy"][0]["mape_pct"] if "repeat_yoy" in results else None,
+                              procedure_mape_pct=proc_mape, naive_same_quarters_mape_pct=naive_mape,
+                              n_procedure=int(len(proc)), beats_naive=beats_naive,
                               beats_seasonal_naive=bool(sn and results[best][0]["mase"] < sn["mase"]), **cov))
         if c is not None and not short:
             drivers.append(dict(series=name, **driver_beta(y, c)))

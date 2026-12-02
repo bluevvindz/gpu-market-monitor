@@ -30,7 +30,7 @@ def _clean(o):
     if isinstance(o, (np.integer,)):
         return int(o)
     if isinstance(o, (np.floating, float)):
-        return None if math.isnan(o) else round(float(o), 4)
+        return None if not math.isfinite(o) else round(float(o), 4)  # JSON has no NaN/Infinity
     if isinstance(o, (np.bool_,)):
         return bool(o)
     return o

@@ -217,3 +217,21 @@ def test_results_overdue_uses_filing_lag_and_release_dates():
     rel = pd.DataFrame({"ticker": ["NVDA", "NVDA"], "filed": ["2026-08-26", "2026-11-17"]})
     hit = run.results_overdue(co, rel, today="2026-11-18")
     assert hit["NVDA"]["newer_release_filed"] == "2026-11-17"
+
+
+def test_segment_growth_stays_on_one_basis_and_never_divides_by_a_null():
+    import pandas as pd
+    from analytics import run
+    seg = pd.DataFrame({
+        "ticker": ["INTC", "INTC", "AMD", "AMD"],
+        "calendar_quarter": ["2025-07-01", "2024-07-01", "2022-10-01", "2021-10-01"],
+        "segment": ["Data Center and AI", "Data Center and AI", "Embedded", "Embedded"],
+        "segment_group": ["data_center", "data_center", "other", "other"],
+        # 2025 DCAI includes NEX (recast); the mart's yoy is on the recast basis
+        "revenue": [4.1e9, 3.3e9, 1.397e9, None],
+        "revenue_yoy": [0.05, -0.09, None, None],
+    })
+    out = run.normalize_segments(seg).set_index(["ticker", "calendar_quarter"])
+    assert abs(out.loc[("INTC", pd.Timestamp("2025-07-01")), "revenue_yoy"] - 0.05) < 1e-9   # not 4.1/3.3-1 = +24%
+    assert pd.isna(out.loc[("AMD", pd.Timestamp("2022-10-01")), "revenue_yoy"])               # not Infinity
+    assert ("AMD", pd.Timestamp("2021-10-01")) not in out.index                                 # null stays null, not $0

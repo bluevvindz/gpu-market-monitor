@@ -270,7 +270,14 @@ def normalize_segments(seg: pd.DataFrame) -> pd.DataFrame:
     if "axis_kind" in seg.columns:
         # The same segment can be reported on two XBRL axes. Keep one row, preferring the product axis.
         seg = (seg.sort_values("axis_kind").drop_duplicates(["ticker", "segment", "calendar_quarter"], keep="first"))
-    out = seg.groupby(["ticker", "calendar_quarter", "segment_group"], as_index=False)["revenue"].sum()
+    # Growth comes from the warehouse's revenue_yoy, which is computed within one
+    # filing's segment definitions (gmm/verify.py checks it). Recomputing it here
+    # from summed revenue would compare across segment recasts (the Intel bug).
+    # A group's growth is sum(revenue) / sum(year-ago revenue on the same basis).
+    seg = seg.assign(_prior=seg["revenue"] / (1 + seg["revenue_yoy"]),
+                     _missing=seg["revenue"].isna() | seg["revenue_yoy"].isna())
+    out = seg.groupby(["ticker", "calendar_quarter", "segment_group"], as_index=False).agg(
+        revenue=("revenue", lambda x: x.sum(min_count=1)), _prior=("_prior", "sum"), _missing=("_missing", "any"))
     # Companies regroup segments over time, and restated filings report the old and new grouping for the
     # same quarter. Where a combined line and one of its parts both exist, keep the parts.
     for combined, parts in COMBINED_GROUPS.items():
@@ -279,11 +286,9 @@ def normalize_segments(seg: pd.DataFrame) -> pd.DataFrame:
         out = out[~((out["segment_group"] == combined) & out["_p"].eq(True))].drop(columns="_p")
     out = out.rename(columns={"segment_group": "segment"}).sort_values(["ticker", "segment", "calendar_quarter"])
     out["calendar_quarter"] = pd.to_datetime(out["calendar_quarter"])
-    prev = out.assign(calendar_quarter=out["calendar_quarter"] + pd.DateOffset(years=1))[
-        ["ticker", "segment", "calendar_quarter", "revenue"]].rename(columns={"revenue": "prev"})
-    out = out.merge(prev, on=["ticker", "segment", "calendar_quarter"], how="left")
-    out["revenue_yoy"] = out["revenue"] / out["prev"] - 1
-    return out.drop(columns="prev")
+    ok = ~out["_missing"] & (out["_prior"] > 0)
+    out["revenue_yoy"] = (out["revenue"] / out["_prior"] - 1).where(ok)
+    return out.drop(columns=["_prior", "_missing"]).dropna(subset=["revenue"])
 
 
 def nvda_dc_share(seg: pd.DataFrame, co: pd.DataFrame) -> pd.DataFrame:

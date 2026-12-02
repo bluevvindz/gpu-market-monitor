@@ -141,6 +141,8 @@ def test_release_cross_check_pending_match_and_mismatch():
     assert status["release:AMD:revenue:2026-07"] == "pass"
     assert status["release:AMD:segment:Data Center:2026-07"] == "pass"
     assert ("AMD", "Data Center", "2026-07") in confirmed
+    locks = [c["lock"] for c in checks if c.get("lock")]
+    assert {(g["entity"], g["item"]) for g in locks} == {("AMD", ""), ("AMD", "Data Center")}
     assert status["release:INTC:revenue:2026-07"] == "fail"
 
 
@@ -151,3 +153,41 @@ def test_held_section_keeps_its_original_since_date():
     assert out["sections"]["revenue"] == {"status": "held", "since": "2026-12-01T00:00:00",
                                           "reason": "1 check(s) failed, e.g. bad", "failed": ["x"]}
     assert out["sections"]["share"]["status"] == "ok"
+
+
+def test_history_is_locked_and_a_silent_change_fails():
+    # Valve never revises a past survey month: once old enough it is locked, and a
+    # later run that publishes a different number for it fails (Intel/Steam class).
+    months = pd.to_datetime(["2026-06-01", "2026-07-01", "2026-08-01", "2026-09-01"])
+    df = pd.DataFrame({"month": months, "vendor": "NVIDIA", "share_pct": [74.0, 74.2, 74.1, 73.9]})
+    empty_px = pd.DataFrame({"series_id": pd.Series(dtype=str), "month": pd.Series(dtype="datetime64[ns]"),
+                             "index_value": pd.Series(dtype=float)})
+    q = warehouse({"fct_gpu_share_monthly": df, "fct_price_index_monthly": empty_px})
+    locked = verify.promote(q, [], [], set(), "2026-12-02")
+    assert sorted(g["period"] for g in locked) == ["2026-06-01", "2026-07-01"]   # 2+ months old only
+    assert verify.check_locked(q, locked, "2026-12-03")[0][0]["status"] == "pass"
+    df.loc[0, "share_pct"] = 71.6
+    q2 = warehouse({"fct_gpu_share_monthly": df, "fct_price_index_monthly": empty_px})
+    res, keep = verify.check_locked(q2, locked, "2026-12-03")
+    assert [r["status"] for r in res] == ["fail", "pass"] and res[0]["section"] == "share"
+    assert keep[0]["expected"] == 74.0          # the lock is not overwritten by the bad value
+
+
+def test_release_confirmed_figure_is_locked_and_restatement_only_warns():
+    lock = {"dataset": "segment_revenue_quarterly", "entity": "AMD", "item": "Data Center", "period": "2026-07-01",
+            "field": "revenue", "expected": 8.546e9, "tolerance": 1e6, "origin": "x", "source_url": "https://x"}
+    empty = pd.DataFrame({"month": pd.Series(dtype="datetime64[ns]"), "vendor": pd.Series(dtype=str),
+                          "share_pct": pd.Series(dtype=float), "series_id": pd.Series(dtype=str),
+                          "index_value": pd.Series(dtype=float)})
+    q = warehouse({"fct_gpu_share_monthly": empty, "fct_price_index_monthly": empty})
+    checks = [{"id": "release:AMD", "section": "revenue", "status": "pass", "lock": lock}]
+    assert verify.promote(q, checks, [], {"revenue"}, "2026-12-02") == []      # never from a held section
+    locked = verify.promote(q, checks, [], set(), "2026-12-02")
+    assert len(locked) == 1 and locked[0]["locked_on"] == "2026-12-02"
+
+    seg = seg_df([("AMD", "Data Center", "data_center", "2026-07-01", "2026-09-26", 8.9e9, None)])
+    for restated, status in ((True, "warn"), (False, "fail")):
+        q2 = warehouse({"fct_segment_revenue_quarterly": seg.assign(is_restated=restated)})
+        res, keep = verify.check_locked(q2, locked, "2027-03-01")
+        assert res[0]["status"] == status
+        assert keep[0]["expected"] == (8.9e9 if restated else 8.546e9)

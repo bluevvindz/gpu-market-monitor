@@ -104,8 +104,9 @@ keepa:
   domain: 1                 # 1 = amazon.com (USD, matches US launch MSRPs)
   buybox: true              # Buy Box history; costs extra tokens per ASIN
   listings_per_variant: 6   # discovered ASINs kept per GPU variant
-  memory_kits: true         # also track desktop DDR5/DDR4 kits (seeds/memory_kits.csv): the memory squeeze's monthly price
-  listings_per_kit: 4
+  retail_controls: true     # also track desktop DDR5/DDR4 kits and CPUs (seeds/retail_controls.csv): memory's monthly
+                            # retail price, and a same-retailer product with no graphics memory as a control
+  listings_per_control: 4
   rediscover_days: 30       # search again for new listings this often
   min_tokens_reserve: 50    # stop a run early rather than go negative
   max_wait_minutes: 5       # cap on waiting for token refills; a short run fetches what it can afford

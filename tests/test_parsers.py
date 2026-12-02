@@ -123,7 +123,7 @@ def test_keepa_run_discovers_listings_and_keeps_data_private(tmp_path, monkeypat
     monkeypatch.setenv("KEEPA_API_KEY", "test")
     monkeypatch.setattr(keepa, "read_csv_config", lambda name: {
         "gpu_catalog.csv": [{"gpu_model": "NVIDIA GeForce RTX 5070", "variant": "12GB", "vendor": "NVIDIA"}],
-        "keepa_asins.csv": [], "memory_kits.csv": []}[name])
+        "keepa_asins.csv": [], "retail_controls.csv": []}[name])
 
     class R:
         def __init__(self, j, code=200):
@@ -174,6 +174,23 @@ def test_memory_kit_title_matching(title, ok):
     import re
 
     from gmm.core import read_csv_config
-    kit = next(k for k in read_csv_config("memory_kits.csv") if k["kit"].startswith("DDR5-6000 32GB"))
-    hit = bool(re.compile(kit["title_regex"], re.I).search(title)) and not keepa.NOT_A_DESKTOP_KIT.search(title)
+    kit = next(k for k in read_csv_config("retail_controls.csv") if k["product"].startswith("DDR5-6000 32GB"))
+    hit = bool(re.compile(kit["title_regex"], re.I).search(title)) and not keepa.NOT_A_RETAIL_CONTROL.search(title)
+    assert hit is ok
+
+
+@pytest.mark.parametrize("product,title,ok", [
+    ("AMD Ryzen 7 9800X3D", "AMD Ryzen™ 7 9800X3D 8-Core, 16-Thread Desktop Processor", True),
+    ("AMD Ryzen 5 9600X", "AMD Ryzen 5 9600X3D 6-Core Desktop Processor", False),  # different chip
+    ("AMD Ryzen 7 9800X3D", "AMD Ryzen 7 9800X3D CPU + ASUS B650 Motherboard Bundle", False),
+    ("Intel Core Ultra 7 265K", "Intel® Core™ Ultra 7 Desktop Processor 265K - 20 cores", True),
+    ("Intel Core Ultra 7 265K", "Intel® Core™ Ultra 7 Desktop Processor 265KF - 20 cores", False),  # KF is another SKU
+    ("Intel Core i5-14600K", "Intel Core i5-14600K Desktop Processor 14 cores", True),
+])
+def test_cpu_control_title_matching(product, title, ok):
+    import re
+
+    from gmm.core import read_csv_config
+    row = next(k for k in read_csv_config("retail_controls.csv") if k["product"] == product)
+    hit = bool(re.compile(row["title_regex"], re.I).search(title)) and not keepa.NOT_A_RETAIL_CONTROL.search(title)
     assert hit is ok

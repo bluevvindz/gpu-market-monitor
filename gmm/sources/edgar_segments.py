@@ -33,6 +33,9 @@ REVENUE_CONCEPTS = {
     "SalesRevenueNet",
     "RevenueFromContractWithCustomerIncludingAssessedTax",
 }
+NEUTRAL_DIMS = {("srt:ConsolidationItemsAxis", "us-gaap:OperatingSegmentsMember")}
+# Bump when parse_instance changes so already-processed filings are re-parsed.
+PARSER_VERSION = 2
 XBRLI = "http://www.xbrl.org/2003/instance"
 XBRLDI = "http://xbrl.org/2006/xbrldi"
 LINKBASE_RE = re.compile(r"_(cal|def|lab|pre|ref)\.xml$", re.I)
@@ -102,6 +105,11 @@ def parse_instance(xml_bytes: bytes) -> list[dict]:
             continue  # revenue is a duration concept
         dims = [(qname(m.get("dimension", "")), qname((m.text or "").strip()))
                 for m in ctx.iter(f"{{{XBRLDI}}}explicitMember")]
+        # Since ASU 2023-07 (filings from ~2024) segment facts also carry
+        # ConsolidationItemsAxis=OperatingSegmentsMember. That second member
+        # adds no information, so drop it and keep the segment dimension.
+        if len(dims) == 2:
+            dims = [d for d in dims if d not in NEUTRAL_DIMS] or dims
         typed = list(ctx.iter(f"{{{XBRLDI}}}typedMember"))
         if len(dims) > 1 or typed:
             continue
@@ -143,6 +151,8 @@ def run(cfg: dict, http: Http) -> SourceResult:
     cap = int(cfg.get("max_filings_per_run", 60))
     pp = processed_path()
     processed: dict[str, str] = json.loads(pp.read_text()) if pp.exists() else {}
+    if processed.get("_parser_version") != str(PARSER_VERSION):
+        processed = {"_parser_version": str(PARSER_VERSION)}
     fetched_at = utcnow().isoformat()
     new_rows, parsed, backlog, skipped, errors = [], 0, 0, [], []
     out = raw_dir("edgar_segments")

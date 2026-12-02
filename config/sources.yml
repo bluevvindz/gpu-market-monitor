@@ -15,7 +15,7 @@ edgar_segments:
   stale_after_hours: 120
   critical: false
   since_year: 2016          # earliest filing year to parse for segment revenue
-  max_filings_per_run: 60   # politeness cap; backlog drains over a few runs
+  max_filings_per_run: 120   # politeness cap; backlog drains over a few runs
 
 prices:
   enabled: true

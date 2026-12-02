@@ -90,3 +90,9 @@ def test_keepa_decode_handles_out_of_stock():
     pts = keepa.decode([0, 49999, 60, -1])
     assert pts[0] == (keepa.KEEPA_EPOCH, 499.99)
     assert pts[1][1] is None
+
+
+def test_asu_2023_07_segment_facts_with_consolidation_axis_are_kept():
+    facts = edgar_segments.parse_instance((FIX / "asu2023_07_snippet.xml").read_bytes())
+    assert [(f["axis"], f["member"], f["value"]) for f in facts] == [
+        ("us-gaap:StatementBusinessSegmentsAxis", "amd:DataCenterSegmentMember", 4341000000.0)]

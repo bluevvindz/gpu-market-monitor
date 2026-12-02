@@ -14,7 +14,7 @@ matched as (
         ) as rn
     from q
     left join {{ ref('segment_rules') }} r
-           on r.ticker = q.ticker and q.member_name like r.member_pattern
+           on r.ticker = q.ticker and lower(q.member_name) like lower(r.member_pattern)
 ),
 mapped as (
     select

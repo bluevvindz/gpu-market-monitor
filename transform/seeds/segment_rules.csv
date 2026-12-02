@@ -1,5 +1,10 @@
 ticker,member_pattern,segment,segment_group
 NVDA,%DataCenter%,Data Center,data_center
+NVDA,%Hyperscale%,Data Center: Hyperscale,data_center_detail
+NVDA,%AIClouds%,"Data Center: AI clouds, industrial & enterprise",data_center_detail
+NVDA,ComputeMember,Data Center: Compute,data_center_detail
+NVDA,NetworkingMember,Data Center: Networking,data_center_detail
+NVDA,%EdgeComputing%,Edge Computing (gaming + other edge),edge
 NVDA,%Gaming%,Gaming,gaming
 NVDA,%ProfessionalVisualization%,Professional Visualization,other
 NVDA,%Automotive%,Automotive,other

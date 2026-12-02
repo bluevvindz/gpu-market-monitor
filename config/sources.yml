@@ -59,7 +59,7 @@ tsmc_revenue:
   stale_after_hours: 1080   # ~45 days: one missed monthly report alerts
   critical: false
   since_year: 2015
-  max_filings_per_run: 80
+  max_filings_per_run: 300    # drains the 2015+ backfill in one or two runs; steady state is ~1 filing a month
 
 earnings_releases:
   # 8-K Item 2.02 Exhibit 99.1 press releases, quoted by the AI briefing.

@@ -115,12 +115,16 @@ export const OTHER_DRIVERS = [
 export function discreteShare() {
   const rows = loadPublic('gpu_vendor_share_monthly')
     .filter((r) => r.discrete_share_of_identified_pct != null)
-    .map((r) => ({ month: String(r.month).slice(0, 10), vendor: r.vendor, discrete_share_of_identified_pct: r.discrete_share_of_identified_pct, share_pct: r.share_pct, is_survey_anomaly: !!r.is_survey_anomaly }));
+    .map((r) => ({ month: String(r.month).slice(0, 10), vendor: r.vendor, discrete_share_of_identified_pct: r.discrete_share_of_identified_pct, share_pct: r.share_pct, is_survey_anomaly: !!r.is_survey_anomaly,
+      p_yoy: r.discrete_yoy_change_pp, p_mom: r.discrete_mom_change_pp, discrete_yoy_basis: r.discrete_yoy_basis, discrete_yoy_spans_relabel: !!r.discrete_yoy_spans_relabel }));
   const key = (m, v) => `${m}|${v}`;
   const by = new Map(rows.map((r) => [key(r.month, r.vendor), r]));
   const shift = (m, k) => { const d = new Date(m + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - k); return d.toISOString().slice(0, 10); };
   const chg = (r, k) => { const p = by.get(key(shift(r.month, k), r.vendor)); return p && !p.is_survey_anomaly && !r.is_survey_anomaly ? r.discrete_share_of_identified_pct - p.discrete_share_of_identified_pct : null; };
-  return rows.map((r) => ({ ...r, discrete_yoy_change_pp: chg(r, 12), discrete_mom_change_pp: chg(r, 1) })).sort((a, b) => a.month.localeCompare(b.month));
+  // Prefer the pipeline's changes (like for like across Valve's May 2026 relabel); fall back to
+  // plain differences. Either way, no change is reported to or from a glitch month.
+  const pick = (r, own, k) => (own === undefined || own === null || Number.isNaN(own) ? chg(r, k) : (chg(r, k) === null ? null : own));
+  return rows.map(({ p_yoy, p_mom, ...r }) => ({ ...r, discrete_yoy_change_pp: pick(r, p_yoy, 12), discrete_mom_change_pp: pick(r, p_mom, 1) })).sort((a, b) => a.month.localeCompare(b.month));
 }
 
 // How fast each GPU generation spreads through Steam PCs, by months since launch (desktop and laptop
@@ -206,4 +210,20 @@ export function guidanceRecord(ticker) {
   if (rows.length < 4) return null;
   const beat = rows.map((r) => (r.actual / r.mid - 1) * 100);
   return { n: rows.length, above: rows.filter((r) => r.actual > r.high).length, avgBeat: beat.reduce((s, v) => s + v, 0) / beat.length };
+}
+
+// Steam: Valve listed RX 9000 cards separately from May 2026 (before that they sat inside
+// "AMD Radeon Graphics", which we class as integrated). The pipeline computes discrete changes
+// that span that month like for like; label them so.
+export const lflVs = (r, base = 'in a year') => (r && r.discrete_yoy_spans_relabel && r.discrete_yoy_basis === 'like_for_like' ? `${base}, like for like` : base);
+export const relabelNote = (rows) => (rows.some((r) => r.discrete_yoy_spans_relabel)
+  ? " AMD's step up in May 2026 is mostly Valve listing RX 9000 cards separately for the first time, so year-on-year changes across it count only cards listed under the same name at both ends, which leaves out those cards' own growth."
+  : '');
+
+// A company results release newer than the latest quarter with segment detail (segments arrive
+// with the 10-Q, which can follow the release by weeks).
+export function newerRelease(ticker, lastQ) {
+  const rel = loadPublic('earnings_releases').filter((r) => r.ticker === ticker && r.revenue_usd > 0 && String(r.calendar_quarter).slice(0, 10) > String(lastQ).slice(0, 10))
+    .sort((a, b) => String(b.calendar_quarter).localeCompare(String(a.calendar_quarter)));
+  return rel[0] || null;
 }

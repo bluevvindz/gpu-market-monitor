@@ -148,6 +148,8 @@ def cmd_run(args) -> int:
     report: dict = {"run_at": utcnow().isoformat(), "target": ld.target(), "published": False}
     report["ingest"] = ingest(args.only, args.force, args.offline)
     report["keepa_purge"] = purge_keepa_if_due()
+    from gmm.sources.earnings_releases import reparse_stored
+    report["releases_reparsed"] = reparse_stored()
     try:
         report["load"] = ld.load()
         report["dbt"] = tr.build()

@@ -586,7 +586,9 @@ def main(argv=None) -> int:
     if not args.sample:
         @section("news")
         def _():
-            return news.run()
+            status = news.run()
+            meta["claude_usage"] = {**meta.get("claude_usage", {}), "news": news.LAST_RUN}
+            return status
 
     held = held_sections()
 

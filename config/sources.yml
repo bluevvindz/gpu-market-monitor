@@ -47,7 +47,7 @@ steam_survey_backfill:
 
 steam_players:
   enabled: true
-  cadence_hours: 2.5
+  cadence_hours: 20        # once a day: news screening costs Claude tokens
   stale_after_hours: 24
   critical: false
 
@@ -114,8 +114,8 @@ news:
   # Candidates only; analytics/news.py filters, summarises and publishes. Headlines,
   # links and our own one-line summaries are all that reach the site.
   enabled: true
-  cadence_hours: 2.5
-  stale_after_hours: 30     # the panel hides itself after 48h without a refresh
+  cadence_hours: 20        # once a day: news screening costs Claude tokens
+  stale_after_hours: 50     # daily cadence; the panel hides itself after 48h without a feed success
   critical: false
   lookback_days: 45
   max_filing_fetches: 25    # 8-K bodies read per run (only new filings)

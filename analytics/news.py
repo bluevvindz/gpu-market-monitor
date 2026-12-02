@@ -4,11 +4,13 @@ Input: candidates collected by gmm/sources/news.py (private dir) and raw_meta/ea
 Output: public/v1/analytics/news.json and earnings_calendar.json.
 
 How an item gets on the site
-  1. Claude reads each new candidate once (headline plus the feed or filing text) and scores its
-     relevance to the metrics this site tracks, 0-3. Most corporate press releases score 0 or 1.
+  1. A small Claude model (SCREEN_MODEL) reads each new candidate once (headline plus the feed or
+     filing text) and scores its relevance to the metrics this site tracks, 0-3. Most corporate
+     press releases score 0 or 1. Nothing it writes is published.
   2. Only items scoring 2+ are shown; press reports (GDELT) need a 3 and are always labelled as
      press reports, unconfirmed.
-  3. The one-line summary is Claude's, in its own words, and code checks it: every number in it
+  3. The one-line summary is written by the larger model (MODEL), only for items scoring 2+, in
+     its own words, and code checks it: every number in it
      must appear in the source text, it may not copy a long run of the source's words, and it has
      a length cap. A summary that fails is dropped and the item shows its headline only.
   4. Every item links to its source. Nothing here feeds a number into the site or the briefing.
@@ -32,7 +34,10 @@ import pandas as pd
 
 from . import export
 
-MODEL = os.getenv("GMM_NEWS_MODEL", "claude-opus-5-5")
+# Two stages, to keep cost down: a small model screens every candidate (relevance only, nothing it
+# writes is published), and the larger model writes the one-line summary for the few items kept.
+SCREEN_MODEL = os.getenv("GMM_NEWS_SCREEN_MODEL", "claude-haiku-5-5")
+MODEL = os.getenv("GMM_NEWS_MODEL", "claude-opus-5-5")      # writes published wording
 EFFORT = os.getenv("GMM_NEWS_EFFORT", "low")
 WINDOW_DAYS = 30          # items older than this leave the panel
 STALE_HOURS = 48
@@ -40,7 +45,7 @@ MAX_ITEMS = 12
 MAX_PRESS = 3
 MAX_NEW_PER_RUN = 60      # cost cap: candidates read by Claude per run (backlog drains next run)
 BATCH = 20
-DECIDER_VERSION = 3       # bump when the prompt or rubric changes: items are re-read
+DECIDER_VERSION = 4       # bump when the prompt or rubric changes: items are re-read
 
 AFFECTS = {
     "gpu_prices": "Retail GPU prices",
@@ -57,7 +62,7 @@ COMPANIES = {"NVDA": "NVIDIA", "AMD": "AMD", "INTC": "Intel", "MU": "Micron", "T
 CALENDAR_ORDER = ["NVDA", "AMD", "INTC", "MU", "TSM", "MSFT", "GOOGL", "AMZN", "META"]
 CHIPMAKERS = {"NVDA", "AMD", "INTC", "MU", "TSM"}
 
-SYSTEM = """You screen news for GPU Market Monitor, a public site for analysts that tracks whether AI data-center demand is squeezing PC gamers.
+SCREEN = """You screen news for GPU Market Monitor, a public site for analysts that tracks whether AI data-center demand is squeezing PC gamers.
 The site measures: retail GPU prices versus launch MSRP (Amazon US); NVIDIA, AMD and Intel revenue by segment (data center, gaming, client); quarterly capital spending of Microsoft, Alphabet, Amazon and Meta; Micron as the memory-supply proxy; TSMC monthly revenue; GPU vendor share on Steam; and its own quarterly revenue forecasts.
 
 For each ITEM decide whether an analyst following those metrics should see it in the site's short "What's moving" list.
@@ -67,22 +72,26 @@ relevance:
  1 = tangential.
  0 = noise: executives' personal matters (only a resulting leadership change counts, and only once), product marketing, partnerships and collaborations without figures, research or software announcements, conferences, awards, debt or share offerings, routine governance, anything about other industries.
 Be strict. Most corporate press releases are 0 or 1. When unsure between two scores, pick the lower.
-
-summary: one sentence of at most 30 words, in plain English and your own words, saying what happened according to the ITEM text only. Never add a name, date, cause or consequence that is not in the ITEM text. Use no figures at all (no amounts, percentages or counts written in digits), and do not describe sizes or growth in words either ("doubled", "record", "sharply"): the site's data pages carry the verified numbers, and the list links to the source. Spell out or skip regulatory codes and jargon (say "countries under arms embargoes", not "D:5"). Do not copy more than six consecutive words from the text. No speculation and no "this could". If the headline already says everything the text supports, or the text is too thin to summarise accurately, return "".
 affects: up to two of: gpu_prices, memory, dc_revenue, gaming_revenue, capex, supply, export_controls, gamer_share. Leave it empty when the item bears on none of them directly (a leadership change, for example).
 uncertain: true when the item reports something unconfirmed (rumour, "reportedly", unnamed sources) or is mainly a forecast or plan rather than something that happened.
 why: at most 15 words on why it matters to the tracked metrics (internal, not published).
 Return only JSON matching the schema, with one entry per ITEM id."""
 
-SCHEMA = {
-    "type": "object", "additionalProperties": False, "required": ["items"],
-    "properties": {"items": {"type": "array", "items": {
-        "type": "object", "additionalProperties": False,
-        "required": ["id", "relevance", "affects", "summary", "uncertain", "why"],
-        "properties": {"id": {"type": "string"}, "relevance": {"type": "integer"},
-                       "affects": {"type": "array", "items": {"type": "string"}},
-                       "summary": {"type": "string"}, "uncertain": {"type": "boolean"}, "why": {"type": "string"}}}}},
-}
+WRITE = """You write one-line summaries for the "What's moving" list of GPU Market Monitor, a public site for analysts.
+For each ITEM write summary: one sentence of at most 30 words, in plain English and your own words, saying what happened according to the ITEM text only. Never add a name, date, cause or consequence that is not in the ITEM text. Use no figures at all (no amounts, percentages or counts written in digits), and do not describe sizes or growth in words either ("doubled", "record", "sharply"): the site's data pages carry the verified numbers, and the list links to the source. Spell out or skip regulatory codes and jargon (say "countries under arms embargoes", not "D:5"). Do not copy more than six consecutive words from the text. No speculation and no "this could". If the headline already says everything the text supports, or the text is too thin to summarise accurately, return "".
+Return only JSON matching the schema, with one entry per ITEM id."""
+
+
+def _schema(fields: dict) -> dict:
+    return {"type": "object", "additionalProperties": False, "required": ["items"],
+            "properties": {"items": {"type": "array", "items": {
+                "type": "object", "additionalProperties": False, "required": ["id", *fields],
+                "properties": {"id": {"type": "string"}, **fields}}}}}
+
+
+SCREEN_SCHEMA = _schema({"relevance": {"type": "integer"}, "affects": {"type": "array", "items": {"type": "string"}},
+                         "uncertain": {"type": "boolean"}, "why": {"type": "string"}})
+WRITE_SCHEMA = _schema({"summary": {"type": "string"}})
 
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 WORD = re.compile(r"[a-z0-9']+")
@@ -172,9 +181,12 @@ def _source_text(c: dict) -> str:
     return f"{c.get('title', '')}\n{c.get('description', '')}"
 
 
-def ask_claude(batch: list[dict]) -> tuple[dict[str, dict], dict]:
+def ask_claude(batch: list[dict], stage: str = "screen") -> tuple[dict[str, dict], dict]:
+    """One Claude call for a batch. stage "screen" scores relevance; "write" drafts summaries."""
     from . import briefing, llm_auth
 
+    model, system, schema = ((SCREEN_MODEL, SCREEN, SCREEN_SCHEMA) if stage == "screen"
+                             else (MODEL, WRITE, WRITE_SCHEMA))
     payload = {"ITEMS": [{"id": c["id"], "source": c["publisher"], "kind": c["kind"], "company": c.get("company"),
                           "date": (c.get("published") or "")[:10], "headline": c["title"],
                           "text": (c.get("description") or "")[:1800]} for c in batch]}
@@ -182,8 +194,8 @@ def ask_claude(batch: list[dict]) -> tuple[dict[str, dict], dict]:
     for i, mode in enumerate(modes):
         try:
             msg = llm_auth.client(mode).messages.create(
-                model=MODEL, max_tokens=8000, system=SYSTEM,
-                output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": SCHEMA}},
+                model=model, max_tokens=8000, system=system,
+                output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": schema}},
                 messages=[{"role": "user", "content": json.dumps(payload, separators=(",", ":"))}])
         except Exception as e:
             last = e
@@ -194,14 +206,25 @@ def ask_claude(batch: list[dict]) -> tuple[dict[str, dict], dict]:
             raise RuntimeError(f"model stopped early: {msg.stop_reason}")
         text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
         out = {r["id"]: r for r in json.loads(text)["items"] if isinstance(r, dict) and "id" in r}
-        p_in, p_out = briefing.PRICE_PER_MTOK.get(MODEL, (0.0, 0.0))
-        return out, {"cost_usd": (msg.usage.input_tokens * p_in + msg.usage.output_tokens * p_out) / 1e6}
+        p_in, p_out = briefing.PRICE_PER_MTOK.get(model, (0.0, 0.0))
+        u = msg.usage
+        return out, {"model": model, "input_tokens": u.input_tokens, "output_tokens": u.output_tokens,
+                     "cost_usd": (u.input_tokens * p_in + u.output_tokens * p_out) / 1e6}
     raise RuntimeError(f"no Claude credentials ({last})")
+
+
+def _add_usage(stats: dict, usage: dict) -> None:
+    m = stats["tokens"].setdefault(usage["model"], {"input": 0, "output": 0, "calls": 0})
+    m["input"] += usage["input_tokens"]
+    m["output"] += usage["output_tokens"]
+    m["calls"] += 1
+    stats["cost_usd"] = round(stats["cost_usd"] + usage["cost_usd"], 5)
 
 
 def decide(cands: pd.DataFrame, decisions: dict, use_llm: bool, now: pd.Timestamp) -> dict:
     """Decide every undecided candidate inside the window. Returns run stats."""
-    stats = {"new": 0, "by_claude": 0, "by_rules": 0, "summary_dropped": 0, "cost_usd": 0.0, "errors": []}
+    stats = {"new": 0, "by_claude": 0, "by_rules": 0, "summaries": 0, "summary_dropped": 0, "cost_usd": 0.0,
+             "tokens": {}, "errors": []}
     if cands.empty:
         return stats
     pub = pd.to_datetime(cands["published"], utc=True, errors="coerce")
@@ -213,13 +236,14 @@ def decide(cands: pd.DataFrame, decisions: dict, use_llm: bool, now: pd.Timestam
     todo.sort(key=lambda r: r.get("published") or "", reverse=True)
     stats["new"] = len(todo)
     if use_llm:
+        kept = []
         for start in range(0, min(len(todo), MAX_NEW_PER_RUN), BATCH):
             batch = todo[start:start + BATCH]
             try:
-                got, usage = ask_claude(batch)
-                stats["cost_usd"] += float(usage.get("cost_usd", 0) or 0)
+                got, usage = ask_claude(batch, "screen")
+                _add_usage(stats, usage)
             except Exception as e:  # keep rule decisions for this batch; Claude retries next run
-                stats["errors"].append(f"{type(e).__name__}: {str(e)[:200]}")
+                stats["errors"].append(f"screen {type(e).__name__}: {str(e)[:200]}")
                 got = {}
             for c in batch:
                 r = got.get(c["id"])
@@ -228,19 +252,33 @@ def decide(cands: pd.DataFrame, decisions: dict, use_llm: bool, now: pd.Timestam
                         decisions[c["id"]] = {**rule_decision(c), "decided_at": now.isoformat()}
                         stats["by_rules"] += 1
                     continue
-                summary = (r.get("summary") or "").strip()
+                d = {"relevance": max(0, min(3, int(r.get("relevance", 0)))),
+                     "affects": [a for a in r.get("affects", []) if a in AFFECTS][:2],
+                     "summary": "", "summary_problem": None,
+                     "uncertain": bool(r.get("uncertain")) or c["source"] == "gdelt",
+                     "why": (r.get("why") or "")[:160], "decided_by": "claude", "model": SCREEN_MODEL,
+                     "decider_version": DECIDER_VERSION, "decided_at": now.isoformat()}
+                decisions[c["id"]] = d
+                stats["by_claude"] += 1
+                if d["relevance"] >= 2:
+                    kept.append(c)
+        # Only the items that can be published get a summary, written by the larger model.
+        for start in range(0, len(kept), BATCH):
+            batch = kept[start:start + BATCH]
+            try:
+                got, usage = ask_claude(batch, "write")
+                _add_usage(stats, usage)
+            except Exception as e:  # headline only until the next run
+                stats["errors"].append(f"write {type(e).__name__}: {str(e)[:200]}")
+                continue
+            for c in batch:
+                summary = ((got.get(c["id"]) or {}).get("summary") or "").strip()
                 problem = check_summary(summary, _source_text(c), c.get("description") or "")
                 if problem:
                     stats["summary_dropped"] += 1
                     summary = ""
-                decisions[c["id"]] = {
-                    "relevance": max(0, min(3, int(r.get("relevance", 0)))),
-                    "affects": [a for a in r.get("affects", []) if a in AFFECTS][:2],
-                    "summary": summary, "summary_problem": problem,
-                    "uncertain": bool(r.get("uncertain")) or c["source"] == "gdelt",
-                    "why": (r.get("why") or "")[:160], "decided_by": "claude", "model": MODEL,
-                    "decider_version": DECIDER_VERSION, "decided_at": now.isoformat()}
-                stats["by_claude"] += 1
+                decisions[c["id"]].update(summary=summary, summary_problem=problem, summary_model=MODEL)
+                stats["summaries"] += bool(summary)
     for c in todo:
         if c["id"] not in decisions:
             decisions[c["id"]] = {**rule_decision(c), "decided_at": now.isoformat()}
@@ -318,6 +356,9 @@ def calendar(today: dt.date) -> list[dict]:
 
 # --------------------------------------------------------------- main
 
+LAST_RUN: dict = {}   # this run's Claude usage, for meta.json
+
+
 def run(now: pd.Timestamp | None = None) -> str:
     from . import llm_auth
 
@@ -327,6 +368,9 @@ def run(now: pd.Timestamp | None = None) -> str:
     decisions = json.loads(dp.read_text()) if dp.exists() else {}
     cands = candidates()
     stats = decide(cands, decisions, bool(llm_auth.available()), now)
+    LAST_RUN.clear()
+    LAST_RUN.update(cost_usd=stats["cost_usd"], tokens=stats["tokens"], screened=stats["by_claude"],
+                    summaries=stats["summaries"])
     # Forget decisions for items that have left the candidate store.
     ids = set(cands["id"]) if not cands.empty else set()
     decisions = {k: v for k, v in decisions.items() if k in ids}
@@ -344,7 +388,8 @@ def run(now: pd.Timestamp | None = None) -> str:
         "run": {k: v for k, v in stats.items() if k != "errors"} | {"errors": stats["errors"][:3]},
     })
     export.write("earnings_calendar", {"generated_at": now.isoformat(timespec="minutes"), "rows": calendar(now.date())})
-    status = f"{len(items)} items ({stats['by_claude']} read by Claude, {stats['by_rules']} by rules this run)"
+    status = (f"{len(items)} items ({stats['by_claude']} read by Claude, {stats['by_rules']} by rules this run, "
+              f"${stats['cost_usd']:.4f})")
     return ("stale: " + status) if stale else status
 
 

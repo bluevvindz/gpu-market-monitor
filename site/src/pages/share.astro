@@ -6,7 +6,7 @@ import Tile from '../components/Tile.astro';
 import PageHead from '../components/PageHead.astro';
 import Section from '../components/Section.astro';
 import { load, monthLabel } from '../lib/data.js';
-import { surveyAnomalies, discreteShare, generationAdoption } from '../lib/view.js';
+import { surveyAnomalies, discreteShare, generationAdoption, loadPublic } from '../lib/view.js';
 import Cadence from '../components/Cadence.astro';
 import { cadenceFor } from '../lib/cadence.js';
 import { metric } from '../lib/guard.js';
@@ -18,6 +18,17 @@ const share = discreteShare();
 const models = load('share_models', []);
 const lastMonth = share.at(-1)?.month;
 const latest = share.filter((r) => r.month === lastMonth).sort((a, b) => b.discrete_share_of_identified_pct - a.discrete_share_of_identified_pct);
+// Who Valve sampled: survey language mix. Simplified Chinese share swings with Valve's sampling and
+// drags vendor and model shares with it, so read it before reading a one-month move.
+const lang = loadPublic('steam_language_monthly').map((r) => ({ ...r, month: String(r.month).slice(0, 10) }));
+const zh = lang.filter((r) => r.is_simplified_chinese || r.language === 'Simplified Chinese').sort((a, b) => a.month.localeCompare(b.month));
+const en = lang.filter((r) => r.language === 'English').sort((a, b) => a.month.localeCompare(b.month));
+const langSeries = [...zh.map((r) => ({ month: r.month, lang: 'Simplified Chinese', v: r.share_pct })), ...en.map((r) => ({ month: r.month, lang: 'English', v: r.share_pct }))];
+const zhNow = zh.at(-1);
+// How often flagged survey glitches coincided with a big jump in Chinese-language share (only once there is enough history).
+const zhJump = new Map(zh.filter((r) => r.change_pp != null).map((r) => [r.month, r.change_pp]));
+const glitchWithJump = anomalies.filter((m) => Math.abs(zhJump.get(m) ?? 0) >= 3).length;
+const glitchKnown = anomalies.filter((m) => zhJump.has(m)).length;
 const maxModel = Math.max(...models.map((m) => m.share_pct), 1);
 const pp = (v) => `${v > 0 ? '+' : ''}${v.toFixed(2)} pp`;
 
@@ -75,6 +86,21 @@ const adoptionLine = r50 && r40same
           height={320} source="Steam Hardware & Software Survey" sourceHref="https://store.steampowered.com/hwsurvey" />
       </div>
       <p class="fine" style="margin-top:8px">Read with care. Steam lists only models above a small share, so each generation's first months are undercounted, and our archive of the survey starts in late 2021, partway through RTX 30's life. RTX 40 launched at the top end and took nine months to reach mainstream prices, so its mass-market climb came later in its life; RTX 50 filled its lineup within about four months, which alone would make it start faster and flatten sooner. Survey glitch months are left out. AMD's generations are too small in the survey to read this way.</p>
+    </Section>
+  )}
+
+  {zh.length > 0 && (
+    <Section title="Who the survey sampled this month">
+      <Fragment slot="intro">Valve's survey is a sample, and its language mix moves. When it picks up more Simplified Chinese-language users, the GPU mix can shift with them, so a one-month move in vendor share can be a sampling change rather than a market one. {zhNow ? `In ${monthLabel(zhNow.month)}, ${zhNow.share_pct.toFixed(1)}% of respondents used Simplified Chinese${zhNow.change_pp != null ? ` (${zhNow.change_pp > 0 ? '+' : ''}${zhNow.change_pp.toFixed(1)} points on the month)` : ''}.` : ''} {glitchKnown >= 3 ? `${glitchWithJump} of the ${glitchKnown} flagged glitch months we can check came with a swing of 3 points or more in Chinese-language share.` : ''}</Fragment>
+      {zh.length >= 3 ? (
+        <div class="panel">
+          <Chart cad="share" sources={['steam_survey']} kind="lines" title="Survey language mix" subtitle="Share of Steam survey respondents by language"
+            legend={[['Simplified Chinese', '--co-2', true], ['English', '--co-1', true]]}
+            data={langSeries} options={{ x: 'month', y: 'v', z: 'lang', series: [['Simplified Chinese', '--co-2'], ['English', '--co-1']], yFormat: 'pct', yDomain: [0, 60], marginRight: 140,
+              table: [['month', 'Month', 'month'], ['lang', 'Language', 'text'], ['v', 'Share of respondents', 'pct']] }}
+            height={260} source="Steam Hardware & Software Survey" sourceHref="https://store.steampowered.com/hwsurvey" />
+        </div>
+      ) : <p class="note">History is being rebuilt from archived copies of the survey page and appears here as it lands.</p>}
     </Section>
   )}
 

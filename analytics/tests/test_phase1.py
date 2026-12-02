@@ -91,3 +91,17 @@ def test_memory_facts_follow_the_page_headline_and_drop_retail_when_absent():
     # Keepa-derived parts are simply absent when price publishing is off
     sec_only = briefing.memory_facts({k: v for k, v in h.items() if k.startswith("dram")})
     assert set(sec_only["source"]) == {"micron_10q"} and briefing.memory_facts(None).empty
+
+
+def test_checker_allows_tracked_card_names_but_not_invented_ones():
+    import pandas as pd
+    from analytics import briefing
+    f = pd.DataFrame([briefing._fact("an_price_nvidia_geforce_rtx_4080_16gb", "gpu_price", "NVIDIA GeForce RTX 4080 16GB", "2026-12-02", 1499.0, "usd", "keepa"),
+                      briefing._fact("an_price_amd_radeon_rx_9070_xt_16gb", "gpu_price", "AMD Radeon RX 9070 XT 16GB", "2026-12-02", 899.0, "usd", "keepa")])
+    ok = lambda t: briefing.check({"title": "t", "bullets": [t], "body_md": ""}, f).ok  # noqa: E731
+    assert ok("The GeForce RTX 4080 16GB listed at {{an_price_nvidia_geforce_rtx_4080_16gb}}.")
+    assert ok("The RTX 4080 and the RX 9070 XT both listed above MSRP.")
+    assert not ok("The RTX 4090 listed at {{an_price_nvidia_geforce_rtx_4080_16gb}}.")      # not a tracked card
+    assert not ok("The RTX 4080 16GB listed at $1,499.")                                     # a typed price is still caught
+    bad = briefing.check({"title": "t", "bullets": ["Prices rose 12% for the RTX 4080."], "body_md": ""}, f)
+    assert not bad.ok and "rose 12" in bad.problems[0]

@@ -428,7 +428,7 @@ def test_event_tsmc_and_relative_return_facts():
                        "item_label": ["Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers"] * 4})
     e = briefing.event_facts(ev, "2026-11", {"NVDA", "AMD", "INTC"})
     assert list(e["fact_id"]) == ["an_event_nvda_20261112_502", "an_event_item_502"]
-    assert e["value"].iloc[0] == "an 8-K filed November 12, 2026 under Item 5.02"
+    assert e["value"].iloc[0] == "a Form 8-K on November 12, 2026 under Item 5.02"
     assert e["value"].iloc[1].startswith("Item 5.02 covers: departure of Directors")   # the SEC's wording, once
     t = briefing.tsmc_facts(pd.DataFrame({"month": ["2026-09-01", "2026-10-01"], "revenue_ntd_m": [511860.0, 586890.0],
                                           "yoy_pct": [54.6, 59.7], "mom_pct": [-0.6, 14.7]}))
@@ -507,3 +507,47 @@ def test_monthly_spend_ceiling_stops_model_calls_and_keeps_the_saved_draft(tmp_p
     assert second["spend_this_month_usd"] == 1.1
     # last month's spend does not count against this month
     assert run.briefing_spend_this_month(now=__import__("pandas").Timestamp.now(tz="UTC") + __import__("pandas").DateOffset(months=1)) == 0
+
+
+def _framing_facts():
+    rows = [dict(fact_id="an_mem_dram_multiple", metric="dram_price_multiple", value=3.2, unit="multiple"),
+            dict(fact_id="an_mem_gpu_latest", metric="gpu_price_vs_msrp_month_avg", value=69.0, unit="pct"),
+            dict(fact_id="an_mem_gpu_cards", metric="gpu_price_vs_msrp_cards", value=16.0, unit="count"),
+            dict(fact_id="an_squeeze_corr", metric="squeeze_correlation", value=-0.4, unit="corr"),
+            dict(fact_id="an_event_nvda_20261112_502", metric="sec_8k_filing", value="a Form 8-K on November 12, 2026 under Item 5.02", unit="label"),
+            dict(fact_id="return_1m.nvda.2026-11-30", metric="total_return_1m", value=-0.255, unit="ratio"),
+            dict(fact_id="an_rel_nvda_vs_soxx_1m", metric="return_1m_minus_chip_index", value=-13.2, unit="pp"),
+            dict(fact_id="an_price_card_a_vs_msrp", metric="gpu_price_vs_msrp", value=97.9, unit="pct"),
+            dict(fact_id="an_price_card_b_vs_msrp", metric="gpu_price_vs_msrp", value=56.0, unit="pct"),
+            dict(fact_id="price_index_yoy.cuur0000seee01.2026-09", metric="price_index_yoy_pct", value=9.7, unit="pct"),
+            dict(fact_id="price_index_yoy.cuur0000seee.2026-09", metric="price_index_yoy_pct", value=-1.1, unit="pct"),
+            dict(fact_id="price_index_yoy.pcu334413334413.2026-10", metric="price_index_yoy_pct", value=-2.7, unit="pct")]
+    return pd.DataFrame([{**r, "entity": "x", "period": "2026-11", "source": "t"} for r in rows])
+
+
+def test_framing_checks_catch_what_the_skeptic_flagged():
+    from analytics import briefing
+    f = _framing_facts()
+    bad = {"title": "t", "bullets": ["Cards averaged {{an_mem_gpu_latest}} over MSRP; DRAM reached {{an_mem_dram_multiple}} over the same broad window."],
+           "body_md": "**Markets.** NVIDIA fell {{return_1m.nvda.2026-11-30}}. NVIDIA filed {{an_event_nvda_20261112_502}}.\n\n"
+                      "**Gamers.** Computers were up {{price_index_yoy.cuur0000seee01.2026-09}}.\n\n"
+                      "**Street prices.** Card A sold {{an_price_card_a_vs_msrp}} above MSRP."}
+    p = " | ".join(briefing.framing_problems(bad, f))
+    for needle in ("same broad window", "shares a paragraph", "do not name that card", "an_mem_gpu_cards", "an_squeeze_corr",
+                   "information technology commodities", "semiconductor producer price index"):
+        assert needle in p, needle
+    good = {"title": "t", "bullets": ["Across {{an_mem_gpu_cards}} cards, the average was {{an_mem_gpu_latest}} over MSRP."],
+            "body_md": "**Squeeze.** DRAM reached {{an_mem_dram_multiple}}. The earlier test gives {{an_squeeze_corr}}.\n\n"
+                       "**Gamers.** Computers were up {{price_index_yoy.cuur0000seee01.2026-09}}, IT commodities down "
+                       "{{price_index_yoy.cuur0000seee.2026-09}} and semiconductor producer prices down {{price_index_yoy.pcu334413334413.2026-10}}.\n\n"
+                       "**Filings and events.** NVIDIA filed {{an_event_nvda_20261112_502}}.\n\n"
+                       "**Markets.** NVIDIA fell {{return_1m.nvda.2026-11-30}}, {{an_rel_nvda_vs_soxx_1m}} more than the chip index.\n\n"
+                       "**Street prices.** Card B sold {{an_price_card_b_vs_msrp}} above MSRP."}
+    assert briefing.framing_problems(good, f) == []
+    assert briefing.format_fact(f[f.fact_id == "an_squeeze_corr"].iloc[0].to_dict()) == "-0.40"
+
+
+def test_watch_facts_use_company_names():
+    from analytics import briefing
+    w = briefing.watch_facts("2026-11", {"INTC": "2027-01-22"})
+    assert w.loc[w.fact_id == "an_watch_results_intc", "value"].iloc[0].startswith("Intel's next quarterly results")

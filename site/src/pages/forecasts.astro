@@ -27,6 +27,7 @@ const q = (iso) => { const d = new Date(iso); return `Q${Math.floor(d.getUTCMont
           {f1 && <>{q(f1.calendar_quarter)}: <strong>{fmtB(f1.p50)}</strong> (range {fmtB(f1.p10)} to {fmtB(f1.p90)}). </>}
           {f2 && <>{q(f2.calendar_quarter)}: <strong>{fmtB(f2.p50)}</strong> (range {fmtB(f2.p10)} to {fmtB(f2.p90)}). </>}
           Model: {modelName[s.best_model] || s.best_model}, backtest error {s.mape_pct?.toFixed(1)}% (MASE {s.mase?.toFixed(2)}){s.beats_seasonal_naive === false ? ', and it does not beat the seasonal-naive baseline' : ''}.
+          {s.short_history && <> Only {s.n_quarters} quarters of history exist for this segment, so only the simple models were tried and the range is rough.</>}
           {s.coverage_80_pct != null && <> Its 80% ranges caught {s.coverage_80_pct.toFixed(0)}% of outcomes out of sample{s.coverage_80_pct < 65 ? ', so treat them as too narrow' : ''}.</>}
         </p>
         <Chart kind="forecast" label={`${name} revenue, actual and forecast`} data={fc.series.filter((r) => r.series === name)} options={{}} />

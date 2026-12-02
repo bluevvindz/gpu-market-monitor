@@ -53,3 +53,19 @@ def test_checker_blocks_typed_number_unknown_fact_and_wrong_direction():
     assert not briefing.check({"title": "t", "bullets": ["AMD holds 15% of GPUs."], "body_md": ""}, f).ok
     assert not briefing.check({"title": "t", "bullets": ["AMD holds {{an_made_up}}."], "body_md": ""}, f).ok
     assert not briefing.check({"title": "t", "bullets": ["AMD is up {{an_share_amd_yoy}}."], "body_md": ""}, f).ok
+
+
+def test_forecast_short_history_falls_back():
+    import numpy as np
+    import pandas as pd
+    from analytics import forecast
+    q = pd.date_range("2024-01-01", periods=11, freq="QS")
+    seg = pd.DataFrame({"ticker": "AMD", "segment": "gaming", "calendar_quarter": q,
+                        "revenue": 1e9 * (1 + 0.02 * np.arange(11))})
+    capex = pd.DataFrame({"ticker": "TOTAL", "calendar_quarter": q, "capex": 5e10 * (1 + 0.03 * np.arange(11))})
+    out = forecast.run(seg, capex)
+    s = out["backtest_summary"].iloc[0]
+    assert s["short_history"] and s["best_model"] in forecast.SHORT_MODELS
+    assert len(out["forecasts"]) == forecast.H
+    assert forecast.scenarios(out).empty
+    assert forecast.run(seg.head(6), capex) is None

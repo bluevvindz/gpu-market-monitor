@@ -20,7 +20,10 @@ from statsmodels.tsa.arima.model import ARIMA
 from statsmodels.tsa.holtwinters import ExponentialSmoothing
 
 H = 2
-MIN_TRAIN = 12
+MIN_TRAIN = 12        # preferred first training window, in quarters
+MIN_TRAIN_SHORT = 8    # fallback for re-segmented series with little history
+MIN_LEN = MIN_TRAIN_SHORT + 2
+SHORT_MODELS = ("naive", "seasonal_naive", "ets")  # ARIMA and the driver model need more data
 SEASON = 4
 QUANTILES = (0.10, 0.50, 0.90)
 
@@ -80,9 +83,13 @@ MODELS = {"naive": m_naive, "seasonal_naive": m_snaive, "ets": m_ets, "arima": m
 
 # ---------- backtest ----------
 
+def min_train(n: int) -> int:
+    return MIN_TRAIN if n >= MIN_TRAIN + 4 else MIN_TRAIN_SHORT
+
+
 def backtest(y, capex, model) -> pd.DataFrame:
     rows = []
-    for origin in range(MIN_TRAIN, len(y) - 1):
+    for origin in range(min_train(len(y)), len(y) - 1):
         hist = y[:origin]
         try:
             fc = MODELS[model](hist, capex=None if capex is None else capex[:origin])
@@ -133,7 +140,7 @@ def _series(seg: pd.DataFrame):
     for (tk, s), g in seg.groupby(["ticker", "segment"]):
         g = g.groupby("calendar_quarter")["revenue"].sum().sort_index()
         g = g[g > 0]
-        if len(g) >= MIN_TRAIN + 4:
+        if len(g) >= MIN_LEN:
             yield tk, s, g
 
 
@@ -152,14 +159,17 @@ def run(seg: pd.DataFrame, capex: pd.DataFrame) -> dict:
             c = None
         scale = mase_scale(y)
         results = {}
+        short = len(y) < MIN_TRAIN + 4
         for m in MODELS:
-            if m == "capex_driver" and c is None:
+            if (m == "capex_driver" and c is None) or (short and m not in SHORT_MODELS):
                 continue
             bt = backtest(y, c, m)
             sc = score(bt, scale)
             if sc["n"]:
                 results[m] = (sc, bt)
                 ladder.append(dict(series=name, ticker=tk, segment=s, model=m, **sc))
+        if not results:
+            continue
         best = min(results, key=lambda m: results[m][0]["mase"])
         best_bt = results[best][1]
         cov = interval_coverage(best_bt)
@@ -174,10 +184,10 @@ def run(seg: pd.DataFrame, capex: pd.DataFrame) -> dict:
         for q, v in g.items():
             history.append(dict(series=name, calendar_quarter=q, actual=float(v)))
         sn = results.get("seasonal_naive", (None,))[0]
-        backtests.append(dict(series=name, best_model=best, mase=results[best][0]["mase"],
+        backtests.append(dict(series=name, n_quarters=int(len(y)), short_history=bool(short), best_model=best, mase=results[best][0]["mase"],
                               mape_pct=results[best][0]["mape_pct"],
                               beats_seasonal_naive=bool(sn and results[best][0]["mase"] < sn["mase"]), **cov))
-        if c is not None:
+        if c is not None and not short:
             drivers.append(dict(series=name, **driver_beta(y, c)))
 
     if not forecasts:

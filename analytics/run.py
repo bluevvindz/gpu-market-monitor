@@ -29,7 +29,7 @@ def load_msrp(wh: Warehouse, sample: bool) -> pd.DataFrame:
 def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame):
     out = forecast.run(seg, capex)
     if out is None:
-        return f"not enough history yet (need {forecast.MIN_TRAIN + 4} quarters per series)"
+        return f"not enough history yet (need {forecast.MIN_LEN} quarters per series)"
     fc = out["forecasts"].copy()
     origin = pd.to_datetime(out["history"]["calendar_quarter"]).max()
     fc["origin_quarter"] = origin

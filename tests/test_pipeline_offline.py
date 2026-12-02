@@ -32,6 +32,11 @@ def test_offline_run_publishes_contract(tmp_path):
     assert any(i.startswith("gpu_share.nvidia.") for i in ids)
     report = json.loads((tmp_path / "data" / "run_report.json").read_text())
     assert report["gate"] == "passed" and report["published"]
+    # The fixture's FY2024 10-K repeats Q3 2024 under Q3 2023 dates (Amazon's FY2012 10-K did this):
+    # the original 10-Q figure must stand.
+    cq = json.loads((pub / "company_quarterly.json").read_text())["data"]
+    amzn = {r["calendar_quarter"][:10]: r["revenue"] for r in cq if r["ticker"] == "AMZN"}
+    assert amzn["2023-07-01"] == 9200 and amzn["2024-07-01"] == 10200
 
 
 def test_failing_data_test_blocks_publish(tmp_path):

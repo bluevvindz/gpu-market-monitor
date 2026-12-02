@@ -53,3 +53,5 @@ price_indexes_monthly,CUUR0000SEEE01,,2026-10-01,index_value,38.761,0.0005,https
 price_indexes_monthly,CUUR0000SEEE01,,2025-11-01,index_value,34.184,0.0005,https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SEEE01,2026-12-02,
 price_indexes_monthly,CUUR0000SA0,,2026-10-01,index_value,337.511,0.0005,https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SA0,2026-12-02,
 price_indexes_monthly,PCU334413334413,,2026-10-01,index_value,28.852,0.0005,https://api.bls.gov/publicAPI/v1/timeseries/data/PCU334413334413,2026-12-02,
+company_quarterly,AMZN,,2011-01-01,revenue,9857000000,5000000,https://www.sec.gov/Archives/edgar/data/1018724/000119312511109578/dex991.htm,2026-12-02,Q1 2011; the FY2012 10-K re-tagged Q1 2012's $13.185B with 2011 dates
+company_quarterly,AMZN,,2011-10-01,revenue,17431000000,5000000,https://www.sec.gov/Archives/edgar/data/1018724/000119312512032057/d281819dex991.htm,2026-12-02,Q4 2011; release says $17.43B

@@ -4,9 +4,14 @@
 import { staleAsOf } from '../lib/view.js';
 import Cadence from './Cadence.astro';
 import { cadenceFor } from '../lib/cadence.js';
+import { ERAS, DEFAULT_ERAS } from '../lib/eras.js';
 const { cad, asOf, kind, data, options = {}, title, subtitle, legend = [], source, sourceHref, height = 320, label, sources = [] } = Astro.props;
 const stale = staleAsOf(sources);
 const c = cadenceFor(cad, { asOf, rows: data, who: `Chart "${title || label}"` });
+// Shaded eras, spelled out under the chart: a band too narrow for its label on a phone is still named here.
+const eraIds = options.eras === true ? DEFAULT_ERAS : Array.isArray(options.eras) ? options.eras : [];
+const my = (s) => new Date(s + 'T00:00:00Z').toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const eraNote = ERAS.filter((e) => eraIds.includes(e.id)).map((e) => `${e.label.toLowerCase()} ${my(e.from)} to ${e.to ? my(e.to) : 'now'}`).join('; ');
 const payload = JSON.stringify({ kind, data, options: { ...options, height } });
 ---
 <figure class="figure" data-chart={payload} aria-label={label || title}>
@@ -25,6 +30,7 @@ const payload = JSON.stringify({ kind, data, options: { ...options, height } });
   <figcaption class="figure-foot">
     <Cadence c={c} />
     {(source || Astro.slots.has('source')) && <span>Source: {sourceHref ? <a href={sourceHref}>{source}</a> : source}<slot name="source" /></span>}
+    {eraNote && <span>Shaded: {eraNote}. Dates are approximate; a band is drawn only where the chart reaches it.</span>}
     {stale && <span class="stale">Data as of {stale}, source delayed</span>}
     {options.table && <details><summary>View data</summary><div class="data-table"></div></details>}
   </figcaption>

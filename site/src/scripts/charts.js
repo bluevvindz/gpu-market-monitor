@@ -2,6 +2,7 @@
 // so charts follow light/dark mode. Each chart gets a crosshair/hover tip and,
 // under the figure, a data-table view built from the same rows.
 import * as Plot from '@observablehq/plot';
+import { erasWithin } from '../lib/eras.js';
 
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const color = (v) => (v && v.startsWith('--') ? css(v) : v);
@@ -52,6 +53,28 @@ function shades(o, top) {
   ];
 }
 
+// Market eras (o.eras = true, or a list of ids from lib/eras.js): the same quiet bands on every chart,
+// from one list of dates. Only eras the chart's own dates reach are drawn. Where two overlap, the
+// overlap reads darker and the second label drops to its own row. On a narrow screen the labels
+// shorten, and a band too thin to carry even that goes unlabelled (the "View data" note names it).
+function eraBands(o, xs, width) {
+  if (!o.eras || !xs.length) return [];
+  const min = Math.min(...xs), max = Math.max(...xs);
+  const plotW = Math.max(1, width - 70);
+  return erasWithin(o.eras, min, max).map((e) => {
+    const px = ((e.to - e.from) / Math.max(1, max - min)) * plotW;
+    const label = px >= e.label.length * 6.2 ? e.label : px >= e.short.length * 6.2 ? e.short : '';
+    return { ...e, x1: new Date(e.from), x2: new Date(e.to), text: label };
+  });
+}
+function eraMarks(bands) {
+  if (!bands.length) return [];
+  return [
+    Plot.rect(bands, { x1: 'x1', x2: 'x2', fill: css('--ink-3'), fillOpacity: 0.07 }),
+    Plot.text(bands.filter((b) => b.text), { x: 'x1', frameAnchor: 'top', text: 'text', textAnchor: 'start', dx: 4, dy: (d) => 4 + d.row * 13, fill: css('--ink-3'), fontSize: 10.5, fontStyle: 'italic' }),
+  ];
+}
+
 const DRAW = {
   // Stacked columns, one per period. o.keys = [[field, label, colorVar], ...] bottom to top.
   stack({ data, options: o }, width) {
@@ -68,6 +91,13 @@ const DRAW = {
       y: gridY(o, { domain: [0, max * 1.08] }),
       color: { domain: o.keys.map((k) => k[1]), range: o.keys.map((k) => color(k[2])) },
       marks: [
+        ...eraBands(o, rows.map((r) => +r.x), width).flatMap((b) => {
+          const inRange = rows.filter((r) => +r.x >= b.from && +r.x <= b.to);
+          return inRange.length ? [
+            Plot.barY(inRange, { x: 'x', y1: 0, y2: max * 1.08, fill: css('--ink-3'), fillOpacity: 0.07, inset: -((width - 70) / n) * 0.05 }),
+            ...(b.text ? [Plot.text([inRange[0]], { x: 'x', frameAnchor: 'top', text: () => b.text, textAnchor: 'start', dx: -bw / 2 + 3, dy: 4 + b.row * 13, fill: css('--ink-3'), fontSize: 10.5, fontStyle: 'italic' })] : []),
+          ] : [];
+        }),
         ...(o.shade ? o.shade.flatMap((sh) => {
           const inRange = rows.filter((r) => r.x >= toDate(sh.from) && r.x <= toDate(sh.to));
           return inRange.length ? [
@@ -104,7 +134,7 @@ const DRAW = {
     }).filter(Boolean);
     const labels = o.endLabels !== false && o.z;
     const ys = o.y;
-    const marks = [...shades(o, o.annotateY), Plot.gridY({ stroke: css('--grid'), strokeOpacity: 1, ticks: o.yTicks ?? 5 })];
+    const marks = [...(o.xNumeric ? [] : eraMarks(eraBands(o, rows.map((r) => +r.x), width - (labels ? (o.marginRight ?? 96) : 0)))), ...shades(o, o.annotateY), Plot.gridY({ stroke: css('--grid'), strokeOpacity: 1, ticks: o.yTicks ?? 5 })];
     if (o.zero) marks.push(Plot.ruleY([0], { stroke: css('--rule-strong') }));
     if (o.ruleY != null) marks.push(Plot.ruleY([o.ruleY], { stroke: css('--ink-3'), strokeDasharray: '4 4' }));
     marks.push(...annotations(o, o.annotateY));
@@ -161,6 +191,7 @@ const DRAW = {
       x: axisX(o, { ticks: width < 500 ? 4 : 6 }),
       y: gridY({ ...o, yFormat: 'usdB' }, { zero: true, tickFormat: FMT.usdBAxis }),
       marks: [
+        ...eraMarks(eraBands(o, rows.map((r) => +r.x), width - 64)),
         Plot.gridY({ stroke: css('--grid'), strokeOpacity: 1, ticks: 5 }),
         Plot.ruleY([0], { stroke: css('--rule-strong') }),
         a && ahead ? Plot.ruleX([a.x], { stroke: css('--ink-3'), strokeDasharray: '2 3' }) : null,

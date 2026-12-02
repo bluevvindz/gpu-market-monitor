@@ -167,8 +167,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Re-enable only a workflow GitHub has actually paused. Calling enable on an active
+          # workflow re-registers it on every run, and no scheduled run fired on 2026-12-02
+          # while this ran unconditionally.
           for wf in pipeline.yml; do
-            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable" || echo "keep-alive for $wf failed"
+            state=$(gh api "repos/${{ github.repository }}/actions/workflows/$wf" --jq .state || echo unknown)
+            echo "$wf: $state"
+            if [ "$state" = "disabled_inactivity" ]; then
+              gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable" || echo "keep-alive for $wf failed"
+            fi
           done
 
       - name: Alerts (GitHub issue + optional webhook)

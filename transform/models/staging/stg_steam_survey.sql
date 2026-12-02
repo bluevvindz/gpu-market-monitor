@@ -7,6 +7,7 @@ select
     trim(item) as item,
     lower(vendor_hint) as vendor_hint,
     cast(month as date) as month,
-    pct
+    pct,
+    fetched_at
 from {{ source('raw', 'steam_survey') }}
 where pct is not null

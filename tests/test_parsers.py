@@ -240,3 +240,20 @@ def test_steam_main_page_language_rows():
     assert set(rows) == {"English", "Russian", "Simplified Chinese", "Polish"}  # resolution rows ignored
     assert rows["Simplified Chinese"]["pct"] == 21.9 and rows["English"]["pct"] == 39.5
     assert rows["English"]["month"] == dt.date(2026, 11, 1) and rows["English"]["section"] == "LANGUAGE"
+
+
+def test_steam_lock_relocks_when_new_archived_copies_arrive():
+    import pandas as pd
+
+    from gmm import verify
+    g = {"dataset": "gpu_vendor_share_monthly", "entity": "NVIDIA", "item": "", "period": "2021-10-01",
+         "field": "share_pct", "expected": 71.71, "tolerance": 0.005, "locked_on": "2026-12-02",
+         "origin": "published by the source; not revised after 2 months"}
+    share = pd.DataFrame({"vendor": ["NVIDIA"], "month": ["2021-10-01"], "share_pct": [72.01]})
+
+    def q(fetched):
+        return lambda sql: (pd.DataFrame({"f": [fetched]}) if "stg_steam_survey" in sql else share)
+    checks, keep = verify.check_locked(q("2026-12-02T10:31:03+00:00"), [g], "2026-12-03")
+    assert checks[0]["status"] == "pass" and keep[0]["expected"] == 72.01
+    checks, keep = verify.check_locked(q("2026-11-30T00:00:00+00:00"), [g], "2026-12-03")
+    assert checks[0]["status"] == "fail" and keep[0]["expected"] == 71.71

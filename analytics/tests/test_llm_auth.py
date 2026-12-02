@@ -390,3 +390,31 @@ def test_guidance_replaces_our_forecast_where_it_has_been_closer():
     assert ours.empty and "guidance" in summ["not_published_reason"].iloc[0]
     # not required (sample data): ours stands
     assert len(run.apply_guidance(out, None, required=False)[0]) == 2
+
+
+def test_price_facts_keep_variants_apart_and_leave_out_suspect_listings():
+    import pandas as pd
+    from analytics import briefing
+    share = pd.DataFrame({"month": pd.to_datetime(["2026-11-01"]), "vendor": ["NVIDIA"], "share_pct": [70.0],
+                          "mom_change_pp": [0.1], "yoy_change_pp": [-1.0]})
+    row = dict(vendor="NVIDIA", msrp_usd=429.0, price_usd=450.0, price_date="2026-12-01", pct_vs_msrp=4.9,
+               low_90d=400.0, high_90d=470.0, percentile_365d=50.0, change_30d_pct=1.0, signal="fair")
+    pc = pd.DataFrame([{**row, "gpu_model": "RTX 5060 Ti", "variant": "8GB"},
+                       {**row, "gpu_model": "RTX 5060 Ti", "variant": "16GB", "price_usd": 520.0},
+                       {**row, "gpu_model": "RTX 5090", "variant": "", "price_usd": 6550.0, "pct_vs_msrp": 227.7},
+                       {**row, "gpu_model": "Arc B580", "variant": "", "price_date": "2026-11-04"}])
+    seg = pd.DataFrame({"ticker": ["NVDA"], "segment": ["data_center"], "calendar_quarter": ["2026-07-01"], "revenue": [1e9], "revenue_yoy": [0.5]})
+    f = briefing.build_facts(share, pc, None, None, seg)
+    ids = list(f["fact_id"])
+    assert len(ids) == len(set(ids))
+    assert "an_price_rtx_5060_ti_8gb" in ids and "an_price_rtx_5060_ti_16gb" in ids
+    assert not any("5090" in i or "b580" in i for i in ids)
+    assert f.set_index("fact_id").loc["an_price_unquoted_count", "value"] == 2
+
+
+def test_a_drop_takes_no_minus_sign():
+    import pandas as pd
+    from analytics import briefing
+    f = pd.DataFrame([dict(fact_id="x", metric="m", entity="e", period="2026-11", value=-9.7, unit="pct", source="s")])
+    out = briefing.render({"title": "t", "bullets": ["The largest monthly drop was {{x}}."], "body_md": "b"}, f)
+    assert out["bullets"][0] == "The largest monthly drop was 9.7%."

@@ -8,7 +8,7 @@ const { title, description = 'Tracking whether AI demand is squeezing PC gamers,
 const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
 const primary = [
   ['/squeeze', 'The squeeze'], ['/earnings', 'Earnings'], ['/share', 'Market share'],
-  ['/guidance', 'Guidance'], ['/scenarios', 'Scenarios'], ['/briefings', 'Briefings'],
+  ['/guidance', 'Guidance'], ['/briefings', 'Briefings'],
 ];
 const secondary = [...(news?.visible ? [['/news', 'News']] : []), ['/prices', 'Prices'], ['/methodology', 'Methodology'], ['/about', 'About']];
 const refreshed = meta.refreshed_at

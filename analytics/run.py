@@ -283,10 +283,22 @@ def retract_outdated_briefings() -> list[str]:
     return gone
 
 
+def approved_news(month: str) -> list[dict]:
+    """Kevin-approved, sourced event sentences for the month, from the curated events list (if present)."""
+    try:
+        from . import events as curated_events
+        return curated_events.briefing_context(month)
+    except ImportError:
+        return []
+    except Exception as e:   # a bad entry must not stop the briefing; it just goes without the sentence
+        print(f"briefing: approved news unavailable ({e})")
+        return []
+
+
 def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue: dict | None = None,
                  press: pd.DataFrame | None = None, reported: set[str] | None = None,
                  tsmc: pd.DataFrame | None = None, events: pd.DataFrame | None = None,
-                 expected_results: dict[str, str] | None = None) -> dict:
+                 expected_results: dict[str, str] | None = None, news: list[dict] | None = None) -> dict:
     month = str(pd.to_datetime(share["month"]).max().date())[:7]
     retracted = [] if sample else retract_outdated_briefings()
     if overdue:
@@ -309,6 +321,10 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
         extra.append(briefing.tsmc_facts(tsmc))
     if events is not None and len(events):
         extra.append(briefing.event_facts(events, month, CHIP_TICKERS))
+    if news is None and not sample:
+        news = approved_news(month)
+    if news:
+        extra.append(briefing.news_facts(news, CHIP_TICKERS))
     mem = export.OUT / "memory_squeeze.json"   # written earlier in the same run by the memory section
     if mem.exists():
         extra.append(briefing.memory_facts((json.loads(mem.read_text()) or {}).get("headline")))
@@ -326,8 +342,9 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
     status["mode"] = mode
     # A saved draft is rewritten when the prompt changes or a company reports; otherwise at most weekly,
     # so daily price moves don't trigger a new model call on every run.
-    rel = facts[facts["fact_id"].astype(str).str.startswith("an_release_")].sort_values("fact_id")
-    fingerprint = hashlib.sha256(rel.to_json(orient="records").encode()).hexdigest()[:16]
+    # ... or when an approved event sentence is added or changed.
+    rel = facts[facts["fact_id"].astype(str).str.startswith(("an_release_", "an_news_"))].sort_values("fact_id")
+    fingerprint = hashlib.sha256(rel[["fact_id", "period", "value"]].astype(str).to_json(orient="records").encode()).hexdigest()[:16]
     draft_path = export.STATE / "briefing_drafts" / f"{month}.json"
     saved = json.loads(draft_path.read_text()) if draft_path.exists() else {}
     use_llm_now = bool(llm_auth.available())
@@ -399,6 +416,8 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
         blockers = []
         if result.ok:
             doc = {"month": month, **briefing.render(draft, facts), "anomalies": anomalies,
+                   "event_sources": [{"fact_id": r["fact_id"], "date": str(r["period"]), "source": r["source"], "url": r.get("url")}
+                                     for r in facts[facts["fact_id"].astype(str).str.startswith("an_news_")].to_dict(orient="records")],
                    "drafted_by": status["drafted_by"], "sample": sample, "drafter_version": briefing.DRAFTER_VERSION,
                    "published_at": pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes"),
                    "checks": {"numbers_verified": result.numbers_verified, "problems": [],

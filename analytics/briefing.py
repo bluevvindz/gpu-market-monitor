@@ -34,7 +34,7 @@ CAUSAL = re.compile(r"\b(because|due to|driven by|thanks to|as a result|shows? u
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 # Years, quarter labels and calendar dates ("November 30") are not market numbers.
 ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|S&P 500|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
-DRAFTER_VERSION = 10          # bump when the prompt or checker changes: held months are then redrafted at once
+DRAFTER_VERSION = 11          # bump when the prompt or checker changes: held months are then redrafted at once
 # "draft": briefings are written, checked and saved for review but not shown on the site.
 # "auto": they publish on their own once the fact checker and the sceptic pass both clear them.
 MODE = os.getenv("GMM_BRIEFING_MODE", "draft")
@@ -178,7 +178,8 @@ Shape:
 - Title: the month, then the one or two things that actually changed.
 - Bullets: 3 to 5, each a finding with its figure, ordered by importance to the site's question.
 - Body, in this order, each a short paragraph with a bold lead-in:
-  1. The squeeze question this month. If FACTS has memory measures (ids starting an_mem_), lead with them, then gamer-side prices and the Steam survey. Say what the month's data is consistent with and what it cannot show.
+  1. The squeeze question this month. If FACTS has memory measures (ids starting an_mem_), this paragraph is about them and their limits only. Say what the month's data is consistent with and what it cannot show.
+  1b. Gamers: the Steam survey and consumer price indexes, in two or three sentences.
   2. Company results and filings that are new this month.
   3. Markets: each chip stock's month, set against the chip index, with any dated company filing from the same weeks beside it.
   4. Street prices: at most three named cards with price against MSRP. No long lists.
@@ -197,14 +198,17 @@ Hard rules:
 - When you quote a price, a price change or an extreme ("largest gain", "most expensive"), name the card. A figure with no product attached is no use to a reader.
 - A monthly Steam share move smaller than 0.2 percentage points is survey noise: call it "little changed" and do not use a direction word for it.
 - If you quote one component of a price index, quote the broader index for the same month beside it when FACTS has it.
+- FACTS whose id starts with an_news_ are approved, sourced sentences about a company event. If one falls in the same weeks as a market move you report, include it once in the markets paragraph, written as "On <the fact's date>, {{id}}." and followed by its source in brackets, for example "(company release)". The placeholder is the whole sentence: add nothing to it, do not paraphrase it, do not name or describe any person in your own words, and never say or imply it caused a price move. When an an_news_ fact and an an_event_ filing share a date, give the an_news_ sentence and mention the filing only as "disclosed in an 8-K the same day".
 - FACTS whose id starts with an_event_ are company filings with the SEC. You may put one next to a market move from the same weeks, giving its date and what the filing covers in the fact's own words. Never say or imply the filing caused the move, never name or describe any person, and add nothing about the event that the fact does not say.
 - FACTS whose id starts with an_rel_ compare a stock's month with the chip index. Use one to say how much of a move was shared with the sector ("fell {{a}}, {{an_rel_x}} more than the chip index"), nothing more.
 - TSMC's monthly revenue (an_tsmc_*) is a monthly figure about TSMC. It has not been shown to predict NVIDIA's or AMD's results: report it on its own and draw no line from it to them.
 - FACTS whose id starts with an_mem_ are the memory squeeze measures and open the first paragraph even though Micron reports quarterly: name Micron's fiscal quarters with {{an_mem_dram_from}} and {{an_mem_dram_to}}. Put the measures side by side (Micron's DRAM price, memory kits, gaming cards, and desktop CPUs as the comparison that did not rise) and say the pattern is consistent with memory costs reaching card prices, not proof of it. State these limits in plain words in that paragraph: Micron's average includes high-bandwidth memory for AI servers, so part of its rise is product mix; and the CPU comparison rules out the retailer and the sales channel, not tariffs. If the retail measures are absent, report Micron's figure alone and say the retail comparison is not available.
+- Call companies by name (NVIDIA, AMD, Intel), not by ticker.
+- An an_event_item_ fact gives the SEC's wording for an 8-K item. Use it at most once, as its own sentence after the filings it explains.
 - Only make claims the FACTS and ANOMALIES support. If something is uncertain or inconclusive, say so.
 - Years, quarter labels like Q3 and calendar dates like November 30 are allowed as plain text. No other digits.
 - FACTS whose id starts with an_watch_ are upcoming dated items. Use them only in the closing paragraph, in the fact's own words, and add no expectation of what they will show.
-Return only JSON: {"title": str, "bullets": [3 to 5 short strings], "body_md": "5 short paragraphs of Markdown, each starting with a bold lead-in"}."""
+Return only JSON: {"title": str, "bullets": [3 to 5 short strings], "body_md": "6 short paragraphs of Markdown, each starting with a bold lead-in"}."""
 
 
 EVENT_ITEMS = {"5.02"}   # 8-K items worth a line in a monthly briefing: changes of directors or officers
@@ -261,13 +265,47 @@ def event_facts(events: pd.DataFrame, month: str, tickers) -> pd.DataFrame:
         return pd.DataFrame()
     e = events.assign(filed=pd.to_datetime(events["filed"]), item_code=events["item_code"].astype(str))
     e = e[e["ticker"].isin(tickers) & e["item_code"].isin(EVENT_ITEMS) & (e["filed"] >= pd.Timestamp(month + "-01"))]
-    rows = []
+    rows, items = [], {}
     for r in e.sort_values("filed").drop_duplicates(["ticker", "filed", "item_code"]).itertuples():
         d = r.filed
-        label = f"an 8-K filed {d:%B} {d.day}, {d.year} under Item {r.item_code} ({str(r.item_label).strip().rstrip('.')})"
+        label = f"an 8-K filed {d:%B} {d.day}, {d.year} under Item {r.item_code}"
+        items[r.item_code] = str(r.item_label).strip().rstrip(".")
         rows.append(_fact(f"an_event_{r.ticker.lower()}_{d:%Y%m%d}_{r.item_code.replace('.', '')}", "sec_8k_filing",
                           r.ticker, d.date(), label, "label", "sec_8k"))
+    for code, wording in items.items():   # the SEC's wording for the item, once, however many filings fall under it
+        rows.append(_fact(f"an_event_item_{code.replace('.', '')}", "sec_8k_item_wording", f"Form 8-K Item {code}", month,
+                          f"Item {code} covers: {wording[0].lower() + wording[1:]}", "label", "sec_8k"))
     return pd.DataFrame(rows)
+
+
+COMPANY_WORDS = {"NVIDIA", "AMD", "Intel", "TSMC", "Micron", "Amazon", "Alphabet", "Meta", "Microsoft", "Valve", "Steam", "SEC"}
+
+
+def news_facts(rows: list[dict] | None, tickers) -> pd.DataFrame:
+    """Approved, sourced one-sentence statements of company events (resignations, appointments).
+
+    Each row comes from the curated events list with a sentence Kevin approved and a primary source.
+    The sentence becomes a label fact, so the briefing can only carry it word for word."""
+    out = []
+    for r in rows or []:
+        if r.get("ticker") not in tickers or not r.get("statement") or not r.get("url"):
+            continue
+        d = pd.Timestamp(r["date"])
+        f = _fact(f"an_news_{r['ticker'].lower()}_{d:%Y%m%d}", "company_event", r["ticker"], d.date(),
+                  str(r["statement"]).strip().rstrip("."), "label", str(r.get("source") or "company release"))
+        out.append({**f, "url": r["url"]})
+    return pd.DataFrame(out)
+
+
+def protected_names(facts: pd.DataFrame) -> set[str]:
+    """Names of people that appear in approved event sentences. The model may not type them itself:
+    anything said about a person has to be one of those sentences, placed by its placeholder."""
+    names = set()
+    for v in facts.loc[facts["fact_id"].astype(str).str.startswith("an_news_"), "value"].astype(str):
+        for w in re.findall(r"(?<!^)(?<![.!?] )\b[A-Z][a-z]+\b", v):
+            if w not in COMPANY_WORDS:
+                names.add(w)
+    return names
 
 
 def watch_facts(month: str, expected_results: dict[str, str] | None = None) -> pd.DataFrame:
@@ -309,10 +347,10 @@ def tag_cadence(facts: pd.DataFrame, month: str, fresh: set[str] | None = None) 
     fresh = {t.upper() for t in (fresh or set())}
     f = facts.copy()
     period, fid = f["period"].astype(str), f["fact_id"].astype(str)
-    quarterly = ~fid.str.startswith("an_event_") & (period.str.contains("Q") | f["source"].astype(str).isin(["sec", "sec_edgar", "sec_8k_press_release"])
+    quarterly = ~fid.str.startswith(("an_event_", "an_news_")) & (period.str.contains("Q") | f["source"].astype(str).isin(["sec", "sec_edgar", "sec_8k_press_release"])
                  | fid.str.startswith(("an_rev_", "an_fc_", "an_release_")))
     daily = ~quarterly & period.str.match(r"^\d{4}-\d{2}-\d{2}") & f["source"].astype(str).isin(["prices", "keepa"])
-    f["cadence"] = np.where(fid.str.startswith("an_watch_"), "upcoming", np.where(fid.str.startswith("an_event_"), "event",
+    f["cadence"] = np.where(fid.str.startswith("an_watch_"), "upcoming", np.where(fid.str.startswith(("an_event_", "an_news_")), "event",
                             np.where(quarterly, "quarterly", np.where(daily, "daily", "monthly"))))
     ticker = f["entity"].astype(str).str.split().str[0].str.upper()
     f["new_this_month"] = np.where(quarterly, ticker.isin(fresh) & ~fid.str.startswith("an_fc_"), None)
@@ -469,6 +507,7 @@ def check(draft: dict, facts: pd.DataFrame) -> CheckResult:
     problems, cited = [], 0
     texts = [draft.get("title", ""), *draft.get("bullets", []), draft.get("body_md", "")]
     names = product_names(facts)
+    people = protected_names(facts)
     if not draft.get("bullets"):
         problems.append("no bullets")
     for t in texts:
@@ -483,6 +522,10 @@ def check(draft: dict, facts: pd.DataFrame) -> CheckResult:
                     problems.append(f"direction word '{word}' contradicts {fid} = {v:.2f}")
         for m in CAUSAL.finditer(t):
             problems.append(f"causal claim '{m.group(0)}': report what moved, not why")
+        typed = PLACEHOLDER.sub("", t)
+        for person in sorted(people):
+            if re.search(rf"\b{re.escape(person)}\b", typed):
+                problems.append(f"'{person}' typed outside a placeholder: say anything about a person only through an an_news_ fact")
         bare = ALLOWED_NUMBERS.sub("", names.sub("", PLACEHOLDER.sub("", t)))
         stray = re.search(r"\d", bare)
         if stray:

@@ -24,7 +24,7 @@ import traceback
 from gmm.core import Http, SourceResult, State, data_dir, load_sources_config, log, utcnow
 
 ORDER = ["edgar_companyfacts", "edgar_segments", "prices", "bls", "steam_survey",
-         "steam_survey_backfill", "steam_players", "tsmc_revenue", "earnings_releases", "corporate_events", "census_trade",
+         "steam_survey_backfill", "steam_players", "tsmc_revenue", "earnings_releases", "corporate_events", "micron_dram", "census_trade",
          "keepa", "news", "news_search"]
 
 

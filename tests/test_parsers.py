@@ -123,7 +123,7 @@ def test_keepa_run_discovers_listings_and_keeps_data_private(tmp_path, monkeypat
     monkeypatch.setenv("KEEPA_API_KEY", "test")
     monkeypatch.setattr(keepa, "read_csv_config", lambda name: {
         "gpu_catalog.csv": [{"gpu_model": "NVIDIA GeForce RTX 5070", "variant": "12GB", "vendor": "NVIDIA"}],
-        "keepa_asins.csv": []}[name])
+        "keepa_asins.csv": [], "retail_controls.csv": []}[name])
 
     class R:
         def __init__(self, j, code=200):
@@ -161,6 +161,40 @@ def test_keepa_fetches_stalest_listings_first(tmp_path, monkeypatch):
     pd.DataFrame({"asin": ["A", "B", "A"], "fetched_at": ["2026-12-01T00", "2026-11-30T00", "2026-12-02T00"]}
                  ).to_parquet(tmp_path / "keepa_prices.parquet")
     assert keepa.least_recently_fetched_first(["A", "B", "C"]) == ["C", "B", "A"]
+
+
+@pytest.mark.parametrize("title,ok", [
+    ("CORSAIR VENGEANCE RGB DDR5 RAM 32GB (2x16GB) 6000MHz CL30 Desktop Memory", True),
+    ("G.SKILL Trident Z5 RGB Series 32GB (2 x 16GB) DDR5 6000 CL36 Desktop Memory", True),
+    ("Crucial 32GB Kit (2x16GB) DDR5 5600MHz Laptop Memory SODIMM", False),   # wrong speed and laptop
+    ("Kingston FURY Beast 64GB (2x32GB) DDR5 6000MT/s Desktop Memory", False),  # other kit size
+    ("CORSAIR VENGEANCE DDR5 32GB (2x16GB) 6000MHz SO-DIMM Laptop", False),
+])
+def test_memory_kit_title_matching(title, ok):
+    import re
+
+    from gmm.core import read_csv_config
+    kit = next(k for k in read_csv_config("retail_controls.csv") if k["product"].startswith("DDR5-6000 32GB"))
+    hit = bool(re.compile(kit["title_regex"], re.I).search(title)) and not keepa.NOT_A_RETAIL_CONTROL.search(title)
+    assert hit is ok
+
+
+@pytest.mark.parametrize("product,title,ok", [
+    ("AMD Ryzen 7 9800X3D", "AMD Ryzen™ 7 9800X3D 8-Core, 16-Thread Desktop Processor", True),
+    ("AMD Ryzen 5 9600X", "AMD Ryzen 5 9600X3D 6-Core Desktop Processor", False),  # different chip
+    ("AMD Ryzen 7 9800X3D", "AMD Ryzen 7 9800X3D CPU + ASUS B650 Motherboard Bundle", False),
+    ("Intel Core Ultra 7 265K", "Intel® Core™ Ultra 7 Desktop Processor 265K - 20 cores", True),
+    ("Intel Core Ultra 7 265K", "Intel® Core™ Ultra 7 Desktop Processor 265KF - 20 cores", False),  # KF is another SKU
+    ("Intel Core i5-14600K", "Intel Core i5-14600K Desktop Processor 14 cores", True),
+    ("Intel Core Ultra 7 265K", "Lenovo IdeaCentre Tower Desktop Computer • 20-core Intel Ultra 7 265K Processor", False),
+])
+def test_cpu_control_title_matching(product, title, ok):
+    import re
+
+    from gmm.core import read_csv_config
+    row = next(k for k in read_csv_config("retail_controls.csv") if k["product"] == product)
+    hit = bool(re.compile(row["title_regex"], re.I).search(title)) and not keepa.NOT_A_RETAIL_CONTROL.search(title)
+    assert hit is ok
 
 
 def test_licensing_guard_removes_raw_keepa_and_retired_files(tmp_path):

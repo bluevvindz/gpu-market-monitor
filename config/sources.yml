@@ -59,7 +59,7 @@ tsmc_revenue:
   stale_after_hours: 1080   # ~45 days: one missed monthly report alerts
   critical: false
   since_year: 2015
-  max_filings_per_run: 80
+  max_filings_per_run: 300    # drains the 2015+ backfill in one or two runs; steady state is ~1 filing a month
 
 earnings_releases:
   # 8-K Item 2.02 Exhibit 99.1 press releases, quoted by the AI briefing.
@@ -74,7 +74,7 @@ census_trade:
   # U.S. imports by HS code (graphics cards, AI servers). Unpublished until the
   # codes are validated against known events (publish stays false until then).
   # The API now requires a (free) key: CENSUS_API_KEY secret.
-  enabled: true
+  enabled: false          # paused 2026-12-02: first key was rejected ("Invalid Key"); re-enable once a new key is in
   requires_env: CENSUS_API_KEY
   cadence_hours: 72
   stale_after_hours: 1440   # monthly data, ~5 week lag

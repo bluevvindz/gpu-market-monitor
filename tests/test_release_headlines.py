@@ -57,3 +57,11 @@ def test_intel_forecast_range_and_micron_plus_minus():
                        dt.date(2026, 9, 30), 8)
     assert r["revenue_usd"] == 54.23e9 and r["period_end"] == dt.date(2026, 9, 3)
     assert (r["guide_low_usd"], r["guide_high_usd"]) == (60e9, 63e9)
+
+
+def test_amd_pct_band():
+    # AMD Q3 2026 release (Nov 3, 2026) moved to a percentage band
+    t = ("Record revenue of $13.4 billion. For the fourth quarter of 2026, AMD expects revenue to be approximately "
+         "$17 billion, plus or minus 3%, at the mid-point of the revenue range.")
+    r = parse_headline(t, dt.date(2026, 11, 3))
+    assert round(r["guide_low_usd"]) == round(16.49e9) and round(r["guide_high_usd"]) == round(17.51e9)

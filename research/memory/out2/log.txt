@@ -1,0 +1,8 @@
+gpu rows 177162 asins 152
+gpu variant-months 803
+controls FAILED Traceback (most recent call last):
+  File "/home/runner/work/gpu-market-monitor/gpu-market-monitor/research/memory/probe2.py", line 117, in <module>
+    fn()
+  File "/home/runner/work/gpu-market-monitor/gpu-market-monitor/research/memory/probe2.py", line 71, in controls
+    from gmm.core import Http, read_csv_config
+ModuleNotFoundError: No module named 'gmm'

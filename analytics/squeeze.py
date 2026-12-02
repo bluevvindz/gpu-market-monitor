@@ -54,7 +54,16 @@ def squeeze_index(seg: pd.DataFrame, premium: pd.DataFrame, dc_share: pd.DataFra
     qd = df.assign(quarter=pd.to_datetime(df["month"]).dt.to_period("Q")).groupby("quarter").agg(
         dc_share_pct=("dc_share_pct", "first"), premium_pct=("premium_pct", "mean"), months=("month", "size"))
     qd = qd[qd["months"] == 3].diff().dropna()
-    stats: dict = {"n_months": int(len(df)), "n_quarters": int(len(qd)), "min_quarters": MIN_QUARTERS, "conclusive": False}
+    # The sample is the quarter-over-quarter changes the test runs on. Months of prices are how much
+    # data feeds each quarter, not the number of observations.
+    stats: dict = {"n": int(len(qd)), "n_unit": "quarter-over-quarter changes", "n_quarters": int(len(qd)),
+                   "n_months_of_prices": int(len(df)), "n_months": int(len(df)), "min_quarters": MIN_QUARTERS, "conclusive": False}
+    if "cards" in premium.columns and len(df):
+        cards = premium.loc[premium["vendor"] == "All"].set_index("month")["cards"].reindex(df["month"]).dropna()
+        if len(cards):
+            stats["basket"] = {"method": "same cards priced in both months of each step, end-of-life cards excluded",
+                               "start_month": pd.Timestamp(df["month"].min()).strftime("%Y-%m"),
+                               "min_cards": int(cards.min()), "median_cards": int(cards.median()), "max_cards": int(cards.max())}
     if len(qd) >= MIN_QUARTERS and qd["dc_share_pct"].std() > 0:
         fit = sm.OLS(qd["premium_pct"], sm.add_constant(qd["dc_share_pct"])).fit(cov_type="HAC", cov_kwds={"maxlags": 1})
         lo, hi = fit.conf_int().loc["dc_share_pct"]

@@ -9,6 +9,7 @@ import argparse
 import datetime as dt
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 import json
@@ -107,9 +108,11 @@ def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame, guidance: pd.DataFrame
     log_path = export.STATE / "forecast_log.csv"
     log = (pd.read_csv(log_path, parse_dates=["calendar_quarter", "origin_quarter", "logged_at"])
            if log_path.exists() else fc.iloc[0:0])
-    # Entries logged before this time were made from segment data later found to be mislabelled at
-    # the source (see README, "Forecast log"), before any had come due. They are voided, not scored.
+    # Entries logged before FORECAST_LOG_VALID_FROM were made from segment data later found to be
+    # mislabelled at the source, before any had come due. They were removed then and are disclosed
+    # with the scorecard (VOIDED) rather than scored. Nothing is removed from the log any more.
     log = log[pd.to_datetime(log["logged_at"]) >= FORECAST_LOG_VALID_FROM]
+    chain_ok = verify_log_chain(log)
     if "method_version" not in log.columns:
         log["method_version"] = 1
     log["method_version"] = log["method_version"].fillna(1).astype(int)
@@ -120,21 +123,42 @@ def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame, guidance: pd.DataFrame
     # A forecast only counts if it was made before the quarter it predicts had ended. Filings arrive
     # weeks late, so the "next" quarter after the latest data can already be over (or even reported).
     new = new[new["logged_at"] < quarter_end(new["calendar_quarter"])]
-    log = pd.concat([log, new], ignore_index=True)
+    log = chain_log(pd.concat([log, new], ignore_index=True))
     export.STATE.mkdir(parents=True, exist_ok=True)
     log.to_csv(log_path, index=False)
+    head = {"hash": log["row_hash"].iloc[-1] if len(log) else None, "rows": int(len(log)), "chain_intact": bool(chain_ok),
+            "last_logged_at": pd.to_datetime(log["logged_at"]).max() if len(log) else None}
+    # Printed so the run's own log on GitHub, which this code cannot edit, records the state of the forecast log.
+    print(f"forecast log: {head['rows']} rows, head {head['hash']}, chain {'intact' if chain_ok else 'BROKEN'}")
+    if not chain_ok:
+        print("::error title=Forecast log::a logged forecast no longer matches its recorded hash")
 
     hist = out["history"].copy()
     hist["calendar_quarter"] = pd.to_datetime(hist["calendar_quarter"])
     log["calendar_quarter"] = pd.to_datetime(log["calendar_quarter"])
+    # Only forecasts made with the current method count toward the scorecard: those are the ones the
+    # site shows. Earlier-method entries stay in the log and are listed separately, never scored as ours.
+    log["status"] = np.where(log["method_version"] == forecast.METHOD_VERSION, "published", "superseded_method")
     sc = log[pd.to_datetime(log["logged_at"]) < quarter_end(log["calendar_quarter"])]
     sc = sc.merge(hist, on=["series", "calendar_quarter"], how="inner")
     sc["ape_pct"] = (sc["p50"] - sc["actual"]).abs() / sc["actual"] * 100
     sc["in_80"] = (sc["actual"] >= sc["p10"]) & (sc["actual"] <= sc["p90"])
-    export.write("forecast_scorecard", {"rows": sc.sort_values("calendar_quarter", ascending=False)
-                                        [["series", "calendar_quarter", "h", "model", "method_version", "p50", "p10", "p90", "actual", "ape_pct", "in_80"]],
-                                        "n": int(len(sc)), "method_version": forecast.METHOD_VERSION,
-                                        "n_current_method": int((sc["method_version"] == forecast.METHOD_VERSION).sum())})
+    cols = ["series", "calendar_quarter", "h", "model", "method_version", "status", "p50", "p10", "p90", "actual", "ape_pct", "in_80"]
+    sc = sc.sort_values("calendar_quarter", ascending=False)
+    shown, old = sc[sc["status"] == "published"], sc[sc["status"] != "published"]
+    pending = log[(log["status"] == "published") & ~log.set_index(["series", "calendar_quarter"]).index.isin(
+        hist.set_index(["series", "calendar_quarter"]).index)]
+    export.write("forecast_scorecard", {
+        "rows": shown[cols], "n": int(len(shown)), "method_version": forecast.METHOD_VERSION, "n_current_method": int(len(shown)),
+        "superseded_rows": old[cols], "n_superseded": int(len(old)),
+        "first_quarter_to_score": pending["calendar_quarter"].min() if len(pending) else None,
+        "log": {**head, "logged_published": int((log["status"] == "published").sum()),
+                "logged_superseded": int((log["status"] != "published").sum()),
+                "how_to_verify": "each row's row_hash is the SHA-256 of the previous row's hash and the row's own fields; "
+                                 "the head hash is printed in every pipeline run's log on GitHub"},
+        "voided": VOIDED})
+    public_log = log[["series", "model", "calendar_quarter", "h", "origin_quarter", "p50", "p10", "p90", "logged_at",
+                      "method_version", "status", "prev_hash", "row_hash"]]
 
     series = pd.concat([
         hist.assign(p50=hist["actual"], p10=None, p90=None, kind="actual"),
@@ -150,7 +174,7 @@ def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame, guidance: pd.DataFrame
     # Tables for analysts who want to build their own view: clean history, every backtest forecast
     # with its outcome, and company guidance against what was reported.
     downloads = {"revenue_history": out["history"].sort_values(["series", "calendar_quarter"]),
-                 "forecast_backtest": out["backtest_rows"]}
+                 "forecast_backtest": out["backtest_rows"], "forecast_log": public_log}
     if len(g):
         downloads["guidance_vs_actual"] = g
     for name, df in downloads.items():
@@ -162,11 +186,58 @@ def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame, guidance: pd.DataFrame
                                      "guidance": g, "method_version": forecast.METHOD_VERSION})
     drivers = out["capex_drivers"]
     weak = [d["series"] for _, d in drivers.iterrows() if not forecast.driver_usable(d)] if not drivers.empty else []
+    scen = forecast.scenarios(out)
+    have = set(scen["series"]) if len(scen) else set()
+    no_base = [d["series"] for _, d in drivers.iterrows() if d["series"] not in have and d["series"] not in weak] if not drivers.empty else []
     export.write("capex_scenarios", {"drivers": drivers, "baseline": out["capex_baseline"],
-                                     "scenarios": forecast.scenarios(out),
+                                     "scenarios": scen,
                                      "suppressed": [{"series": n, "reason": "the link between capex and this revenue line "
-                                                     "is not statistically distinguishable from zero"} for n in weak]})
+                                                     "is not statistically distinguishable from zero"} for n in weak]
+                                     + [{"series": n, "reason": "no forecast is published for this revenue line, so there is "
+                                         "no baseline to apply a capex change to"} for n in no_base]})
     return "ok", fc
+
+
+LOG_HASH_FIELDS = ["series", "model", "calendar_quarter", "h", "origin_quarter", "p50", "p10", "p90", "logged_at", "method_version"]
+# Forecast-log entries removed before any came due, and why. Shown with the scorecard.
+VOIDED = [{"logged_before": "2026-12-02T03:00Z", "rows_retained": False,
+           "reason": "Made from segment figures later found to be mislabelled at the source. Removed on 2 December 2026, "
+                     "before any of the forecast quarters had been reported, so none was ever scored."}]
+
+
+def _log_row_text(r) -> str:
+    """One logged forecast as fixed text, so the same row always hashes the same after a CSV round trip."""
+    def fmt(k):
+        v = r[k]
+        if k in ("p50", "p10", "p90"):
+            return f"{float(v):.2f}"
+        if k in ("calendar_quarter", "origin_quarter"):
+            return pd.Timestamp(v).strftime("%Y-%m-%d")
+        if k == "logged_at":
+            return pd.Timestamp(v).strftime("%Y-%m-%dT%H:%M:%S")
+        return str(int(v)) if k in ("h", "method_version") else str(v)
+    return "|".join(fmt(k) for k in LOG_HASH_FIELDS)
+
+
+def chain_log(log: pd.DataFrame) -> pd.DataFrame:
+    """Give each logged forecast a hash that covers it and every row before it. Changing or removing
+    an earlier row changes every later hash, so an edit shows up against any earlier copy of the head."""
+    log = log.reset_index(drop=True).copy()
+    prev, prevs, hashes = "", [], []
+    for _, r in log.iterrows():
+        h = hashlib.sha256((prev + "|" + _log_row_text(r)).encode()).hexdigest()
+        prevs.append(prev)
+        hashes.append(h)
+        prev = h
+    log["prev_hash"], log["row_hash"] = prevs, hashes
+    return log
+
+
+def verify_log_chain(log: pd.DataFrame) -> bool:
+    """True when the stored hashes match the rows (or the log predates hashing)."""
+    if "row_hash" not in log.columns or not len(log) or log["row_hash"].isna().all():
+        return True
+    return bool((chain_log(log.drop(columns=["row_hash", "prev_hash"]))["row_hash"].values == log["row_hash"].values).all())
 
 
 def results_overdue(co: pd.DataFrame, releases: pd.DataFrame | None = None, today=None) -> dict[str, dict]:
@@ -717,16 +788,17 @@ def main(argv=None) -> int:
         export.write("prices_weekly", weekly)
         state["prem"] = prices.monthly_premium(raw)
         export.write("price_premium_monthly", state["prem"])
+        state["matched_prem"] = prices.matched_premium(raw)   # like-for-like basket, for the squeeze test
 
     if "prem" in state:
         @section("squeeze")
         def _():
             co = wh.read("fct_company_quarterly") if wh.has("fct_company_quarterly") else None
             dc = nvda_dc_share(seg, co) if co is not None else None
-            sq_df, state["sq_stats"] = squeeze.squeeze_index(seg, state["prem"], dc)
+            sq_df, state["sq_stats"] = squeeze.squeeze_index(seg, state["matched_prem"], dc)
             # Data-center share is quarterly: the published monthly series carries prices only, and the
             # comparison is published by quarter, so no quarterly figure is spread across months.
-            export.write("squeeze", {"series": sq_df[["month", "premium_pct"]], "quarterly": squeeze.quarterly_levels(sq_df),
+            export.write("squeeze", {"series": sq_df[["month", "premium_pct"]].round(2), "quarterly": squeeze.quarterly_levels(sq_df),
                                      "stats": state["sq_stats"]})
 
 

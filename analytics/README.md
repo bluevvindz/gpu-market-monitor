@@ -32,9 +32,23 @@ Either way the fact checker decides whether it publishes. `analytics/llm_auth.py
 ## Forecast log
 
 `state/analytics/forecast_log.csv` is append-only: the first forecast made from each origin quarter is kept and later
-scored, so the scorecard cannot be rewritten. One exception is recorded here. Forecasts logged before 2026-12-02 03:00 UTC
-(the first hours after launch) were made from segment data that turned out to be mislabelled in the companies' own
-filings and in one mapping rule. None had come due. They were voided and the forecasts re-made from corrected data.
+scored. What stops it being quietly rewritten:
+
+- Each row carries `row_hash`, the SHA-256 of the previous row's hash and the row's own fields. Changing or removing an
+  earlier row changes every hash after it.
+- Every pipeline run prints the row count and head hash in its log on GitHub, which this code cannot edit, and checks the
+  stored hashes first. A mismatch fails loudly.
+- The log is published as `downloads/forecast_log.csv`, so anyone can keep a copy and compare heads later.
+
+What it does not do: the data branch itself is rebuilt on every run, so the log is tamper-evident, not tamper-proof. An
+externally timestamped copy (an append-only branch) is the next step.
+
+Only forecasts made with the current method are scored (`status = published`). Entries from an earlier method stay in the
+log as `superseded_method` and are listed separately.
+
+One removal is on record. Forecasts logged before 2026-12-02 03:00 UTC (the first hours after launch) were made from
+segment data that turned out to be mislabelled in the companies' own filings and in one mapping rule. None had come due.
+They were removed and the forecasts re-made from corrected data. The scorecard file carries this under `voided`.
 
 ## Data checks
 

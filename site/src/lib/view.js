@@ -164,3 +164,32 @@ export function hyperscaleShare() {
     .map((r) => { const q = String(r.calendar_quarter).slice(0, 10); return { q, hyperscale: r.revenue, dc: dc.get(q), pct: (r.revenue / dc.get(q)) * 100 }; })
     .sort((a, b) => a.q.localeCompare(b.q));
 }
+
+// Free downloads, read from the pipeline's manifest so new datasets appear on their own.
+// Allow-list by source: SEC filings, Steam, BLS, TSMC and Census only. Retail prices are
+// licensed from Keepa for display on this site and must never be offered as a download,
+// and market prices (Yahoo/Stooq) aren't ours to redistribute.
+const RAW = 'https://raw.githubusercontent.com/bluevvindz/gpu-market-monitor/data/public/v1/';
+const FREE_SOURCE = /SEC|EDGAR|Steam|Valve|Bureau of Labor|TSMC|Census/i;
+const NEVER = /keepa|amazon|street|gpu_prices|stock_prices/i;
+export function downloads() {
+  const file = path.join(PUB, 'manifest.json');
+  let m = { datasets: [] };
+  if (fs.existsSync(file)) { try { m = readJson(file); } catch { m = { datasets: [] }; } }
+  const ds = (m.datasets || [])
+    .filter((d) => d.source && FREE_SOURCE.test(d.source.name) && !NEVER.test(d.name + ' ' + d.source.name) && d.name !== 'companies')
+    .map((d) => ({ name: d.name, description: d.description, source: d.source.name, sourceUrl: d.source.url, csv: (d.files || []).find((f) => f.endsWith('.csv')), last: d.last_data_date }))
+    .filter((d) => d.csv)
+    .map((d) => ({ ...d, href: RAW + d.csv }));
+  const extraFile = path.join(PUB, 'analytics', 'downloads', 'index.json');
+  let extra = [];
+  if (fs.existsSync(extraFile)) { try { extra = readJson(extraFile); } catch { extra = []; } }
+  const EXTRA = {
+    'downloads/revenue_history.csv': 'Clean quarterly revenue history for every series we forecast, from SEC filings.',
+    'downloads/forecast_backtest.csv': 'Every backtest forecast with what actually happened, per model and for the model-picking procedure.',
+    'downloads/guidance_vs_actual.csv': 'Each company\'s revenue guidance against what it then reported, from its earnings releases.',
+  };
+  const ex = (Array.isArray(extra) ? extra : []).filter((e) => EXTRA[e.file] && !NEVER.test(e.file))
+    .map((e) => ({ name: e.file.replace(/^downloads\/|\.csv$/g, ''), description: EXTRA[e.file], source: 'SEC filings, analysed by GPU Market Monitor', href: RAW + 'analytics/' + e.file }));
+  return [...ds, ...ex];
+}

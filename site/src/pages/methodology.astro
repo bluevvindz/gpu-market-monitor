@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import { load, meta } from '../lib/data.js';
 import PageHead from '../components/PageHead.astro';
+import { downloads } from '../lib/view.js';
+const dl = downloads();
 const label = { edgar_companyfacts: 'SEC EDGAR · company facts', edgar_segments: 'SEC EDGAR · segments', steam_survey: 'Steam Hardware Survey', steam_players: 'Steam player counts', bls: 'BLS price indexes', prices: 'Stock prices', keepa: 'Keepa retail prices' };
 const when = (s) => s ? new Date(s).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' }) + ' UTC' : '—';
 
@@ -25,6 +27,11 @@ const status = load('source_status', []);
     <li><a href="https://www.bls.gov/developers/">Bureau of Labor Statistics</a>: consumer and producer price indexes for computers and semiconductors.</li>
     <li><a href="https://keepa.com">Keepa</a>: daily Amazon US prices for current GPUs. MSRPs come from manufacturer launch announcements.</li>
   </ul>
+
+  <h2 id="downloads">Download the data</h2>
+  <p>Every series below is free to use, refreshed on each pipeline run, and checked before it publishes. Cite the original source.</p>
+  {dl.length > 0 && <ul>{dl.map((d) => <li><a href={d.href}>{d.name.replace(/_/g, ' ')}</a> (CSV): {d.description} <span class="note">Source: {d.sourceUrl ? <a href={d.sourceUrl}>{d.source}</a> : d.source}.</span></li>)}</ul>}
+  <p>Retail GPU prices aren't offered for download. They're licensed from Keepa for display on this site only.</p>
 
   <h2>Buy-or-wait signal</h2>
   <p>We take the lowest in-stock price across listings for each GPU each day. <strong>Buy</strong> means today's price is in the cheapest quarter of its last 12 months and no more than 5% over MSRP. <strong>Wait</strong> means it's in the priciest quarter, or more than 20% over MSRP. A new card's 12-month history starts at launch, so early signals are less reliable.</p>

@@ -21,6 +21,8 @@ sources:
         description: TSMC monthly net revenue (NT$ million) from its SEC Form 6-K revenue reports.
       - name: earnings_releases
         description: Earnings press releases (8-K Item 2.02, Exhibit 99.1) as plain text with source URL.
+      - name: corporate_events
+        description: Every 8-K the tracked companies filed since 2019, with its item codes and SEC link.
       - name: census_trade
         description: U.S. monthly imports by HS code and country (Census international trade API).
       - name: keepa_prices

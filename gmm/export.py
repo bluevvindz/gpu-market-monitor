@@ -31,6 +31,7 @@ STEAMAPI = {"name": "Steam Web API (concurrent players)", "url": "https://partne
 TSMC = {"name": "TSMC monthly revenue reports (SEC Form 6-K)",
         "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001046179&type=6-K"}
 SEC8K = {"name": "Company earnings press releases (SEC Form 8-K, Exhibit 99.1)", "url": "https://www.sec.gov/edgar"}
+SEC8K_ALL = {"name": "SEC EDGAR filing index (Form 8-K item codes)", "url": "https://www.sec.gov/edgar"}
 CENSUS = {"name": "U.S. Census Bureau, international trade (imports by HS code)",
           "url": "https://www.census.gov/foreign-trade/data/index.html"}
 KEEPA = {"name": "Keepa (Amazon price history)", "url": "https://keepa.com", "attribution": "Price data: Keepa"}
@@ -82,6 +83,12 @@ DATASETS: list[dict[str, Any]] = [
      "description": ("Earnings press releases of the tracked companies: SEC link, quarter end, headline revenue "
                      "and next-quarter guidance parsed from the release (basis press_release), "
                      "checked against the 10-Q once filed.")},
+    {"name": "corporate_events", "table": "fct_corporate_events", "order": "filed, ticker, accn, item_code",
+     "source": SEC8K_ALL, "date_col": "filed", "optional": True,
+     "description": ("Dated corporate events: every Form 8-K item the tracked companies filed (e.g. 5.02 officer "
+                     "changes, 1.01 material agreements), with the SEC link. Item code and date only."),
+     "notes": ["item_label is the SEC's fixed Form 8-K item title, not a description of the specific event; "
+               "read the filing at url for what happened."]},
     {"name": "us_imports_monthly", "table": "fct_us_imports_monthly", "order": "hs_code, month, cty_code",
      "source": CENSUS, "date_col": "month", "optional": True, "requires": ("census_trade", "publish"),
      "description": "U.S. imports of graphics-card and server customs codes by country of origin."},

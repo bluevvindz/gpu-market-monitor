@@ -73,13 +73,17 @@ jobs:
           if [ -n "${{ inputs.only }}" ]; then ARGS="$ARGS --only ${{ inputs.only }}"; fi
           python -m gmm run $ARGS
 
-      - name: Downstream analytics and site build (when present)
+      - name: Downstream analytics (when present)
         id: downstream
         if: steps.run.outcome == 'success'
         continue-on-error: true
+        # Writes $GMM_DATA_DIR/public/v1/analytics and state/analytics, which the
+        # snapshot below commits. The site is built by site.yml from the data branch.
         run: |
-          if [ -f analytics/__init__.py ] || [ -f analytics/run.py ]; then python -m analytics.run; fi
-          if [ -f site/package.json ]; then (cd site && npm ci && npm run build); fi
+          if [ -f analytics/__init__.py ] || [ -f analytics/run.py ]; then
+            if [ -f analytics/requirements.txt ]; then pip install -r analytics/requirements.txt; fi
+            python -m analytics.run
+          fi
 
       - name: Commit data snapshot
         if: always()

@@ -22,6 +22,10 @@ OUTLOOK = re.compile(r"[^.]{0,200}\b(expect|expects|outlook|guidance|forecast|an
                      r"(\$\s?[\d.,]+\s?(?:billion|million)|percent|%)[^.]{0,200}\.", re.I)
 
 
+def fmt(v) -> str:
+    return "-" if v is None else f"{v / 1e9:.3f}B"
+
+
 def main(cik: str, since: str = "2010-01-01") -> None:
     dump = os.environ.get("RELEASE_DUMP_DIR")  # optional: save each release's text for offline parser work
     co = next(c for c in read_csv_config("companies.csv") if int(c["cik"]) == int(cik))
@@ -45,7 +49,6 @@ def main(cik: str, since: str = "2010-01-01") -> None:
         p = parse_headline(text, pd.Timestamp(f["filed"]).date(), int(co["fiscal_year_end_month"]))
         g = (p["guide_low_usd"], p["guide_high_usd"])
         n_guide += g[0] is not None
-        fmt = lambda v: "-" if v is None else f"{v / 1e9:.3f}B"
         print(f"{f['filed']} {f['accn']} rev={fmt(p['revenue_usd'])} q_end={p['period_end']} "
               f"guide={fmt(g[0])}..{fmt(g[1])} {url.rsplit('/', 1)[-1]}")
         if g[0] is None:

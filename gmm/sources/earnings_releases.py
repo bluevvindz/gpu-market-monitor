@@ -20,7 +20,7 @@ SUBMISSIONS_PAGE = "https://data.sec.gov/submissions/{name}"
 INDEX_HTM = "https://www.sec.gov/Archives/edgar/data/{cik}/{accn_nd}/{accn}-index.htm"
 FILE = "https://www.sec.gov/Archives/edgar/data/{cik}/{accn_nd}/{name}"
 MAX_CHARS = 60_000
-PARSER_VERSION = 4  # bump when release_headlines changes: stored texts are re-parsed, not re-fetched
+PARSER_VERSION = 5  # bump when release_headlines changes: stored texts are re-parsed, not re-fetched
 HEADLINE_COLS = ["revenue_usd", "period_end", "guide_low_usd", "guide_high_usd", "parse_note"]
 
 

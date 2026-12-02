@@ -438,3 +438,14 @@ def test_event_tsmc_and_relative_return_facts():
     assert list(r["fact_id"]) == ["an_rel_nvda_vs_soxx_1m"] and round(r["value"].iloc[0], 1) == -13.2
     tagged = briefing.tag_cadence(pd.concat([e, t, r], ignore_index=True), "2026-11", set()).set_index("fact_id")
     assert tagged.loc["an_event_nvda_20261112_502", "cadence"] == "event" and tagged.loc["an_tsmc_revenue", "cadence"] == "monthly"
+
+
+def test_watch_facts_are_dated_and_tagged_upcoming():
+    from analytics import briefing
+    w = briefing.watch_facts("2026-11", {"NVDA": "2027-02-24", "AMD": "2026-12-20", "INTC": "2027-06-01"})
+    v = dict(zip(w["fact_id"], w["value"]))
+    assert v["an_watch_tsmc"] == "TSMC's November revenue report, due around December 10"
+    assert v["an_watch_steam"].startswith("Valve's December hardware survey")
+    assert "an_watch_results_amd" in v and "an_watch_results_intc" not in v
+    t = briefing.tag_cadence(w, "2026-11", set())
+    assert set(t["cadence"]) == {"upcoming"}

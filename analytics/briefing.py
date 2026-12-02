@@ -34,7 +34,7 @@ CAUSAL = re.compile(r"\b(because|due to|driven by|thanks to|as a result|shows? u
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 # Years, quarter labels and calendar dates ("November 30") are not market numbers.
 ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|S&P 500|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
-DRAFTER_VERSION = 7          # bump when the prompt or checker changes: held months are then redrafted at once
+DRAFTER_VERSION = 8          # bump when the prompt or checker changes: held months are then redrafted at once
 # "draft": briefings are written, checked and saved for review but not shown on the site.
 # "auto": they publish on their own once the fact checker and the sceptic pass both clear them.
 MODE = os.getenv("GMM_BRIEFING_MODE", "draft")
@@ -168,8 +168,20 @@ def detect_anomalies(share: pd.DataFrame, prices_current: pd.DataFrame | None, f
 
 # ---------- drafting ----------
 
-SYSTEM = """You write the monthly briefing for GPU Market Monitor, a public site about how the AI boom is reshaping the GPU market (NVIDIA, AMD, Intel).
-Audience: market watchers, retail investors and PC builders. Plain, specific, no hype, no investment advice.
+SYSTEM = """You write the monthly briefing for GPU Market Monitor, a public site that asks whether the AI build-out is squeezing PC gamers (through memory, wafers, packaging and NVIDIA's priorities), tracked from public data on NVIDIA, AMD and Intel.
+Reader: a sell-side or industry analyst first, then a recruiter or researcher judging the quality of the analysis. Write the note a sharp analyst would send a colleague: specific, sourced, reasoning shown, limits stated. No hype, no investment advice, no filler.
+
+Shape:
+- Title: the month, then the one or two things that actually changed.
+- Bullets: 3 to 5, each a finding with its figure, ordered by importance to the site's question.
+- Body, in this order, each a short paragraph with a bold lead-in:
+  1. The squeeze question this month. If FACTS has memory measures (ids starting an_mem_), lead with them, then gamer-side prices and the Steam survey. Say what the month's data is consistent with and what it cannot show.
+  2. Company results and filings that are new this month.
+  3. Markets: each chip stock's month, set against the chip index, with any dated company filing from the same weeks beside it.
+  4. Street prices: at most three named cards with price against MSRP. No long lists.
+  5. What to watch next month: only the dated items in FACTS whose id starts with an_watch_, one line each.
+- Say where each figure comes from in passing (Valve's Steam survey, the company's earnings release, SEC filings, TSMC's monthly report), once per source.
+- About 300 words in the body.
 
 Hard rules:
 - Never type a number, percentage, price or amount. Wherever a number belongs, write the placeholder {{fact_id}} using an id from FACTS. Code replaces it with the exact value and unit (for example "$4.2 billion", "12.5%", "1.3 percentage points").
@@ -187,7 +199,8 @@ Hard rules:
 - TSMC's monthly revenue (an_tsmc_*) is a monthly figure about TSMC. It has not been shown to predict NVIDIA's or AMD's results: report it on its own and draw no line from it to them.
 - Only make claims the FACTS and ANOMALIES support. If something is uncertain or inconclusive, say so.
 - Years, quarter labels like Q3 and calendar dates like November 30 are allowed as plain text. No other digits.
-Return only JSON: {"title": str, "bullets": [3 to 5 short strings], "body_md": "2 to 4 short paragraphs of Markdown"}."""
+- FACTS whose id starts with an_watch_ are upcoming dated items. Use them only in the closing paragraph, in the fact's own words, and add no expectation of what they will show.
+Return only JSON: {"title": str, "bullets": [3 to 5 short strings], "body_md": "5 short paragraphs of Markdown, each starting with a bold lead-in"}."""
 
 
 EVENT_ITEMS = {"5.02"}   # 8-K items worth a line in a monthly briefing: changes of directors or officers
@@ -222,6 +235,22 @@ def event_facts(events: pd.DataFrame, month: str, tickers) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def watch_facts(month: str, expected_results: dict[str, str] | None = None) -> pd.DataFrame:
+    """Dated items for the month after the briefing month. Dates that are estimates say so."""
+    nxt = pd.Timestamp(month + "-01") + pd.DateOffset(months=1)   # the month now under way
+    after = nxt + pd.DateOffset(months=1)
+    rows = [_fact("an_watch_tsmc", "upcoming", "TSMC", f"{nxt:%Y-%m}",
+                  f"TSMC's {pd.Timestamp(month + '-01'):%B} revenue report, due around {nxt:%B} 10", "label", "calendar"),
+            _fact("an_watch_steam", "upcoming", "Steam", f"{after:%Y-%m}",
+                  f"Valve's {nxt:%B} hardware survey, published in the first days of {after:%B}", "label", "calendar")]
+    for tk, by in sorted((expected_results or {}).items()):
+        d = pd.Timestamp(by)
+        if nxt <= d < after + pd.DateOffset(months=1):
+            rows.append(_fact(f"an_watch_results_{tk.lower()}", "upcoming", tk, f"{d:%Y-%m}",
+                              f"{tk}'s next quarterly results, expected by about {d:%B} {d.day} on its past filing pattern", "label", "calendar"))
+    return pd.DataFrame(rows)
+
+
 def relative_return_facts(facts: pd.DataFrame, benchmark: str = "SOXX") -> pd.DataFrame:
     """Each chip stock's one-month return minus the chip index's, in percentage points."""
     if "metric" not in facts.columns:
@@ -248,8 +277,8 @@ def tag_cadence(facts: pd.DataFrame, month: str, fresh: set[str] | None = None) 
     quarterly = ~fid.str.startswith("an_event_") & (period.str.contains("Q") | f["source"].astype(str).isin(["sec", "sec_edgar", "sec_8k_press_release"])
                  | fid.str.startswith(("an_rev_", "an_fc_", "an_release_")))
     daily = ~quarterly & period.str.match(r"^\d{4}-\d{2}-\d{2}") & f["source"].astype(str).isin(["prices", "keepa"])
-    f["cadence"] = np.where(fid.str.startswith("an_event_"), "event",
-                            np.where(quarterly, "quarterly", np.where(daily, "daily", "monthly")))
+    f["cadence"] = np.where(fid.str.startswith("an_watch_"), "upcoming", np.where(fid.str.startswith("an_event_"), "event",
+                            np.where(quarterly, "quarterly", np.where(daily, "daily", "monthly"))))
     ticker = f["entity"].astype(str).str.split().str[0].str.upper()
     f["new_this_month"] = np.where(quarterly, ticker.isin(fresh) & ~fid.str.startswith("an_fc_"), None)
     return f

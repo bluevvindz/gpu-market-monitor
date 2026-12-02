@@ -285,7 +285,8 @@ def retract_outdated_briefings() -> list[str]:
 
 def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue: dict | None = None,
                  press: pd.DataFrame | None = None, reported: set[str] | None = None,
-                 tsmc: pd.DataFrame | None = None, events: pd.DataFrame | None = None) -> dict:
+                 tsmc: pd.DataFrame | None = None, events: pd.DataFrame | None = None,
+                 expected_results: dict[str, str] | None = None) -> dict:
     month = str(pd.to_datetime(share["month"]).max().date())[:7]
     retracted = [] if sample else retract_outdated_briefings()
     if overdue:
@@ -303,7 +304,7 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
         cols = ["fact_id", "metric", "entity", "period", "value", "unit", "source"]
         pf = pf[pf["value"].notna()]
         facts = pd.concat([pf[[c for c in cols if c in pf.columns]], facts], ignore_index=True)
-    extra = [briefing.relative_return_facts(facts)]
+    extra = [briefing.relative_return_facts(facts), briefing.watch_facts(month, expected_results)]
     if tsmc is not None and len(tsmc):
         extra.append(briefing.tsmc_facts(tsmc))
     if events is not None and len(events):
@@ -528,6 +529,22 @@ def held_sections(path: Path | None = None) -> dict[str, str]:
     return out
 
 
+def expected_results(co: pd.DataFrame) -> dict[str, str]:
+    """When each chip company's next quarterly results are likely out, from its own past timing."""
+    out = {}
+    co = co[co["ticker"].isin(CHIP_TICKERS) & co["revenue"].notna()].copy()
+    if not {"period_end", "last_filed"} <= set(co.columns):
+        return out
+    for c in ("period_end", "last_filed"):
+        co[c] = pd.to_datetime(co[c])
+    for ticker, g in co.groupby("ticker"):
+        g = g.sort_values("period_end")
+        lag = (g["last_filed"] - g["period_end"]).dt.days.tail(8).min()
+        lag = int(min(max(lag if pd.notna(lag) else 45, 20), 75))
+        out[ticker] = (g["period_end"].iloc[-1] + pd.Timedelta(days=91 + lag)).date().isoformat()
+    return out
+
+
 def reported_since(co: pd.DataFrame, share: pd.DataFrame) -> set[str]:
     """Chip companies whose latest quarter was filed during or after the latest survey month."""
     if "last_filed" not in co.columns:
@@ -689,7 +706,8 @@ def main(argv=None) -> int:
         meta["briefing"] = run_briefing(share, seg, state["current"], state["sq_stats"], state.get("fc"), args.sample, overdue, press,
                                         reported_since(co_ext, share) if co_ext is not None else None,
                                         tsmc=wh.read("fct_tsmc_revenue_monthly") if wh.has("fct_tsmc_revenue_monthly") else None,
-                                        events=wh.read("fct_corporate_events") if wh.has("fct_corporate_events") else None)
+                                        events=wh.read("fct_corporate_events") if wh.has("fct_corporate_events") else None,
+                                        expected_results=expected_results(co_ext) if co_ext is not None else None)
         return meta["briefing"]["status"]
 
     meta["sections"].update(held)

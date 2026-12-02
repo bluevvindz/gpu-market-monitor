@@ -40,7 +40,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
     <Fragment slot="intro">Demand pressure on one side, gamers' prices on the other. We regress one on the other and only call it when the evidence is strong.</Fragment>
     <div class="cols-2">
       <div class="panel">
-        <Chart sources={['edgar_companyfacts', 'edgar_segments']} kind="lines" title="Demand: data-center share of NVIDIA revenue" subtitle="Quarterly, from SEC filings"
+        <Chart cad="revenue" sources={['edgar_companyfacts', 'edgar_segments']} kind="lines" title="Demand: data-center share of NVIDIA revenue" subtitle="Quarterly, from SEC filings"
           data={split.map((r) => ({ q: r.q, share: r.share }))}
           options={{ x: 'q', y: 'share', yFormat: 'pct', yDomain: [0, 100], area: true, color: '--seg-dc', endValue: true, periodLabel: 'quarter', seriesName: 'Data-center share',
             annotate: [{ x: '2022-10-01', label: 'ChatGPT' }], annotateY: 100, shade: [{ from: '2021-01-01', to: '2022-09-30', label: 'Crypto bust' }],
@@ -49,7 +49,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
       </div>
       <div class="panel">
         {has ? (
-          <Chart sources={['keepa']} kind="lines" title="Price: median gaming GPU price vs MSRP" subtitle="Monthly, lowest in-stock price per card"
+          <Chart cad="price_premium" sources={['keepa']} kind="lines" title="Price: median gaming GPU price vs MSRP" subtitle="Monthly, lowest in-stock price per card"
             data={sq.series} options={{ x: 'month', y: 'premium_pct', zero: true, yFormat: 'pct', color: '--seg-gaming', endValue: true, seriesName: 'Premium over MSRP', table: [['month', 'Month', 'month'], ['premium_pct', 'Premium over MSRP', 'pct']] }}
             height={260}><Keepa slot="source" /></Chart>
         ) : (
@@ -62,10 +62,10 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
     </div>
   </Section>
 
-  {has && (
+  {has && (sq.quarterly || []).length > 0 && (
     <Section title="Putting them together">
       <div class="panel">
-        <Chart sources={['keepa', 'edgar_segments', 'edgar_companyfacts']} kind="scatter" title="Data-center share vs gaming price premium" subtitle="One dot per month" data={sq.series} options={{ x: 'dc_share_pct', y: 'premium_pct', xLabel: 'NVIDIA revenue from data centers (%)', yLabel: 'Median GPU price vs MSRP (%)' }} source="SEC EDGAR; prices: "><Keepa slot="source" /></Chart>
+        <Chart cad="squeeze" sources={['keepa', 'edgar_segments', 'edgar_companyfacts']} kind="scatter" title="Data-center share vs gaming price premium" subtitle="One dot per quarter. Data-center share is only reported quarterly, so prices are averaged to the quarter" data={sq.quarterly || []} options={{ x: 'dc_share_pct', y: 'premium_pct', xLabel: 'NVIDIA revenue from data centers (%)', yLabel: 'Median GPU price vs MSRP (%)' }} source="SEC EDGAR; prices: "><Keepa slot="source" /></Chart>
       </div>
     </Section>
   )}

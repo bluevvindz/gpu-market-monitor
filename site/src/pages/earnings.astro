@@ -60,10 +60,10 @@ const capexWide = [...new Set(capex.filter((r) => r.ticker === 'TOTAL' && r.cale
       <Section title={names[t]}>
         <Fragment slot="intro">Latest quarter: {qLabel(last.q)}, total {usdB(last.total)}. {DEFS[t]}</Fragment>
         <div class="tiles" style={`grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:16px`}>
-          {lastKeys.map((k) => { const m = metric(segRow(t, k, last.q), 'revenue', 'revenue_yoy', { section: 'revenue', scale: 100 }); return <Tile label={SEG[k][0]} swatch={SEG[k][1]} value={usdB(last[k])} m={m} deltaFmt={(v) => v.toFixed(0)} deltaSuffix="%" vs="vs a year ago" note={m.delta == null ? 'no year-ago comparison' : null} />; })}
+          {lastKeys.map((k) => { const m = metric(segRow(t, k, last.q), 'revenue', 'revenue_yoy', { section: 'revenue', scale: 100 }); return <Tile cad="revenue" asOf={last.q} label={SEG[k][0]} swatch={SEG[k][1]} value={usdB(last[k])} m={m} deltaFmt={(v) => v.toFixed(0)} deltaSuffix="%" vs="vs a year ago" note={m.delta == null ? 'no year-ago comparison' : null} />; })}
         </div>
         <div class="panel">
-          <Chart sources={['edgar_companyfacts', 'edgar_segments']} kind="stack" title={`${names[t]} revenue by segment`} subtitle="Calendar quarters"
+          <Chart cad="revenue" sources={['edgar_companyfacts', 'edgar_segments']} kind="stack" title={`${names[t]} revenue by segment`} subtitle="Calendar quarters"
             legend={[...keys].reverse().map((k) => SEG[k])}
             data={rows}
             options={{ x: 'q', keys: keys.map((k) => [k, SEG[k][0], SEG[k][1]]), yFormat: 'usdB', tipTotal: true,
@@ -77,7 +77,7 @@ const capexWide = [...new Set(capex.filter((r) => r.ticker === 'TOTAL' && r.cale
   <Section title="The demand behind data-center revenue">
     <Fragment slot="intro">Capital spending by four of the largest buyers of AI accelerators. It is context for the level of data-center revenue, not a quarter-to-quarter predictor: the growth rates don't line up, and the published NVIDIA forecast doesn't use it. Capex includes land, buildings and power, excludes finance leases (large at Microsoft), and leaves out Oracle, the newer AI clouds and government buyers.</Fragment>
     <div class="panel">
-      <Chart sources={['edgar_companyfacts', 'edgar_segments']} kind="stack" title="Big Tech capital spending by quarter" subtitle="Purchases of property and equipment"
+      <Chart cad="capex" sources={['edgar_companyfacts', 'edgar_segments']} kind="stack" title="Big Tech capital spending by quarter" subtitle="Purchases of property and equipment"
         legend={co.map(([, n, c]) => [n, c])}
         data={capexWide}
         options={{ x: 'q', keys: co, yFormat: 'usdB', tipTotal: true, annotate: [{ x: '2022-10-01', label: 'ChatGPT' }],
@@ -89,7 +89,7 @@ const capexWide = [...new Set(capex.filter((r) => r.ticker === 'TOTAL' && r.cale
     <Section title="How much of that spending NVIDIA captures">
       <Fragment slot="intro">NVIDIA data-center revenue per dollar of capex by these four companies, same calendar quarter. It isn't a market share: NVIDIA sells to many other buyers, and capex pays for far more than chips. What matters is how steady it has been.</Fragment>
       <div class="panel">
-        <Chart sources={['edgar_companyfacts', 'edgar_segments']} kind="lines" title="NVIDIA data-center revenue per $1 of Big Tech capex"
+        <Chart cad="capex" sources={['edgar_companyfacts', 'edgar_segments']} kind="lines" title="NVIDIA data-center revenue per $1 of Big Tech capex"
           subtitle={`Latest: $${cap.at(-1).ratio.toFixed(2)} in ${qLabel(cap.at(-1).q)}`}
           data={cap.map((r) => ({ q: r.q, ratio: Math.round(r.ratio * 100) / 100 }))}
           options={{ x: 'q', y: 'ratio', color: '--seg-dc', endValue: true, periodLabel: 'quarter', seriesName: 'Revenue per $1 of capex', yDomain: [0, Math.max(1, ...cap.map((r) => r.ratio)) * 1.1],

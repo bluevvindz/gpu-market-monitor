@@ -36,7 +36,7 @@ const firstDue = fc ? [...new Set(fc.series.filter((r) => r.kind === 'forecast')
             <div class="fc-nums">
               {next.map((r) => <div><div class="q">{qLabel(r.calendar_quarter)}</div><div class="v">{usdB(r.p50)}</div><div class="r">{usdB(r.p10)} to {usdB(r.p90)}</div></div>)}
             </div>
-            <Chart sources={['edgar_companyfacts', 'edgar_segments']} kind="forecast" data={fc.series.filter((r) => r.series === name)} options={{ since: '2023-01-01', color: colorFor(name),
+            <Chart cad="forecast" sources={['edgar_companyfacts', 'edgar_segments']} kind="forecast" data={fc.series.filter((r) => r.series === name)} options={{ since: '2023-01-01', color: colorFor(name),
               table: [['calendar_quarter', 'Quarter', 'quarter'], ['kind', 'Type', 'text'], ['p10', 'Low (p10)', 'usdB'], ['p50', 'Middle', 'usdB'], ['p90', 'High (p90)', 'usdB']] }} height={220} label={`${name} revenue, actual and forecast`} />
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">
               {s.best_model && <span class="badge accent">{modelName[s.best_model] || s.best_model}</span>}

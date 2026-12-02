@@ -46,6 +46,14 @@ NOT_A_CARD = re.compile(
     r"tower|prebuilt|core i[3579]|ryzen [3579]|water ?block|backplate|bracket|riser|cable|fan replacement|"
     r"cooler for)\b", re.I)
 LOOKS_LIKE_A_CARD = re.compile(r"graphics card|video card|\bgpu\b|gddr\d", re.I)
+# Retail controls (seeds/retail_controls.csv): desktop DDR5/DDR4 kits (the same retailer's price for
+# plain DRAM, to time the memory squeeze monthly) and desktop CPUs (same retailer, same tariffs and
+# channel, no graphics memory: the control for everything that isn't memory). Stored with vendor
+# "Control" in the same private table, so the GPU marts (which join gpu_catalog) never see them and
+# the purge covers them.
+CONTROL_VENDOR = "Control"
+NOT_A_RETAIL_CONTROL = re.compile(r"\b(so-?dimm|laptop|notebook|server|rdimm|registered|ecc|renewed|refurbished|used|"
+                               r"pre-?owned|gaming pc|desktop pc|desktop computer|all-in-one|tower|prebuilt|heatsink only)\b", re.I)
 
 
 def decode(csv_list: list | None, stride: int = 2) -> list[tuple[dt.datetime, float | None]]:
@@ -178,6 +186,34 @@ def discover(api: Keepa, catalog: list[dict], listings: dict, per_variant: int, 
     return searches
 
 
+def discover_controls(api: Keepa, products: list[dict], listings: dict, per_variant: int, rediscover_days: float,
+                      excluded: set[str]) -> int:
+    """Same as discover(), for the retail controls (memory kits, CPUs). Returns searches run."""
+    now = utcnow()
+    searches = 0
+    for k in products:
+        vkey = f"{k['product']}|control"
+        entry = listings.get(vkey)
+        if entry and (now - dt.datetime.fromisoformat(entry["searched_at"])).days < rediscover_days:
+            continue
+        if not api.afford(SEARCH_COST):
+            break
+        j = api.get("search", type="product", term=k["search_term"], page=0, history=0)
+        searches += 1
+        pat = re.compile(k["title_regex"], re.I)
+        keep = {a["asin"]: a for a in (entry or {}).get("asins", [])}
+        for p in j.get("products") or []:
+            title = p.get("title") or ""
+            if p.get("asin") in excluded or not pat.search(title) or NOT_A_RETAIL_CONTROL.search(title):
+                continue
+            if len(keep) >= per_variant and p["asin"] not in keep:
+                break
+            keep[p["asin"]] = {"asin": p["asin"], "title": title, "brand": p.get("brand")}
+        listings[vkey] = {"gpu_model": k["product"], "variant": k["product_type"], "vendor": CONTROL_VENDOR,
+                          "searched_at": now.isoformat(), "asins": list(keep.values())}
+    return searches
+
+
 def run(cfg: dict, http: Http) -> SourceResult:
     key = os.environ.get("KEEPA_API_KEY")
     if not key:
@@ -192,6 +228,13 @@ def run(cfg: dict, http: Http) -> SourceResult:
     listings = json.loads(lp.read_text()) if lp.exists() else {}
     searches = discover(api, catalog, listings, int(cfg.get("listings_per_variant", 6)),
                         float(cfg.get("rediscover_days", 30)), excluded)
+    if cfg.get("retail_controls", True):
+        try:
+            controls = read_csv_config("retail_controls.csv")
+        except FileNotFoundError:
+            controls = []
+        searches += discover_controls(api, controls, listings, int(cfg.get("listings_per_control", 4)),
+                                    float(cfg.get("rediscover_days", 30)), excluded)
     lp.write_text(json.dumps(listings, indent=1, sort_keys=True))
 
     meta: dict[str, dict] = {}

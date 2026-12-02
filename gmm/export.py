@@ -34,6 +34,8 @@ SEC8K = {"name": "Company earnings press releases (SEC Form 8-K, Exhibit 99.1)",
 SEC8K_ALL = {"name": "SEC EDGAR filing index (Form 8-K item codes)", "url": "https://www.sec.gov/edgar"}
 CENSUS = {"name": "U.S. Census Bureau, international trade (imports by HS code)",
           "url": "https://www.census.gov/foreign-trade/data/index.html"}
+MICRON = {"name": "Micron Technology 10-Q / 10-K filings (SEC EDGAR)",
+          "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000723125&type=10-Q"}
 KEEPA = {"name": "Keepa (Amazon price history)", "url": "https://keepa.com", "attribution": "Price data: Keepa"}
 
 DATASETS: list[dict[str, Any]] = [
@@ -83,6 +85,13 @@ DATASETS: list[dict[str, Any]] = [
      "description": ("Earnings press releases of the tracked companies: SEC link, quarter end, headline revenue "
                      "and next-quarter guidance parsed from the release (basis press_release), "
                      "checked against the 10-Q once filed.")},
+    {"name": "micron_dram_asp", "table": "fct_micron_dram_asp", "order": "fiscal_year, fiscal_quarter, basis",
+     "source": MICRON, "date_col": "filed", "optional": True,
+     "description": ("Micron's DRAM average-selling-price change as stated in its own 10-Q/10-K, "
+                     "parsed to a low/high range, with the sentence and filing URL."),
+     "notes": ["fiscal_quarter 0 = full fiscal year. Micron's fiscal year ends around the start of September.",
+               "basis: qoq = vs the prior quarter, yoy = vs the same quarter a year earlier, fy = full year vs prior year.",
+               "asp_low/asp_high translate Micron's wording (e.g. 'mid-60% range' = 64-66). Ranges are Micron's precision, not ours."]},
     {"name": "corporate_events", "table": "fct_corporate_events", "order": "filed, ticker, accn, item_code",
      "source": SEC8K_ALL, "date_col": "filed", "optional": True,
      "description": ("Dated corporate events: every Form 8-K item the tracked companies filed (e.g. 5.02 officer "

@@ -42,6 +42,10 @@ RAW_SCHEMAS: dict[str, dict[str, str]] = {
                           "guide_low_usd": D, "guide_high_usd": D, "parse_note": T, "parser_version": INT},
     "census_trade": {"hs_code": T, "month": DATE, "cty_code": T, "cty_name": T, "general_value_usd": D,
                      "consumption_value_usd": D, "quantity": D, "quantity_unit": T, "fetched_at": TS},
+    "micron_dram_asp": {"fiscal_year": INT, "fiscal_quarter": INT, "compare_fy": INT, "compare_fq": INT, "basis": T,
+                        "dram_sales_change_pct": D, "asp_low": D, "asp_high": D, "asp_phrase": T, "sentence": T,
+                        "accn": T, "form": T, "filed": DATE, "report_date": DATE, "url": T, "parser_version": INT,
+                        "fetched_at": TS},
     "keepa_prices": {"asin": T, "gpu_model": T, "variant": T, "vendor": T, "board_partner": T, "title": T,
                      "series": T, "observed_at": TS, "price_usd": D, "fetched_at": TS},
 }

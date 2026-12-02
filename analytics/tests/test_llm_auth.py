@@ -118,3 +118,33 @@ def test_probe_reports_first_working_mode(monkeypatch):
     assert llm_auth.probe("m") == {"ok": True, "mode": "api_key", "tried": ["keyless", "api_key"]}
     monkeypatch.setattr(llm_auth, "available", lambda: ["keyless"])
     assert llm_auth.probe("m") == {"ok": False, "mode": None, "tried": ["keyless"]}
+
+
+def test_empty_optional_variables_are_hidden_from_the_sdk(monkeypatch):
+    import os
+
+    import anthropic
+
+    seen = {}
+
+    def fake(**kw):
+        seen.update({k: os.environ.get(k) for k in ("ANTHROPIC_SERVICE_ACCOUNT_ID", "ANTHROPIC_WORKSPACE_ID", "ANTHROPIC_API_KEY")})
+
+    for k, v in FED.items():
+        monkeypatch.setenv(k, v)
+    monkeypatch.setenv("ANTHROPIC_IDENTITY_TOKEN", jwt("repo:o/r:ref:refs/heads/main"))
+    monkeypatch.setenv("ANTHROPIC_SERVICE_ACCOUNT_ID", "")
+    monkeypatch.setenv("ANTHROPIC_WORKSPACE_ID", "wrkspc_x")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
+    monkeypatch.setattr(anthropic, "Anthropic", fake)
+    llm_auth.client("keyless")
+    assert seen == {"ANTHROPIC_SERVICE_ACCOUNT_ID": None, "ANTHROPIC_WORKSPACE_ID": "wrkspc_x", "ANTHROPIC_API_KEY": None}
+
+
+def test_format_fact_units():
+    f = lambda v, u: briefing.format_fact({"value": v, "unit": u})
+    assert f(0.2607, "ratio") == "26.1%"
+    assert f(-0.0302, "ratio") == "-3.0%"
+    assert f("FY2026 Q3", "label") == "FY2026 Q3"
+    assert f(732.92, "usd") == "$732.92"
+    assert f(64601000000.0, "usd") == "$64.6 billion"

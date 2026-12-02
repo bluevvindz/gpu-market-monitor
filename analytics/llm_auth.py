@@ -21,6 +21,7 @@ from contextlib import contextmanager
 
 AUDIENCE = "https://api.anthropic.com"
 STATIC_VARS = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
+OPTIONAL_VARS = ("ANTHROPIC_SERVICE_ACCOUNT_ID", "ANTHROPIC_WORKSPACE_ID", "ANTHROPIC_SCOPE", "ANTHROPIC_PROFILE")
 
 
 def _has_identity_token_source() -> bool:
@@ -79,7 +80,9 @@ def client(mode: str):
         os.environ["ANTHROPIC_IDENTITY_TOKEN"] = _github_identity_token()
         print("briefing auth: GitHub identity token subject =", token_subject(os.environ["ANTHROPIC_IDENTITY_TOKEN"]))
     # A stored key or token outranks federation in the SDK, so hide them while it resolves credentials.
-    with _without(STATIC_VARS):
+    # Unset repository variables arrive as empty strings, which the token exchange rejects, so hide those too.
+    empty = [n for n in OPTIONAL_VARS if os.environ.get(n) == ""]
+    with _without([*STATIC_VARS, *empty]):
         return anthropic.Anthropic()
 
 

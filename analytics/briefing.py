@@ -84,6 +84,12 @@ def build_facts(share: pd.DataFrame, prices_current: pd.DataFrame | None, squeez
 
 def format_fact(f: dict) -> str:
     v, u = f["value"], f["unit"]
+    if not isinstance(v, (int, float, np.integer, np.floating)):
+        return str(v)  # labels such as "FY2026 Q3"
+    if u == "ratio":  # 0.26 means 26%
+        return f"{v * 100:.1f}%"
+    if u == "usd" and abs(v) < 1000:
+        return f"${v:,.2f}"
     if u == "usd":
         if abs(v) >= 1e9:
             return f"${v / 1e9:.1f} billion"

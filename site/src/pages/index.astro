@@ -7,7 +7,7 @@ const share = load('share_vendor', []);
 const lastMonth = share.map((r) => r.month).sort().at(-1);
 const latest = Object.fromEntries(share.filter((r) => r.month === lastMonth).map((r) => [r.vendor, r]));
 const squeeze = load('squeeze', { series: [] });
-const sq = squeeze.series.at(-1);
+const sq = squeeze.series.at(-1) ?? load('nvda_dc_share', []).at(-1);
 const premium = load('price_premium_monthly', []).filter((r) => r.vendor === 'All').at(-1);
 const prices = load('prices_current', []);
 const buys = prices.filter((p) => p.signal === 'buy').length;

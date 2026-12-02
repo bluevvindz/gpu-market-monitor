@@ -306,9 +306,10 @@ def run(prices: pd.DataFrame, now: pd.Timestamp | None = None) -> str:
     now = now or pd.Timestamp.now(tz="UTC")
     ret = es.returns(prices)
     cur, auto = curated(), automatic(now)
-    # A curated event replaces an automatic one for the same stock within a day.
+    # A curated event replaces an automatic one for the same stock within two days (company releases
+    # sometimes follow the news by a trading day or two).
     auto = [a for a in auto if not any(set(a["tickers"]) & set(c.get("tickers", [])) and
-                                       abs((pd.Timestamp(a["date"]) - pd.Timestamp(c["date"])).days) <= 1 for c in cur)]
+                                       abs((pd.Timestamp(a["date"]) - pd.Timestamp(c["date"])).days) <= 2 for c in cur)]
     everything = cur + auto + earnings_events()
     pv, sp = pageviews(), spreads()
     done = [analyse(e, ret, everything, pv, sp) for e in cur + auto]

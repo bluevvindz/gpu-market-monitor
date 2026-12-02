@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { load, meta } from '../lib/data.js';
+
+const status = load('source_status', []);
+---
+<Base title="Methodology" description="Sources, definitions, models and known limits behind GPU Market Monitor.">
+  <h1>Methodology</h1>
+  <p class="lede">How each number on this site is produced, and where it can mislead you.</p>
+
+  <h2>Data health</h2>
+  <div class="card table-wrap"><table>
+    <thead><tr><th>Source</th><th>Status</th><th>Last success</th></tr></thead>
+    <tbody>{status.map((s) => <tr><td>{s.source}</td><td>{s.status}</td><td>{s.last_success_at}</td></tr>)}</tbody>
+  </table></div>
+  <p class="note">The pipeline runs on a schedule in the cloud. If any data test fails, nothing is published and the site keeps its last good version. Analytics sections this run: {Object.entries(meta.sections || {}).map(([k, v]) => `${k}: ${v}`).join(' · ')}.</p>
+
+  <h2>Sources</h2>
+  <ul>
+    <li><a href="https://store.steampowered.com/hwsurvey">Steam Hardware &amp; Software Survey</a>: monthly GPU share among Steam users. Earlier months are rebuilt from archived copies of the page on the Wayback Machine.</li>
+    <li><a href="https://www.sec.gov/edgar/sec-api-documentation">SEC EDGAR</a>: quarterly revenue, segment revenue and capex from 10-Q and 10-K filings for NVIDIA, AMD, Intel, Microsoft, Alphabet, Amazon and Meta.</li>
+    <li><a href="https://www.bls.gov/developers/">Bureau of Labor Statistics</a>: consumer and producer price indexes for computers and semiconductors.</li>
+    <li><a href="https://keepa.com">Keepa</a>: daily Amazon US prices for current GPUs. MSRPs come from manufacturer launch announcements.</li>
+  </ul>
+
+  <h2>Buy-or-wait signal</h2>
+  <p>We take the lowest in-stock price across listings for each GPU each day. <strong>Buy</strong> means today's price is in the cheapest quarter of its last 12 months and no more than 5% over MSRP. <strong>Wait</strong> means it's in the priciest quarter, or more than 20% over MSRP. A new card's 12-month history starts at launch, so early signals are less reliable.</p>
+
+  <h2>AI squeeze index</h2>
+  <p>We compare NVIDIA's data-center share of revenue with the median premium over MSRP across tracked gaming GPUs, by month. It's an OLS regression with Newey-West standard errors. Revenue is quarterly, so each quarter's value repeats across three months, and the effective sample is about a third of the month count. We only call a result conclusive at p &lt; 0.05 with at least 24 months.</p>
+
+  <h2>Price-to-share elasticity</h2>
+  <p>We regress the monthly change in AMD's Steam share on the change in AMD's price premium relative to NVIDIA's, over the current and two prior months, with Newey-West errors. Steam share measures the whole installed base, so it reacts to price slowly and noisily. Treat the scenario lab as a rough guide.</p>
+
+  <h2>Forecasts</h2>
+  <p>Coming in Phase 2: seasonal-naive and ETS baselines, ARIMA, and a regression on hyperscaler capex, compared by rolling-origin backtests (MASE, MAPE) with interval coverage checks.</p>
+
+  <h2>Monthly briefing</h2>
+  <p>Coming in Phase 3: the AI model sees only a table of computed facts, each with an ID. Every number it writes must cite one, and a script rejects any number that doesn't match its fact.</p>
+</Base>

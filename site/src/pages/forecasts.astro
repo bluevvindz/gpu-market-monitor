@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import Chart from '../components/Chart.astro';
+import { load, fmtB } from '../lib/data.js';
+
+const fc = load('forecasts', null);
+const score = load('forecast_scorecard', { rows: [], n: 0 });
+const lad = load('forecast_ladder', { ladder: [], summary: [] });
+const seriesNames = fc ? [...new Set(fc.series.map((r) => r.series))] : [];
+const summary = Object.fromEntries(lad.summary.map((s) => [s.series, s]));
+const nextQ = (name) => fc.series.filter((r) => r.series === name && r.kind === 'forecast');
+const modelName = { naive: 'Naive', seasonal_naive: 'Seasonal naive', ets: 'Damped ETS', arima: 'ARIMA', capex_driver: 'Capex driver' };
+const title = (s) => s.replace(/^NVDA/, 'NVIDIA').replace(/^INTC/, 'Intel').replace(/\b(data center|gaming|client|embedded)\b/, (m) => m[0].toUpperCase() + m.slice(1));
+const q = (iso) => { const d = new Date(iso); return `Q${Math.floor(d.getUTCMonth() / 3) + 1} ${d.getUTCFullYear()}`; };
+---
+<Base title="Revenue forecasts" description="Next-two-quarter revenue forecasts for NVIDIA, AMD and Intel, with backtests and a public accuracy scorecard.">
+  <h1>Where revenue is heading</h1>
+  <p class="lede">Next-two-quarter revenue for each business segment, with an 80% range. For each segment, five models compete on a rolling backtest and the most accurate one is published. Every forecast is logged when it's made, so the scorecard below can't be rewritten after the fact.</p>
+
+  {!fc ? <div class="card soon">Forecasts appear after the first analytics run.</div> : seriesNames.map((name) => {
+    const s = summary[name] || {};
+    const [f1, f2] = nextQ(name);
+    return (
+      <section>
+        <h2>{title(name)}</h2>
+        <p class="note">
+          {f1 && <>{q(f1.calendar_quarter)}: <strong>{fmtB(f1.p50)}</strong> (range {fmtB(f1.p10)} to {fmtB(f1.p90)}). </>}
+          {f2 && <>{q(f2.calendar_quarter)}: <strong>{fmtB(f2.p50)}</strong> (range {fmtB(f2.p10)} to {fmtB(f2.p90)}). </>}
+          Model: {modelName[s.best_model] || s.best_model}, backtest error {s.mape_pct?.toFixed(1)}% (MASE {s.mase?.toFixed(2)}){s.beats_seasonal_naive === false ? ', and it does not beat the seasonal-naive baseline' : ''}.
+          {s.coverage_80_pct != null && <> Its 80% ranges caught {s.coverage_80_pct.toFixed(0)}% of outcomes out of sample{s.coverage_80_pct < 65 ? ', so treat them as too narrow' : ''}.</>}
+        </p>
+        <Chart kind="forecast" label={`${name} revenue, actual and forecast`} data={fc.series.filter((r) => r.series === name)} options={{}} />
+      </section>
+    );
+  })}
+
+  <h2>Model ladder</h2>
+  <p class="note">Backtest accuracy for every model and segment. MASE below 1 means the model beats a seasonal-naive forecast on average. Lower is better.</p>
+  <div class="card table-wrap"><table>
+    <thead><tr><th>Segment</th>{Object.values(modelName).map((m) => <th class="num">{m}</th>)}</tr></thead>
+    <tbody>{seriesNames.map((name) => (
+      <tr><td>{title(name)}</td>{Object.keys(modelName).map((m) => {
+        const r = lad.ladder.find((x) => x.series === name && x.model === m);
+        const best = summary[name]?.best_model === m;
+        return <td class="num" style={best ? 'font-weight:700' : ''}>{r ? r.mase.toFixed(2) : '—'}</td>;
+      })}</tr>
+    ))}</tbody>
+  </table></div>
+
+  <h2>Scorecard</h2>
+  {score.n === 0 ? <div class="card soon">Every published forecast is logged. Once a forecast quarter is reported, its result lands here, hit or miss.</div> : (
+    <div class="card table-wrap"><table>
+      <thead><tr><th>Segment</th><th>Quarter</th><th class="num">Forecast</th><th class="num">Actual</th><th class="num">Error</th><th>In 80% range?</th></tr></thead>
+      <tbody>{score.rows.map((r) => <tr><td>{title(r.series)}</td><td>{q(r.calendar_quarter)}</td><td class="num">{fmtB(r.p50)}</td><td class="num">{fmtB(r.actual)}</td><td class="num">{r.ape_pct.toFixed(1)}%</td><td>{r.in_80 ? 'Yes' : 'No'}</td></tr>)}</tbody>
+    </table></div>
+  )}
+  <p class="note">Company totals are the sum of segment forecasts. Their ranges assume segment errors are independent, which likely understates the risk. Revenue is reported quarterly, so each series has only a few dozen data points. Treat the ranges seriously.</p>
+</Base>

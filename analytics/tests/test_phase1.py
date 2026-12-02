@@ -1,0 +1,55 @@
+import json
+from pathlib import Path
+
+from analytics import fixtures, prices, run
+from analytics.db import Warehouse
+
+
+def test_classify_thresholds():
+    assert prices.classify(0, 10) == "buy"
+    assert prices.classify(6, 10) == "fair"
+    assert prices.classify(25, 50) == "wait"
+    assert prices.classify(0, 80) == "wait"
+
+
+def test_sample_run_writes_site_files(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    Path("warehouse").mkdir()
+    assert run.main(["--sample"]) == 0
+    out = Path("data/public/v1/analytics")
+    meta = json.loads((out / "meta.json").read_text())
+    assert meta["sample"] is True
+    cur = json.loads((out / "prices_current.json").read_text())
+    assert cur and {"gpu_model", "signal", "pct_vs_msrp"} <= cur[0].keys()
+    assert all(c["signal"] in {"buy", "fair", "wait"} for c in cur)
+
+
+def test_warehouse_reads_marts(tmp_path):
+    path = fixtures.build(str(tmp_path / "s.duckdb"))
+    wh = Warehouse(path)
+    assert wh.has("fct_gpu_share_monthly")
+    assert not wh.has("does_not_exist")
+
+
+def _facts():
+    import pandas as pd
+    return pd.DataFrame([
+        dict(fact_id="an_share_amd", metric="m", entity="AMD", period="2026-11-01", value=14.6, unit="pct", source="s"),
+        dict(fact_id="an_share_amd_yoy", metric="m", entity="AMD", period="2026-11-01", value=-0.5, unit="pp", source="s"),
+    ])
+
+
+def test_checker_passes_grounded_draft():
+    from analytics import briefing
+    d = {"title": "November 2026", "bullets": ["AMD holds {{an_share_amd}}, down {{an_share_amd_yoy}} in Q3."], "body_md": "Quiet month."}
+    r = briefing.check(d, _facts())
+    assert r.ok and r.numbers_verified == 2
+    assert "14.6%" in briefing.render(d, _facts())["bullets"][0]
+
+
+def test_checker_blocks_typed_number_unknown_fact_and_wrong_direction():
+    from analytics import briefing
+    f = _facts()
+    assert not briefing.check({"title": "t", "bullets": ["AMD holds 15% of GPUs."], "body_md": ""}, f).ok
+    assert not briefing.check({"title": "t", "bullets": ["AMD holds {{an_made_up}}."], "body_md": ""}, f).ok
+    assert not briefing.check({"title": "t", "bullets": ["AMD is up {{an_share_amd_yoy}}."], "body_md": ""}, f).ok

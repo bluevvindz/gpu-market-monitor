@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import { load } from '../lib/data.js';
+
+const el = load('elasticity', { available: false });
+const share = load('share_vendor', []).filter((r) => r.vendor === 'AMD');
+const amdNow = share.at(-1)?.share_pct ?? null;
+const cx = load('capex_scenarios', null);
+const pretty = (x) => x.replace(/^NVDA/, 'NVIDIA').replace(/^INTC/, 'Intel');
+const capexRows = cx ? cx.scenarios.map((r) => ({ ...r, series: pretty(r.series) })) : [];
+const drivers = cx ? cx.drivers.map((d) => ({ ...d, series: pretty(d.series), significant: d.ci95[0] > 0 || d.ci95[1] < 0 })) : [];
+---
+<Base title="Scenario lab" description="What-if tools: GPU price cuts and hyperscaler capex swings.">
+  <h1>Scenario lab</h1>
+  <p class="lede">Move a slider to see what the models estimate. Each answer comes with its uncertainty, because these are estimates from noisy public data, not predictions you should bet on.</p>
+
+  <h2>If AMD cut prices relative to NVIDIA…</h2>
+  {el.available && amdNow != null ? (
+    <div class="card" id="price-lab" data-beta={el.share_pp_per_premium_pp} data-lo={el.ci95[0]} data-hi={el.ci95[1]} data-now={amdNow}>
+      <label for="cut">AMD price cut relative to NVIDIA: <strong id="cut-out">10</strong> points</label>
+      <input id="cut" type="range" min="0" max="30" value="10" step="1" />
+      <p>Estimated AMD share of Steam GPUs after the effect plays out: <strong id="share-out"></strong>, range <span id="range-out"></span>. Today: {amdNow.toFixed(1)}%.</p>
+      <p class="note">Based on {el.n_months} months of data. {el.interpretation} R² = {el.r2}. Share on Steam reacts slowly because it measures every gamer's PC, not just new purchases.</p>
+    </div>
+  ) : (
+    <div class="card soon">The price what-if switches on once there are at least 12 months of overlapping price and share data{el.reason ? `. Right now there are ${el.reason.replace(/^only /, '').replace(/ \(need 12\)/, '')}` : ''}.</div>
+  )}
+
+  <h2>If hyperscaler capex changed…</h2>
+  {!cx ? <div class="card soon">The capex scenario appears after the first forecasting run.</div> : (
+    <div class="card" id="capex-lab" data-rows={JSON.stringify(capexRows)}>
+      <label for="shock">Hyperscaler capex versus its expected path: <strong id="shock-out">0%</strong></label>
+      <input id="shock" type="range" min="-30" max="30" value="0" step="15" />
+      <div class="table-wrap"><table>
+        <thead><tr><th>Data-center revenue, next 2 quarters</th><th class="num">Low (p10)</th><th class="num">Middle</th><th class="num">High (p90)</th><th class="num">vs baseline</th></tr></thead>
+        <tbody id="capex-body"></tbody>
+      </table></div>
+      <p class="note">This is a Monte Carlo simulation, 4,000 runs per scenario, drawing on the uncertainty in each company's sensitivity to capex and its forecast range.</p>
+      <ul class="note">{drivers.map((d) => <li>{d.series}: {d.beta.toFixed(2)}% revenue change per 1% capex change (95% range {d.ci95[0].toFixed(2)} to {d.ci95[1].toFixed(2)}, {d.n_quarters} quarters){d.significant ? '' : '. Not statistically distinguishable from zero, so treat this scenario as illustrative.'}</li>)}</ul>
+    </div>
+  )}
+
+  <script>
+    const cl = document.getElementById('capex-lab');
+    if (cl) {
+      const rows = JSON.parse(cl.dataset.rows);
+      const input = document.getElementById('shock');
+      const b = (v) => '$' + (v / 1e9).toFixed(1) + 'B';
+      const draw = () => {
+        const s = Number(input.value);
+        document.getElementById('shock-out').textContent = (s > 0 ? '+' : '') + s + '%';
+        const body = document.getElementById('capex-body');
+        body.replaceChildren(...rows.filter((r) => Math.round(r.capex_shock_pct) === s).map((r) => {
+          const tr = document.createElement('tr');
+          const d = (r.p50 / r.baseline_p50 - 1) * 100;
+          for (const [v, num] of [[r.series, false], [b(r.p10), true], [b(r.p50), true], [b(r.p90), true], [(d > 0 ? '+' : '') + d.toFixed(1) + '%', true]]) {
+            const td = document.createElement('td'); td.textContent = v; if (num) td.className = 'num'; tr.append(td);
+          }
+          return tr;
+        }));
+      };
+      input.addEventListener('input', draw);
+      draw();
+    }
+    const lab = document.getElementById('price-lab');
+    if (lab) {
+      const { beta, lo, hi, now } = Object.fromEntries(Object.entries(lab.dataset).map(([k, v]) => [k, Number(v)]));
+      const input = document.getElementById('cut');
+      const update = () => {
+        const cut = Number(input.value);
+        document.getElementById('cut-out').textContent = String(cut);
+        // A cut lowers AMD's relative premium by `cut` points.
+        const est = (b) => now + b * -cut;
+        const a = est(lo), b2 = est(hi);
+        document.getElementById('share-out').textContent = est(beta).toFixed(1) + '%';
+        document.getElementById('range-out').textContent = `${Math.min(a, b2).toFixed(1)}% to ${Math.max(a, b2).toFixed(1)}%`;
+      };
+      input.addEventListener('input', update);
+      update();
+    }
+  </script>
+</Base>

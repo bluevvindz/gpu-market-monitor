@@ -1,0 +1,52 @@
+---
+import { u } from '../lib/url.js';
+import Base from '../layouts/Base.astro';
+import { load, loadBriefings, fmtPct, fmtPP, monthLabel } from '../lib/data.js';
+
+const share = load('share_vendor', []);
+const lastMonth = share.map((r) => r.month).sort().at(-1);
+const latest = Object.fromEntries(share.filter((r) => r.month === lastMonth).map((r) => [r.vendor, r]));
+const squeeze = load('squeeze', { series: [] });
+const sq = squeeze.series.at(-1);
+const premium = load('price_premium_monthly', []).filter((r) => r.vendor === 'All').at(-1);
+const prices = load('prices_current', []);
+const buys = prices.filter((p) => p.signal === 'buy').length;
+const briefing = loadBriefings()[0];
+const st = squeeze.stats || {};
+const verdict = st.correlation == null ? 'Not enough overlapping data yet to say.'
+  : st.conclusive ? (st.slope_pp_per_pp > 0 ? 'Yes, the data so far supports it.' : 'No, the data so far points the other way.')
+  : 'Too early to call. The evidence is not strong enough yet.';
+const score = load('forecast_scorecard', { n: 0, rows: [] });
+const hits = score.rows.filter((r) => r.in_80).length;
+---
+<Base title="GPU Market Monitor">
+  <h1>Is AI squeezing gamers?</h1>
+  <p class="lede">Everyone says data-center demand is pushing gaming GPUs out of reach. This site measures it every month from public data, forecasts what comes next, and keeps a public record of how those forecasts turned out.</p>
+
+  <div class="grid" style="margin-bottom:14px">
+    <a class="card" href={u('/squeeze')}><div class="kpi"><div class="label">This month's answer</div></div><p style="margin:6px 0 0"><strong>{verdict}</strong></p><p class="note">{st.n_months ? `Based on ${st.n_months} months of prices and revenue.` : ''} See the evidence</p></a>
+    <a class="card" href={u('/forecasts')}><div class="kpi"><div class="label">Forecast track record</div></div><p style="margin:6px 0 0"><strong>{score.n ? `${hits} of ${score.n} forecasts landed inside their stated range.` : 'No forecasts have come due yet.'}</strong></p><p class="note">Every forecast is logged when made and scored when the quarter is reported.</p></a>
+  </div>
+
+  <div class="grid">
+    <div class="card kpi"><div class="label">NVIDIA share of Steam GPUs</div><div class="value">{latest.NVIDIA ? latest.NVIDIA.share_pct.toFixed(1) + '%' : '—'}</div><div class="delta">{latest.NVIDIA && fmtPP(latest.NVIDIA.yoy_change_pp)} vs a year ago · {lastMonth && monthLabel(lastMonth)}</div></div>
+    <div class="card kpi"><div class="label">AMD share of Steam GPUs</div><div class="value">{latest.AMD ? latest.AMD.share_pct.toFixed(1) + '%' : '—'}</div><div class="delta">{latest.AMD && fmtPP(latest.AMD.yoy_change_pp)} vs a year ago</div></div>
+    <div class="card kpi"><div class="label">NVIDIA revenue from data centers</div><div class="value">{sq ? sq.dc_share_pct.toFixed(0) + '%' : '—'}</div><div class="delta">of total revenue, latest quarter</div></div>
+    <div class="card kpi"><div class="label">Typical GPU price vs MSRP</div><div class="value">{premium ? fmtPct(premium.premium_pct) : '—'}</div><div class="delta">{prices.length ? `${buys} of ${prices.length} tracked GPUs are a buy today` : 'price tracking starts with Keepa data'}</div></div>
+  </div>
+
+  <h2>This month's briefing</h2>
+  {briefing ? (
+    <div class="card"><strong>{briefing.title}</strong><ul>{briefing.bullets.map((b) => <li>{b}</li>)}</ul><a href={u(`/briefings#${briefing.month}`)}>Read the full briefing</a></div>
+  ) : (
+    <div class="card soon">The first AI-written, fact-checked monthly briefing publishes after the analytics are live. <a href={u('/briefings')}>How it works</a></div>
+  )}
+
+  <h2>Explore</h2>
+  <div class="grid">
+    <a class="card" href={u('/squeeze')}><strong>The AI squeeze</strong><p class="note">Does data-center demand push gaming GPU prices up?</p></a>
+    <a class="card" href={u('/forecasts')}><strong>Forecasts and scorecard</strong><p class="note">Next two quarters of revenue, and how past forecasts did.</p></a>
+    <a class="card" href={u('/earnings')}><strong>Follow the money</strong><p class="note">Gaming vs data-center revenue for NVIDIA, AMD and Intel.</p></a>
+    <a class="card" href={u('/scenarios')}><strong>Scenario lab</strong><p class="note">Move the sliders: price cuts, capex swings, and what they'd do.</p></a>
+  </div>
+</Base>

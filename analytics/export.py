@@ -1,0 +1,44 @@
+"""Write site-ready JSON to public/v1/analytics/."""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+import os
+
+PUBLIC = Path(os.getenv("GMM_DATA_DIR", "data")) / "public" / "v1"
+OUT = PUBLIC / "analytics"
+# Durable analytics state. Lives in the data snapshot so it survives across scheduled runs.
+STATE = Path(os.getenv("GMM_DATA_DIR", "data")) / "state" / "analytics"
+
+
+def _clean(o):
+    if isinstance(o, pd.DataFrame):
+        return _clean(o.to_dict(orient="records"))
+    if isinstance(o, dict):
+        return {k: _clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_clean(v) for v in o]
+    if o is pd.NaT or o is pd.NA:
+        return None
+    if isinstance(o, (pd.Timestamp,)):
+        return o.date().isoformat() if o == o.normalize() else o.isoformat()
+    if isinstance(o, (np.integer,)):
+        return int(o)
+    if isinstance(o, (np.floating, float)):
+        return None if math.isnan(o) else round(float(o), 4)
+    if isinstance(o, (np.bool_,)):
+        return bool(o)
+    return o
+
+
+def write(name: str, obj) -> Path:
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / f"{name}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(_clean(obj), indent=1))
+    return path

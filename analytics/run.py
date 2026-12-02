@@ -1,0 +1,232 @@
+"""Entry point called by the scheduled pipeline: `python -m analytics.run`.
+
+Use `--sample` to run against the synthetic development warehouse.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+from pathlib import Path
+
+import pandas as pd
+
+import json
+import os
+import traceback
+
+from . import briefing, elasticity, export, forecast, prices, squeeze
+from .db import Warehouse
+
+SEED_MSRP = Path(__file__).parent / "seeds" / "gpu_msrp.csv"
+
+
+def load_msrp(wh: Warehouse, sample: bool) -> pd.DataFrame:
+    if sample:
+        return wh.read("sample_gpu_msrp")
+    return pd.read_csv(SEED_MSRP)
+
+
+def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame):
+    out = forecast.run(seg, capex)
+    if out is None:
+        return f"not enough history yet (need {forecast.MIN_TRAIN + 4} quarters per series)"
+    fc = out["forecasts"].copy()
+    origin = pd.to_datetime(out["history"]["calendar_quarter"]).max()
+    fc["origin_quarter"] = origin
+    fc["logged_at"] = pd.Timestamp.now(tz="UTC").tz_localize(None)
+
+    # Forecast log: keep the first forecast made from each origin, so the scorecard can't be rewritten.
+    log_path = export.STATE / "forecast_log.csv"
+    log = (pd.read_csv(log_path, parse_dates=["calendar_quarter", "origin_quarter", "logged_at"])
+           if log_path.exists() else fc.iloc[0:0])
+    key = ["series", "origin_quarter", "h"]
+    new = fc.merge(log[key], on=key, how="left", indicator=True)
+    new = new[new["_merge"] == "left_only"].drop(columns="_merge")
+    log = pd.concat([log, new], ignore_index=True)
+    export.STATE.mkdir(parents=True, exist_ok=True)
+    log.to_csv(log_path, index=False)
+
+    hist = out["history"].copy()
+    hist["calendar_quarter"] = pd.to_datetime(hist["calendar_quarter"])
+    log["calendar_quarter"] = pd.to_datetime(log["calendar_quarter"])
+    sc = log.merge(hist, on=["series", "calendar_quarter"], how="inner")
+    sc["ape_pct"] = (sc["p50"] - sc["actual"]).abs() / sc["actual"] * 100
+    sc["in_80"] = (sc["actual"] >= sc["p10"]) & (sc["actual"] <= sc["p90"])
+    export.write("forecast_scorecard", {"rows": sc.sort_values("calendar_quarter", ascending=False)
+                                        [["series", "calendar_quarter", "h", "p50", "p10", "p90", "actual", "ape_pct", "in_80"]],
+                                        "n": int(len(sc))})
+
+    series = pd.concat([
+        hist.assign(p50=hist["actual"], p10=None, p90=None, kind="actual"),
+        fc.assign(kind="forecast")[["series", "calendar_quarter", "p50", "p10", "p90", "kind"]],
+    ], ignore_index=True)
+    export.write("forecasts", {"series": series[["series", "calendar_quarter", "p50", "p10", "p90", "kind"]],
+                               "company_totals": out["company_totals"],
+                               "origin_quarter": origin})
+    export.write("forecast_ladder", {"ladder": out["ladder"], "summary": out["backtest_summary"]})
+    export.write("capex_scenarios", {"drivers": out["capex_drivers"], "baseline": out["capex_baseline"],
+                                     "scenarios": forecast.scenarios(out)})
+    return "ok", fc
+
+
+def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool) -> dict:
+    month = str(pd.to_datetime(share["month"]).max().date())[:7]
+    facts = briefing.build_facts(share, prices_current, sq_stats, fc, seg)
+    pipeline_facts = export.PUBLIC / "facts.json"
+    if pipeline_facts.exists():
+        pf = json.loads(pipeline_facts.read_text())
+        pf = pd.DataFrame(pf["data"] if isinstance(pf, dict) else pf)
+        cols = ["fact_id", "metric", "entity", "period", "value", "unit", "source"]
+        pf = pf[pf["value"].notna()]
+        facts = pd.concat([pf[[c for c in cols if c in pf.columns]], facts], ignore_index=True)
+    anomalies = briefing.detect_anomalies(share, prices_current, None)
+
+    out_dir = export.OUT / "briefings"
+    published = {p.stem for p in out_dir.glob("*.json")} if out_dir.exists() else set()
+    status = {"month": month, "anomalies": len(anomalies)}
+    if month in published:
+        status["status"] = "already published"
+    else:
+        use_llm = bool(os.getenv("ANTHROPIC_API_KEY"))
+        try:
+            draft = (briefing.draft_with_claude if use_llm else briefing.draft_template)(facts, anomalies, month)
+            result = briefing.check(draft, facts)
+        except Exception as e:  # malformed model output counts as a failed check
+            draft, result = {}, briefing.CheckResult(ok=False, problems=[f"draft failed: {e}"])
+        status.update(drafted_by=briefing.MODEL if use_llm else "template", problems=result.problems)
+        if result.ok:
+            doc = {"month": month, **briefing.render(draft, facts), "anomalies": anomalies,
+                   "drafted_by": status["drafted_by"], "sample": sample,
+                   "published_at": pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes"),
+                   "checks": {"numbers_verified": result.numbers_verified, "problems": []}}
+            export.write(f"briefings/{month}", doc)
+            status["status"] = "published"
+        else:
+            export.STATE.mkdir(parents=True, exist_ok=True)
+            (export.STATE / f"briefing_held_{month}.json").write_text(
+                json.dumps({"draft": draft, "problems": result.problems}, default=str, indent=1))
+            status["status"] = "held for review"
+    export.write("facts", facts)
+    return status
+
+
+FORECAST_GROUPS = {"data_center", "gaming", "client"}
+EXCLUDED_GROUPS = {"reportable_segment", "legacy", "unmapped"}
+CHIP_TICKERS = {"NVDA", "AMD", "INTC"}
+
+
+def normalize_segments(seg: pd.DataFrame) -> pd.DataFrame:
+    """One row per chip company, quarter and comparable business line (segment_group).
+
+    Drops overlapping reportable-segment and legacy rows so nothing is double counted.
+    """
+    seg = seg.copy()
+    if "segment_group" not in seg.columns:  # sample warehouse
+        seg["segment_group"] = seg["segment"]
+    seg = seg[seg["ticker"].isin(CHIP_TICKERS) & ~seg["segment_group"].isin(EXCLUDED_GROUPS)]
+    out = seg.groupby(["ticker", "calendar_quarter", "segment_group"], as_index=False)["revenue"].sum()
+    out = out.rename(columns={"segment_group": "segment"}).sort_values(["ticker", "segment", "calendar_quarter"])
+    out["calendar_quarter"] = pd.to_datetime(out["calendar_quarter"])
+    prev = out.assign(calendar_quarter=out["calendar_quarter"] + pd.DateOffset(years=1))[
+        ["ticker", "segment", "calendar_quarter", "revenue"]].rename(columns={"revenue": "prev"})
+    out = out.merge(prev, on=["ticker", "segment", "calendar_quarter"], how="left")
+    out["revenue_yoy"] = out["revenue"] / out["prev"] - 1
+    return out.drop(columns="prev")
+
+
+def company_totals(co: pd.DataFrame) -> pd.DataFrame:
+    co = co[co["ticker"].isin(CHIP_TICKERS) & co["revenue"].notna()]
+    return co.assign(segment="total")[["ticker", "calendar_quarter", "segment", "revenue", "revenue_yoy"]]
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sample", action="store_true", help="use warehouse/sample.duckdb (synthetic data)")
+    args = ap.parse_args(argv)
+    if args.sample:
+        from . import fixtures
+        wh = Warehouse(fixtures.build())
+    else:
+        wh = Warehouse()
+
+    meta = {"refreshed_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
+            "sample": args.sample, "sections": {}}
+    failed = []
+    state: dict = {"current": None, "sq_stats": None}
+
+    def section(name):
+        def wrap(fn):
+            try:
+                meta["sections"][name] = fn() or "ok"
+            except Exception as e:  # one broken section must not take the others down
+                traceback.print_exc()
+                meta["sections"][name] = f"error: {type(e).__name__}: {e}"
+                failed.append(name)
+        return wrap
+
+    share = wh.read("fct_gpu_share_monthly")
+    seg_raw = wh.read("fct_segment_revenue_quarterly")
+    seg = normalize_segments(seg_raw)
+    capex = wh.read("fct_hyperscaler_capex_quarterly")
+
+    @section("share")
+    def _():
+        export.write("share_vendor", share[["month", "vendor", "share_pct", "mom_change_pp", "yoy_change_pp"]])
+        if wh.has("fct_gpu_model_share_monthly"):
+            ms = wh.read("fct_gpu_model_share_monthly").rename(columns={"share_rank": "rank"})
+            export.write("share_models", ms[ms["month"] == ms["month"].max()].sort_values("rank").head(20)
+                         [["rank", "gpu_model", "vendor", "share_pct"]])
+
+    @section("revenue")
+    def _():
+        export.write("segment_revenue", seg[["ticker", "calendar_quarter", "segment", "revenue", "revenue_yoy"]])
+        export.write("hyperscaler_capex", capex[["calendar_quarter", "ticker", "capex", "capex_yoy"]])
+
+    @section("prices")
+    def _():
+        msrp = load_msrp(wh, args.sample)
+        raw = wh.read("fct_gpu_prices_daily") if wh.has("fct_gpu_prices_daily") else pd.DataFrame()
+        raw = raw.rename(columns={"price_date": "date"})
+        if raw.empty or msrp.empty or raw.merge(msrp, on="gpu_model").empty:
+            meta["sections"].update(squeeze="needs price data", elasticity="needs price data")
+            return "no price data yet" if raw.empty else "no MSRPs for the tracked models yet"
+        state["current"], weekly = prices.price_signals(raw, msrp)
+        export.write("prices_current", state["current"])
+        export.write("prices_weekly", weekly)
+        state["prem"] = prices.monthly_premium(raw, msrp)
+        export.write("price_premium_monthly", state["prem"])
+
+    if "prem" in state:
+        @section("squeeze")
+        def _():
+            sq_df, state["sq_stats"] = squeeze.squeeze_index(seg, state["prem"])
+            export.write("squeeze", {"series": sq_df, "stats": state["sq_stats"]})
+
+        @section("elasticity")
+        def _():
+            export.write("elasticity", elasticity.amd_share_elasticity(share, state["prem"]))
+
+    @section("forecasts")
+    def _():
+        series = seg[seg["segment"].isin(FORECAST_GROUPS)]
+        if wh.has("fct_company_quarterly"):
+            series = pd.concat([series, company_totals(wh.read("fct_company_quarterly"))], ignore_index=True)
+        res = run_forecasts(series, capex)
+        if isinstance(res, tuple):
+            res, state["fc"] = res
+        return res
+
+    @section("briefing")
+    def _():
+        meta["briefing"] = run_briefing(share, seg, state["current"], state["sq_stats"], state.get("fc"), args.sample)
+        return meta["briefing"]["status"]
+
+    if wh.has("pipeline_source_status"):
+        export.write("source_status", wh.read("pipeline_source_status")[["source", "status", "last_success_at"]])
+    export.write("meta", meta)
+    print("analytics:", meta["sections"])
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

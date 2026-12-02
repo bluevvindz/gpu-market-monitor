@@ -1,0 +1,28 @@
+---
+import { u } from '../lib/url.js';
+import Base from '../layouts/Base.astro';
+import Chart from '../components/Chart.astro';
+import { load } from '../lib/data.js';
+
+const sq = load('squeeze', { series: [], stats: {} });
+const s = sq.stats || {};
+const verdict = !s.slope_pp_per_pp ? 'Not enough overlapping data yet to test this.'
+  : !s.conclusive ? `There's a ${s.correlation > 0 ? 'positive' : 'negative'} association (correlation ${s.correlation}) over ${s.n_months} months, but the evidence isn't strong enough to call it yet.`
+  : s.slope_pp_per_pp > 0 ? `Yes, so far: each extra point of data-center revenue share has come with about ${s.slope_pp_per_pp} more points of gaming price premium.`
+  : `No: gaming GPU premiums have fallen as data-center share rose.`;
+---
+<Base title="The AI squeeze" description="Is data-center demand pushing gaming GPU prices above MSRP?">
+  <h1>Is AI demand squeezing gamers?</h1>
+  <p class="lede">NVIDIA sells data-center chips and gaming cards from the same factories. When data centers take a bigger share of its revenue, do gaming cards get scarcer and pricier? This page tests that each month.</p>
+
+  <div class="card"><strong>Current answer:</strong> {verdict}</div>
+  {s.slope_ci95 && <p class="note">Slope {s.slope_pp_per_pp} pp per pp, 95% interval {s.slope_ci95[0]} to {s.slope_ci95[1]}, p = {s.p_value}, n = {s.n_months} months. {s.note}</p>}
+
+  {sq.series.length > 0 && (<>
+    <h2>Data-center share of NVIDIA revenue vs gaming GPU price premium</h2>
+    <Chart kind="scatter" label="Monthly data-center share vs price premium" data={sq.series} options={{ x: 'dc_share_pct', y: 'premium_pct', xLabel: 'NVIDIA revenue from data centers (%)', yLabel: 'Median GPU price vs MSRP (%)' }} />
+    <h2>Over time</h2>
+    <Chart kind="line" label="Median GPU price premium over MSRP by month" data={sq.series} options={{ x: 'month', y: 'premium_pct', zero: true, yLabel: 'Median price vs MSRP (%)' }} />
+  </>)}
+  <p class="note">This is a correlation, not proof of cause. Supply shocks, tariffs and product launches move prices too. The method is on the <a href={u('/methodology')}>methodology page</a>.</p>
+</Base>

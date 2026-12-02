@@ -3,24 +3,37 @@ name: research-bottlenecks
 on:
   push:
     branches: [claude/project-thread-ag98b2]
-    paths: [research/bottlenecks/fetch.py, .github/workflows/research-bottlenecks.yml]
+    paths: [research/bottlenecks/stages.txt, research/bottlenecks/fetch.py, .github/workflows/research-bottlenecks.yml]
 permissions:
   contents: write
-concurrency: {group: research-bottlenecks, cancel-in-progress: false}
+concurrency: {group: research-bottlenecks, cancel-in-progress: true}
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        stage: [sectext, facts, tsmc6k, sec, crypto, tw]
     steps:
       - uses: actions/checkout@v4
+      - name: skip unless listed
+        id: chk
+        run: grep -qw "${{ matrix.stage }}" research/bottlenecks/stages.txt && echo run=1 >> $GITHUB_OUTPUT || echo run=0 >> $GITHUB_OUTPUT
       - uses: actions/setup-python@v5
+        if: steps.chk.outputs.run == '1'
         with: {python-version: "3.12"}
-      - run: pip install pandas requests
-      - run: python research/bottlenecks/fetch.py ${{ vars.RESEARCH_FETCH || '' }}
+      - if: steps.chk.outputs.run == '1'
+        run: pip install pandas requests
+      - if: steps.chk.outputs.run == '1'
+        run: timeout 45m python -u research/bottlenecks/fetch.py ${{ matrix.stage }} 2>&1 | tee research/bottlenecks/data_log_${{ matrix.stage }}.txt
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-      - run: |
+      - if: always() && steps.chk.outputs.run == '1'
+        run: |
+          mkdir -p research/bottlenecks/data; mv research/bottlenecks/data_log_*.txt research/bottlenecks/data/ 2>/dev/null || true
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add research/bottlenecks/data
-          git commit -m "research: bottleneck data pull" || exit 0
-          git pull --rebase origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME}
+          git commit -m "research: bottleneck data pull (${{ matrix.stage }})" || exit 0
+          for i in 1 2 3; do git pull --rebase origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME} && break; sleep 5; done

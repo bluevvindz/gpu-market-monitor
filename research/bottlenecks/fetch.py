@@ -7,7 +7,8 @@ import pandas as pd, requests
 OUT = os.path.join(os.path.dirname(__file__), "data"); os.makedirs(OUT, exist_ok=True)
 UA = os.environ.get("SEC_USER_AGENT") or "gmm-research research@example.org"
 S = requests.Session(); S.headers["User-Agent"] = UA
-what = sys.argv[1:] or ["tw", "sec", "crypto"]
+STAGES = os.path.join(os.path.dirname(__file__), "stages.txt")
+what = sys.argv[1:] or (open(STAGES).read().split() if os.path.exists(STAGES) else ["tw", "sec", "crypto"])
 
 TW = {"2330":"TSMC","2317":"Hon Hai","2382":"Quanta","3231":"Wistron","6669":"Wiwynn","2356":"Inventec",
       "2357":"ASUS","2376":"Gigabyte","2377":"MSI","3037":"Unimicron","8046":"Nan Ya PCB","3189":"Kinsus",
@@ -18,7 +19,8 @@ TW = {"2330":"TSMC","2317":"Hon Hai","2382":"Quanta","3231":"Wistron","6669":"Wi
 
 def tw():
     rows, log = [], []
-    for y in range(2010, 2027):
+    fails = 0
+    for y in range(int(os.environ.get("TW_FROM", 2010)), 2027):
         for m in range(1, 13):
             if (y, m) > (2026, 11): break
             for mkt in ("sii", "otc"):
@@ -26,9 +28,11 @@ def tw():
                 for suf in ("_0.html", ".html"):
                     url = f"https://mopsov.twse.com.tw/nas/t21/{mkt}/t21sc03_{y-1911}_{m}{suf}"
                     try:
-                        r = S.get(url, timeout=30)
+                        r = S.get(url, timeout=12)
                     except Exception as e:
-                        log.append(f"{url} ERR {e}"); continue
+                        log.append(f"{url} ERR {e}"); fails += 1
+                        if fails > 15 and not rows: raise RuntimeError("MOPS unreachable: " + "; ".join(log[-3:]))
+                        continue
                     if r.status_code != 200 or len(r.content) < 2000: log.append(f"{url} {r.status_code} {len(r.content)}"); continue
                     txt = None
                     for enc in ("utf-8", "big5", "cp950"):
@@ -86,6 +90,79 @@ def crypto():
     df = pd.DataFrame(res).sort_index()
     m = df.resample("MS").mean()  # monthly averages only
     m.index.name = "month"; m.to_csv(f"{OUT}/crypto_monthly.csv"); print("crypto", m.shape, list(m.columns))
+
+
+TERMS = {"supply_constrained": r"supply[- ]constrain", "demand_exceeds_supply": r"demand (?:exceed|outpac)\w* supply|demand (?:is |was |remains |continues to be )?(?:greater|higher) than (?:our )?supply",
+         "capacity": r"capacity", "cowos": r"CoWoS", "hbm": r"\bHBM", "shortage": r"shortage", "lead_time": r"lead[- ]times?",
+         "allocation": r"allocat", "excess_inventory": r"excess inventor", "channel_inventory": r"channel inventor",
+         "crypto": r"crypto|mining", "power": r"\bpower (?:availab|constrain|capacity)|data center capacity", "rare_earth": r"rare earth|gallium|germanium"}
+
+def sectext():
+    """Count supply/demand language per filing (10-K, 10-Q, and 8-K earnings exhibits) for NVDA, AMD."""
+    out = []
+    for cik, tic in (("1045810", "NVDA"), ("2488", "AMD")):
+        sub = S.get(f"https://data.sec.gov/submissions/CIK{int(cik):010d}.json", timeout=30).json()
+        recs = [sub["filings"]["recent"]]
+        for f in sub["filings"].get("files", []):
+            recs.append(S.get("https://data.sec.gov/submissions/" + f["name"], timeout=30).json())
+        for rec in recs:
+            for form, acc, doc, date, rd, items in zip(rec["form"], rec["accessionNumber"], rec["primaryDocument"], rec["filingDate"], rec["reportDate"], rec.get("items", [""] * len(rec["form"]))):
+                if date < "2013-01-01": continue
+                docs = []
+                base = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc.replace('-','')}/"
+                if form in ("10-K", "10-Q"): docs = [base + doc]
+                elif form == "8-K" and "2.02" in (items or ""):
+                    try:
+                        idx = S.get(base + "index.json", timeout=30).json()
+                        docs = [base + i["name"] for i in idx["directory"]["item"] if re.search(r"(ex99|ex-99|exhibit99|ex_99)", i["name"], re.I) and i["name"].endswith((".htm", ".html", ".txt"))]
+                    except Exception as e: print("idx ERR", acc, e)
+                for u in docs:
+                    time.sleep(0.15)
+                    try: t = S.get(u, timeout=60).text
+                    except Exception as e: print("ERR", u, e); continue
+                    t = html.unescape(re.sub(r"<[^>]+>", " ", t)); t = re.sub(r"\s+", " ", t)
+                    row = {"ticker": tic, "form": form, "filed": date, "report_date": rd, "url": u, "words": len(t.split())}
+                    for k, pat in TERMS.items(): row[k] = len(re.findall(pat, t, re.I if k != "cowos" else 0))
+                    ctx = [m for m in re.finditer(r"[^.]{0,300}(?:supply[- ]constrain|demand (?:exceed|outpac)|CoWoS|HBM|shortage)[^.]{0,300}\.", t)]
+                    row["examples"] = " || ".join(c.group(0).strip() for c in ctx[:4])[:3000]
+                    out.append(row)
+    pd.DataFrame(out).to_csv(f"{OUT}/sec_supply_language.csv", index=False); print("sectext rows", len(out))
+
+def facts():
+    """Selected XBRL facts for NVDA/AMD (supply commitments, inventory, prepaid supply)."""
+    keep = re.compile(r"(Purchase|Obligation|Commitment|Inventor|Prepaid|SupplyAgreement|Capacity|Revenue|Customer)", re.I)
+    out = []
+    for cik, tic in (("1045810", "NVDA"), ("2488", "AMD")):
+        j = S.get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json", timeout=60).json()
+        for ns, concepts in j["facts"].items():
+            for c, body in concepts.items():
+                if not keep.search(c): continue
+                for unit, vals in body["units"].items():
+                    for v in vals:
+                        out.append({"ticker": tic, "concept": f"{ns}:{c}", "unit": unit, "start": v.get("start"), "end": v["end"],
+                                    "val": v["val"], "form": v.get("form"), "filed": v.get("filed"), "fp": v.get("fp"), "fy": v.get("fy")})
+    pd.DataFrame(out).to_csv(f"{OUT}/sec_selected_facts.csv.gz", index=False); print("facts rows", len(out))
+
+def tsmc6k():
+    """TSMC 6-K exhibits: sentences on platform mix (HPC %), CoWoS / advanced packaging, capacity."""
+    out = []
+    sub = S.get("https://data.sec.gov/submissions/CIK0001046179.json", timeout=30).json()
+    recs = [sub["filings"]["recent"]] + [S.get("https://data.sec.gov/submissions/" + f["name"], timeout=30).json() for f in sub["filings"].get("files", [])]
+    for rec in recs:
+        for form, acc, date in zip(rec["form"], rec["accessionNumber"], rec["filingDate"]):
+            if form != "6-K" or date < "2016-01-01" or date[5:7] not in ("01", "04", "07", "10"): continue
+            base = f"https://www.sec.gov/Archives/edgar/data/1046179/{acc.replace('-','')}/"
+            try: idx = S.get(base + "index.json", timeout=30).json()
+            except Exception as e: print("idx ERR", acc, e); continue
+            for i in idx["directory"]["item"]:
+                if not i["name"].lower().endswith((".htm", ".html", ".txt")) or i["name"].endswith("-index.html"): continue
+                time.sleep(0.15)
+                try: t = S.get(base + i["name"], timeout=60).text
+                except Exception: continue
+                t = html.unescape(re.sub(r"<[^>]+>", " ", t)); t = re.sub(r"\s+", " ", t)
+                for m in re.finditer(r"[^.]{0,250}(?:HPC|High Performance Computing|CoWoS|advanced packaging|AI accelerator|[Ww]afer shipments|12-inch equivalent|capacity utilization|[Uu]tilization rate)[^.]{0,250}\.", t):
+                    out.append({"filed": date, "url": base + i["name"], "sentence": m.group(0).strip()[:600]})
+    pd.DataFrame(out).drop_duplicates(["filed", "sentence"]).to_csv(f"{OUT}/tsmc_6k_sentences.csv", index=False); print("tsmc6k", len(out))
 
 for w in what:
     try: globals()[w]()

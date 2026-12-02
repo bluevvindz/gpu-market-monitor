@@ -32,8 +32,17 @@ const status = load('source_status', []);
   <h2>AI squeeze index</h2>
   <p>We compare NVIDIA's data-center share of revenue with the median premium over MSRP across tracked gaming GPUs, by month. It's an OLS regression with Newey-West standard errors. Revenue is quarterly, so each quarter's value repeats across three months, and the effective sample is about a third of the month count. We only call a result conclusive at p &lt; 0.05 with at least 24 months.</p>
 
-  <h2>Price-to-share elasticity</h2>
-  <p>We regress the monthly change in AMD's Steam share on the change in AMD's price premium relative to NVIDIA's, over the current and two prior months, with Newey-West errors. Steam share measures the whole installed base, so it reacts to price slowly and noisily. Treat the scenario lab as a rough guide.</p>
+  <h2>Definitions that trip people up</h2>
+  <ul>
+    <li><strong>Calendar quarters.</strong> Revenue is shown by calendar quarter so three fiscal years line up. NVIDIA's fiscal quarters end about a month later: what we label Q2 2026 is its fiscal Q2 FY2027, May to July 2026.</li>
+    <li><strong>"Data center" is not "AI GPUs".</strong> NVIDIA's includes networking. AMD's is mostly EPYC server CPUs. Intel's is mostly Xeon.</li>
+    <li><strong>"Gaming" is not "gaming cards".</strong> AMD's old Gaming segment was mostly console chips. NVIDIA no longer reports Gaming on its own from fiscal 2027.</li>
+    <li><strong>Steam share is installed base.</strong> It counts every surveyed gamer's PC, not this month's sales, and swings with who Valve samples.</li>
+    <li><strong>Capex is not chip spending.</strong> Purchases of property and equipment include land, buildings and power, and exclude finance leases.</li>
+  </ul>
+
+  <h2>What this site can't tell you yet</h2>
+  <p>Whether AI caused any squeeze. Every test here is a correlation, and the strongest channel in 2026, the memory shortage, isn't measured yet. We removed a price-to-share elasticity model because Steam's sampling noise is far larger than any effect it could detect. Our forecasts aren't yet compared with company guidance, which is the benchmark that matters; that comparison is being added.</p>
 
   <h2>Forecasts</h2>
   <p>For each revenue series, five models compete: naive, seasonal naive, damped-trend ETS, ARIMA, and for data-center segments a regression on hyperscaler capex growth. They're scored on a rolling-origin backtest at one and two quarters ahead (MASE and MAPE), and the lowest MASE is published. The 80% ranges come from the model's own backtest errors, and we test them out of sample: errors from earlier forecasts set the range, later forecasts check it. Companies re-draw their segments every few years, so some series have under 16 quarters of history. Those use only the three simplest models and are labelled. Each forecast is logged once when made and never edited.</p>

@@ -41,6 +41,17 @@ function annotations(o, top) {
   ];
 }
 
+// Shaded periods, e.g. o.shade = [{ from: '2021-01-01', to: '2022-12-31', label: 'Crypto cycle' }].
+// Drawn under everything else so it reads as context, not data.
+function shades(o, top) {
+  if (!o.shade) return [];
+  const rows = o.shade.map((s) => ({ ...s, x1: toDate(s.from), x2: toDate(s.to) }));
+  return [
+    Plot.rect(rows, { x1: 'x1', x2: 'x2', fill: css('--ink-3'), fillOpacity: 0.09 }),
+    Plot.text(rows, { x: 'x1', y: top, frameAnchor: top == null ? 'top' : undefined, text: 'label', textAnchor: 'start', dx: 4, dy: top == null ? 4 : -2, fill: css('--ink-2'), fontSize: 11, fontStyle: 'italic' }),
+  ];
+}
+
 const DRAW = {
   // Stacked columns, one per period. o.keys = [[field, label, colorVar], ...] bottom to top.
   stack({ data, options: o }, width) {
@@ -57,6 +68,13 @@ const DRAW = {
       y: gridY(o, { domain: [0, max * 1.08] }),
       color: { domain: o.keys.map((k) => k[1]), range: o.keys.map((k) => color(k[2])) },
       marks: [
+        ...(o.shade ? o.shade.flatMap((sh) => {
+          const inRange = rows.filter((r) => r.x >= toDate(sh.from) && r.x <= toDate(sh.to));
+          return inRange.length ? [
+            Plot.barY(inRange, { x: 'x', y1: 0, y2: max * 1.08, fill: css('--ink-3'), fillOpacity: 0.09, inset: -1 }),
+            Plot.text([inRange[0]], { x: 'x', y: max * 1.04, text: () => sh.label, textAnchor: 'start', dx: -bw / 2, fill: css('--ink-2'), fontSize: 11, fontStyle: 'italic', lineWidth: 10 }),
+          ] : [];
+        }) : []),
         Plot.gridY({ stroke: css('--grid'), strokeOpacity: 1 }),
         Plot.barY(long, Plot.stackY({ x: 'x', y: 'v', fill: 'key', order: o.keys.map((k) => k[1]), inset: 0, insetLeft: 0, insetRight: 0, stroke: css('--surface'), strokeWidth: 1, rx: 0 })),
         Plot.ruleY([0], { stroke: css('--rule-strong') }),
@@ -85,7 +103,7 @@ const DRAW = {
     }).filter(Boolean);
     const labels = o.endLabels !== false && o.z;
     const ys = o.y;
-    const marks = [Plot.gridY({ stroke: css('--grid'), strokeOpacity: 1, ticks: o.yTicks ?? 5 })];
+    const marks = [...shades(o, o.annotateY), Plot.gridY({ stroke: css('--grid'), strokeOpacity: 1, ticks: o.yTicks ?? 5 })];
     if (o.zero) marks.push(Plot.ruleY([0], { stroke: css('--rule-strong') }));
     if (o.ruleY != null) marks.push(Plot.ruleY([o.ruleY], { stroke: css('--ink-3'), strokeDasharray: '4 4' }));
     marks.push(...annotations(o, o.annotateY));

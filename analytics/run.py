@@ -124,6 +124,9 @@ def normalize_segments(seg: pd.DataFrame) -> pd.DataFrame:
     if "segment_group" not in seg.columns:  # sample warehouse
         seg["segment_group"] = seg["segment"]
     seg = seg[seg["ticker"].isin(CHIP_TICKERS) & ~seg["segment_group"].isin(EXCLUDED_GROUPS)]
+    if "axis_kind" in seg.columns:
+        # The same segment can be reported on two XBRL axes. Keep one row, preferring the product axis.
+        seg = (seg.sort_values("axis_kind").drop_duplicates(["ticker", "segment", "calendar_quarter"], keep="first"))
     out = seg.groupby(["ticker", "calendar_quarter", "segment_group"], as_index=False)["revenue"].sum()
     out = out.rename(columns={"segment_group": "segment"}).sort_values(["ticker", "segment", "calendar_quarter"])
     out["calendar_quarter"] = pd.to_datetime(out["calendar_quarter"])

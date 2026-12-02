@@ -134,13 +134,28 @@ def interval_coverage(bt: pd.DataFrame) -> dict:
 
 # ---------- main entry ----------
 
+STALE_QUARTERS = 2
+
+
+def contiguous_tail(g: pd.Series) -> pd.Series:
+    """Longest run of consecutive quarters ending at the latest one (a gap would break every model)."""
+    idx = g.index
+    keep = 1
+    while keep < len(idx) and (idx[-keep] - pd.offsets.QuarterBegin(1, startingMonth=1)) == idx[-keep - 1]:
+        keep += 1
+    return g.iloc[-keep:]
+
+
 def _series(seg: pd.DataFrame):
     seg = seg.copy()
     seg["calendar_quarter"] = pd.to_datetime(seg["calendar_quarter"])
+    latest = seg["calendar_quarter"].max()
+    cutoff = latest - pd.offsets.QuarterBegin(STALE_QUARTERS, startingMonth=1)
     for (tk, s), g in seg.groupby(["ticker", "segment"]):
         g = g.groupby("calendar_quarter")["revenue"].sum().sort_index()
-        g = g[g > 0]
-        if len(g) >= MIN_LEN:
+        g = contiguous_tail(g[g > 0])
+        # Skip series that stop well before the newest data: a "forecast" of a quarter already past is not one.
+        if len(g) >= MIN_LEN and g.index[-1] >= cutoff:
             yield tk, s, g
 
 

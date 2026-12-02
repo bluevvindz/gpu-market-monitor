@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 from statsmodels.tsa.seasonal import STL
 
-MODEL = os.getenv("GMM_BRIEFING_MODEL", "claude-sonnet-5-5")
+MODEL = os.getenv("GMM_BRIEFING_MODEL", "claude-opus-5-5")
 EFFORT = os.getenv("GMM_BRIEFING_EFFORT", "medium")
 PRICE_PER_MTOK = {"claude-sonnet-5-5": (2.0, 10.0), "claude-opus-5-5": (4.0, 20.0), "claude-haiku-5-5": (0.10, 0.50)}  # USD in, out
 PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}")

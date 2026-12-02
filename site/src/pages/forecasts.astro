@@ -17,6 +17,17 @@ const summary = Object.fromEntries(lad.summary.map((s) => [s.series, s]));
 const modelName = { naive: 'Naive', seasonal_naive: 'Seasonal naive', ets: 'Damped ETS', arima: 'ARIMA', capex_driver: 'Capex driver' };
 const colorFor = (n) => (/data center/.test(n) ? '--seg-dc' : /client/.test(n) ? '--seg-client' : '--accent');
 const title = (s) => prettySeries(s).replace(/\b(data center|client|total)\b/, (m) => m === 'total' ? 'total revenue' : m + ' revenue');
+// How much the published model improves on the plain "same as last quarter" forecast, per series.
+const vsNaive = Object.fromEntries(seriesNames.map((name) => {
+  const best = summary[name]?.best_model;
+  const nv = lad.ladder.find((x) => x.series === name && x.model === 'naive');
+  const b = lad.ladder.find((x) => x.series === name && x.model === best);
+  if (!best || !nv || !b || !(nv.mase > 0)) return [name, null];
+  return [name, { isNaive: best === 'naive', gain: (1 - b.mase / nv.mase) * 100, naiveMape: nv.mape_pct, bestMape: b.mape_pct }];
+}));
+const naiveVerdict = (v) => !v ? null : v.isNaive ? 'No model beats "same as last quarter"' : v.gain < 15 ? `Barely beats "same as last quarter" (${v.gain.toFixed(0)}% less error)` : `Beats "same as last quarter" by ${v.gain.toFixed(0)}%`;
+const scored = seriesNames.map((n) => vsNaive[n]).filter(Boolean);
+const weak = scored.filter((v) => v.isNaive || v.gain < 15).length;
 const firstDue = fc ? [...new Set(fc.series.filter((r) => r.kind === 'forecast').map((r) => r.calendar_quarter))].sort()[0] : null;
 ---
 <Base title="Revenue forecasts" description="Next-two-quarter revenue forecasts for NVIDIA, AMD and Intel, with backtests and a public accuracy scorecard.">
@@ -41,14 +52,24 @@ const firstDue = fc ? [...new Set(fc.series.filter((r) => r.kind === 'forecast')
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">
               {s.best_model && <span class="badge accent">{modelName[s.best_model] || s.best_model}</span>}
               {s.mape_pct != null && <span class="badge">Backtest error {s.mape_pct.toFixed(1)}%</span>}
+              {vsNaive[name] && <span class={`badge ${vsNaive[name].isNaive || vsNaive[name].gain < 15 ? 'hold' : 'ok'}`}>{naiveVerdict(vsNaive[name])}</span>}
               {s.beats_seasonal_naive === false && <span class="badge hold">Doesn't beat seasonal naive</span>}
-              {s.coverage_80_pct != null && <span class={`badge ${s.coverage_80_pct < 65 ? 'hold' : 'ok'}`}>80% ranges caught {s.coverage_80_pct.toFixed(0)}%</span>}
+              {s.coverage_80_pct != null && <span class={`badge ${s.coverage_80_pct < 65 ? 'hold' : 'ok'}`}>80% ranges caught {s.coverage_80_pct.toFixed(0)}%{s.tested ? ` of ${s.tested}` : ''}{s.coverage_80_pct < 65 ? ': too narrow' : ''}</span>}
               {s.short_history && <span class="badge hold">Short history: {s.n_quarters} quarters</span>}
             </div>
           </div>
         );
       })}
     </div>
+  )}
+
+  {scored.length > 0 && (
+    <Section title="How good are these forecasts?">
+      <div class="prose"><p>The bar any forecast has to clear is "revenue next quarter equals revenue this quarter". {weak === scored.length
+        ? `None of the published series clears it by much: ${weak} of ${scored.length} either use that rule outright or cut its backtest error by less than 15%.`
+        : weak > 0 ? `${weak} of ${scored.length} published series barely clear it or don't clear it at all; the badges on each chart say which.`
+        : `All ${scored.length} published series clear it, by the margins shown on each chart.`} Quarterly revenue gives each model only a few dozen points to learn from, and turning points (a new product cycle, an export ban) are exactly where these models fail. Company guidance, which knows the order book, is the harder benchmark; we are adding that comparison.{seriesNames.some((n) => n.startsWith('NVDA')) ? '' : ' NVIDIA forecasts are paused until they can be checked against the company\'s own guidance, which none of these models uses.'}</p></div>
+    </Section>
   )}
 
   <Section title="Scorecard" id="scorecard">
@@ -62,7 +83,7 @@ const firstDue = fc ? [...new Set(fc.series.filter((r) => r.kind === 'forecast')
   </Section>
 
   <Section title="Model ladder">
-    <Fragment slot="intro">Backtest accuracy (MASE) for every model and series. Below 1 beats a seasonal-naive forecast. Lower is better; the highlighted cell is the published model.</Fragment>
+    <Fragment slot="intro">Backtest accuracy (MASE) for every model and series. Below 1 beats a seasonal-naive forecast; compare each cell with the Naive column to see how much a model adds over "same as last quarter". Lower is better; the highlighted cell is the published model.</Fragment>
     <div class="panel" style="padding:8px 0"><div class="table-wrap"><table>
       <thead><tr><th>Series</th>{Object.values(modelName).map((m) => <th class="num">{m}</th>)}</tr></thead>
       <tbody>{seriesNames.map((name) => (

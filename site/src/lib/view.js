@@ -97,3 +97,60 @@ export const OTHER_DRIVERS = [
   { when: 'Each GPU generation', what: 'Launch and end-of-life cycles', effect: 'New cards sell above MSRP for months; outgoing cards get discounted. A price index over a changing set of cards moves with the cycle.' },
   { when: 'Segment changes', what: 'Companies redraw their reporting lines', effect: 'NVIDIA stopped reporting Gaming on its own in fiscal 2027; AMD merged Client and Gaming in 2025; Intel recast its segments in 2024 and 2025. Growth rates across a redraw are not like for like.' },
 ];
+
+// Steam share of DISCRETE GPUs among identified models, by vendor and month. The all-GPU share counts
+// integrated graphics (most of Intel's ~6% and the Steam Deck / APUs for AMD), which says little about
+// the graphics-card market. Changes are computed here on the same basis, and blanked when either month
+// is a flagged survey glitch.
+export function discreteShare() {
+  const rows = loadPublic('gpu_vendor_share_monthly')
+    .filter((r) => r.discrete_share_of_identified_pct != null)
+    .map((r) => ({ month: String(r.month).slice(0, 10), vendor: r.vendor, discrete_share_of_identified_pct: r.discrete_share_of_identified_pct, share_pct: r.share_pct, is_survey_anomaly: !!r.is_survey_anomaly }));
+  const key = (m, v) => `${m}|${v}`;
+  const by = new Map(rows.map((r) => [key(r.month, r.vendor), r]));
+  const shift = (m, k) => { const d = new Date(m + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - k); return d.toISOString().slice(0, 10); };
+  const chg = (r, k) => { const p = by.get(key(shift(r.month, k), r.vendor)); return p && !p.is_survey_anomaly && !r.is_survey_anomaly ? r.discrete_share_of_identified_pct - p.discrete_share_of_identified_pct : null; };
+  return rows.map((r) => ({ ...r, discrete_yoy_change_pp: chg(r, 12), discrete_mom_change_pp: chg(r, 1) })).sort((a, b) => a.month.localeCompare(b.month));
+}
+
+// How fast each GPU generation spreads through Steam PCs, by months since launch (desktop and laptop
+// parts together; share of all surveyed GPUs). A supply squeeze on gamers should show up as a slower
+// climb than earlier generations at the same age. Steam lists only models above a small share
+// threshold, so the first months of each generation are undercounted.
+export const GENERATIONS = [
+  { gen: 'RTX 30', vendor: 'NVIDIA', re: /RTX 30\d\d/, launch: '2020-09-01' },
+  { gen: 'RTX 40', vendor: 'NVIDIA', re: /RTX 40\d\d/, launch: '2022-10-01' },
+  { gen: 'RTX 50', vendor: 'NVIDIA', re: /RTX 50\d\d/, launch: '2025-01-01' },
+  { gen: 'RX 6000', vendor: 'AMD', re: /RX 6\d\d\d/, launch: '2020-11-01' },
+  { gen: 'RX 7000', vendor: 'AMD', re: /RX 7\d\d\d/, launch: '2022-12-01' },
+  { gen: 'RX 9000', vendor: 'AMD', re: /RX 9\d\d\d/, launch: '2025-03-01' },
+];
+export function generationAdoption() {
+  const bad = new Set(surveyAnomalies());
+  const models = loadPublic('gpu_model_share_monthly');
+  const out = [];
+  for (const g of GENERATIONS) {
+    const sums = new Map();
+    for (const m of models) {
+      const month = String(m.month).slice(0, 10);
+      if (bad.has(month) || !g.re.test(m.gpu_model || '')) continue;
+      sums.set(month, (sums.get(month) || 0) + (m.share_pct || 0));
+    }
+    const L = new Date(g.launch + 'T00:00:00Z');
+    for (const [month, share] of sums) {
+      const d = new Date(month + 'T00:00:00Z');
+      const age = (d.getUTCFullYear() - L.getUTCFullYear()) * 12 + d.getUTCMonth() - L.getUTCMonth();
+      if (age >= 0 && age <= 36) out.push({ gen: g.gen, vendor: g.vendor, age, month, share: Math.round(share * 100) / 100 });
+    }
+  }
+  return out.sort((a, b) => a.gen.localeCompare(b.gen) || a.age - b.age);
+}
+
+// NVIDIA "Hyperscale" revenue as a share of its data-center revenue, where reported (fiscal 2027 on).
+export function hyperscaleShare() {
+  const seg = loadPublic('segment_revenue_quarterly').filter((r) => r.ticker === 'NVDA');
+  const dc = new Map(seg.filter((r) => r.segment_group === 'data_center').map((r) => [String(r.calendar_quarter).slice(0, 10), r.revenue]));
+  return seg.filter((r) => r.segment_raw === 'HyperscaleMember' && dc.get(String(r.calendar_quarter).slice(0, 10)))
+    .map((r) => { const q = String(r.calendar_quarter).slice(0, 10); return { q, hyperscale: r.revenue, dc: dc.get(q), pct: (r.revenue / dc.get(q)) * 100 }; })
+    .sort((a, b) => a.q.localeCompare(b.q));
+}

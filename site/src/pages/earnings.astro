@@ -7,8 +7,9 @@ import PageHead from '../components/PageHead.astro';
 import Section from '../components/Section.astro';
 import { load } from '../lib/data.js';
 import { metric } from '../lib/guard.js';
-import { qLabel, usdB, captureRatio } from '../lib/view.js';
+import { qLabel, usdB, captureRatio, hyperscaleShare } from '../lib/view.js';
 const cap = captureRatio();
+const hyp = hyperscaleShare().at(-1);
 const DEFS = {
   NVDA: 'Data center includes networking as well as AI accelerators. NVIDIA stopped reporting Gaming as its own segment in fiscal 2027; quarters since then show it within a combined line. NVIDIA\'s fiscal quarters end about a month after the calendar quarters shown.',
   AMD: 'Data center is mostly EPYC server CPUs, with Instinct AI accelerators a growing part. Gaming was mostly PlayStation and Xbox chips, not Radeon cards, so it follows the console cycle. AMD merged Client and Gaming in 2025.',
@@ -87,7 +88,7 @@ const capexWide = [...new Set(capex.filter((r) => r.ticker === 'TOTAL' && r.cale
   </Section>
   {cap.length > 4 && (
     <Section title="How much of that spending NVIDIA captures">
-      <Fragment slot="intro">NVIDIA data-center revenue per dollar of capex by these four companies, same calendar quarter. It isn't a market share: NVIDIA sells to many other buyers, and capex pays for far more than chips. What matters is how steady it has been.</Fragment>
+      <Fragment slot="intro">NVIDIA data-center revenue per dollar of capex by these four companies, same calendar quarter. It isn't a market share: NVIDIA sells to many other buyers, and capex pays for far more than chips. What matters is how steady it has been.{hyp ? ` Read it as a ratio of two growing totals, not as NVIDIA's take of these four budgets: NVIDIA's own breakdown puts sales to the largest cloud providers at ${Math.round(hyp.pct)}% of data-center revenue in ${qLabel(hyp.q)} (${usdB(hyp.hyperscale)} of ${usdB(hyp.dc)}), with the rest going to AI clouds, industrial and enterprise buyers. A steady ratio partly reflects all of those buyers growing together.` : ''}</Fragment>
       <div class="panel">
         <Chart sources={['edgar_companyfacts', 'edgar_segments']} kind="lines" title="NVIDIA data-center revenue per $1 of Big Tech capex"
           subtitle={`Latest: $${cap.at(-1).ratio.toFixed(2)} in ${qLabel(cap.at(-1).q)}`}

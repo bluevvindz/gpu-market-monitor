@@ -27,8 +27,11 @@ RAW_KEEPA_COLUMNS = {"asin", "amazon_price_usd", "new_3p_price_usd", "buy_box_pr
 # Datasets that used to carry raw Keepa rows; removed wherever they linger.
 RETIRED = ["v1/gpu_prices_daily.csv", "v1/gpu_prices_daily.json", "v1/gpu_prices_daily.parquet"]
 # Per-model Keepa price series: shown on the site, never downloadable from the data branch.
+# memory_squeeze.json and analytics/facts.json carry per-model rows too (card premiums, AI-channel
+# prices, an_price_<model> facts). Vendor-level series (squeeze.json) stay public.
 DISPLAY_ONLY = ["v1/display/gpu_street_prices.json", "v1/analytics/prices_current.json",
-                "v1/analytics/prices_weekly.json", "v1/analytics/price_premium_monthly.json"]
+                "v1/analytics/prices_weekly.json", "v1/analytics/price_premium_monthly.json",
+                "v1/analytics/memory_squeeze.json", "v1/analytics/facts.json"]
 SITE_DISPLAY = "site_display"
 
 

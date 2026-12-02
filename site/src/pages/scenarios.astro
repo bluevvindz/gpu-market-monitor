@@ -15,12 +15,12 @@ const capexRows = cx ? cx.scenarios.map((r) => ({ ...r, series: prettySeries(r.s
 const hidden = drivers.filter((d) => !d.significant).map((d) => d.series);
 const steps = [...new Set(capexRows.map((r) => Math.round(r.capex_shock_pct)))].sort((a, b) => a - b);
 ---
-<Base title="Scenario lab" description="What-if tool for hyperscaler capex swings, with uncertainty ranges.">
+<Base title="Scenario lab" description="Why this site no longer publishes what-if revenue scenarios.">
   <PageHead eyebrow="Scenarios" title="Scenario lab">
-    Move a slider to see what the models estimate. Each answer comes with its uncertainty, because these are estimates from noisy public data, not predictions to bet on.
+    {cx?.discontinued ? 'This page used to turn a change in Big Tech capex into a revenue estimate. That needed a revenue forecast to start from, and this site no longer publishes one.' : 'Move a slider to see what the models estimate. Each answer comes with its uncertainty, because these are estimates from noisy public data, not predictions to bet on.'}
   </PageHead>
 
-  {!cx ? <Coming>The capex scenario appears after the first forecasting run.</Coming> : capexRows.length === 0 ? <Coming title="No reliable link found.">There's no scenario to show this run: either the models found no statistically meaningful link between Big Tech capex and data-center revenue, or the baseline forecast it would build on isn't published.</Coming> : (
+  {!cx ? <Coming>The capex scenario appears after the first forecasting run.</Coming> : cx.discontinued ? <Coming title="Scenarios are retired.">{cx.discontinued.reason} See <a href={u('/forecasts')}>guidance against results</a> for what each company said and what it then reported.</Coming> : capexRows.length === 0 ? <Coming title="No reliable link found.">There's no scenario to show this run: either the models found no statistically meaningful link between Big Tech capex and data-center revenue, or the baseline forecast it would build on isn't published.</Coming> : (
     <div class="panel" id="capex-lab" data-rows={JSON.stringify(capexRows)} data-steps={JSON.stringify(steps)}>
       <div class="card-kicker">If Big Tech capex changed…</div>
       <div class="lab-control">

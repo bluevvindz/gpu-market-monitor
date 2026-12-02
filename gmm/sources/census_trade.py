@@ -12,6 +12,7 @@ CENSUS_API_KEY to raise the limit. Data lags about 5 weeks.
 from __future__ import annotations
 
 import os
+import re
 
 import pandas as pd
 
@@ -47,8 +48,9 @@ def run(cfg: dict, http: Http) -> SourceResult:
     for c in codes:
         lvl = f"HS{len(c['hs_code'])}"
         params = {"get": ",".join(FIELDS), "I_COMMODITY": c["hs_code"], "COMM_LVL": lvl, "time": f"from {since}"}
-        if os.environ.get("CENSUS_API_KEY"):
-            params["key"] = os.environ["CENSUS_API_KEY"]
+        key = (os.environ.get("CENSUS_API_KEY") or "").strip()  # pasted secrets often carry a newline
+        if key:
+            params["key"] = key
         try:
             r = http.get(URL, params=params, timeout=120, ok_statuses=(200, 204))
             if r.status_code == 204 or not r.content.strip():
@@ -56,7 +58,12 @@ def run(cfg: dict, http: Http) -> SourceResult:
             try:
                 body = r.json()
             except ValueError:
-                raise SourceError(f"non-JSON reply ({r.headers.get('content-type')}): {r.text[:300]!r}") from None
+                raw = os.environ.get("CENSUS_API_KEY") or ""
+                shape = (f"key: {len(key)} chars, hex={all(ch in '0123456789abcdefABCDEF' for ch in key)}, "
+                         f"stripped {len(raw) - len(key)} whitespace chars")  # shape only, never the key
+                title = re.search(r"<title>(.*?)</title>", r.text, re.S)
+                raise SourceError(f"non-JSON reply ({r.headers.get('content-type')}, "
+                                  f"{title.group(1).strip() if title else r.text[:120]!r}; {shape})") from None
             frames.append(parse(body, c["hs_code"], fetched_at))
         except Exception as e:
             errors.append(f"{c['hs_code']}: {e}")

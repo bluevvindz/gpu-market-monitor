@@ -60,3 +60,21 @@ jobs:
         run: |
           echo "NEWS_JSON_BEGIN"; python -c "import json;print(json.dumps(json.load(open('$GMM_DATA_DIR/public/v1/analytics/news.json'))))"
           echo "CAL_JSON_BEGIN"; python -c "import json;print(json.dumps(json.load(open('$GMM_DATA_DIR/public/v1/analytics/earnings_calendar.json'))))"
+      - name: Probe attention sources (temporary)
+        continue-on-error: true
+        run: |
+          python - <<'EOF2'
+          import time, requests, json
+          UA = {"User-Agent": "gpu-market-monitor/0.1 (+https://github.com/bluevvindz/gpu-market-monitor)"}
+          for q in ['"Jensen Huang" resign', 'nvidia ceo']:
+              for i in range(6):
+                  r = requests.get("https://api.gdeltproject.org/api/v2/doc/doc", params={"query": q, "mode": "timelinevolraw", "format": "json", "startdatetime": "20261105000000", "enddatetime": "20261130000000"}, headers=UA, timeout=30)
+                  print("gdelt", q, i, r.status_code, r.text[:200].replace("\n"," "))
+                  if r.status_code == 200: break
+                  time.sleep(12)
+              time.sleep(8)
+          r = requests.get("http://data.gdeltproject.org/gdeltv2/lastupdate.txt", headers=UA, timeout=30); print("raw", r.status_code, r.text[:300])
+          for a in ["Jensen_Huang", "Nvidia"]:
+              r = requests.get(f"https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/{a}/daily/20261101/20261130", headers=UA, timeout=30)
+              print("wiki", a, r.status_code, [ (x["timestamp"][:8], x["views"]) for x in r.json().get("items", [])][:30] if r.ok else r.text[:200])
+          EOF2

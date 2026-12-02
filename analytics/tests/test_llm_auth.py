@@ -533,11 +533,11 @@ def test_framing_checks_catch_what_the_skeptic_flagged():
                       "**Gamers.** Computers were up {{price_index_yoy.cuur0000seee01.2026-09}}.\n\n"
                       "**Street prices.** Card A sold {{an_price_card_a_vs_msrp}} above MSRP."}
     p = " | ".join(briefing.framing_problems(bad, f))
-    for needle in ("same broad window", "shares a paragraph", "do not name that card", "an_mem_gpu_cards", "an_squeeze_corr",
+    for needle in ("do not call it an average", "same broad window", "shares a paragraph", "do not name that card", "an_mem_gpu_cards", "an_squeeze_corr",
                    "information technology commodities", "semiconductor producer price index"):
         assert needle in p, needle
-    good = {"title": "t", "bullets": ["Across {{an_mem_gpu_cards}} cards, the average was {{an_mem_gpu_latest}} over MSRP."],
-            "body_md": "**Squeeze.** DRAM reached {{an_mem_dram_multiple}}. The earlier test gives {{an_squeeze_corr}}.\n\n"
+    good = {"title": "t", "bullets": ["Across {{an_mem_gpu_cards}} cards, the median was {{an_mem_gpu_latest}} over MSRP."],
+            "body_md": "**Squeeze.** Micron's average DRAM price reached {{an_mem_dram_multiple}}. The median card was {{an_mem_gpu_latest}} over MSRP. The earlier test gives {{an_squeeze_corr}}.\n\n"
                        "**Gamers.** Computers were up {{price_index_yoy.cuur0000seee01.2026-09}}, IT commodities down "
                        "{{price_index_yoy.cuur0000seee.2026-09}} and semiconductor producer prices down {{price_index_yoy.pcu334413334413.2026-10}}.\n\n"
                        "**Filings and events.** NVIDIA filed {{an_event_nvda_20261112_502}}.\n\n"

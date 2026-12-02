@@ -34,7 +34,7 @@ CAUSAL = re.compile(r"\b(because|due to|driven by|thanks to|as a result|shows? u
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 # Years, quarter labels and calendar dates ("November 30") are not market numbers.
 ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|S&P 500|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
-DRAFTER_VERSION = 12          # bump when the prompt or checker changes: held months are then redrafted at once
+DRAFTER_VERSION = 13          # bump when the prompt or checker changes: held months are then redrafted at once
 # "draft": briefings are written, checked and saved for review but not shown on the site.
 # "auto": they publish on their own once the fact checker and the sceptic pass both clear them.
 MODE = os.getenv("GMM_BRIEFING_MODE", "draft")
@@ -206,7 +206,7 @@ Hard rules:
 - FACTS whose id starts with an_event_ are company filings with the SEC. Report each in the filings and events paragraph as "<Company> filed {{id}}." The placeholder already contains the form, the date and the item, so do not add "filed" or a date after it. Never put one in a sentence, bullet or paragraph that also reports a share-price move, never say or imply the filing caused a move, never name or describe any person, and add nothing about the event that the fact does not say.
 - FACTS whose id starts with an_rel_ compare a stock's month with the chip index. Use one to say how much of a move was shared with the sector ("fell {{a}}, {{an_rel_x}} more than the chip index"), nothing more.
 - TSMC's monthly revenue (an_tsmc_*) is a monthly figure about TSMC. It has not been shown to predict NVIDIA's or AMD's results: report it on its own and draw no line from it to them.
-- FACTS whose id starts with an_mem_ are the memory squeeze measures and open the first paragraph even though Micron reports quarterly: name Micron's fiscal quarters with {{an_mem_dram_from}} and {{an_mem_dram_to}}. The memory figure and the card figure cover different periods: Micron's ends with its latest reported quarter, months before the card figure's month. Wherever the two appear together, in a bullet as well as the body, give each its own period in words (Micron's two quarters; for cards, September to November of the base year against the latest month) and say that the Micron series here ends with that quarter, so the months since have no memory figure beside them. Never call the two periods the same, similar, comparable or overlapping. If FACTS has an_mem_gpu_cards, say the card average rests on that many cards the first time you give it, in the bullets and in the body. If FACTS has an_squeeze_corr, give it one sentence in this paragraph in the fact's own description, whichever way it points; a negative or near-zero value does not support the squeeze reading, and the paragraph must say so. It must not be left out. Put the measures side by side (Micron's DRAM price, memory kits, gaming cards, and desktop CPUs as the comparison that did not rise) and say the pattern is consistent with memory costs reaching card prices, not proof of it. State these limits in plain words in that paragraph: Micron's average includes high-bandwidth memory for AI servers, so part of its rise is product mix; and the CPU comparison rules out the retailer and the sales channel, not tariffs. If the retail measures are absent, report Micron's figure alone and say the retail comparison is not available.
+- FACTS whose id starts with an_mem_ are the memory squeeze measures and open the first paragraph even though Micron reports quarterly: name Micron's fiscal quarters with {{an_mem_dram_from}} and {{an_mem_dram_to}}. The memory figure and the card figure cover different periods: Micron's ends with its latest reported quarter, months before the card figure's month. Wherever the two appear together, in a bullet as well as the body, give each its own period in words (Micron's two quarters; for cards, September to November of the base year against the latest month) and say that the Micron series here ends with that quarter, so the months since have no memory figure beside them. Never call the two periods the same, similar, comparable or overlapping. The card figures (an_mem_gpu_*) are medians across a fixed basket of cards, not averages: write "the median card was {{id}} over MSRP" or "a median premium of {{id}}", never "averaged" or "on average". If FACTS has an_mem_gpu_cards, give the size of the basket the first time you give the median, in the bullets and in the body; if it has an_mem_gpu_nvidia_cards and an_mem_gpu_amd_cards, give those beside the vendor medians, and note that medians of different-sized groups need not sit either side of the overall median. Describe Micron's comparison as running through its {{an_mem_dram_to}} quarter, the latest quarter Micron's filings give a quarter-over-quarter price change for. If FACTS has an_squeeze_corr, give it one sentence in this paragraph in the fact's own description, whichever way it points; a negative or near-zero value does not support the squeeze reading, and the paragraph must say so. It must not be left out. Put the measures side by side (Micron's DRAM price, memory kits, gaming cards, and desktop CPUs as the comparison that did not rise) and say the pattern is consistent with memory costs reaching card prices, not proof of it. State these limits in plain words in that paragraph: Micron's average includes high-bandwidth memory for AI servers, so part of its rise is product mix; and the CPU comparison rules out the retailer and the sales channel, not tariffs. If the retail measures are absent, report Micron's figure alone and say the retail comparison is not available.
 - Call companies by name (NVIDIA, AMD, Intel), not by ticker.
 - An an_event_item_ fact gives the SEC's wording for an 8-K item. Use it at most once, as its own sentence after the filings it explains.
 - Only make claims the FACTS and ANOMALIES support. If something is uncertain or inconclusive, say so.
@@ -248,13 +248,15 @@ def memory_facts(h: dict | None) -> pd.DataFrame:
     if num("gpu_latest_pct"):
         m = str(h.get("gpu_latest_month"))
         if num("cards"):
-            rows.append(_fact("an_mem_gpu_cards", "gpu_price_vs_msrp_cards", "number of cards the Amazon average over MSRP rests on", m, int(h["cards"]), "count", "keepa"))
-        rows.append(_fact("an_mem_gpu_latest", "gpu_price_vs_msrp_month_avg", "tracked gaming cards at Amazon, average price over MSRP", m, h["gpu_latest_pct"], "pct", "keepa"))
+            rows.append(_fact("an_mem_gpu_cards", "gpu_price_vs_msrp_cards", "number of cards in the fixed Amazon basket the median premium over MSRP is taken from", m, int(h["cards"]), "count", "keepa"))
+        rows.append(_fact("an_mem_gpu_latest", "gpu_price_vs_msrp_month_avg", "tracked gaming cards at Amazon, median premium over MSRP across the basket", m, h["gpu_latest_pct"], "pct", "keepa"))
         if num("gpu_base_pct"):
-            rows.append(_fact("an_mem_gpu_base", "gpu_price_vs_msrp_late_2025", "tracked gaming cards at Amazon, average price over MSRP, September to November 2025", m, h["gpu_base_pct"], "pct", "keepa"))
+            rows.append(_fact("an_mem_gpu_base", "gpu_price_vs_msrp_late_2025", "tracked gaming cards at Amazon, median premium over MSRP across the basket, September to November 2025", m, h["gpu_base_pct"], "pct", "keepa"))
         for v in ("nvidia", "amd"):
             if num(f"{v}_latest_pct"):
-                rows.append(_fact(f"an_mem_gpu_{v}_latest", "gpu_price_vs_msrp_month_avg", f"{v.upper() if v == 'amd' else 'NVIDIA'} cards, average price over MSRP", m, h[f"{v}_latest_pct"], "pct", "keepa"))
+                rows.append(_fact(f"an_mem_gpu_{v}_latest", "gpu_price_vs_msrp_month_avg", f"{v.upper() if v == 'amd' else 'NVIDIA'} cards, median premium over MSRP", m, h[f"{v}_latest_pct"], "pct", "keepa"))
+            if num(f"{v}_cards"):
+                rows.append(_fact(f"an_mem_gpu_{v}_cards", "gpu_price_vs_msrp_cards", f"number of {v.upper() if v == 'amd' else 'NVIDIA'} cards in the basket", m, int(h[f"{v}_cards"]), "count", "keepa"))
     if num("kit_index_latest"):
         rows.append(_fact("an_mem_kit_multiple", "memory_kit_price_multiple", "desktop memory kits at Amazon, price against September 2025",
                           str(h.get("kit_index_month")), float(h["kit_index_latest"]) / 100, "multiple", "keepa"))
@@ -530,12 +532,15 @@ def framing_problems(draft: dict, facts: pd.DataFrame) -> list[str]:
         m = SAME_WINDOW.search(PLACEHOLDER.sub("", u))
         if m and any(f.startswith("an_mem_") for f in got):
             out.append(f"'{m.group(0)}': the memory and card figures cover different periods, so state each period")
+        for sent in re.split(r"(?<=[.;])\s+", u):   # sentence by sentence: "Micron's average selling price" is fine
+            if "an_mem_gpu_" in sent and "Micron" not in sent and re.search(r"\baverag(?:e|ed|es|ing)\b", sent, re.I):
+                out.append("the card premium is a median across the basket: do not call it an average")
     cited = set(PLACEHOLDER.findall(" ".join(units)))
     for f in sorted(cited):
         if re.fullmatch(r"an_price_.+_vs_msrp", f) and isinstance(value.get(f), (int, float)) and value[f] > NAMED_CARD_MAX_ABOVE_MSRP_PCT:
             out.append(f"{f} is more than {NAMED_CARD_MAX_ABOVE_MSRP_PCT}% above MSRP: do not name that card")
     if "an_mem_gpu_latest" in cited and "an_mem_gpu_cards" in ids and "an_mem_gpu_cards" not in cited:
-        out.append("the card average is quoted without the number of cards it rests on (an_mem_gpu_cards)")
+        out.append("the card median is quoted without the number of cards it rests on (an_mem_gpu_cards)")
     if any(f.startswith("an_mem_") for f in cited) and "an_squeeze_corr" in ids and "an_squeeze_corr" not in cited:
         out.append("the squeeze paragraph leaves out an_squeeze_corr, the evidence that does not support it")
     for f in sorted(c for c in cited if CPI_COMPONENT.match(c)):

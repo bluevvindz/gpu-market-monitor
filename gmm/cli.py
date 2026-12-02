@@ -52,6 +52,9 @@ def ingest(only: list[str] | None, force: bool, offline: bool) -> dict:
         if not c.get("enabled") and not (only and force):
             results[name] = {"status": "disabled"}
             continue
+        if name == "keepa" and c.get("terminated_on"):
+            results[name] = {"status": "archived", "terminated_on": str(c["terminated_on"])}
+            continue
         if missing_secret(c):
             # Waiting for a secret is a setup state, not a failure: no alert.
             results[name] = {"status": "waiting_for_secret", "secret": missing_secret(c)}
@@ -85,7 +88,7 @@ def stale_sources() -> list[dict]:
     out = []
     for name, c in cfg.items():
         limit = float(c.get("stale_after_hours") or 0)
-        if not c.get("enabled") or limit <= 0 or missing_secret(c):
+        if not c.get("enabled") or limit <= 0 or missing_secret(c) or c.get("terminated_on"):
             continue
         h = state.hours_since_success(name)
         if h is None or h > limit:
@@ -115,6 +118,28 @@ def catalog_gaps() -> dict:
     return out
 
 
+def purge_keepa_if_due() -> dict | None:
+    """Keepa T&C s.18(8): delete stored API data within 60 days of the end of the
+    subscription. Runs unattended once keepa.terminated_on is set; the workflow
+    then deletes the private caches too (it looks for the .purged marker)."""
+    import datetime as dt
+    import shutil
+
+    from gmm.core import private_dir
+    c = load_sources_config().get("keepa", {})
+    if not c.get("terminated_on"):
+        return None
+    due = dt.date.fromisoformat(str(c["terminated_on"])) + dt.timedelta(days=int(c.get("purge_after_days", 30)))
+    if utcnow().date() < due:
+        return {"purge_due": str(due)}
+    for p in (private_dir() / "raw" / "keepa_prices", private_dir() / "raw_meta"):
+        shutil.rmtree(p, ignore_errors=True)
+    private_dir().mkdir(parents=True, exist_ok=True)
+    (private_dir() / ".purged").write_text(utcnow().isoformat())
+    log.warning("keepa data purged (terminated_on %s)", c["terminated_on"])
+    return {"purged": True}
+
+
 def cmd_run(args) -> int:
     from gmm import export as exp
     from gmm import load as ld
@@ -122,6 +147,7 @@ def cmd_run(args) -> int:
 
     report: dict = {"run_at": utcnow().isoformat(), "target": ld.target(), "published": False}
     report["ingest"] = ingest(args.only, args.force, args.offline)
+    report["keepa_purge"] = purge_keepa_if_due()
     try:
         report["load"] = ld.load()
         report["dbt"] = tr.build()

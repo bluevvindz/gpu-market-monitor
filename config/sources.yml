@@ -102,3 +102,4 @@ keepa:
   # pipeline stops fetching, freezes the site's price charts as archived, and
   # deletes the stored Keepa data within the 60 days s.18(8) allows.
   terminated_on: null
+  purge_after_days: 30      # delete stored Keepa data this long after terminated_on (terms allow 60)

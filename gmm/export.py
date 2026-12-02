@@ -298,7 +298,16 @@ def export_keepa_display(q, out, generated_at: str) -> dict | None:
             path.unlink()
         return None
     if mode == "archived":
-        return {"file": KEEPA_DISPLAY, "mode": "archived"}  # frozen: never rewritten from stored data
+        # Frozen: the charts already shown stay up (s.18(8) leaves results delivered
+        # during the term unaffected) but are never refreshed from stored data.
+        from gmm.core import load_sources_config
+        if path.exists():
+            payload = json.loads(path.read_text())
+            if payload["meta"].get("mode") != "archived":
+                payload["meta"].update({"mode": "archived",
+                                        "archived_on": str(load_sources_config()["keepa"]["terminated_on"])})
+                path.write_text(json.dumps(payload, separators=(",", ":")))
+        return {"file": KEEPA_DISPLAY, "mode": "archived"}
     try:
         weekly = q("select * from marts.fct_gpu_model_prices_weekly order by gpu_model, variant, week")
         latest = q("""select * from marts.fct_gpu_model_prices_daily

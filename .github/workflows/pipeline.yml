@@ -123,8 +123,18 @@ jobs:
           git commit -q -m "data snapshot $(date -u +%Y-%m-%dT%H:%MZ) run ${{ github.run_id }}" || exit 0
           for i in 1 2 3 4; do git push -f origin HEAD:refs/heads/data && break || sleep $((i*5)); done
 
+      # Keepa T&C s.18(8): after the purge, delete every cached copy as well.
+      - name: Delete private caches after a Keepa purge
+        if: always() && github.ref == 'refs/heads/main' && hashFiles('data_private/.purged') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for id in $(gh api "repos/${{ github.repository }}/actions/caches?key=private-&per_page=100" --jq '.actions_caches[].id'); do
+            gh api -X DELETE "repos/${{ github.repository }}/actions/caches/$id"
+          done
+
       - name: Save private data
-        if: always() && github.ref == 'refs/heads/main' && hashFiles('data_private/**') != ''
+        if: always() && github.ref == 'refs/heads/main' && hashFiles('data_private/raw/**') != ''
         uses: actions/cache/save@v4
         with:
           path: data_private

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       cik: {description: "CIK", required: true}
-      accn: {description: "Accession number, e.g. 0000002488-24-000163", required: true}
+      accn: {description: "Accession number, e.g. 0000002488-24-000163, or 'list' to list recent filings", required: true}
 permissions:
   contents: read
 jobs:
@@ -15,7 +15,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
-      - run: PYTHONPATH=. python scripts/inspect_xbrl.py "$CIK" "$ACCN"
+      - run: |
+          if [ "$ACCN" = "list" ]; then PYTHONPATH=. python scripts/list_filings.py "$CIK" 25
+          else PYTHONPATH=. python scripts/inspect_xbrl.py "$CIK" "$ACCN"; fi
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           CIK: ${{ inputs.cik }}

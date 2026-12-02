@@ -449,3 +449,30 @@ def test_watch_facts_are_dated_and_tagged_upcoming():
     assert "an_watch_results_amd" in v and "an_watch_results_intc" not in v
     t = briefing.tag_cadence(w, "2026-11", set())
     assert set(t["cadence"]) == {"upcoming"}
+
+
+def test_briefing_spend_is_recorded_per_pass_and_summed(tmp_path, monkeypatch):
+    from analytics import briefing, export, fixtures, run
+    from analytics.db import Warehouse
+    monkeypatch.setattr(export, "PUBLIC", tmp_path / "public")
+    monkeypatch.setattr(export, "OUT", tmp_path / "public" / "analytics")
+    monkeypatch.setattr(export, "STATE", tmp_path / "state")
+    monkeypatch.setattr(briefing, "MODE", "draft")
+    monkeypatch.setattr(run.llm_auth, "available", lambda: True)
+    monkeypatch.setattr(run, "retract_outdated_briefings", lambda: [])
+    d_use = {"input_tokens": 40000, "output_tokens": 900, "cost_usd": 0.25}
+    s_use = {"input_tokens": 30000, "output_tokens": 500, "cost_usd": 0.18}
+    monkeypatch.setattr(briefing, "draft_with_claude",
+                        lambda f, a, m, **k: {**briefing.draft_template(f, a, m), "_auth": "test", "_usage": dict(d_use)})
+    monkeypatch.setattr(briefing, "critique_with_claude",
+                        lambda d, f, m: {"verdict": "pass", "summary": "s", "issues": [], "_usage": dict(s_use)})
+    wh = Warehouse(fixtures.build())
+    share, seg = wh.read("fct_gpu_share_monthly"), wh.read("fct_segment_revenue_quarterly")
+    st = run.run_briefing(share, seg, None, None, None, sample=False)
+    assert st["usage_by_pass"] == {"draft": d_use, "skeptic": s_use}
+    assert st["usage"] == {"input_tokens": 70000, "output_tokens": 1400, "cost_usd": 0.43}
+    assert st["spend_to_date"]["runs_with_model_calls"] == 1 and st["spend_to_date"]["cost_usd"] == 0.43
+    # the next run reuses the saved draft: no new spend, but the draft's cost is still reported
+    again = run.run_briefing(share, seg, None, None, None, sample=False)
+    assert "usage" not in again and again["saved_draft_usage"]["by_pass"]["skeptic"] == s_use
+    assert again["spend_to_date"]["cost_usd"] == 0.43

@@ -338,6 +338,8 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
             and pd.Timestamp.now(tz="UTC") - pd.Timestamp(saved.get("drafted_at", "2000-01-01T00:00+00:00")) < pd.Timedelta(days=7):
         status["status"] = "draft ready for review"
         status["skeptic"] = saved.get("checks", {}).get("skeptic", {}).get("verdict")
+        if saved.get("usage"):   # no model call this run: report what the saved draft cost
+            status["saved_draft_usage"] = {"drafted_at": saved.get("drafted_at"), **saved["usage"]}
     else:
         held_path = export.STATE / f"briefing_held_{month}.json"
         held = json.loads(held_path.read_text()) if held_path.exists() else {}
@@ -346,6 +348,7 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
         attempts = int(held.get("attempts", 0))
         last = pd.Timestamp(held["last_attempt"]) if held.get("last_attempt") else None
         use_llm = bool(llm_auth.available())
+        passes: dict[str, dict] = {}   # tokens and cost of each model call this run: draft, correction, skeptic
         if use_llm and attempts >= briefing.MAX_AI_ATTEMPTS:
             use_llm = False  # the AI draft failed its checks too often: publish the plain version
         elif use_llm and last is not None and pd.Timestamp.now(tz="UTC") - last < pd.Timedelta(hours=briefing.RETRY_AFTER_HOURS):
@@ -357,6 +360,8 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
             for k in ("auth", "usage"):
                 if f"_{k}" in draft:
                     status[k] = draft.pop(f"_{k}")
+            if "usage" in status:
+                passes["draft"] = dict(status["usage"])
             result = briefing.check(draft, facts)
             if use_llm and not result.ok:  # one chance to fix what the checker found
                 status["first_draft_problems"] = result.problems
@@ -371,7 +376,8 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
                                              "disputes": disputes}) + "\n")
                 draft = briefing.draft_with_claude(facts, anomalies, month, previous=draft, problems=result.problems)
                 draft.pop("_auth", None)
-                for k, v in draft.pop("_usage", {}).items():
+                passes["correction"] = draft.pop("_usage", {})
+                for k, v in passes["correction"].items():
                     status["usage"][k] = round(status["usage"].get(k, 0) + v, 4)
                 result = briefing.check(draft, facts)
         except Exception as e:  # malformed model output counts as a failed check
@@ -387,7 +393,8 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
             if use_llm:  # an independent second read, looking for overclaiming the fact check cannot see
                 try:
                     critique = briefing.critique_with_claude(doc, facts, month)
-                    for k, v in critique.pop("_usage", {}).items():
+                    passes["skeptic"] = critique.pop("_usage", {})
+                    for k, v in passes["skeptic"].items():
                         status.setdefault("usage", {})[k] = round(status.get("usage", {}).get(k, 0) + v, 4)
                 except Exception as e:
                     critique = {"verdict": "unavailable", "issues": [], "summary": f"skeptic pass failed: {e}"}
@@ -397,6 +404,13 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
                             for i in critique["issues"] if i.get("severity") == "blocker"]
                 if critique["verdict"] == "unavailable" and mode == "auto":
                     blockers = [critique["summary"]]  # in auto the skeptic is a hard gate
+        passes = {k: v for k, v in passes.items() if v}
+        if passes:
+            status["usage_by_pass"] = passes
+            if result.ok:
+                doc["usage"] = {"total": status.get("usage", {}), "by_pass": passes}
+            if not sample:
+                record_briefing_spend(month, briefing.MODEL, status.get("usage", {}), passes)
         if result.ok and mode == "draft":
             # Tuning phase: the draft and its critique are saved for review, not published.
             doc["facts_fingerprint"] = fingerprint
@@ -418,7 +432,30 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
             status["attempts"] = attempts + 1
             status["status"] = "held for review"
     export.write("facts", facts)
+    if not sample:
+        status["spend_to_date"] = briefing_spend_to_date()
     return status
+
+
+SPEND_LOG = "briefing_spend.jsonl"
+
+
+def record_briefing_spend(month: str, model: str, total: dict, passes: dict) -> None:
+    """Append one line per run that called the model, so spend can be added up exactly later."""
+    export.STATE.mkdir(parents=True, exist_ok=True)
+    with open(export.STATE / SPEND_LOG, "a") as fh:
+        fh.write(json.dumps({"at": pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes"), "month": month, "model": model,
+                             "drafter_version": briefing.DRAFTER_VERSION, "total": total, "by_pass": passes}) + "\n")
+
+
+def briefing_spend_to_date() -> dict:
+    """Every model call the briefing has made since the log began, summed. Cost is an estimate from list prices."""
+    path = export.STATE / SPEND_LOG
+    rows = [json.loads(x) for x in path.read_text().splitlines() if x.strip()] if path.exists() else []
+    out = {"runs_with_model_calls": len(rows), "since": rows[0]["at"] if rows else None}
+    for k in ("input_tokens", "output_tokens", "cost_usd"):
+        out[k] = round(sum(float(r["total"].get(k, 0) or 0) for r in rows), 4)
+    return out
 
 
 # Months where the Steam survey itself misreported (found by the accuracy audit); left out of the share model.

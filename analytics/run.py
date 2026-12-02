@@ -284,7 +284,9 @@ def retract_outdated_briefings() -> list[str]:
 
 
 def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue: dict | None = None,
-                 press: pd.DataFrame | None = None, reported: set[str] | None = None) -> dict:
+                 press: pd.DataFrame | None = None, reported: set[str] | None = None,
+                 tsmc: pd.DataFrame | None = None, events: pd.DataFrame | None = None,
+                 expected_results: dict[str, str] | None = None) -> dict:
     month = str(pd.to_datetime(share["month"]).max().date())[:7]
     retracted = [] if sample else retract_outdated_briefings()
     if overdue:
@@ -302,6 +304,17 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
         cols = ["fact_id", "metric", "entity", "period", "value", "unit", "source"]
         pf = pf[pf["value"].notna()]
         facts = pd.concat([pf[[c for c in cols if c in pf.columns]], facts], ignore_index=True)
+    extra = [briefing.relative_return_facts(facts), briefing.watch_facts(month, expected_results)]
+    if tsmc is not None and len(tsmc):
+        extra.append(briefing.tsmc_facts(tsmc))
+    if events is not None and len(events):
+        extra.append(briefing.event_facts(events, month, CHIP_TICKERS))
+    mem = export.OUT / "memory_squeeze.json"   # written earlier in the same run by the memory section
+    if mem.exists():
+        extra.append(briefing.memory_facts((json.loads(mem.read_text()) or {}).get("headline")))
+    extra = [x for x in extra if len(x)]
+    if extra:
+        facts = pd.concat([facts, *extra], ignore_index=True)
     fresh = set(press.loc[pd.to_datetime(press["last_filed"]) >= pd.Timestamp(month + "-01"), "ticker"]) if press is not None and len(press) else set()
     facts = briefing.tag_cadence(facts, month, fresh | set(reported or ()))
     anomalies = briefing.detect_anomalies(share, prices_current, None)
@@ -325,6 +338,8 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
             and pd.Timestamp.now(tz="UTC") - pd.Timestamp(saved.get("drafted_at", "2000-01-01T00:00+00:00")) < pd.Timedelta(days=7):
         status["status"] = "draft ready for review"
         status["skeptic"] = saved.get("checks", {}).get("skeptic", {}).get("verdict")
+        if saved.get("usage"):   # no model call this run: report what the saved draft cost
+            status["saved_draft_usage"] = {"drafted_at": saved.get("drafted_at"), **saved["usage"]}
     else:
         held_path = export.STATE / f"briefing_held_{month}.json"
         held = json.loads(held_path.read_text()) if held_path.exists() else {}
@@ -333,6 +348,7 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
         attempts = int(held.get("attempts", 0))
         last = pd.Timestamp(held["last_attempt"]) if held.get("last_attempt") else None
         use_llm = bool(llm_auth.available())
+        passes: dict[str, dict] = {}   # tokens and cost of each model call this run: draft, correction, skeptic
         if use_llm and attempts >= briefing.MAX_AI_ATTEMPTS:
             use_llm = False  # the AI draft failed its checks too often: publish the plain version
         elif use_llm and last is not None and pd.Timestamp.now(tz="UTC") - last < pd.Timedelta(hours=briefing.RETRY_AFTER_HOURS):
@@ -344,6 +360,8 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
             for k in ("auth", "usage"):
                 if f"_{k}" in draft:
                     status[k] = draft.pop(f"_{k}")
+            if "usage" in status:
+                passes["draft"] = dict(status["usage"])
             result = briefing.check(draft, facts)
             if use_llm and not result.ok:  # one chance to fix what the checker found
                 status["first_draft_problems"] = result.problems
@@ -358,7 +376,8 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
                                              "disputes": disputes}) + "\n")
                 draft = briefing.draft_with_claude(facts, anomalies, month, previous=draft, problems=result.problems)
                 draft.pop("_auth", None)
-                for k, v in draft.pop("_usage", {}).items():
+                passes["correction"] = draft.pop("_usage", {})
+                for k, v in passes["correction"].items():
                     status["usage"][k] = round(status["usage"].get(k, 0) + v, 4)
                 result = briefing.check(draft, facts)
         except Exception as e:  # malformed model output counts as a failed check
@@ -374,7 +393,8 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
             if use_llm:  # an independent second read, looking for overclaiming the fact check cannot see
                 try:
                     critique = briefing.critique_with_claude(doc, facts, month)
-                    for k, v in critique.pop("_usage", {}).items():
+                    passes["skeptic"] = critique.pop("_usage", {})
+                    for k, v in passes["skeptic"].items():
                         status.setdefault("usage", {})[k] = round(status.get("usage", {}).get(k, 0) + v, 4)
                 except Exception as e:
                     critique = {"verdict": "unavailable", "issues": [], "summary": f"skeptic pass failed: {e}"}
@@ -384,6 +404,13 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
                             for i in critique["issues"] if i.get("severity") == "blocker"]
                 if critique["verdict"] == "unavailable" and mode == "auto":
                     blockers = [critique["summary"]]  # in auto the skeptic is a hard gate
+        passes = {k: v for k, v in passes.items() if v}
+        if passes:
+            status["usage_by_pass"] = passes
+            if result.ok:
+                doc["usage"] = {"total": status.get("usage", {}), "by_pass": passes}
+            if not sample:
+                record_briefing_spend(month, briefing.MODEL, status.get("usage", {}), passes)
         if result.ok and mode == "draft":
             # Tuning phase: the draft and its critique are saved for review, not published.
             doc["facts_fingerprint"] = fingerprint
@@ -405,7 +432,30 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
             status["attempts"] = attempts + 1
             status["status"] = "held for review"
     export.write("facts", facts)
+    if not sample:
+        status["spend_to_date"] = briefing_spend_to_date()
     return status
+
+
+SPEND_LOG = "briefing_spend.jsonl"
+
+
+def record_briefing_spend(month: str, model: str, total: dict, passes: dict) -> None:
+    """Append one line per run that called the model, so spend can be added up exactly later."""
+    export.STATE.mkdir(parents=True, exist_ok=True)
+    with open(export.STATE / SPEND_LOG, "a") as fh:
+        fh.write(json.dumps({"at": pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes"), "month": month, "model": model,
+                             "drafter_version": briefing.DRAFTER_VERSION, "total": total, "by_pass": passes}) + "\n")
+
+
+def briefing_spend_to_date() -> dict:
+    """Every model call the briefing has made since the log began, summed. Cost is an estimate from list prices."""
+    path = export.STATE / SPEND_LOG
+    rows = [json.loads(x) for x in path.read_text().splitlines() if x.strip()] if path.exists() else []
+    out = {"runs_with_model_calls": len(rows), "since": rows[0]["at"] if rows else None}
+    for k in ("input_tokens", "output_tokens", "cost_usd"):
+        out[k] = round(sum(float(r["total"].get(k, 0) or 0) for r in rows), 4)
+    return out
 
 
 # Months where the Steam survey itself misreported (found by the accuracy audit); left out of the share model.
@@ -519,6 +569,22 @@ def held_sections(path: Path | None = None) -> dict[str, str]:
     return out
 
 
+def expected_results(co: pd.DataFrame) -> dict[str, str]:
+    """When each chip company's next quarterly results are likely out, from its own past timing."""
+    out = {}
+    co = co[co["ticker"].isin(CHIP_TICKERS) & co["revenue"].notna()].copy()
+    if not {"period_end", "last_filed"} <= set(co.columns):
+        return out
+    for c in ("period_end", "last_filed"):
+        co[c] = pd.to_datetime(co[c])
+    for ticker, g in co.groupby("ticker"):
+        g = g.sort_values("period_end")
+        lag = (g["last_filed"] - g["period_end"]).dt.days.tail(8).min()
+        lag = int(min(max(lag if pd.notna(lag) else 45, 20), 75))
+        out[ticker] = (g["period_end"].iloc[-1] + pd.Timedelta(days=91 + lag)).date().isoformat()
+    return out
+
+
 def reported_since(co: pd.DataFrame, share: pd.DataFrame) -> set[str]:
     """Chip companies whose latest quarter was filed during or after the latest survey month."""
     if "last_filed" not in co.columns:
@@ -572,6 +638,16 @@ def main(argv=None) -> int:
             ms = wh.read("fct_gpu_model_share_monthly").rename(columns={"share_rank": "rank"})
             export.write("share_models", ms[ms["month"] == ms["month"].max()].sort_values("rank").head(20)
                          [["rank", "gpu_model", "vendor", "share_pct"]])
+
+    if wh.has("fct_tsmc_revenue_monthly"):
+        @section("tsmc")
+        def _():
+            t = wh.read("fct_tsmc_revenue_monthly")
+            export.write("tsmc_monthly", {
+                "series": t[[c for c in ("month", "revenue_ntd_m", "yoy_pct", "mom_pct", "basis") if c in t.columns]],
+                "note": "TSMC's own monthly revenue, in millions of New Taiwan dollars. Tested against NVIDIA's and AMD's "
+                        "quarterly revenue growth: no usable relationship for NVIDIA, a modest same-quarter one for AMD. "
+                        "Shown as a series in its own right, not as a predictor."})
 
     @section("revenue")
     def _():
@@ -680,7 +756,10 @@ def main(argv=None) -> int:
         if held:  # never draft a public briefing on numbers the accuracy check is holding back
             return "held: waiting on verification of " + ", ".join(sorted(held))
         meta["briefing"] = run_briefing(share, seg, state["current"], state["sq_stats"], state.get("fc"), args.sample, overdue, press,
-                                        reported_since(co_ext, share) if co_ext is not None else None)
+                                        reported_since(co_ext, share) if co_ext is not None else None,
+                                        tsmc=wh.read("fct_tsmc_revenue_monthly") if wh.has("fct_tsmc_revenue_monthly") else None,
+                                        events=wh.read("fct_corporate_events") if wh.has("fct_corporate_events") else None,
+                                        expected_results=expected_results(co_ext) if co_ext is not None else None)
         return meta["briefing"]["status"]
 
     meta["sections"].update(held)

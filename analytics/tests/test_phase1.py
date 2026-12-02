@@ -76,3 +76,18 @@ def test_forecast_short_history_falls_back():
     assert out["forecasts"].empty and not s["published"] and "out-of-sample tests" in s["not_published_reason"]
     assert forecast.scenarios(out).empty
     assert forecast.run(seg.head(6), capex) is None
+
+
+def test_memory_facts_follow_the_page_headline_and_drop_retail_when_absent():
+    from analytics import briefing
+    h = {"dram_from": "FQ1 2026", "dram_to": "FQ4 2026", "dram_multiple": 3.1, "dram_months": 9,
+         "gpu_base_pct": 3.0, "gpu_latest_pct": 58.0, "gpu_latest_month": "2026-11", "nvidia_latest_pct": 61.0, "amd_latest_pct": None,
+         "kit_index_latest": 420.0, "kit_index_month": "2026-11", "cpu_index_latest": 93.0, "cpu_index_month": "2026-11"}
+    f = briefing.memory_facts(h).set_index("fact_id")
+    fmt = lambda i: briefing.format_fact(f.loc[i].to_dict())  # noqa: E731
+    assert fmt("an_mem_dram_multiple") == "3.1 times" and fmt("an_mem_dram_from") == "FQ1 2026"
+    assert fmt("an_mem_kit_multiple") == "4.2 times" and fmt("an_mem_cpu_change") == "-7.0%"
+    assert "an_mem_gpu_nvidia_latest" in f.index and "an_mem_gpu_amd_latest" not in f.index
+    # Keepa-derived parts are simply absent when price publishing is off
+    sec_only = briefing.memory_facts({k: v for k, v in h.items() if k.startswith("dram")})
+    assert set(sec_only["source"]) == {"micron_10q"} and briefing.memory_facts(None).empty

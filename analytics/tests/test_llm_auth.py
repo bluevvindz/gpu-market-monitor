@@ -418,3 +418,61 @@ def test_a_drop_takes_no_minus_sign():
     f = pd.DataFrame([dict(fact_id="x", metric="m", entity="e", period="2026-11", value=-9.7, unit="pct", source="s")])
     out = briefing.render({"title": "t", "bullets": ["The largest monthly drop was {{x}}."], "body_md": "b"}, f)
     assert out["bullets"][0] == "The largest monthly drop was 9.7%."
+
+
+def test_event_tsmc_and_relative_return_facts():
+    import pandas as pd
+    from analytics import briefing
+    ev = pd.DataFrame({"ticker": ["NVDA", "NVDA", "NVDA", "MSFT"], "filed": ["2026-11-12", "2026-11-17", "2026-10-02", "2026-11-12"],
+                       "item_code": ["5.02", "2.02", "5.02", "5.02"],
+                       "item_label": ["Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers"] * 4})
+    e = briefing.event_facts(ev, "2026-11", {"NVDA", "AMD", "INTC"})
+    assert list(e["fact_id"]) == ["an_event_nvda_20261112_502"]
+    assert e["value"].iloc[0].startswith("an 8-K filed November 12, 2026 under Item 5.02 (Departure of Directors")
+    t = briefing.tsmc_facts(pd.DataFrame({"month": ["2026-09-01", "2026-10-01"], "revenue_ntd_m": [511860.0, 586890.0],
+                                          "yoy_pct": [54.6, 59.7], "mom_pct": [-0.6, 14.7]}))
+    assert briefing.format_fact(t.iloc[0].to_dict()) == "NT$586.9 billion" and t["period"].iloc[0] == "2026-10"
+    f = pd.DataFrame([dict(fact_id=f"return_1m.{k}", metric="total_return_1m", entity=k.upper(), period="2026-11-30", value=v, unit="ratio", source="prices")
+                      for k, v in {"nvda": -0.2545, "soxx": -0.1225, "spy": -0.03}.items()])
+    r = briefing.relative_return_facts(f)
+    assert list(r["fact_id"]) == ["an_rel_nvda_vs_soxx_1m"] and round(r["value"].iloc[0], 1) == -13.2
+    tagged = briefing.tag_cadence(pd.concat([e, t, r], ignore_index=True), "2026-11", set()).set_index("fact_id")
+    assert tagged.loc["an_event_nvda_20261112_502", "cadence"] == "event" and tagged.loc["an_tsmc_revenue", "cadence"] == "monthly"
+
+
+def test_watch_facts_are_dated_and_tagged_upcoming():
+    from analytics import briefing
+    w = briefing.watch_facts("2026-11", {"NVDA": "2027-02-24", "AMD": "2026-12-20", "INTC": "2027-06-01"})
+    v = dict(zip(w["fact_id"], w["value"]))
+    assert v["an_watch_tsmc"] == "TSMC's November revenue report, due around December 10"
+    assert v["an_watch_steam"].startswith("Valve's December hardware survey")
+    assert "an_watch_results_amd" in v and "an_watch_results_intc" not in v
+    t = briefing.tag_cadence(w, "2026-11", set())
+    assert set(t["cadence"]) == {"upcoming"}
+
+
+def test_briefing_spend_is_recorded_per_pass_and_summed(tmp_path, monkeypatch):
+    from analytics import briefing, export, fixtures, run
+    from analytics.db import Warehouse
+    monkeypatch.setattr(export, "PUBLIC", tmp_path / "public")
+    monkeypatch.setattr(export, "OUT", tmp_path / "public" / "analytics")
+    monkeypatch.setattr(export, "STATE", tmp_path / "state")
+    monkeypatch.setattr(briefing, "MODE", "draft")
+    monkeypatch.setattr(run.llm_auth, "available", lambda: True)
+    monkeypatch.setattr(run, "retract_outdated_briefings", lambda: [])
+    d_use = {"input_tokens": 40000, "output_tokens": 900, "cost_usd": 0.25}
+    s_use = {"input_tokens": 30000, "output_tokens": 500, "cost_usd": 0.18}
+    monkeypatch.setattr(briefing, "draft_with_claude",
+                        lambda f, a, m, **k: {**briefing.draft_template(f, a, m), "_auth": "test", "_usage": dict(d_use)})
+    monkeypatch.setattr(briefing, "critique_with_claude",
+                        lambda d, f, m: {"verdict": "pass", "summary": "s", "issues": [], "_usage": dict(s_use)})
+    wh = Warehouse(fixtures.build())
+    share, seg = wh.read("fct_gpu_share_monthly"), wh.read("fct_segment_revenue_quarterly")
+    st = run.run_briefing(share, seg, None, None, None, sample=False)
+    assert st["usage_by_pass"] == {"draft": d_use, "skeptic": s_use}
+    assert st["usage"] == {"input_tokens": 70000, "output_tokens": 1400, "cost_usd": 0.43}
+    assert st["spend_to_date"]["runs_with_model_calls"] == 1 and st["spend_to_date"]["cost_usd"] == 0.43
+    # the next run reuses the saved draft: no new spend, but the draft's cost is still reported
+    again = run.run_briefing(share, seg, None, None, None, sample=False)
+    assert "usage" not in again and again["saved_draft_usage"]["by_pass"]["skeptic"] == s_use
+    assert again["spend_to_date"]["cost_usd"] == 0.43

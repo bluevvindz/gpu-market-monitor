@@ -34,7 +34,7 @@ CAUSAL = re.compile(r"\b(because|due to|driven by|thanks to|as a result|shows? u
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 # Years, quarter labels and calendar dates ("November 30") are not market numbers.
 ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|S&P 500|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
-DRAFTER_VERSION = 6          # bump when the prompt or checker changes: held months are then redrafted at once
+DRAFTER_VERSION = 9          # bump when the prompt or checker changes: held months are then redrafted at once
 # "draft": briefings are written, checked and saved for review but not shown on the site.
 # "auto": they publish on their own once the fact checker and the sceptic pass both clear them.
 MODE = os.getenv("GMM_BRIEFING_MODE", "draft")
@@ -119,6 +119,10 @@ def format_fact(f: dict, absolute: bool = False) -> str:
         return f"${v:,.0f}"
     if u == "pct":
         return f"{v:.1f}%"
+    if u == "ntd_m":  # TSMC reports in millions of New Taiwan dollars
+        return f"NT${v / 1e3:,.1f} billion"
+    if u == "multiple":  # 3.1 means the level is 3.1 times its starting point
+        return f"{v:.1f} times"
     if u == "pp":
         return f"{abs(v):.1f} percentage points"
     if u == "count":
@@ -166,8 +170,20 @@ def detect_anomalies(share: pd.DataFrame, prices_current: pd.DataFrame | None, f
 
 # ---------- drafting ----------
 
-SYSTEM = """You write the monthly briefing for GPU Market Monitor, a public site about how the AI boom is reshaping the GPU market (NVIDIA, AMD, Intel).
-Audience: market watchers, retail investors and PC builders. Plain, specific, no hype, no investment advice.
+SYSTEM = """You write the monthly briefing for GPU Market Monitor, a public site that asks whether the AI build-out is squeezing PC gamers (through memory, wafers, packaging and NVIDIA's priorities), tracked from public data on NVIDIA, AMD and Intel.
+Reader: a sell-side or industry analyst first, then a recruiter or researcher judging the quality of the analysis. Write the note a sharp analyst would send a colleague: specific, sourced, reasoning shown, limits stated. No hype, no investment advice, no filler.
+
+Shape:
+- Title: the month, then the one or two things that actually changed.
+- Bullets: 3 to 5, each a finding with its figure, ordered by importance to the site's question.
+- Body, in this order, each a short paragraph with a bold lead-in:
+  1. The squeeze question this month. If FACTS has memory measures (ids starting an_mem_), lead with them, then gamer-side prices and the Steam survey. Say what the month's data is consistent with and what it cannot show.
+  2. Company results and filings that are new this month.
+  3. Markets: each chip stock's month, set against the chip index, with any dated company filing from the same weeks beside it.
+  4. Street prices: at most three named cards with price against MSRP. No long lists.
+  5. What to watch next month: only the dated items in FACTS whose id starts with an_watch_, one line each.
+- Say where each figure comes from in passing (Valve's Steam survey, the company's earnings release, SEC filings, TSMC's monthly report), once per source.
+- About 300 words in the body.
 
 Hard rules:
 - Never type a number, percentage, price or amount. Wherever a number belongs, write the placeholder {{fact_id}} using an id from FACTS. Code replaces it with the exact value and unit (for example "$4.2 billion", "12.5%", "1.3 percentage points").
@@ -180,9 +196,109 @@ Hard rules:
 - When you quote a price, a price change or an extreme ("largest gain", "most expensive"), name the card. A figure with no product attached is no use to a reader.
 - A monthly Steam share move smaller than 0.2 percentage points is survey noise: call it "little changed" and do not use a direction word for it.
 - If you quote one component of a price index, quote the broader index for the same month beside it when FACTS has it.
+- FACTS whose id starts with an_event_ are company filings with the SEC. You may put one next to a market move from the same weeks, giving its date and what the filing covers in the fact's own words. Never say or imply the filing caused the move, never name or describe any person, and add nothing about the event that the fact does not say.
+- FACTS whose id starts with an_rel_ compare a stock's month with the chip index. Use one to say how much of a move was shared with the sector ("fell {{a}}, {{an_rel_x}} more than the chip index"), nothing more.
+- TSMC's monthly revenue (an_tsmc_*) is a monthly figure about TSMC. It has not been shown to predict NVIDIA's or AMD's results: report it on its own and draw no line from it to them.
+- FACTS whose id starts with an_mem_ are the memory squeeze measures and open the first paragraph even though Micron reports quarterly: name Micron's fiscal quarters with {{an_mem_dram_from}} and {{an_mem_dram_to}}. Put the measures side by side (Micron's DRAM price, memory kits, gaming cards, and desktop CPUs as the comparison that did not rise) and say the pattern is consistent with memory costs reaching card prices, not proof of it. State these limits in plain words in that paragraph: Micron's average includes high-bandwidth memory for AI servers, so part of its rise is product mix; and the CPU comparison rules out the retailer and the sales channel, not tariffs. If the retail measures are absent, report Micron's figure alone and say the retail comparison is not available.
 - Only make claims the FACTS and ANOMALIES support. If something is uncertain or inconclusive, say so.
 - Years, quarter labels like Q3 and calendar dates like November 30 are allowed as plain text. No other digits.
-Return only JSON: {"title": str, "bullets": [3 to 5 short strings], "body_md": "2 to 4 short paragraphs of Markdown"}."""
+- FACTS whose id starts with an_watch_ are upcoming dated items. Use them only in the closing paragraph, in the fact's own words, and add no expectation of what they will show.
+Return only JSON: {"title": str, "bullets": [3 to 5 short strings], "body_md": "5 short paragraphs of Markdown, each starting with a bold lead-in"}."""
+
+
+EVENT_ITEMS = {"5.02"}   # 8-K items worth a line in a monthly briefing: changes of directors or officers
+
+
+def tsmc_facts(tsmc: pd.DataFrame) -> pd.DataFrame:
+    """TSMC's latest monthly revenue: a monthly series in its own right. It has not been shown to
+    predict NVIDIA's or AMD's quarter, and the briefing is told not to use it that way."""
+    t = tsmc.assign(month=pd.to_datetime(tsmc["month"])).sort_values("month")
+    if t.empty:
+        return pd.DataFrame()
+    r, period = t.iloc[-1], f"{t['month'].iloc[-1]:%Y-%m}"
+    rows = [_fact("an_tsmc_revenue", "tsmc_monthly_revenue", "TSMC", period, r["revenue_ntd_m"], "ntd_m", "tsmc"),
+            _fact("an_tsmc_revenue_yoy", "tsmc_monthly_revenue_yoy", "TSMC", period, r.get("yoy_pct"), "pct", "tsmc"),
+            _fact("an_tsmc_revenue_mom", "tsmc_monthly_revenue_mom", "TSMC", period, r.get("mom_pct"), "pct", "tsmc")]
+    return pd.DataFrame([x for x in rows if x["value"] is not None and not pd.isna(x["value"])])
+
+
+def memory_facts(h: dict | None) -> pd.DataFrame:
+    """The memory squeeze page's headline numbers as facts, so the briefing leads with the same
+    figures the page shows. `h` is the `headline` dict of memory_squeeze.json; the retail parts are
+    only in it while Keepa-derived figures may be published, so nothing is recomputed here."""
+    h = h or {}
+    num = lambda k: h.get(k) is not None and not pd.isna(h.get(k))  # noqa: E731
+    rows = []
+    if num("dram_multiple"):
+        span, to = f"Micron's average DRAM selling price, {h.get('dram_from')} to {h.get('dram_to')}", str(h.get("dram_to"))
+        rows += [_fact("an_mem_dram_multiple", "dram_price_multiple", span, to, h["dram_multiple"], "multiple", "micron_10q"),
+                 _fact("an_mem_dram_from", "dram_price_start_quarter", "Micron fiscal quarter the comparison starts in", to, str(h.get("dram_from")), "label", "micron_10q"),
+                 _fact("an_mem_dram_to", "dram_price_end_quarter", "Micron fiscal quarter the comparison ends in", to, to, "label", "micron_10q")]
+        if num("dram_months"):
+            rows.append(_fact("an_mem_dram_months", "dram_price_span_months", span, to, int(h["dram_months"]), "count", "micron_10q"))
+    if num("gpu_latest_pct"):
+        m = str(h.get("gpu_latest_month"))
+        rows.append(_fact("an_mem_gpu_latest", "gpu_price_vs_msrp_month_avg", "tracked gaming cards at Amazon, average price over MSRP", m, h["gpu_latest_pct"], "pct", "keepa"))
+        if num("gpu_base_pct"):
+            rows.append(_fact("an_mem_gpu_base", "gpu_price_vs_msrp_late_2025", "tracked gaming cards at Amazon, average price over MSRP in late 2025", m, h["gpu_base_pct"], "pct", "keepa"))
+        for v in ("nvidia", "amd"):
+            if num(f"{v}_latest_pct"):
+                rows.append(_fact(f"an_mem_gpu_{v}_latest", "gpu_price_vs_msrp_month_avg", f"{v.upper() if v == 'amd' else 'NVIDIA'} cards, average price over MSRP", m, h[f"{v}_latest_pct"], "pct", "keepa"))
+    if num("kit_index_latest"):
+        rows.append(_fact("an_mem_kit_multiple", "memory_kit_price_multiple", "desktop memory kits at Amazon, price against September 2025",
+                          str(h.get("kit_index_month")), float(h["kit_index_latest"]) / 100, "multiple", "keepa"))
+    if num("cpu_index_latest"):
+        rows.append(_fact("an_mem_cpu_change", "cpu_price_change", "desktop CPUs at Amazon, price change since September 2025",
+                          str(h.get("cpu_index_month")), float(h["cpu_index_latest"]) - 100, "pct", "keepa"))
+    return pd.DataFrame(rows)
+
+
+def event_facts(events: pd.DataFrame, month: str, tickers) -> pd.DataFrame:
+    """Dated company filings (8-K items) from the briefing month onward, in the SEC's own wording."""
+    need = {"ticker", "filed", "item_code", "item_label"}
+    if events is None or not len(events) or not need <= set(events.columns):
+        return pd.DataFrame()
+    e = events.assign(filed=pd.to_datetime(events["filed"]), item_code=events["item_code"].astype(str))
+    e = e[e["ticker"].isin(tickers) & e["item_code"].isin(EVENT_ITEMS) & (e["filed"] >= pd.Timestamp(month + "-01"))]
+    rows = []
+    for r in e.sort_values("filed").drop_duplicates(["ticker", "filed", "item_code"]).itertuples():
+        d = r.filed
+        label = f"an 8-K filed {d:%B} {d.day}, {d.year} under Item {r.item_code} ({str(r.item_label).strip().rstrip('.')})"
+        rows.append(_fact(f"an_event_{r.ticker.lower()}_{d:%Y%m%d}_{r.item_code.replace('.', '')}", "sec_8k_filing",
+                          r.ticker, d.date(), label, "label", "sec_8k"))
+    return pd.DataFrame(rows)
+
+
+def watch_facts(month: str, expected_results: dict[str, str] | None = None) -> pd.DataFrame:
+    """Dated items for the month after the briefing month. Dates that are estimates say so."""
+    nxt = pd.Timestamp(month + "-01") + pd.DateOffset(months=1)   # the month now under way
+    after = nxt + pd.DateOffset(months=1)
+    rows = [_fact("an_watch_tsmc", "upcoming", "TSMC", f"{nxt:%Y-%m}",
+                  f"TSMC's {pd.Timestamp(month + '-01'):%B} revenue report, due around {nxt:%B} 10", "label", "calendar"),
+            _fact("an_watch_steam", "upcoming", "Steam", f"{after:%Y-%m}",
+                  f"Valve's {nxt:%B} hardware survey, published in the first days of {after:%B}", "label", "calendar")]
+    for tk, by in sorted((expected_results or {}).items()):
+        d = pd.Timestamp(by)
+        if nxt <= d < after + pd.DateOffset(months=1):
+            rows.append(_fact(f"an_watch_results_{tk.lower()}", "upcoming", tk, f"{d:%Y-%m}",
+                              f"{tk}'s next quarterly results, expected by about {d:%B} {d.day} on its past filing pattern", "label", "calendar"))
+    return pd.DataFrame(rows)
+
+
+def relative_return_facts(facts: pd.DataFrame, benchmark: str = "SOXX") -> pd.DataFrame:
+    """Each chip stock's one-month return minus the chip index's, in percentage points."""
+    if "metric" not in facts.columns:
+        return pd.DataFrame()
+    r = facts[facts["metric"] == "total_return_1m"]
+    r = r[r["period"] == r["period"].max()] if len(r) else r
+    base = r[r["entity"] == benchmark]
+    if base.empty:
+        return pd.DataFrame()
+    b = float(base["value"].iloc[0])
+    rows = [_fact(f"an_rel_{x.entity.lower()}_vs_{benchmark.lower()}_1m", "return_1m_minus_chip_index", x.entity, x.period,
+                  (float(x.value) - b) * 100, "pp", "prices")
+            for x in r.itertuples() if x.entity in ("NVDA", "AMD", "INTC")]
+    return pd.DataFrame(rows)
 
 
 def tag_cadence(facts: pd.DataFrame, month: str, fresh: set[str] | None = None) -> pd.DataFrame:
@@ -192,10 +308,11 @@ def tag_cadence(facts: pd.DataFrame, month: str, fresh: set[str] | None = None) 
     fresh = {t.upper() for t in (fresh or set())}
     f = facts.copy()
     period, fid = f["period"].astype(str), f["fact_id"].astype(str)
-    quarterly = (period.str.contains("Q") | f["source"].astype(str).isin(["sec", "sec_edgar", "sec_8k_press_release"])
+    quarterly = ~fid.str.startswith("an_event_") & (period.str.contains("Q") | f["source"].astype(str).isin(["sec", "sec_edgar", "sec_8k_press_release"])
                  | fid.str.startswith(("an_rev_", "an_fc_", "an_release_")))
     daily = ~quarterly & period.str.match(r"^\d{4}-\d{2}-\d{2}") & f["source"].astype(str).isin(["prices", "keepa"])
-    f["cadence"] = np.where(quarterly, "quarterly", np.where(daily, "daily", "monthly"))
+    f["cadence"] = np.where(fid.str.startswith("an_watch_"), "upcoming", np.where(fid.str.startswith("an_event_"), "event",
+                            np.where(quarterly, "quarterly", np.where(daily, "daily", "monthly"))))
     ticker = f["entity"].astype(str).str.split().str[0].str.upper()
     f["new_this_month"] = np.where(quarterly, ticker.isin(fresh) & ~fid.str.startswith("an_fc_"), None)
     return f

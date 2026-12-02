@@ -1,6 +1,7 @@
 select
     asin,
     gpu_model,
+    variant,
     vendor,
     board_partner,
     title,

@@ -25,6 +25,8 @@ models:
 seeds:
   gmm:
     +schema: reference
+    census_hs_codes:
+      +column_types: {hs_code: varchar}
 
 data_tests:
   +store_failures: false

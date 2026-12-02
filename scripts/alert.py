@@ -65,6 +65,38 @@ def webhook(text: str) -> None:
             print(f"webhook failed: {e}", file=sys.stderr)
 
 
+GAP_LABEL = "catalog-gap"
+
+
+def catalog_gap_issue(repo: str, report: dict, run_url: str) -> None:
+    """One issue listing GPUs to add to gpu_catalog.csv; closed when the list is empty."""
+    gaps = report.get("catalog_gaps")
+    if gaps is None:  # gate blocked: no fresh information
+        return
+    lines = [f"- **{g['gpu_model']}** ({g['vendor']}): first seen in Steam {str(g['first_seen'])[:7]}, "
+             f"{g['latest_share_pct']}% of users" for g in gaps.get("steam_models_missing", [])]
+    lines += [f"- **{v}**: in the catalog, but Keepa search found no matching Amazon listing "
+              f"(pin one in keepa_asins.csv?)" for v in gaps.get("variants_without_listings", [])]
+    gh("POST", f"/repos/{repo}/labels", json={"name": GAP_LABEL, "color": "fbca04"})
+    found = gh("GET", f"/repos/{repo}/issues", params={"labels": GAP_LABEL, "state": "open"}).json()
+    issue = found[0] if isinstance(found, list) and found else None
+    if not lines:
+        if issue:
+            gh("POST", f"/repos/{repo}/issues/{issue['number']}/comments", json={"body": "All covered. Closing."})
+            gh("PATCH", f"/repos/{repo}/issues/{issue['number']}", json={"state": "closed"})
+        return
+    body = ("New or untracked GPUs. Add each to `transform/seeds/gpu_catalog.csv` with its US launch MSRP "
+            "and the URL that states it; Keepa listings are found automatically on the next run.\n\n"
+            + "\n".join(lines) + f"\n\nRun: {run_url}")
+    sig = f"<!-- gaps:{'|'.join(sorted(lines))} -->"
+    if not issue:
+        gh("POST", f"/repos/{repo}/issues", json={"title": "GPU catalog needs updating", "body": body + sig,
+                                                   "labels": [GAP_LABEL]})
+        webhook("GPU catalog needs updating:\n" + "\n".join(lines)[:1500])
+    elif sig not in (issue.get("body") or ""):
+        gh("PATCH", f"/repos/{repo}/issues/{issue['number']}", json={"body": body + sig})
+
+
 def main() -> int:
     repo = os.environ["GITHUB_REPOSITORY"]
     run_url = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{repo}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
@@ -74,6 +106,7 @@ def main() -> int:
                   "dbt": {"errors": [{"node": "pipeline", "message": "run crashed before writing run_report.json"}]}}
     else:
         report = json.loads(path.read_text())
+    catalog_gap_issue(repo, report, run_url)
     gh("POST", f"/repos/{repo}/labels", json={"name": LABEL, "color": "d73a4a"})  # 422 if it exists: fine
     open_issues = gh("GET", f"/repos/{repo}/issues", params={"labels": LABEL, "state": "open"}).json()
     open_issue = open_issues[0] if isinstance(open_issues, list) and open_issues else None

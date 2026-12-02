@@ -17,7 +17,7 @@ from typing import Any
 
 import pandas as pd
 
-from gmm.core import public_dir, utcnow
+from gmm.core import log, public_dir, utcnow
 from gmm.load import target, warehouse_path
 
 SCHEMA_VERSION = "1.0"
@@ -27,7 +27,12 @@ STEAM = {"name": "Steam Hardware & Software Survey (Valve)", "url": "https://sto
 BLS = {"name": "U.S. Bureau of Labor Statistics", "url": "https://www.bls.gov/developers/"}
 PRICES = {"name": "Daily market prices (Yahoo Finance / Stooq)", "url": "https://finance.yahoo.com"}
 STEAMAPI = {"name": "Steam Web API (concurrent players)", "url": "https://partner.steamgames.com/doc/webapi/ISteamUserStats"}
-KEEPA = {"name": "Keepa (Amazon price history)", "url": "https://keepa.com"}
+TSMC = {"name": "TSMC monthly revenue reports (SEC Form 6-K)",
+        "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001046179&type=6-K"}
+SEC8K = {"name": "Company earnings press releases (SEC Form 8-K, Exhibit 99.1)", "url": "https://www.sec.gov/edgar"}
+CENSUS = {"name": "U.S. Census Bureau, international trade (imports by HS code)",
+          "url": "https://www.census.gov/foreign-trade/data/index.html"}
+KEEPA = {"name": "Keepa (Amazon price history)", "url": "https://keepa.com", "attribution": "Price data: Keepa"}
 
 DATASETS: list[dict[str, Any]] = [
     {"name": "gpu_vendor_share_monthly", "table": "fct_gpu_share_monthly", "order": "month, vendor",
@@ -67,9 +72,16 @@ DATASETS: list[dict[str, Any]] = [
      "description": "Daily closing prices; JSON holds ~2 years, CSV/Parquet hold full history."},
     {"name": "game_player_counts_daily", "table": "fct_player_counts_daily", "order": "sample_date, appid",
      "source": STEAMAPI, "date_col": "sample_date", "description": "Concurrent players for top Steam games, sampled ~8x daily."},
-    {"name": "gpu_prices_daily", "table": "fct_gpu_prices_daily", "order": "price_date, asin",
-     "source": KEEPA, "date_col": "price_date", "optional": True,
-     "description": "Daily Amazon price per GPU listing (only when Keepa is enabled)."},
+    {"name": "tsmc_revenue_monthly", "table": "fct_tsmc_revenue_monthly", "order": "month", "source": TSMC,
+     "date_col": "month", "optional": True,
+     "description": "TSMC consolidated net revenue by month (NT$ million): the foundry behind most GPUs and AI accelerators.",
+     "notes": ["basis = reported (the month's own report), comparative (quoted in a later report) or reported_rounded."]},
+    {"name": "earnings_releases", "table": "fct_earnings_releases", "order": "ticker, filed", "source": SEC8K,
+     "date_col": "filed", "optional": True,
+     "description": "Earnings press releases of the tracked companies (title and SEC link)."},
+    {"name": "us_imports_monthly", "table": "fct_us_imports_monthly", "order": "hs_code, month, cty_code",
+     "source": CENSUS, "date_col": "month", "optional": True, "requires": ("census_trade", "publish"),
+     "description": "U.S. imports of graphics-card and server customs codes by country of origin."},
     {"name": "companies", "table": "dim_company", "order": "ticker", "source": SEC,
      "description": "Companies tracked."},
     {"name": "source_status", "table": "pipeline_source_status", "order": "source", "source": None,
@@ -265,6 +277,80 @@ def headline(frames: dict[str, pd.DataFrame], facts: list[dict]) -> dict:
     return out
 
 
+def publishable(spec: dict) -> bool:
+    req = spec.get("requires")
+    if not req:
+        return True
+    from gmm.core import load_sources_config
+    return bool(load_sources_config().get(req[0], {}).get(req[1]))
+
+
+# ------------------------------------------------------------- Keepa (licensed)
+# Keepa API terms (T&C s.18(7), version 2026-11-16) allow displaying prices,
+# charts and statistics derived from API data to site visitors, but not
+# supplying the data itself as downloads, feeds, datasets or an API. So
+# Keepa-derived figures are written only as one display file for the site's
+# charts: per-model weekly summaries plus the latest snapshot. Never CSV or
+# Parquet, never listed as a dataset in the manifest, never per listing/ASIN.
+# s.18(8): after the subscription ends, mode 'archived' freezes the display
+# file (stamped with the archive date) and the raw data is purged.
+KEEPA_DISPLAY = "display/gpu_street_prices.json"
+
+
+def keepa_mode() -> str:
+    """'off' | 'live' | 'archived' for Keepa-derived output."""
+    from gmm.core import load_sources_config
+    c = load_sources_config().get("keepa", {})
+    if c.get("terminated_on"):
+        return "archived"
+    return "live" if c.get("enabled") and c.get("publish_derived") else "off"
+
+
+def keepa_publishable() -> bool:
+    """For downstream code (analytics, site): may Keepa-derived figures be published fresh?"""
+    return keepa_mode() == "live"
+
+
+def export_keepa_display(q, out, generated_at: str) -> dict | None:
+    path = out / KEEPA_DISPLAY
+    mode = keepa_mode()
+    if mode == "off":
+        if path.exists():
+            path.unlink()
+        return None
+    if mode == "archived":
+        # Frozen: the charts already shown stay up (s.18(8) leaves results delivered
+        # during the term unaffected) but are never refreshed from stored data.
+        from gmm.core import load_sources_config
+        if path.exists():
+            payload = json.loads(path.read_text())
+            if payload["meta"].get("mode") != "archived":
+                payload["meta"].update({"mode": "archived",
+                                        "archived_on": str(load_sources_config()["keepa"]["terminated_on"])})
+                path.write_text(json.dumps(payload, separators=(",", ":")))
+        return {"file": KEEPA_DISPLAY, "mode": "archived"}
+    try:
+        weekly = q("select * from marts.fct_gpu_model_prices_weekly order by gpu_model, variant, week")
+        latest = q("""select * from marts.fct_gpu_model_prices_daily
+                      where price_date = (select max(price_date) from marts.fct_gpu_model_prices_daily)
+                      order by gpu_model, variant""")
+    except Exception as e:
+        log.warning("keepa display export skipped: %s", e)
+        return None
+    if weekly.empty:
+        return None
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {"meta": {"generated_at": generated_at, "mode": "live", "archived_on": None,
+                        "attribution": {"text": "Data by Keepa", "url": "https://keepa.com"},
+                        "description": "Amazon.com street prices per GPU model vs US launch MSRP, "
+                                       "summarised over the listings we track. For display on this site only.",
+                        "license_note": "Display only. Not an open dataset: Keepa's terms do not allow "
+                                        "redistributing this data."},
+               "latest": records(latest), "weekly": records(weekly)}
+    path.write_text(json.dumps(payload, separators=(",", ":")))
+    return {"file": KEEPA_DISPLAY, "mode": "live", "models": int(latest[["gpu_model", "variant"]].drop_duplicates().shape[0])}
+
+
 TABLE_SECTION = {"fct_company_quarterly": "revenue", "fct_segment_revenue_quarterly": "revenue",
                  "fct_geographic_revenue_quarterly": "revenue", "fct_hyperscaler_capex_quarterly": "capex",
                  "fct_gpu_share_monthly": "share", "fct_gpu_model_share_monthly": "share",
@@ -291,6 +377,10 @@ def export(held: set[str] | None = None) -> dict:
     old_manifest = {d["name"]: d for d in ((_read_json(out / "manifest.json") or {}).get("datasets") or [])}
     manifest, frames, kept = [], {}, []
     for spec in DATASETS:
+        if not publishable(spec):
+            for old in out.glob(f"{spec['name']}.*"):
+                old.unlink()  # never leave a previously published copy behind
+            continue
         if TABLE_SECTION.get(spec["table"]) in held and spec["name"] in old_manifest:
             manifest.append({**old_manifest[spec["name"]], "held": True})
             kept.append(spec["name"])
@@ -303,6 +393,7 @@ def export(held: set[str] | None = None) -> dict:
             raise
         frames[spec["name"]] = df
         manifest.append(write_dataset(spec, df, out, generated_at))
+    keepa_display = export_keepa_display(q, out, generated_at)
     facts = build_facts(frames)
     if held:
         old_facts = (_read_json(out / "facts.json") or {}).get("data") or []
@@ -326,7 +417,7 @@ def export(held: set[str] | None = None) -> dict:
                                                    "datasets": manifest,
                                                    "extras": ["facts.json", "headline.json", "status.json",
                                                               "verification.json", "locked_figures.json"]}, indent=1))
-    return {"datasets": len(manifest), "facts": len(facts), "held_datasets": kept}
+    return {"datasets": len(manifest), "facts": len(facts), "held_datasets": kept, "keepa_display": keepa_display}
 
 
 def write_status(report: dict) -> None:

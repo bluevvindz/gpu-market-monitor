@@ -30,7 +30,8 @@ def _clean(o):
     if isinstance(o, (np.integer,)):
         return int(o)
     if isinstance(o, (np.floating, float)):
-        return None if not math.isfinite(o) else round(float(o), 4)  # JSON has no NaN/Infinity
+        # NaN and +-inf (growth from a zero base) are not valid JSON; the site's parser rejects them.
+        return round(float(o), 4) if math.isfinite(o) else None
     if isinstance(o, (np.bool_,)):
         return bool(o)
     return o
@@ -40,5 +41,5 @@ def write(name: str, obj) -> Path:
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f"{name}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(_clean(obj), indent=1))
+    path.write_text(json.dumps(_clean(obj), indent=1, allow_nan=False))
     return path

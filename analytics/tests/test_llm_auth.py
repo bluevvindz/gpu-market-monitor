@@ -235,3 +235,13 @@ def test_segment_growth_stays_on_one_basis_and_never_divides_by_a_null():
     assert abs(out.loc[("INTC", pd.Timestamp("2025-07-01")), "revenue_yoy"] - 0.05) < 1e-9   # not 4.1/3.3-1 = +24%
     assert pd.isna(out.loc[("AMD", pd.Timestamp("2022-10-01")), "revenue_yoy"])               # not Infinity
     assert ("AMD", pd.Timestamp("2021-10-01")) not in out.index                                 # null stays null, not $0
+
+
+def test_export_never_writes_non_finite_numbers(tmp_path, monkeypatch):
+    import json
+    import pandas as pd
+    from analytics import export
+    monkeypatch.setattr(export, "OUT", tmp_path)
+    p = export.write("x", pd.DataFrame({"a": [1.0, float("inf"), float("-inf"), float("nan")]}))
+    assert json.loads(p.read_text(), parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c))) is not None
+    assert "Infinity" not in p.read_text() and "NaN" not in p.read_text()

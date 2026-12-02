@@ -102,7 +102,8 @@ latest as (
            abs(r.value - r.first_reported_value) > 0.005 * abs(r.first_reported_value) as is_restated
     from ranked r
     where r.latest_rn = 1
-)
+),
+joined as (
 select l.ticker, l.axis, l.axis_kind, l.member, l.member_name, l.concept,
        l.start_date, l.end_date, l.value, l.basis_filed as filed, l.accn, l.basis, l.derivation,
        -- same-basis growth; if no single filing holds both quarters, fall back
@@ -114,7 +115,8 @@ select l.ticker, l.axis, l.axis_kind, l.member, l.member_name, l.concept,
             when lp.value is not null and not l.is_restated and not lp.is_restated then 'unrestated_values'
        end as yoy_basis,
        l.first_reported_value,
-       l.is_restated
+       l.is_restated,
+       lp.end_date as lp_end_date
 from latest l
 left join yoy y
        on y.ticker = l.ticker and y.axis = l.axis and y.member is not distinct from l.member
@@ -122,3 +124,16 @@ left join yoy y
 left join latest lp
        on lp.ticker = l.ticker and lp.axis = l.axis and lp.member is not distinct from l.member
       and lp.cq = {{ add_months('l.cq', -12) }}
+),
+-- two period ends can fall in the same calendar quarter (52/53-week years), so
+-- the year-ago join can match twice: keep one row per member and quarter end
+deduped as (
+    select j.*,
+           row_number() over (partition by j.ticker, j.axis, j.member, j.end_date
+                              order by j.lp_end_date desc nulls last) as dup_rn
+    from joined j
+)
+select ticker, axis, axis_kind, member, member_name, concept, start_date, end_date, value, filed, accn, basis,
+       derivation, revenue_yoy, yoy_basis, first_reported_value, is_restated
+from deduped
+where dup_rn = 1

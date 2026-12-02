@@ -1,0 +1,115 @@
+---
+import Base from '../layouts/Base.astro';
+import Held from '../components/Held.astro';
+import Chart from '../components/Chart.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+import Coming from '../components/Coming.astro';
+import { load } from '../lib/data.js';
+import { qLabel, prettySeries } from '../lib/view.js';
+
+// What each company said its next quarter would bring, against what it then reported.
+// No model forecast of ours is shown anywhere: the backtest at the bottom is the reason.
+const lad = load('forecast_ladder', { ladder: [], summary: [], guidance: [] });
+const guidance = (lad.guidance || []).filter((r) => r.guide_mid > 0);
+const NAMES = { NVDA: 'NVIDIA', AMD: 'AMD', INTC: 'Intel', MU: 'Micron', AMZN: 'Amazon', META: 'Meta' };
+const ORDER = Object.keys(NAMES);
+const ROLE = { NVDA: 'AI accelerators and gaming GPUs', AMD: 'Data-center and gaming chips', INTC: 'PC and server CPUs', MU: 'Memory, the input behind the squeeze', AMZN: 'Largest cloud buyer of AI chips', META: 'Hyperscale AI buyer' };
+const tickers = [...new Set(guidance.map((r) => r.ticker))].sort((a, b) => (ORDER.indexOf(a) + 99) % 99 - (ORDER.indexOf(b) + 99) % 99);
+// One decimal below $100B so a guided midpoint never rounds onto the edge of its own range.
+const usdG = (v) => (v == null ? '—' : `$${(v / 1e9).toFixed(Math.abs(v) < 1e11 ? 1 : 0)}B`);
+const signed = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
+
+const companies = tickers.map((t) => {
+  const rows = guidance.filter((r) => r.ticker === t).sort((a, b) => String(a.calendar_quarter).localeCompare(String(b.calendar_quarter)));
+  const done = rows.filter((r) => r.actual != null);
+  const next = rows.filter((r) => r.actual == null).at(-1) || null;
+  const above = done.filter((r) => r.guide_high != null && r.actual > r.guide_high).length;
+  const below = done.filter((r) => r.guide_low != null && r.actual < r.guide_low).length;
+  const vsMid = done.map((r) => (r.actual / r.guide_mid - 1) * 100);
+  const avg = vsMid.length ? vsMid.reduce((a, v) => a + v, 0) / vsMid.length : null;
+  const chart = [
+    ...done.map((r) => ({ calendar_quarter: r.calendar_quarter, kind: 'actual', p50: r.actual })),
+    ...rows.map((r) => ({ calendar_quarter: r.calendar_quarter, kind: 'guidance', p10: r.guide_low ?? r.guide_mid, p50: r.guide_mid, p90: r.guide_high ?? r.guide_mid })),
+  ];
+  return { t, name: NAMES[t] || t, rows, done, next, n: done.length, inside: done.filter((r) => r.inside_range).length, above, below, avg, chart };
+}).filter((c) => c.n > 0 || c.next);
+
+// Why there is no model forecast: the gate each series had to clear, and guidance on the same quarters.
+const summary = (lad.summary || []).slice().sort((a, b) => a.series.localeCompare(b.series));
+const gated = summary.filter((s) => s.procedure_mape_pct != null && s.naive_same_quarters_mape_pct != null);
+const cleared = gated.filter((s) => s.beats_naive);
+const vsGuide = summary.filter((s) => s.guidance_same_quarters_mape_pct != null && s.h1_same_quarters_mape_pct != null);
+const guideBetter = vsGuide.filter((s) => s.guidance_same_quarters_mape_pct < s.h1_same_quarters_mape_pct);
+const modelName = { naive: 'Naive', seasonal_naive: 'Seasonal naive', repeat_yoy: 'Repeat last year\'s growth', ets: 'Damped ETS', arima: 'ARIMA', capex_driver: 'Capex driver' };
+const ladderSeries = [...new Set(lad.ladder.map((r) => r.series))].sort();
+const pct = (v) => (v == null ? '—' : `${v.toFixed(1)}%`);
+---
+<Base title="Guidance vs results" description="What NVIDIA, AMD, Intel, Micron, Amazon and Meta guided for each quarter, what they then reported, and the current guided ranges.">
+  <PageHead eyebrow="Company guidance" title="What they guided, and what happened">
+    Each quarter these companies tell investors what revenue to expect next quarter. Here is every guided range we can source against what was then reported, and the range for the quarter in progress. We don't publish a revenue forecast of our own: on our backtests, the companies' guidance has been more accurate than any model we could build from filings.
+  </PageHead>
+  <Held section="forecasts" />
+
+  {companies.length === 0 ? <Coming>Guidance history appears after the first analytics run.</Coming> : (
+    <Fragment>
+      <Section title="Track record at a glance">
+        <Fragment slot="intro">Quarters where the company gave a numeric revenue range and has since reported. "Vs midpoint" is the average of reported revenue against the middle of the range; positive means it came in higher.</Fragment>
+        <div class="panel" style="padding:8px 0"><div class="table-wrap"><table>
+          <thead><tr><th>Company</th><th class="num">Quarters</th><th class="num">Inside range</th><th class="num">Above top</th><th class="num">Below bottom</th><th class="num">Vs midpoint</th><th>Guided now</th></tr></thead>
+          <tbody>{companies.map((c) => (
+            <tr><td><a href={`#${c.t.toLowerCase()}`}>{c.name}</a></td><td class="num">{c.n}</td><td class="num">{c.inside}</td><td class="num">{c.above}</td><td class="num">{c.below}</td><td class="num">{c.avg == null ? '—' : signed(c.avg)}</td>
+              <td>{c.next ? `${qLabel(c.next.calendar_quarter)}: ${usdG(c.next.guide_low)} to ${usdG(c.next.guide_high)}` : '—'}</td></tr>
+          ))}</tbody>
+        </table></div></div>
+      </Section>
+
+      <div class="fc-grid">
+        {companies.map((c) => (
+          <div class="panel" id={c.t.toLowerCase()}>
+            <h3>{c.name} revenue</h3>
+            {ROLE[c.t] && <p class="note" style="margin:0 0 8px">{ROLE[c.t]}</p>}
+            <div class="fc-nums">
+              {c.next && <div><div class="q">{qLabel(c.next.calendar_quarter)} · company guidance</div><div class="v">{usdG(c.next.guide_mid)}</div><div class="r">{usdG(c.next.guide_low)} to {usdG(c.next.guide_high)} guided</div></div>}
+              {c.done.at(-1) && <div><div class="q">{qLabel(c.done.at(-1).calendar_quarter)} · reported</div><div class="v">{usdG(c.done.at(-1).actual)}</div><div class="r">guided {usdG(c.done.at(-1).guide_low)} to {usdG(c.done.at(-1).guide_high)}</div></div>}
+            </div>
+            {c.n >= 4 && <p class="note" style="margin:4px 0 8px">Over the last {c.n} quarters revenue landed inside the guided range {c.inside} {c.inside === 1 ? 'time' : 'times'}, above the top {c.above} and below the bottom {c.below}, and averaged {signed(c.avg)} against the midpoint.{c.above === c.n ? ` ${c.name} has finished above its own range every quarter, so its range reads as a floor, not a central estimate.` : ''}</p>}
+            <Chart cad="guidance" sources={['edgar_companyfacts', 'earnings_releases']} kind="forecast" data={c.chart} options={{ since: '2023-01-01', color: '--accent',
+              table: [['calendar_quarter', 'Quarter', 'quarter'], ['kind', 'Type', 'text'], ['p10', 'Guided low', 'usdB'], ['p50', 'Reported / midpoint', 'usdB'], ['p90', 'Guided high', 'usdB']] }} height={220} label={`${c.name} quarterly revenue against its guided ranges`} />
+          </div>
+        ))}
+      </div>
+      <p class="note" style="margin-top:12px">Bars are the guided range for each quarter, with a ring at the midpoint; the line is reported revenue. Calendar quarters; NVIDIA's and Micron's fiscal quarters are mapped to the calendar quarter they mostly cover. Every row is in <a href="https://github.com/bluevvindz/gpu-market-monitor/blob/data/public/v1/analytics/downloads/guidance_vs_actual.csv">guidance_vs_actual.csv</a>.</p>
+    </Fragment>
+  )}
+
+  {gated.length > 0 && (
+    <Section title="Why there's no forecast of ours here" id="backtest">
+      <Fragment slot="intro">We built one and tested it the way it would have run: at each past quarter, pick the model with the lowest error on what was known then, forecast, and score the pick. It had to beat "revenue next quarter equals this quarter" by at least 10% to be published. {cleared.length === 0 ? `None of the ${gated.length} series cleared that bar.` : `${cleared.length} of ${gated.length} series cleared it${cleared.length === 1 && cleared[0].gate_margin_pts != null ? `, ${prettySeries(cleared[0].series)} by ${cleared[0].gate_margin_pts.toFixed(2)} points` : ''}.`}{vsGuide.length > 0 ? ` On the quarters where both exist, the company's own guidance was more accurate than our next-quarter number for ${guideBetter.length} of ${vsGuide.length}.` : ''} A forecast that loses to the company's own guidance adds nothing an analyst can't already read in the press release.</Fragment>
+      <div class="panel" style="padding:8px 0"><div class="table-wrap"><table>
+        <thead><tr><th>Series</th><th class="num">Our error</th><th class="num">"Same as last quarter"</th><th class="num">Needed</th><th class="num">Company guidance</th><th class="num">Our next quarter, same quarters</th></tr></thead>
+        <tbody>{gated.map((s) => (
+          <tr><td>{prettySeries(s.series)}</td><td class="num">{pct(s.procedure_mape_pct)}</td><td class="num">{pct(s.naive_same_quarters_mape_pct)}</td><td class="num">{pct(s.gate_threshold_mape_pct)}</td>
+            <td class="num">{pct(s.guidance_same_quarters_mape_pct)}</td><td class="num">{pct(s.h1_same_quarters_mape_pct)}</td></tr>
+        ))}</tbody>
+      </table></div></div>
+      <p class="note" style="margin-top:12px">Average absolute error, as a percentage of reported revenue. "Needed" is 10% below the "same as last quarter" error. The last two columns cover only the quarters with both a guided range and our backtest forecast.</p>
+    </Section>
+  )}
+
+  {ladderSeries.length > 0 && (
+    <Section title="Every model we tested">
+      <Fragment slot="intro">Backtest accuracy (MASE) for each model and series. Below 1 beats a seasonal-naive forecast; compare each cell with the Naive column for how much a model adds over "same as last quarter". Lower is better. Quarterly revenue gives each series only a few dozen points, and turning points such as a product cycle or an export ban are where these models fail.</Fragment>
+      <div class="panel" style="padding:8px 0"><div class="table-wrap"><table>
+        <thead><tr><th>Series</th>{Object.values(modelName).map((m) => <th class="num">{m}</th>)}</tr></thead>
+        <tbody>{ladderSeries.map((name) => (
+          <tr><td>{prettySeries(name)}</td>{Object.keys(modelName).map((m) => {
+            const r = lad.ladder.find((x) => x.series === name && x.model === m);
+            return <td class="num" style={r ? '' : 'color:var(--ink-3)'}>{r ? r.mase.toFixed(2) : '—'}</td>;
+          })}</tr>
+        ))}</tbody>
+      </table></div></div>
+      <p class="note" style="margin-top:12px">Every backtest forecast and its outcome is in <a href="https://github.com/bluevvindz/gpu-market-monitor/blob/data/public/v1/analytics/downloads/forecast_backtest.csv">forecast_backtest.csv</a>.</p>
+    </Section>
+  )}
+</Base>

@@ -76,7 +76,7 @@ const status = [
     <div>
       <div class="eyebrow"><span class="live"></span>An open question, tracked monthly from public data</div>
       <h1>Is AI squeezing gamers?</h1>
-      <p class="lede">AI accelerators and gaming cards draw on the same scarce inputs: TSMC wafers and packaging, memory chips, and NVIDIA's own priorities. This site follows the evidence in SEC filings, Valve's hardware survey and retail prices, says what that evidence can't show yet, and logs a dated forecast every quarter.</p>
+      <p class="lede">AI accelerators and gaming cards draw on the same scarce inputs: TSMC wafers and packaging, memory chips, and NVIDIA's own priorities. This site follows the evidence in SEC filings, Valve's hardware survey and retail prices, says what that evidence can't show yet, and logs a dated forecast wherever one beats the obvious benchmarks.</p>
     </div>
     {nowQ && (
       <div class="hero-stat">
@@ -150,7 +150,7 @@ const status = [
 
   {nextFc.length > 0 && (
     <Section title="Our forecast, on the record" more="All forecasts and backtests" moreHref={u('/forecasts')}>
-      <Fragment slot="intro">Every quarter we publish a forecast with an 80% range before the company reports, log it, and score it once results are out. Logged forecasts are never edited. For scale: NVIDIA guides its next quarter to within about 2%, so this model is a cross-check on guidance, not a rival to it.</Fragment>
+      <Fragment slot="intro">Where a model beats the simple benchmarks, we publish a forecast with an 80% range before the company reports, log it, and score it once results are out. Logged forecasts are never edited. For scale: NVIDIA guides its next quarter to within about 2%, so this model is a cross-check on guidance, not a rival to it.</Fragment>
       <div class="panel">
         <div class="cols-2" style="align-items:start">
           <div>
@@ -160,7 +160,7 @@ const status = [
                 <div><div class="q">{qLabel(r.calendar_quarter)}</div><div class="v">{usdB(r.p50)}</div><div class="r">{usdB(r.p10)} to {usdB(r.p90)}</div></div>
               ))}
             </div>
-            {ladder && <p class="note">Model: {({ naive: 'naive', seasonal_naive: 'seasonal naive', ets: 'damped-trend ETS', arima: 'ARIMA', capex_driver: 'capex-driven regression' })[ladder.best_model] || ladder.best_model}, the best of five on a rolling backtest (backtest error {ladder.mape_pct.toFixed(0)}%, somewhat flattering because the same test picked it). Scored automatically when NVIDIA reports.</p>}
+            {ladder && <p class="note">Model: {({ naive: 'naive', seasonal_naive: 'seasonal naive', ets: 'damped-trend ETS', arima: 'ARIMA', capex_driver: 'capex-driven regression' })[ladder.best_model] || ladder.best_model}, chosen from five by a backtest that picks models the way we would have at the time (backtest error {ladder.mape_pct.toFixed(0)}%). Scored automatically when NVIDIA reports.</p>}
           </div>
           <Chart cad="forecast" sources={['edgar_companyfacts', 'edgar_segments']} kind="forecast" data={fcSeries} options={{ since: '2023-01-01', color: '--seg-dc', table: [['calendar_quarter', 'Quarter', 'quarter'], ['kind', 'Type', 'text'], ['p10', 'Low (p10)', 'usdB'], ['p50', 'Middle', 'usdB'], ['p90', 'High (p90)', 'usdB']] }} height={240} label="NVIDIA data-center revenue, reported and forecast" source="Reported figures: SEC EDGAR. Forecast: GPU Market Monitor" />
         </div>

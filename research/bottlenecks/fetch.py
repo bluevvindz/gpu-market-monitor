@@ -20,7 +20,8 @@ TW = {"2330":"TSMC","2317":"Hon Hai","2382":"Quanta","3231":"Wistron","6669":"Wi
 def tw():
     rows, log = [], []
     fails = 0
-    for y in range(int(os.environ.get("TW_FROM", 2010)), 2027):
+    yrs = [int(x) for x in os.environ.get("TW_YEARS", "").split()] or list(range(2010, 2027))
+    for y in yrs:
         for m in range(1, 13):
             if (y, m) > (2026, 11): break
             for mkt in ("sii", "otc"):
@@ -47,11 +48,12 @@ def tw():
                             except ValueError: continue
                             rows.append({"code": cells[0], "company": TW[cells[0]], "month": f"{y}-{m:02d}-01",
                                          "revenue_ntd_k": rev, "market": mkt})
-                    got = True; log.append(f"{url} ok"); break
+                    got = True; log.append(f"{url} ok"); print(url, "ok", flush=True); break
                 time.sleep(0.6)
     df = pd.DataFrame(rows).drop_duplicates(["code", "month"])
-    df.to_csv(f"{OUT}/tw_monthly_revenue.csv", index=False)
-    open(f"{OUT}/tw_fetch_log.txt", "w").write("\n".join(log))
+    tag = "_".join(map(str, yrs)) if os.environ.get("TW_YEARS") else "all"
+    df.to_csv(f"{OUT}/tw_monthly_revenue_{tag}.csv", index=False)
+    open(f"{OUT}/tw_fetch_log_{tag}.txt", "w").write("\n".join(log))
     print("tw rows", len(df), df.groupby("company").month.agg(["min", "max", "count"]).to_string())
 
 def sec():

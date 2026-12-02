@@ -8,32 +8,25 @@ permissions:
   contents: write
 concurrency: {group: research-bottlenecks, cancel-in-progress: true}
 jobs:
-  fetch:
+  tw:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 40
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 4
       matrix:
-        stage: [sectext, facts, tsmc6k, sec, crypto, tw]
+        years: ["2010 2011", "2012 2013", "2014 2015", "2016 2017", "2018 2019", "2020 2021", "2022 2023", "2024 2025 2026"]
     steps:
       - uses: actions/checkout@v4
-      - name: skip unless listed
-        id: chk
-        run: grep -qw "${{ matrix.stage }}" research/bottlenecks/stages.txt && echo run=1 >> $GITHUB_OUTPUT || echo run=0 >> $GITHUB_OUTPUT
       - uses: actions/setup-python@v5
-        if: steps.chk.outputs.run == '1'
         with: {python-version: "3.12"}
-      - if: steps.chk.outputs.run == '1'
-        run: pip install pandas requests
-      - if: steps.chk.outputs.run == '1'
-        run: timeout 45m python -u research/bottlenecks/fetch.py ${{ matrix.stage }} 2>&1 | tee research/bottlenecks/data_log_${{ matrix.stage }}.txt
+      - run: pip install pandas requests
+      - run: timeout 35m python -u research/bottlenecks/fetch.py tw 2>&1 | tail -5
         env:
-          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-      - if: always() && steps.chk.outputs.run == '1'
+          TW_YEARS: ${{ matrix.years }}
+      - if: always()
         run: |
-          mkdir -p research/bottlenecks/data; mv research/bottlenecks/data_log_*.txt research/bottlenecks/data/ 2>/dev/null || true
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add research/bottlenecks/data
-          git commit -m "research: bottleneck data pull (${{ matrix.stage }})" || exit 0
-          for i in 1 2 3; do git pull --rebase origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME} && break; sleep 5; done
+          git commit -m "research: Taiwan monthly revenue ${{ matrix.years }}" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME} && break; sleep $((RANDOM % 10 + 3)); done

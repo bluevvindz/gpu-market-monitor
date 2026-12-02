@@ -11,7 +11,7 @@ const cx = load('capex_scenarios', null);
 const drivers = cx ? (cx.drivers || []).map((d) => ({ ...d, series: prettySeries(d.series), significant: d.ci95[0] > 0 || d.ci95[1] < 0 })) : [];
 const meaningful = new Set(drivers.filter((d) => d.significant).map((d) => d.series));
 // Hide scenarios whose capex sensitivity can't be told apart from zero.
-const capexRows = cx ? cx.scenarios.map((r) => ({ ...r, series: prettySeries(r.series) })).filter((r) => !drivers.length || meaningful.has(r.series)) : [];
+const capexRows = cx ? cx.scenarios.map((r) => ({ ...r, series: prettySeries(r.series) })).filter((r) => (!drivers.length || meaningful.has(r.series)) && r.p50 != null && r.baseline_p50 > 0) : [];
 const hidden = drivers.filter((d) => !d.significant).map((d) => d.series);
 const steps = [...new Set(capexRows.map((r) => Math.round(r.capex_shock_pct)))].sort((a, b) => a - b);
 ---
@@ -20,7 +20,7 @@ const steps = [...new Set(capexRows.map((r) => Math.round(r.capex_shock_pct)))].
     Move a slider to see what the models estimate. Each answer comes with its uncertainty, because these are estimates from noisy public data, not predictions to bet on.
   </PageHead>
 
-  {!cx ? <Coming>The capex scenario appears after the first forecasting run.</Coming> : capexRows.length === 0 ? <Coming title="No reliable link found.">The models found no statistically meaningful link between Big Tech capex and data-center revenue this run, so there's no scenario to show rather than a misleading one.</Coming> : (
+  {!cx ? <Coming>The capex scenario appears after the first forecasting run.</Coming> : capexRows.length === 0 ? <Coming title="No reliable link found.">There's no scenario to show this run: either the models found no statistically meaningful link between Big Tech capex and data-center revenue, or the baseline forecast it would build on isn't published.</Coming> : (
     <div class="panel" id="capex-lab" data-rows={JSON.stringify(capexRows)} data-steps={JSON.stringify(steps)}>
       <div class="card-kicker">If Big Tech capex changed…</div>
       <div class="lab-control">

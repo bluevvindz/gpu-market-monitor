@@ -92,11 +92,28 @@ def apply_guidance(out: dict, guidance: pd.DataFrame | None, required: bool):
     return fc.reset_index(drop=True), summary, pd.DataFrame(shown, columns=["series", "calendar_quarter", "p50", "p10", "p90", "kind"])
 
 
+# The site published its own revenue forecasts until 2 December 2026. They were withdrawn because the
+# backtest showed they added little: company guidance was closer for all three companies, and only one
+# series cleared the bar against repeating the last quarter, by a hair. The backtest that shows this,
+# guidance against results, and the forecasts already logged all stay public. Nothing new is forecast.
+PUBLISH_MODEL_FORECASTS = os.environ.get("GMM_PUBLISH_MODEL_FORECASTS", "") == "1"
+DISCONTINUED = {"date": "2026-12-02",
+                "reason": "Model forecasts were withdrawn. In the backtest, each company's own guidance was closer "
+                          "than the model for all three companies, and the model beat simply repeating the last "
+                          "quarter for only one of them, narrowly. Forecasts already logged stay in the log and "
+                          "will still be scored against results as they are reported. No new forecast is made."}
+
+
 def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame, guidance: pd.DataFrame | None = None, require_guidance: bool = False):
     out = forecast.run(seg, capex)
     if out is None:
         return f"not enough history yet (need {forecast.MIN_LEN} quarters per series)"
     fc, summary, guide_rows = apply_guidance(out, guidance, require_guidance)
+    if not PUBLISH_MODEL_FORECASTS:
+        # The backtest summary above is kept; the forward numbers are not published, logged or passed on.
+        fc = fc.iloc[0:0]
+        out["company_totals"] = out["company_totals"].iloc[0:0]
+        out["capex_baseline"] = {k: v for k, v in out["capex_baseline"].items() if k != "next_two_quarters"}
     out["forecasts"] = fc
     fc = fc.copy()
     origin = pd.to_datetime(out["history"]["calendar_quarter"]).max()
@@ -156,7 +173,7 @@ def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame, guidance: pd.DataFrame
                 "logged_superseded": int((log["status"] != "published").sum()),
                 "how_to_verify": "each row's row_hash is the SHA-256 of the previous row's hash and the row's own fields; "
                                  "the head hash is printed in every pipeline run's log on GitHub"},
-        "voided": VOIDED})
+        "voided": VOIDED, "discontinued": None if PUBLISH_MODEL_FORECASTS else DISCONTINUED})
     public_log = log[["series", "model", "calendar_quarter", "h", "origin_quarter", "p50", "p10", "p90", "logged_at",
                       "method_version", "status", "prev_hash", "row_hash"]]
 
@@ -167,7 +184,8 @@ def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame, guidance: pd.DataFrame
     ], ignore_index=True)
     export.write("forecasts", {"series": series[["series", "calendar_quarter", "p50", "p10", "p90", "kind"]],
                                "company_totals": out["company_totals"],
-                               "origin_quarter": origin})
+                               "origin_quarter": origin,
+                               "discontinued": None if PUBLISH_MODEL_FORECASTS else DISCONTINUED})
     g = guidance if guidance is not None else pd.DataFrame()
     if len(g):
         g = g.assign(series=g["ticker"] + " total")
@@ -183,19 +201,20 @@ def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame, guidance: pd.DataFrame
     export.write("downloads/index", [{"file": f"downloads/{n}.csv", "rows": int(len(d)), "columns": list(d.columns)}
                                      for n, d in downloads.items() if len(d)])
     export.write("forecast_ladder", {"ladder": out["ladder"], "summary": summary,
-                                     "guidance": g, "method_version": forecast.METHOD_VERSION})
+                                     "guidance": g, "method_version": forecast.METHOD_VERSION,
+                                     "discontinued": None if PUBLISH_MODEL_FORECASTS else DISCONTINUED})
     drivers = out["capex_drivers"]
     weak = [d["series"] for _, d in drivers.iterrows() if not forecast.driver_usable(d)] if not drivers.empty else []
     scen = forecast.scenarios(out)
     have = set(scen["series"]) if len(scen) else set()
     no_base = [d["series"] for _, d in drivers.iterrows() if d["series"] not in have and d["series"] not in weak] if not drivers.empty else []
     export.write("capex_scenarios", {"drivers": drivers, "baseline": out["capex_baseline"],
-                                     "scenarios": scen,
+                                     "scenarios": scen, "discontinued": None if PUBLISH_MODEL_FORECASTS else DISCONTINUED,
                                      "suppressed": [{"series": n, "reason": "the link between capex and this revenue line "
                                                      "is not statistically distinguishable from zero"} for n in weak]
                                      + [{"series": n, "reason": "no forecast is published for this revenue line, so there is "
                                          "no baseline to apply a capex change to"} for n in no_base]})
-    return "ok", fc
+    return "ok", (fc if PUBLISH_MODEL_FORECASTS else None)
 
 
 LOG_HASH_FIELDS = ["series", "model", "calendar_quarter", "h", "origin_quarter", "p50", "p10", "p90", "logged_at", "method_version"]

@@ -53,26 +53,17 @@ const anomalies = surveyAnomalies();
 const shareSpark = (v) => share.filter((r) => r.vendor === v && !anomalies.includes(r.month)).slice(-24).map((r) => r.discrete_share_of_identified_pct);
 const monthName = lastMonth ? new Date(lastMonth + 'T00:00:00Z').toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
 
-// --- forecast on record ---
+// --- company guidance track record ---
 const guide = guidanceRecord('NVDA');
-const fc = load('forecasts', null);
-const fcSeries = fc ? fc.series.filter((r) => r.series === 'NVDA data center') : [];
-const nextFc = fcSeries.filter((r) => r.kind === 'forecast');
-const ladder = load('forecast_ladder', { summary: [] }).summary.find((s) => s.series === 'NVDA data center');
-const score = load('forecast_scorecard', { n: 0, rows: [] });
 
 // --- things still being measured (never headline empty states) ---
 const squeeze = load('squeeze', { series: [], stats: {} });
 const briefing = loadBriefings()[0];
 const bStatus = meta.briefing?.status;
-const firstDue = fc ? [...new Set(fc.series.filter((r) => r.kind === 'forecast').map((r) => r.calendar_quarter))].sort()[0] : null;
 const status = [
   squeeze.series?.length
     ? { ic: 'ok', t: 'AI squeeze test', d: `Running on ${squeeze.stats?.n_months ?? squeeze.series.length} months of price and revenue data.`, href: '/squeeze' }
     : { ic: 'pending', t: 'AI squeeze test', d: 'Needs retail GPU prices. The price feed is being connected; the test needs 12 quarters (three years) of overlap.', href: '/squeeze' },
-  score.n
-    ? { ic: 'ok', t: 'Forecast scorecard', d: `${score.rows.filter((r) => r.in_80).length} of ${score.n} forecasts landed inside their 80% range.`, href: '/forecasts#scorecard' }
-    : { ic: 'pending', t: 'Forecast scorecard', d: `Forecasts are logged. The first ones are scored when ${firstDue ? qLabel(firstDue) : 'next quarter'} results are filed.`, href: '/forecasts#scorecard' },
   briefing
     ? { ic: 'ok', t: 'Monthly briefing', d: briefing.title, href: '/briefings' }
     : { ic: bStatus === 'held for review' ? 'hold' : 'pending', t: 'Monthly briefing', d: bStatus === 'held for review' ? `The ${meta.briefing.month ? new Date(meta.briefing.month + '-01T00:00:00Z').toLocaleString('en-US', { month: 'long', timeZone: 'UTC' }) : 'latest'} draft failed an automated fact check and is held for review instead of publishing.` : 'The first AI-drafted, code-fact-checked briefing is on its way.', href: '/briefings' },
@@ -84,7 +75,7 @@ const status = [
     <div>
       <div class="eyebrow"><span class="live"></span>An open question, tracked monthly from public data</div>
       <h1>Is AI squeezing gamers?</h1>
-      <p class="lede">AI accelerators and gaming cards draw on the same scarce inputs: TSMC wafers and packaging, memory chips, and NVIDIA's own priorities. This site follows the evidence in SEC filings, Valve's hardware survey and retail prices, says what that evidence can't show yet, and logs a dated forecast wherever one beats the obvious benchmarks.</p>
+      <p class="lede">AI accelerators and gaming cards draw on the same scarce inputs: TSMC wafers and packaging, memory chips, and NVIDIA's own priorities. This site follows the evidence in SEC filings, Valve's hardware survey and retail prices, says what that evidence can't show yet, and checks each company's guidance against what it reported.</p>
     </div>
     {nowQ && (
       <div class="hero-stat">
@@ -169,23 +160,9 @@ const status = [
     </div>
   </Section>
 
-  {nextFc.length > 0 && (
-    <Section title="Our forecast, on the record" more="All forecasts and backtests" moreHref={u('/forecasts')}>
-      <Fragment slot="intro">Where a model beats the simple benchmarks, we publish a forecast with an 80% range before the company reports, log it, and score it once results are out.{guide ? ` For scale: NVIDIA has finished above the top of its own guided range in ${guide.above} of the last ${guide.n} quarters, beating the midpoint by ${guide.avgBeat.toFixed(0)}% on average, so a model built from filings is a cross-check on guidance, not a rival to it.` : ''}</Fragment>
-      <div class="panel">
-        <div class="cols-2" style="align-items:start">
-          <div>
-            <div class="card-kicker">NVIDIA data-center revenue</div>
-            <div class="fc-nums">
-              {nextFc.map((r) => (
-                <div><div class="q">{qLabel(r.calendar_quarter)}</div><div class="v">{usdB(r.p50)}</div><div class="r">{usdB(r.p10)} to {usdB(r.p90)}</div></div>
-              ))}
-            </div>
-            {ladder && <p class="note">Model: {({ naive: 'naive', seasonal_naive: 'seasonal naive', ets: 'damped-trend ETS', arima: 'ARIMA', capex_driver: 'capex-driven regression' })[ladder.best_model] || ladder.best_model}, chosen from five by a backtest that picks models the way we would have at the time (backtest error {ladder.mape_pct.toFixed(0)}%). Scored automatically when NVIDIA reports.</p>}
-          </div>
-          <Chart cad="forecast" sources={['edgar_companyfacts', 'edgar_segments']} kind="forecast" data={fcSeries} options={{ since: '2023-01-01', color: '--seg-dc', table: [['calendar_quarter', 'Quarter', 'quarter'], ['kind', 'Type', 'text'], ['p10', 'Low (p10)', 'usdB'], ['p50', 'Middle', 'usdB'], ['p90', 'High (p90)', 'usdB']] }} height={240} label="NVIDIA data-center revenue, reported and forecast" source="Reported figures: SEC EDGAR. Forecast: GPU Market Monitor" />
-        </div>
-      </div>
+  {guide && (
+    <Section title="Company guidance, checked" more="Guidance vs results for six companies" moreHref={u('/guidance')}>
+      <Fragment slot="intro">NVIDIA has finished above the top of its own guided revenue range in {guide.above} of the last {guide.n} quarters, {guide.avgBeat >= 0 ? 'beating' : 'missing'} the midpoint by {Math.abs(guide.avgBeat).toFixed(0)}% on average. We track every guided range against what was reported for NVIDIA, AMD, Intel, Micron, Amazon and Meta. We don't publish a revenue forecast of our own, because on our backtests the companies' guidance beat every model we built.</Fragment>
     </Section>
   )}
 
@@ -207,7 +184,7 @@ const status = [
     <div class="cols-3">
       <a class="card" href={u('/earnings')}><div class="card-kicker">Earnings</div><h3>Follow the money</h3><p>Segment revenue for NVIDIA, AMD and Intel, lined up by calendar quarter.</p></a>
       <a class="card" href={u('/share')}><div class="card-kicker">Market share</div><h3>What gamers run</h3><p>Monthly vendor share and the 20 most common GPUs on Steam.</p></a>
-      <a class="card" href={u('/forecasts')}><div class="card-kicker">Forecasts</div><h3>Where revenue is heading</h3><p>Next-two-quarter forecasts for NVIDIA, AMD and Intel, scored in public.</p></a>
+      <a class="card" href={u('/guidance')}><div class="card-kicker">Guidance</div><h3>What they guided, and what happened</h3><p>Every guided revenue range for six companies against what they then reported.</p></a>
     </div>
   </Section>
 </Base>

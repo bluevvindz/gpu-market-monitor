@@ -249,3 +249,27 @@ def test_squeeze_verdict_needs_to_survive_dropping_one_quarter():
     assert st["n"] == 13 and st["p_value"] < 0.05
     assert st["most_influential_quarter"] == "2025Q2" and st["p_value_without_it"] >= 0.05
     assert st["robust"] is False and not st["conclusive"]
+
+
+def test_model_forecasts_are_not_published(tmp_path, monkeypatch):
+    """The site withdrew its own forecasts: no forward number is published, logged or passed to the briefing,
+    while the backtest evidence and guidance comparison are still written."""
+    import json
+    import subprocess
+    import sys
+    env = {**__import__("os").environ, "GMM_DATA_DIR": str(tmp_path)}
+    env.pop("GMM_PUBLISH_MODEL_FORECASTS", None)
+    subprocess.run([sys.executable, "-m", "analytics.run", "--sample"], check=True, env=env, capture_output=True)
+    found = {p.name: p for p in tmp_path.rglob("*.json")}
+    fc = json.loads(found["forecasts.json"].read_text())
+    assert fc["discontinued"]["date"] == "2026-12-02"
+    assert not [r for r in fc["series"] if r["kind"] == "forecast"] and not fc["company_totals"]
+    assert [r for r in fc["series"] if r["kind"] == "actual"]
+    ladder = json.loads(found["forecast_ladder.json"].read_text())
+    assert ladder["ladder"] and ladder["summary"]
+    cx = json.loads(found["capex_scenarios.json"].read_text())
+    assert not cx["scenarios"] and "next_two_quarters" not in cx["baseline"]
+    assert not [f for f in json.loads(found["facts.json"].read_text()) if str(f["fact_id"]).startswith("an_fc_")]
+    logs = list(tmp_path.rglob("forecast_log.csv"))
+    assert not logs or all(len(p.read_text().strip().splitlines()) <= 1 for p in logs)
+    assert list(tmp_path.rglob("forecast_backtest.csv"))

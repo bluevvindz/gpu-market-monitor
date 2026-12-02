@@ -14,11 +14,15 @@ import json
 import os
 import traceback
 
-from . import briefing, elasticity, export, forecast, llm_auth, prices, squeeze
+from . import briefing, export, forecast, llm_auth, prices, squeeze
 from .db import Warehouse
 
 PRICES_TABLE = "fct_gpu_model_prices_daily"
-PRICE_OUTPUTS = ("prices_current", "prices_weekly", "price_premium_monthly", "squeeze", "elasticity")
+PRICE_OUTPUTS = ("prices_current", "prices_weekly", "price_premium_monthly", "squeeze")
+# Retired outputs, removed from the public data on every run.
+# elasticity: AMD Steam share vs relative price. Steam's month-to-month sampling noise (1-2 pp) swamps
+# any plausible price effect, and price responds to share, so the slope was not identifiable.
+RETIRED_OUTPUTS = ("elasticity",)
 
 
 def keepa_publishable() -> bool:
@@ -381,16 +385,19 @@ def main(argv=None) -> int:
             export.write("nvda_dc_share", nvda_dc_share(seg, wh.read("fct_company_quarterly")))
         export.write("hyperscaler_capex", capex[["calendar_quarter", "ticker", "capex", "capex_yoy"]])
 
+    for name in RETIRED_OUTPUTS:
+        (export.OUT / f"{name}.json").unlink(missing_ok=True)
+
     @section("prices")
     def _():
         if not args.sample and not keepa_publishable():
-            meta["sections"].update(squeeze="needs price data", elasticity="needs price data")
+            meta["sections"].update(squeeze="needs price data")
             for name in PRICE_OUTPUTS:  # nothing Keepa-derived stays public once publishing is off
                 (export.OUT / f"{name}.json").unlink(missing_ok=True)
             return "price publishing is off"
         raw = wh.read(PRICES_TABLE) if wh.has(PRICES_TABLE) else pd.DataFrame()
         if raw.empty:
-            meta["sections"].update(squeeze="needs price data", elasticity="needs price data")
+            meta["sections"].update(squeeze="needs price data")
             return "no price data yet"
         state["current"], weekly = prices.price_signals(raw)
         export.write("prices_current", state["current"])
@@ -406,10 +413,6 @@ def main(argv=None) -> int:
             sq_df, state["sq_stats"] = squeeze.squeeze_index(seg, state["prem"], dc)
             export.write("squeeze", {"series": sq_df, "stats": state["sq_stats"]})
 
-        @section("elasticity")
-        def _():
-            export.write("elasticity", elasticity.amd_share_elasticity(share, state["prem"],
-                                                                       exclude_months=glitch_months(share)))
 
     suspect = set()
     if wh.has("fct_company_quarterly"):

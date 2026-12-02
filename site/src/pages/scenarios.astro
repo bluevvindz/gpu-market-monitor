@@ -1,4 +1,5 @@
 ---
+import { u } from '../lib/url.js';
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import Section from '../components/Section.astro';
@@ -6,9 +7,6 @@ import Coming from '../components/Coming.astro';
 import { load } from '../lib/data.js';
 import { prettySeries } from '../lib/view.js';
 
-const el = load('elasticity', { available: false });
-const share = load('share_vendor', []).filter((r) => r.vendor === 'AMD').sort((a, b) => a.month.localeCompare(b.month));
-const amdNow = share.at(-1)?.share_pct ?? null;
 const cx = load('capex_scenarios', null);
 const drivers = cx ? (cx.drivers || []).map((d) => ({ ...d, series: prettySeries(d.series), significant: d.ci95[0] > 0 || d.ci95[1] < 0 })) : [];
 const meaningful = new Set(drivers.filter((d) => d.significant).map((d) => d.series));
@@ -17,7 +15,7 @@ const capexRows = cx ? cx.scenarios.map((r) => ({ ...r, series: prettySeries(r.s
 const hidden = drivers.filter((d) => !d.significant).map((d) => d.series);
 const steps = [...new Set(capexRows.map((r) => Math.round(r.capex_shock_pct)))].sort((a, b) => a - b);
 ---
-<Base title="Scenario lab" description="What-if tools: hyperscaler capex swings and GPU price cuts, with uncertainty ranges.">
+<Base title="Scenario lab" description="What-if tool for hyperscaler capex swings, with uncertainty ranges.">
   <PageHead eyebrow="Scenarios" title="Scenario lab">
     Move a slider to see what the models estimate. Each answer comes with its uncertainty, because these are estimates from noisy public data, not predictions to bet on.
   </PageHead>
@@ -38,20 +36,8 @@ const steps = [...new Set(capexRows.map((r) => Math.round(r.capex_shock_pct)))].
     </div>
   )}
 
-  <Section title="If AMD cut prices relative to NVIDIA…">
-    {el.available && amdNow != null ? (
-      <div class="panel" id="price-lab" data-beta={el.share_pp_per_premium_pp} data-lo={el.ci95[0]} data-hi={el.ci95[1]} data-now={amdNow}>
-        <div class="lab-control">
-          <label for="cut">AMD price cut relative to NVIDIA (points)</label>
-          <output id="cut-out">10</output>
-          <input id="cut" type="range" min="0" max="30" value="10" step="1" />
-        </div>
-        <p>Estimated AMD share of Steam GPUs once the effect plays out: <strong id="share-out"></strong>, range <span id="range-out"></span>. Today: {amdNow.toFixed(1)}%.</p>
-        <p class="note">Based on {el.n_months} months of data. {el.interpretation} R² = {el.r2}. Steam share reacts slowly because it measures every gamer's PC, not just new purchases.</p>
-      </div>
-    ) : (
-      <Coming title="Switches on with retail price data.">This what-if needs at least 12 months of overlapping price and share data{el.reason ? `; right now there are ${el.reason.replace(/^only /, '').replace(/ \(need 12\)/, '')}` : ''}.</Coming>
-    )}
+  <Section title="Why there is no price-cut slider">
+    <p class="note">An earlier version estimated how AMD's Steam share would respond to a price cut. We removed it. Steam share is the installed base of every gamer's PC, and it moves 1 to 2 points a month from sampling noise alone, while a price cut shifts it by a few hundredths of a point a month. Prices are also set in response to share, so the estimate can't separate cause from effect. For who is winning new buyers, see each vendor's share of current-generation cards on the <a href={u('/share')}>market share page</a>.</p>
   </Section>
 
   <script>
@@ -85,21 +71,6 @@ const steps = [...new Set(capexRows.map((r) => Math.round(r.capex_shock_pct)))].
       };
       input.addEventListener('input', draw);
       draw();
-    }
-    const lab = document.getElementById('price-lab');
-    if (lab) {
-      const { beta, lo, hi, now } = Object.fromEntries(Object.entries(lab.dataset).map(([k, v]) => [k, Number(v)]));
-      const input = document.getElementById('cut');
-      const update = () => {
-        const cut = Number(input.value);
-        document.getElementById('cut-out').textContent = String(cut);
-        const est = (x) => now + x * -cut;
-        const a = est(lo), b2 = est(hi);
-        document.getElementById('share-out').textContent = est(beta).toFixed(1) + '%';
-        document.getElementById('range-out').textContent = `${Math.min(a, b2).toFixed(1)}% to ${Math.max(a, b2).toFixed(1)}%`;
-      };
-      input.addEventListener('input', update);
-      update();
     }
   </script>
 </Base>

@@ -8,20 +8,23 @@ import Section from '../components/Section.astro';
 import Coming from '../components/Coming.astro';
 import Keepa from '../components/Keepa.astro';
 import { load } from '../lib/data.js';
-import { nvdaDcSplit, qLabel } from '../lib/view.js';
+import { nvdaDcSplit, qLabel, OTHER_DRIVERS } from '../lib/view.js';
 
 const sq = load('squeeze', { series: [], stats: {} });
 const s = sq.stats || {};
 const has = (sq.series || []).length > 0;
 const verdict = !s.slope_pp_per_pp ? null
   : !s.conclusive ? `There's a ${s.correlation > 0 ? 'positive' : 'negative'} association (correlation ${s.correlation}) over ${s.n_months} months, but the evidence isn't strong enough to call it yet.`
-  : s.slope_pp_per_pp > 0 ? `Yes, so far: each extra point of data-center revenue share has come with about ${s.slope_pp_per_pp} more points of gaming price premium.`
-  : `No: gaming GPU premiums have fallen as data-center share rose.`;
+  : s.slope_pp_per_pp > 0 ? `The data so far is consistent with a squeeze: quarters where data-center share rose more also saw gaming price premiums rise more (about ${s.slope_pp_per_pp} points per point). That is an association, not proof of cause.`
+  : `The data so far is not consistent with a squeeze: gaming price premiums fell in the quarters when data-center share rose.`;
 const split = nvdaDcSplit();
+const recent = split.slice(-9);
+const flatLo = recent.length ? Math.min(...recent.map((r) => r.share)) : null;
+const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
 ---
 <Base title="The AI squeeze" description="Is data-center demand pushing gaming GPU prices above MSRP? A monthly statistical test.">
   <PageHead eyebrow="The core question" title="Is AI demand squeezing gamers?">
-    NVIDIA sells data-center chips and gaming cards built on the same wafers. When data centers take a bigger share of its revenue, do gaming cards get scarcer and pricier? This page tests that every month.
+    AI accelerators and gaming cards draw on the same TSMC wafers, the same memory makers and the same NVIDIA. When AI demand surges, do gaming cards get scarcer and pricier? This page tests that every month, and says how weak the test still is.
   </PageHead>
   <Held section="squeeze" />
 
@@ -40,7 +43,7 @@ const split = nvdaDcSplit();
         <Chart sources={['edgar_companyfacts', 'edgar_segments']} kind="lines" title="Demand: data-center share of NVIDIA revenue" subtitle="Quarterly, from SEC filings"
           data={split.map((r) => ({ q: r.q, share: r.share }))}
           options={{ x: 'q', y: 'share', yFormat: 'pct', yDomain: [0, 100], area: true, color: '--seg-dc', endValue: true, periodLabel: 'quarter', seriesName: 'Data-center share',
-            annotate: [{ x: '2022-10-01', label: 'ChatGPT' }], annotateY: 100,
+            annotate: [{ x: '2022-10-01', label: 'ChatGPT' }], annotateY: 100, shade: [{ from: '2021-01-01', to: '2022-09-30', label: 'Crypto bust' }],
             table: [['q', 'Quarter', 'quarter'], ['share', 'Data-center share', 'pct']] }}
           height={260} source="SEC EDGAR" />
       </div>
@@ -67,11 +70,31 @@ const split = nvdaDcSplit();
     </Section>
   )}
 
+  <Section title="Why this test is weak, and what replaces it">
+    <Fragment slot="intro">An honest list of the problems, so you don't have to find them yourself.</Fragment>
+    <div class="prose">
+      <ul>
+        <li><strong>The demand measure has stopped moving.</strong> {flatLo != null ? `Data-center share of NVIDIA revenue has stayed between ${Math.round(flatLo)}% and ${Math.round(flatHi)}% for ${recent.length} quarters. ` : ''}A regression on a near-constant can't find much. It also rose sharply in 2022 for a reason that had nothing to do with AI: crypto-era gaming sales collapsed.</li>
+        <li><strong>The AI-to-gamer channel in 2026 ran through memory.</strong> Memory makers moved capacity to HBM for AI chips, graphics memory got scarce, and trade press reported NVIDIA cutting GeForce supply because of it. We are adding a memory measure from Micron's SEC filings.</li>
+        <li><strong>Prices move for other reasons too.</strong> Tariffs, launch cycles and clearance sales all shift a median price over MSRP. Next: track a fixed set of cards by months since launch, compare each generation at the same age (RTX 30 in the 2021 crypto shortage is the benchmark for what a real squeeze looks like), and subtract the same retailer's CPU price premium, which faces the same tariffs and channel but uses no graphics memory.</li>
+        <li><strong>One retailer, one country.</strong> Prices are Amazon US only, so US tariffs are baked in.</li>
+      </ul>
+    </div>
+  </Section>
+
+  <Section title="What else moves these numbers">
+    <Fragment slot="intro">Things that change GPU prices, revenue or survey share for reasons other than AI demand.</Fragment>
+    <div class="panel table-wrap" style="padding:8px 0"><table>
+      <thead><tr><th>When</th><th>What</th><th>Effect on this site's data</th></tr></thead>
+      <tbody>{OTHER_DRIVERS.map((d) => <tr><td style="white-space:nowrap">{d.when}</td><td style="white-space:normal;min-width:180px">{d.what}</td><td style="white-space:normal;min-width:260px">{d.effect}</td></tr>)}</tbody>
+    </table></div>
+  </Section>
+
   <Section title="How the test works">
     <div class="cols-3">
       <div class="panel"><div class="card-kicker">1 · Measure</div><h3>Line up the months</h3><p class="note" style="margin:8px 0 0">Data-center share of NVIDIA revenue (quarterly, held across its three months) next to the median premium over MSRP for tracked gaming cards.</p></div>
       <div class="panel"><div class="card-kicker">2 · Test</div><h3>Regress, honestly</h3><p class="note" style="margin:8px 0 0">OLS with Newey-West errors, since quarterly revenue repeats across months and the real sample is about a third the size.</p></div>
-      <div class="panel"><div class="card-kicker">3 · Call it</div><h3>Only when it's strong</h3><p class="note" style="margin:8px 0 0">Conclusive needs p &lt; 0.05 and at least 24 months. Until then the answer is "too early", and we say so.</p></div>
+      <div class="panel"><div class="card-kicker">3 · Call it</div><h3>Only when it's strong</h3><p class="note" style="margin:8px 0 0">Conclusive needs p &lt; 0.05 and enough quarters of overlap. Until then the answer is "too early". Even a conclusive result would only say the data is consistent with a squeeze, not that AI caused it.</p></div>
     </div>
     <p class="note" style="margin-top:16px">A correlation is not proof of cause: supply shocks, tariffs and launches move prices too. Full method on the <a href={u('/methodology')}>methodology page</a>.</p>
   </Section>

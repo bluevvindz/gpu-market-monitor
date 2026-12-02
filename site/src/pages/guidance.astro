@@ -6,7 +6,7 @@ import PageHead from '../components/PageHead.astro';
 import Section from '../components/Section.astro';
 import Coming from '../components/Coming.astro';
 import { load } from '../lib/data.js';
-import { qLabel, prettySeries } from '../lib/view.js';
+import { qLabel, prettySeries, regimeGate, REGIMES } from '../lib/view.js';
 
 // What each company said its next quarter would bring, against what it then reported.
 // No model forecast of ours is shown anywhere: the backtest at the bottom is the reason.
@@ -42,6 +42,19 @@ const cleared = gated.filter((s) => s.beats_naive);
 const vsGuide = summary.filter((s) => s.guidance_same_quarters_mape_pct != null && s.h1_same_quarters_mape_pct != null);
 const guideBetter = vsGuide.filter((s) => s.guidance_same_quarters_mape_pct < s.h1_same_quarters_mape_pct);
 const modelName = { naive: 'Naive', seasonal_naive: 'Seasonal naive', repeat_yoy: 'Repeat last year\'s growth', ets: 'Damped ETS', arima: 'ARIMA', capex_driver: 'Capex driver' };
+const regimes = regimeGate();
+const short = { all: 'on all quarters', no_pandemic: 'without the pandemic quarters', no_pandemic_crypto: 'without the pandemic and crypto quarters', since_2023: 'since 2023' };
+const listJoin = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
+const regimeText = (() => {
+  const mixed = [], never = [];
+  for (const r of regimes) {
+    const known = REGIMES.filter((g) => r[g.key]);
+    const pass = known.filter((g) => r[g.key].clears);
+    if (pass.length === 0) never.push(prettySeries(r.series));
+    else if (pass.length < known.length) mixed.push(`${prettySeries(r.series)} passes ${listJoin(pass.map((g) => short[g.key]))}, but not ${listJoin(known.filter((g) => !r[g.key].clears).map((g) => short[g.key]))}`);
+  }
+  return [...mixed.map((m) => `${m}.`), never.length ? `${listJoin(never)} ${never.length === 1 ? 'fails' : 'fail'} in every version.` : ''].join(' ');
+})();
 const ladderSeries = [...new Set(lad.ladder.map((r) => r.series))].sort();
 const pct = (v) => (v == null ? '—' : `${v.toFixed(1)}%`);
 ---
@@ -93,7 +106,20 @@ const pct = (v) => (v == null ? '—' : `${v.toFixed(1)}%`);
             <td class="num">{pct(s.guidance_same_quarters_mape_pct)}</td><td class="num">{pct(s.h1_same_quarters_mape_pct)}</td></tr>
         ))}</tbody>
       </table></div></div>
-      <p class="note" style="margin-top:12px">Average absolute error, as a percentage of reported revenue. "Needed" is 10% below the "same as last quarter" error. The last two columns cover only the quarters with both a guided range and our backtest forecast.</p>
+      <p class="note" style="margin-top:12px">Average absolute error, as a percentage of reported revenue. "Needed" is 10% below the "same as last quarter" error. The last two columns cover only the quarters with both a guided range and our backtest forecast, all of them from 2023 on.</p>
+      {regimes.length > 0 && (
+        <Fragment>
+          <h3 style="margin-top:24px">Does the verdict depend on which years count?</h3>
+          <p class="note">The backtest runs back to 2011 for NVIDIA and Intel, so it includes the pandemic supply crunch and the crypto booms and busts. Below, the same backtest forecasts are re-scored with those quarters left out. Each cell is how much less error the model-picking procedure had than "same as last quarter"; it needs 10% to pass. The models were still trained on those years, so this checks the score, not a model rebuilt without them.</p>
+          <div class="panel" style="padding:8px 0"><div class="table-wrap"><table>
+            <thead><tr><th>Series</th>{REGIMES.map((g) => <th class="num" title={g.label}>{g.label.replace(/ \(.*\)$/, '')}</th>)}</tr></thead>
+            <tbody>{regimes.map((r) => (
+              <tr><td>{prettySeries(r.series)}</td>{REGIMES.map((g) => { const c = r[g.key]; return <td class="num" style={c?.clears ? 'font-weight:700' : ''}>{c ? `${c.gain >= 0 ? '+' : ''}${c.gain.toFixed(0)}%${c.clears ? ' ✓' : ''}` : '—'}<span class="note" style="display:block;font-weight:400">{c ? `${c.n} forecasts` : ''}</span></td>; })}</tr>
+            ))}</tbody>
+          </table></div></div>
+          <p class="note" style="margin-top:12px">{regimeText} A pass since 2023 says little on its own: when revenue multiplies, almost any trend model beats "same as last quarter". {vsGuide.length > 0 ? `The guidance comparison above is unaffected: it covers only quarters from 2023 on, where the company's guidance was more accurate for ${guideBetter.length} of ${vsGuide.length} series.` : ''} Pandemic quarters: Q2 2020 to Q1 2022. Crypto cycles: Q2 2017 to Q1 2019 and Q4 2020 to Q4 2022.</p>
+        </Fragment>
+      )}
     </Section>
   )}
 

@@ -227,3 +227,36 @@ export function newerRelease(ticker, lastQ) {
     .sort((a, b) => String(b.calendar_quarter).localeCompare(String(a.calendar_quarter)));
   return rel[0] || null;
 }
+
+// Model-picking backtest vs "same as last quarter", re-scored with abnormal stretches left out, so
+// the publish verdict can be read against the pandemic and crypto cycles. Scores only the target
+// quarters outside each stretch; the models were still trained on everything before each origin.
+export const REGIMES = [
+  { key: 'all', label: 'All quarters', drop: [] },
+  { key: 'no_pandemic', label: 'Without the pandemic (Q2 2020 to Q1 2022)', drop: [['2020-04-01', '2022-01-01']] },
+  { key: 'no_pandemic_crypto', label: 'Without the pandemic and both crypto cycles (Q2 2017 to Q1 2019, Q2 2020 to Q4 2022)', drop: [['2017-04-01', '2019-01-01'], ['2020-04-01', '2022-10-01']] },
+  { key: 'since_2023', label: 'Since 2023 only', drop: [['1900-01-01', '2022-10-01']] },
+];
+export function regimeGate() {
+  const file = path.join(PUB, 'analytics', 'downloads', 'forecast_backtest.csv');
+  if (!fs.existsSync(file)) return [];
+  const [head, ...lines] = fs.readFileSync(file, 'utf8').trim().split('\n');
+  const cols = head.split(',');
+  const rows = lines.map((l) => Object.fromEntries(l.split(',').map((v, i) => [cols[i], v])));
+  const key = (r) => `${r.series}|${r.made_after_quarter}|${r.calendar_quarter}`;
+  const naive = new Map(rows.filter((r) => r.model === 'naive').map((r) => [key(r), +r.abs_pct_error]));
+  const proc = rows.filter((r) => r.model === 'procedure' && naive.has(key(r)));
+  const out = [];
+  for (const series of [...new Set(proc.map((r) => r.series))].sort()) {
+    const res = { series };
+    for (const g of REGIMES) {
+      const p = proc.filter((r) => r.series === series && !g.drop.some(([a, b]) => r.calendar_quarter.slice(0, 10) >= a && r.calendar_quarter.slice(0, 10) <= b));
+      if (p.length < 8) { res[g.key] = null; continue; }
+      const m = p.reduce((s, r) => s + +r.abs_pct_error, 0) / p.length;
+      const n = p.reduce((s, r) => s + naive.get(key(r)), 0) / p.length;
+      res[g.key] = { n: p.length, gain: (1 - m / n) * 100, clears: m <= 0.9 * n };
+    }
+    out.push(res);
+  }
+  return out;
+}

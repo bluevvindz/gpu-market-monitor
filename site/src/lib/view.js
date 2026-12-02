@@ -80,6 +80,16 @@ export function captureRatio() {
 
 // Quarter label that also names NVIDIA's own fiscal quarter, whose months run one ahead of the calendar
 // (fiscal Q2 FY2027 = May to July 2026, shown here as calendar Q2 2026).
+// Month NVIDIA's fiscal quarter ends in, for a calendar quarter start ("2026-04-01" -> "July 2026").
+export const nvdaQEnd = (iso) => {
+  const d = new Date(iso.slice(0, 10) + 'T00:00:00Z');
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 3, 1)).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+};
+// "early 2021", "mid-2021", "late 2021" for a calendar quarter start.
+export const roughQ = (iso) => {
+  const d = new Date(iso.slice(0, 10) + 'T00:00:00Z'); const q = Math.floor(d.getUTCMonth() / 3);
+  return q === 0 ? `early ${d.getUTCFullYear()}` : q === 3 ? `late ${d.getUTCFullYear()}` : `mid-${d.getUTCFullYear()}`;
+};
 export const nvdaQLabel = (iso) => {
   const d = new Date(iso.slice(0, 10) + 'T00:00:00Z');
   const q = Math.floor(d.getUTCMonth() / 3) + 1;

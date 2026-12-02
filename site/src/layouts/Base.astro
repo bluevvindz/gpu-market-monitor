@@ -3,10 +3,10 @@ import '@fontsource-variable/inter';
 import '../styles/global.css';
 import { meta } from '../lib/data.js';
 import { u, stripBase } from '../lib/url.js';
-const { title, description = 'Is AI squeezing gamers? Measured every month from public data, with a public forecast track record.' } = Astro.props;
+const { title, description = 'Tracking whether AI demand is squeezing PC gamers, from SEC filings, Steam\'s hardware survey and retail prices. Every forecast stays on the record.' } = Astro.props;
 const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
 const primary = [
-  ['/squeeze', 'AI squeeze'], ['/earnings', 'Earnings'], ['/share', 'Market share'],
+  ['/squeeze', 'The squeeze'], ['/earnings', 'Earnings'], ['/share', 'Market share'],
   ['/forecasts', 'Forecasts'], ['/scenarios', 'Scenarios'], ['/briefings', 'Briefings'],
 ];
 const secondary = [['/prices', 'Prices'], ['/methodology', 'Methodology'], ['/about', 'About']];

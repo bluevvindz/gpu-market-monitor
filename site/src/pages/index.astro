@@ -9,7 +9,7 @@ import Tile from '../components/Tile.astro';
 import Section from '../components/Section.astro';
 import { load, loadBriefings, meta } from '../lib/data.js';
 import { metric } from '../lib/guard.js';
-import { nvdaDcSplit, loadPublic, qLabel, usdB, surveyAnomalies, captureRatio, nvdaQLabel, discreteShare } from '../lib/view.js';
+import { nvdaDcSplit, loadPublic, qLabel, usdB, surveyAnomalies, captureRatio, nvdaQEnd, roughQ, discreteShare } from '../lib/view.js';
 
 // --- the headline: NVIDIA's revenue mix ---
 const split = nvdaDcSplit();
@@ -19,9 +19,10 @@ const restGrowth = nowQ && firstQ ? (nowQ.rest / firstQ.rest - 1) * 100 : null;
 // The crypto bust is visible in the mix: data-center share jumped while data-center revenue barely moved.
 const q2022 = split.filter((r) => r.q >= '2022-01-01' && r.q <= '2022-07-01');
 const cryptoNote = q2022.length >= 2 && q2022.at(-1).dc < q2022[0].dc * 1.1
-  ? ` In 2022 the share jumped from ${Math.round(q2022[0].share)}% to ${Math.round(q2022.at(-1).share)}% while data-center sales barely moved: the crypto bust shrank gaming. That part wasn't AI.`
+  ? ` In 2022 the share jumped from ${Math.round(q2022[0].share)}% to ${Math.round(q2022.at(-1).share)}% while data-center sales barely moved, because crypto-driven gaming sales collapsed. That jump had nothing to do with AI.`
   : '';
 const CRYPTO = [{ from: '2021-01-01', to: '2022-09-30', label: 'Crypto boom and bust' }];
+const inCrypto = (q) => CRYPTO.some((c) => q >= c.from && q <= c.to);
 const cap = captureRatio().slice(-10);
 const capLo = cap.length ? Math.min(...cap.map((r) => r.ratio)) : null;
 const capHi = cap.length ? Math.max(...cap.map((r) => r.ratio)) : null;
@@ -60,7 +61,7 @@ const firstDue = fc ? [...new Set(fc.series.filter((r) => r.kind === 'forecast')
 const status = [
   squeeze.series?.length
     ? { ic: 'ok', t: 'AI squeeze test', d: `Running on ${squeeze.stats?.n_months ?? squeeze.series.length} months of price and revenue data.`, href: '/squeeze' }
-    : { ic: 'pending', t: 'AI squeeze test', d: 'Needs retail GPU prices. The price feed is being connected; the test runs once 12 months overlap.', href: '/squeeze' },
+    : { ic: 'pending', t: 'AI squeeze test', d: 'Needs retail GPU prices. The price feed is being connected; the test needs 12 quarters (three years) of overlap.', href: '/squeeze' },
   score.n
     ? { ic: 'ok', t: 'Forecast scorecard', d: `${score.rows.filter((r) => r.in_80).length} of ${score.n} forecasts landed inside their 80% range.`, href: '/forecasts#scorecard' }
     : { ic: 'pending', t: 'Forecast scorecard', d: `Forecasts are logged. The first ones are scored when ${firstDue ? qLabel(firstDue) : 'next quarter'} results are filed.`, href: '/forecasts#scorecard' },
@@ -75,12 +76,12 @@ const status = [
     <div>
       <div class="eyebrow"><span class="live"></span>An open question, tracked monthly from public data</div>
       <h1>Is AI squeezing gamers?</h1>
-      <p class="lede">AI accelerators and gaming cards compete for the same scarce inputs: TSMC wafers and packaging, memory chips, and NVIDIA's attention. This site tracks those from SEC filings, Valve's hardware survey and retail prices, says plainly what the data can't show yet, and puts a dated forecast on the record every quarter.</p>
+      <p class="lede">AI accelerators and gaming cards draw on the same scarce inputs: TSMC wafers and packaging, memory chips, and NVIDIA's own priorities. This site follows the evidence in SEC filings, Valve's hardware survey and retail prices, says what that evidence can't show yet, and logs a dated forecast wherever one beats the obvious benchmarks.</p>
     </div>
     {nowQ && (
       <div class="hero-stat">
         <div class="big">{Math.round(nowQ.share)}<span>%</span></div>
-        <p>of NVIDIA's revenue came from <strong>data centers</strong> in {qLabel(nowQ.q)} ({nvdaQLabel(nowQ.q)}). That says who wins any fight over supply. It isn't proof gamers lost one: everything else NVIDIA sells still grew{restGrowth != null ? ` ${Math.round(restGrowth)}%` : ''} since {qLabel(firstQ.q)}.</p>
+        <p>of NVIDIA's revenue came from <strong>data centers</strong> in the quarter ended {nvdaQEnd(nowQ.q)}. With that mix, NVIDIA has every reason to favor data centers when supply is tight.{restGrowth != null && restGrowth > 0 ? ` That alone doesn't mean gamers are losing out: its other businesses (gaming, workstation, auto) still bring in ${Math.round(restGrowth)}% more a quarter than in ${roughQ(firstQ.q)}${inCrypto(firstQ.q) ? ', during the crypto boom' : ''}.` : ''}</p>
         <p class="fine"><Cadence c={cadenceFor('revenue', { asOf: nowQ.q, who: 'Hero stat' })} /></p>
       </div>
     )}
@@ -113,7 +114,7 @@ const status = [
   </div>
   <p class="fine" style="margin-top:8px">Capex is Microsoft, Alphabet, Amazon and Meta combined. Gamer share is from Valve's Steam Hardware Survey, {monthName}: discrete graphics cards only, among GPUs the survey names. It measures the installed base of surveyed PCs, not this month's sales.</p>
 
-  <Section title="The money behind it" more="Follow the money" moreHref={u('/earnings')}>
+  <Section title="AI spending, and what gamers run" more="Follow the money" moreHref={u('/earnings')}>
     <Fragment slot="intro">{capLo != null ? `For the last ${cap.length} quarters, NVIDIA's data-center revenue has run at $${capLo.toFixed(2)} to $${capHi.toFixed(2)} for every dollar these four companies spent on capital projects. Their quarter-to-quarter growth rates don't line up, so capex is context for the level, not a short-term predictor. ` : ''}Capex here includes land, buildings and power, excludes finance leases, and leaves out Oracle, the newer AI clouds and government buyers.</Fragment>
     <div class="cols-2">
       <div class="panel">
@@ -134,8 +135,8 @@ const status = [
         <Chart cad="share" sources={['steam_survey']}
           kind="lines"
           title="Which GPUs gamers actually run"
-          subtitle={`Share of discrete graphics cards in PCs on Steam, by vendor. Integrated graphics excluded${anomalies.length ? '. Hollow dots: survey sampling swings, not market moves' : ''}`}
-          legend={[['NVIDIA', '--nvidia', true], ['AMD', '--amd', true], ['Intel', '--intel', true]]}
+          subtitle={`Share of discrete graphics cards in PCs on Steam, by vendor. Integrated graphics excluded${anomalies.length ? `. Circles: one-month jumps that reversed the next month, from shifts in Valve's sample rather than the market. They're left out of the line and the changes.${lastMonth && anomalies.includes(lastMonth.slice(0, 10)) ? ' The latest is provisional.' : ''}` : ''}`}
+          legend={[['NVIDIA', '--nvidia', true], ['AMD', '--amd', true], ['Intel', '--intel', true], ...(anomalies.length ? [['Survey sampling swing (not counted)', '--ink-3', 'ring']] : [])]}
           data={share}
           options={{ x: 'month', y: 'discrete_share_of_identified_pct', z: 'vendor', series: [['NVIDIA', '--nvidia'], ['AMD', '--amd'], ['Intel', '--intel']], yFormat: 'pct', yDomain: [0, 100], marginRight: 104, anomalies,
             table: [['month', 'Month', 'month'], ['vendor', 'Vendor', 'text'], ['discrete_share_of_identified_pct', 'Share of graphics cards', 'pct']] }}
@@ -149,7 +150,7 @@ const status = [
 
   {nextFc.length > 0 && (
     <Section title="Our forecast, on the record" more="All forecasts and backtests" moreHref={u('/forecasts')}>
-      <Fragment slot="intro">Every quarter we publish a forecast with an 80% range before the company reports, log it, and score it afterwards. No quiet edits. Keep a yardstick in mind: NVIDIA guides its next quarter to within about 2%, so a statistical model built from filings is a cross-check on that, not a rival to it.</Fragment>
+      <Fragment slot="intro">Where a model beats the simple benchmarks, we publish a forecast with an 80% range before the company reports, log it, and score it once results are out. Logged forecasts are never edited. For scale: NVIDIA guides its next quarter to within about 2%, so this model is a cross-check on guidance, not a rival to it.</Fragment>
       <div class="panel">
         <div class="cols-2" style="align-items:start">
           <div>
@@ -159,7 +160,7 @@ const status = [
                 <div><div class="q">{qLabel(r.calendar_quarter)}</div><div class="v">{usdB(r.p50)}</div><div class="r">{usdB(r.p10)} to {usdB(r.p90)}</div></div>
               ))}
             </div>
-            {ladder && <p class="note">Model: {({ naive: 'naive', seasonal_naive: 'seasonal naive', ets: 'damped-trend ETS', arima: 'ARIMA', capex_driver: 'capex-driven regression' })[ladder.best_model] || ladder.best_model}, picked from five on a rolling backtest (typical backtest error {ladder.mape_pct.toFixed(0)}%). Scored automatically when NVIDIA reports.</p>}
+            {ladder && <p class="note">Model: {({ naive: 'naive', seasonal_naive: 'seasonal naive', ets: 'damped-trend ETS', arima: 'ARIMA', capex_driver: 'capex-driven regression' })[ladder.best_model] || ladder.best_model}, chosen from five by a backtest that picks models the way we would have at the time (backtest error {ladder.mape_pct.toFixed(0)}%). Scored automatically when NVIDIA reports.</p>}
           </div>
           <Chart cad="forecast" sources={['edgar_companyfacts', 'edgar_segments']} kind="forecast" data={fcSeries} options={{ since: '2023-01-01', color: '--seg-dc', table: [['calendar_quarter', 'Quarter', 'quarter'], ['kind', 'Type', 'text'], ['p10', 'Low (p10)', 'usdB'], ['p50', 'Middle', 'usdB'], ['p90', 'High (p90)', 'usdB']] }} height={240} label="NVIDIA data-center revenue, reported and forecast" source="Reported figures: SEC EDGAR. Forecast: GPU Market Monitor" />
         </div>
@@ -168,7 +169,7 @@ const status = [
   )}
 
   <Section title="Still measuring">
-    <Fragment slot="intro">Parts of the question need more data before they can be answered honestly. Here's where each one stands.</Fragment>
+    <Fragment slot="intro">Parts of the question can't be answered yet. Here's what each one is waiting on.</Fragment>
     <div class="status-list">
       {status.map((s) => (
         <a class="status-item" href={u(s.href)}>
@@ -185,7 +186,7 @@ const status = [
     <div class="cols-3">
       <a class="card" href={u('/earnings')}><div class="card-kicker">Earnings</div><h3>Follow the money</h3><p>Segment revenue for NVIDIA, AMD and Intel, lined up by calendar quarter.</p></a>
       <a class="card" href={u('/share')}><div class="card-kicker">Market share</div><h3>What gamers run</h3><p>Monthly vendor share and the 20 most common GPUs on Steam.</p></a>
-      <a class="card" href={u('/scenarios')}><div class="card-kicker">Scenarios</div><h3>What if capex shifts?</h3><p>Move a slider and see a Monte Carlo range for data-center revenue.</p></a>
+      <a class="card" href={u('/forecasts')}><div class="card-kicker">Forecasts</div><h3>Where revenue is heading</h3><p>Next-two-quarter forecasts for NVIDIA, AMD and Intel, scored in public.</p></a>
     </div>
   </Section>
 </Base>

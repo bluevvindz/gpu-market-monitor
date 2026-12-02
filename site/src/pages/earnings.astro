@@ -46,7 +46,7 @@ const co = [['MSFT', 'Microsoft', '--co-1'], ['GOOGL', 'Alphabet', '--co-2'], ['
 const capexWide = [...new Set(capex.filter((r) => r.ticker === 'TOTAL' && r.calendar_quarter >= '2016-01-01').map((r) => r.calendar_quarter))].sort()
   .map((q) => Object.fromEntries([['q', q], ...co.map(([t]) => [t, capex.find((r) => r.ticker === t && r.calendar_quarter === q)?.capex ?? 0])]));
 ---
-<Base title="Earnings: follow the money" description="Data-center vs gaming revenue for NVIDIA, AMD and Intel, and the Big Tech capex that drives it.">
+<Base title="Earnings: follow the money" description="Data-center vs gaming revenue for NVIDIA, AMD and Intel, alongside Big Tech capex.">
   <PageHead eyebrow="Earnings" title="Follow the money">
     Quarterly revenue by business segment from each company's SEC filings, aligned to calendar quarters so three different fiscal years line up.
   </PageHead>
@@ -75,7 +75,7 @@ const capexWide = [...new Set(capex.filter((r) => r.ticker === 'TOTAL' && r.cale
     );
   })}
 
-  <Section title="The demand behind data-center revenue">
+  <Section title="Big Tech capital spending, for context">
     <Fragment slot="intro">Capital spending by four of the largest buyers of AI accelerators. It is context for the level of data-center revenue, not a quarter-to-quarter predictor: the growth rates don't line up, and the published NVIDIA forecast doesn't use it. Capex includes land, buildings and power, excludes finance leases (large at Microsoft), and leaves out Oracle, the newer AI clouds and government buyers.</Fragment>
     <div class="panel">
       <Chart cad="capex" sources={['edgar_companyfacts', 'edgar_segments']} kind="stack" title="Big Tech capital spending by quarter" subtitle="Purchases of property and equipment"
@@ -87,7 +87,7 @@ const capexWide = [...new Set(capex.filter((r) => r.ticker === 'TOTAL' && r.cale
     </div>
   </Section>
   {cap.length > 4 && (
-    <Section title="How much of that spending NVIDIA captures">
+    <Section title="NVIDIA data-center revenue per $1 of Big Tech capex">
       <Fragment slot="intro">NVIDIA data-center revenue per dollar of capex by these four companies, same calendar quarter. It isn't a market share: NVIDIA sells to many other buyers, and capex pays for far more than chips. What matters is how steady it has been.{hyp ? ` Read it as a ratio of two growing totals, not as NVIDIA's take of these four budgets: NVIDIA's own breakdown puts sales to the largest cloud providers at ${Math.round(hyp.pct)}% of data-center revenue in ${qLabel(hyp.q)} (${usdB(hyp.hyperscale)} of ${usdB(hyp.dc)}), with the rest going to AI clouds, industrial and enterprise buyers. A steady ratio partly reflects all of those buyers growing together.` : ''}</Fragment>
       <div class="panel">
         <Chart cad="capex" sources={['edgar_companyfacts', 'edgar_segments']} kind="lines" title="NVIDIA data-center revenue per $1 of Big Tech capex"

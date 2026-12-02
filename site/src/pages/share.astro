@@ -56,8 +56,8 @@ const adoptionLine = r50 && r40same
 
   <Section title="Share over time">
     <div class="panel">
-      <Chart cad="share" sources={['steam_survey']} kind="lines" title="Share of graphics cards on Steam" subtitle={`Discrete GPUs only, monthly, through ${lastMonth ? monthLabel(lastMonth) : ''}. Month-to-month noise of 1 to 2 points is normal for this survey.${anomalies.length ? ' Hollow dots mark sampling swings in Valve\'s survey, not market moves.' : ''}`}
-        legend={[['NVIDIA', '--nvidia', true], ['AMD', '--amd', true], ['Intel', '--intel', true]]}
+      <Chart cad="share" sources={['steam_survey']} kind="lines" title="Share of graphics cards on Steam" subtitle={`Discrete GPUs only, monthly, through ${lastMonth ? monthLabel(lastMonth) : ''}. Month-to-month noise of 1 to 2 points is normal for this survey.${anomalies.length ? ` Circles: one-month jumps that reversed the next month, from shifts in Valve's sample rather than the market. They're left out of the line and the changes.${lastMonth && anomalies.includes(lastMonth.slice(0, 10)) ? ' The latest is provisional.' : ''}` : ''}`}
+        legend={[['NVIDIA', '--nvidia', true], ['AMD', '--amd', true], ['Intel', '--intel', true], ...(anomalies.length ? [['Survey sampling swing (not counted)', '--ink-3', 'ring']] : [])]}
         data={share} options={{ x: 'month', y: 'discrete_share_of_identified_pct', z: 'vendor', series: [['NVIDIA', '--nvidia'], ['AMD', '--amd'], ['Intel', '--intel']], yFormat: 'pct', yDomain: [0, 100], anomalies,
           table: [['month', 'Month', 'month'], ['vendor', 'Vendor', 'text'], ['discrete_share_of_identified_pct', 'Share of graphics cards', 'pct'], ['discrete_mom_change_pp', 'Change (pp)', 'num'], ['share_pct', 'Share of all GPUs', 'pct']] }}
         height={360} source="Steam Hardware & Software Survey" sourceHref="https://store.steampowered.com/hwsurvey" />

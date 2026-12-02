@@ -62,6 +62,8 @@ class FixtureHttp:
             return FakeResponse("")
         if "hwsurvey/videocard" in url:
             return FakeResponse((FIX / "steam_videocard.html").read_text())
+        if "Steam-Hardware-Software-Survey-Welcome-to-Steam" in url and "web.archive.org" not in url:
+            return FakeResponse((FIX / "steam_main_language.html").read_text())
         if "hwsurvey/processormfg" in url:
             return FakeResponse((FIX / "steam_processormfg.html").read_text())
         if m := re.search(r"GetNumberOfCurrentPlayers/v1/\?appid=(\d+)", url):

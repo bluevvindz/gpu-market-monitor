@@ -89,6 +89,11 @@ DATASETS: list[dict[str, Any]] = [
                      "changes, 1.01 material agreements), with the SEC link. Item code and date only."),
      "notes": ["item_label is the SEC's fixed Form 8-K item title, not a description of the specific event; "
                "read the filing at url for what happened."]},
+    {"name": "steam_language_monthly", "table": "fct_steam_language_monthly", "order": "month, language",
+     "source": STEAM, "date_col": "month", "optional": True,
+     "description": "Steam survey respondents by client language, monthly (share and month-over-month change).",
+     "notes": ["A control for sampling swings: a GPU share move that coincides with a Simplified Chinese "
+               "swing is likely survey sampling, not the market."]},
     {"name": "us_imports_monthly", "table": "fct_us_imports_monthly", "order": "hs_code, month, cty_code",
      "source": CENSUS, "date_col": "month", "optional": True, "requires": ("census_trade", "publish"),
      "description": "U.S. imports of graphics-card and server customs codes by country of origin."},

@@ -73,7 +73,9 @@ earnings_releases:
 census_trade:
   # U.S. imports by HS code (graphics cards, AI servers). Unpublished until the
   # codes are validated against known events (publish stays false until then).
+  # The API now requires a (free) key: CENSUS_API_KEY secret.
   enabled: true
+  requires_env: CENSUS_API_KEY
   cadence_hours: 72
   stale_after_hours: 1440   # monthly data, ~5 week lag
   critical: false

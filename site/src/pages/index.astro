@@ -134,7 +134,7 @@ const status = [
         <Chart cad="share" sources={['steam_survey']}
           kind="lines"
           title="Which GPUs gamers actually run"
-          subtitle={`Share of discrete graphics cards in PCs on Steam, by vendor. Integrated graphics excluded${anomalies.length ? '. Hollow dots: survey sampling swings, not market moves' : ''}`}
+          subtitle={`Share of discrete graphics cards in PCs on Steam, by vendor. Integrated graphics excluded${anomalies.length ? `. Circles mark one-month spikes that reversed the next month, a sign Valve's sample shifted rather than the market. They're left out of the line.${lastMonth && anomalies.includes(lastMonth.slice(0, 10)) ? ' The latest one is provisional.' : ''}` : ''}`}
           legend={[['NVIDIA', '--nvidia', true], ['AMD', '--amd', true], ['Intel', '--intel', true]]}
           data={share}
           options={{ x: 'month', y: 'discrete_share_of_identified_pct', z: 'vendor', series: [['NVIDIA', '--nvidia'], ['AMD', '--amd'], ['Intel', '--intel']], yFormat: 'pct', yDomain: [0, 100], marginRight: 104, anomalies,

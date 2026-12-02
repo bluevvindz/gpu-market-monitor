@@ -76,7 +76,7 @@ def run(cfg: dict, http: Http) -> SourceResult:
     by_year = (tot.assign(year=pd.to_datetime(tot["month"]).dt.year)
                .groupby(["hs_code", "year"])["general_value_usd"].sum().div(1e9).round(2))
     top = (df[~df["cty_name"].str.upper().str.startswith("TOTAL") & (df["cty_code"].str.len() == 4)
-              & ~df["cty_code"].str.startswith("0")]
+              & ~df["cty_code"].str.startswith("0") & ~df["cty_code"].str.contains("X")]
            .assign(year=pd.to_datetime(df["month"]).dt.year).query("year >= 2023")
            .groupby(["hs_code", "year", "cty_name"])["general_value_usd"].sum().div(1e9).round(2)
            .groupby(level=[0, 1], group_keys=False).nlargest(3))

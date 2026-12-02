@@ -1,8 +1,12 @@
 gpu rows 177162 asins 152
-gpu variant-months 803
-controls FAILED Traceback (most recent call last):
-  File "/home/runner/work/gpu-market-monitor/gpu-market-monitor/research/memory/probe2.py", line 117, in <module>
-    fn()
-  File "/home/runner/work/gpu-market-monitor/gpu-market-monitor/research/memory/probe2.py", line 71, in controls
-    from gmm.core import Http, read_csv_config
-ModuleNotFoundError: No module named 'gmm'
+gpu variant-months 209
+control DDR5-6000 32GB (2x16GB) matched 4 | CORSAIR VENGEANCE RS DDR5 32GB (2 x 16GB) Up To 6000MHz AMD INTEL RAM || CORSAIR VENGEANCE RGB RS DDR5 32GB (2 x 16GB) Up To 6000MHz AMD INTEL RAM || CORSAIR VENGEANCE DDR5 32GB (2 x 16GB) Up To 6000MHz AMD INTEL RAM || CORSAIR VENGEANCE RGB RS DDR5 32GB (2 x 16GB) Up To 6000MHz AMD INTEL RAM
+control DDR5-6000 64GB (2x32GB) matched 4 | CORSAIR VENGEANCE RGB RS DDR5 64GB (2 x 32GB) Up To 6000MHz AMD INTEL RAM || CORSAIR Vengeance DDR5 64GB (2 x 32GB) Up to 6000MHz AMD Intel RAM || G.SKILL Flare X5 Series DDR5 RAM (AMD EXPO) 64GB (2x32GB) Up to 6000MT/s* CL30-40-40-96 1. || G.SKILL Trident Z5 Neo RGB Series DDR5 RAM (AMD EXPO) 64GB (2x32GB) Up to 6000MT/s* CL30-4
+control DDR4-3200 32GB (2x16GB) matched 4 | KingBank Computer Desktop Memory Ram DDR4 32GB(2x16GB) 3200MHZ CL16 1.35V XMP2.0 Overclock || CORSAIR Vengeance LPX DDR4 RAM 32GB (2x16GB) Up to 3200MHz CL16-20-20-38 1.35V Intel XMP A || G.SKILL RipjawsV Series DDR4 RAM (XMP) 32GB (2x16GB) Up to 3200MT/s* CL16-18-18-38 1.35V I || PUSKILL 32GB DDR4 3200MHz RAM (2x16GB) UDIMM CL16 White
+control AMD Ryzen 7 9800X3D matched 2 | AMD RYZEN 7 9800X3D 8-Core, 16-Thread Desktop Processor || AMD RYZEN 7 9800X3D 8-Core, 16-Thread Desktop Processor2
+control AMD Ryzen 7 9700X matched 4 | AMD Ryzen™ 7 9700X 8-Core, 16-Thread Unlocked Desktop Processor || AMD Ryzen 7 9700X AM5, 8 Cores, 16 Threads, 3.8-5.5GHz, Desktop Processor || AMD Ryzen 7 9700X Tray || AMD Ryzen 7 9700X CPU, 8 Core, 16 Threads, Socket AM5, DIY PC, Gaming, 3 Years + Dealer
+control AMD Ryzen 5 9600X matched 1 | AMD Ryzen™ 5 9600X 6-Core, 12-Thread Unlocked Desktop Processor
+control Intel Core Ultra 7 265K matched 4 | Intel Core Ultra 7 Desktop Processor 265K - 20 cores (8 P-cores + 12 E-cores) up to 5.5 GH || Lenovo IdeaCentre Tower Desktop Computer • 20-core Intel Ultra 7 265K Processor • 32GB DDR || Lenovo IdeaCentre Tower Desktop Computer • 20-core Intel Ultra 7 265K Processor • 16GB DDR || Lenovo IdeaCentre Tower Desktop Computer • 20-core Intel Ultra 7 265K Processor • 16GB DDR
+control Intel Core i5-14600K matched 2 | Intel® Core™ i5-14600K Desktop Processor || Intel® Core™ i5-14600K Desktop Processor 14 Cores (6 P-Cores + 8 E-Cores) up to 5.3 GHz
+control points 53041 tokens used 155
+per-product Nov-2026 index: [{'product': 'AMD Ryzen 5 9600X', 'any_index': 91.0}, {'product': 'AMD Ryzen 7 9700X', 'any_index': 83.0}, {'product': 'AMD Ryzen 7 9800X3D', 'any_index': 89.0}, {'product': 'DDR4-3200 32GB (2x16GB)', 'any_index': 306.0}, {'product': 'DDR5-6000 32GB (2x16GB)', 'any_index': 380.0}, {'product': 'DDR5-6000 64GB (2x32GB)', 'any_index': 502.0}, {'product': 'Intel Core Ultra 7 265K', 'any_index': 115.0}, {'product': 'Intel Core i5-14600K', 'any_index': 123.0}]

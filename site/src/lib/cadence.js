@@ -23,11 +23,11 @@ export function fmtAsOf(cadence, iso) {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
 
-// Latest period among rows that are observations (forecast rows don't count as "as of").
+// Latest period among rows that are observations (forecast and guidance rows don't count as "as of").
 export function latestPeriod(rows = []) {
   let best = null;
   for (const r of rows) {
-    if (!r || r.kind === 'forecast') continue;
+    if (!r || (r.kind && r.kind !== 'actual')) continue;
     const f = PERIOD_FIELDS.find((k) => r[k] != null);
     if (f && (best == null || String(r[f]) > best)) best = String(r[f]);
   }

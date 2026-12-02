@@ -29,8 +29,21 @@ def data_dir() -> Path:
     return Path(os.environ.get("GMM_DATA_DIR", REPO_ROOT / "data")).resolve()
 
 
+# Licensed data we may not redistribute (Keepa) lives outside the public data
+# branch. In CI this is a runner directory persisted with actions/cache.
+PRIVATE_TABLES = {"keepa_prices"}
+
+
+def private_dir() -> Path:
+    return Path(os.environ.get("GMM_PRIVATE_DIR", data_dir().parent / "data_private")).resolve()
+
+
+def table_root(table: str) -> Path:
+    return (private_dir() if table in PRIVATE_TABLES else data_dir()) / "raw" / table
+
+
 def raw_dir(table: str) -> Path:
-    p = data_dir() / "raw" / table
+    p = table_root(table)
     p.mkdir(parents=True, exist_ok=True)
     return p
 

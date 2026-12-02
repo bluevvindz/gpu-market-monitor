@@ -17,7 +17,7 @@ from typing import Any
 
 import pandas as pd
 
-from gmm.core import public_dir, utcnow
+from gmm.core import log, public_dir, utcnow
 from gmm.load import target, warehouse_path
 
 SCHEMA_VERSION = "1.0"
@@ -27,13 +27,20 @@ STEAM = {"name": "Steam Hardware & Software Survey (Valve)", "url": "https://sto
 BLS = {"name": "U.S. Bureau of Labor Statistics", "url": "https://www.bls.gov/developers/"}
 PRICES = {"name": "Daily market prices (Yahoo Finance / Stooq)", "url": "https://finance.yahoo.com"}
 STEAMAPI = {"name": "Steam Web API (concurrent players)", "url": "https://partner.steamgames.com/doc/webapi/ISteamUserStats"}
-KEEPA = {"name": "Keepa (Amazon price history)", "url": "https://keepa.com"}
+TSMC = {"name": "TSMC monthly revenue reports (SEC Form 6-K)",
+        "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001046179&type=6-K"}
+SEC8K = {"name": "Company earnings press releases (SEC Form 8-K, Exhibit 99.1)", "url": "https://www.sec.gov/edgar"}
+CENSUS = {"name": "U.S. Census Bureau, international trade (imports by HS code)",
+          "url": "https://www.census.gov/foreign-trade/data/index.html"}
+KEEPA = {"name": "Keepa (Amazon price history)", "url": "https://keepa.com", "attribution": "Price data: Keepa"}
 
 DATASETS: list[dict[str, Any]] = [
     {"name": "gpu_vendor_share_monthly", "table": "fct_gpu_share_monthly", "order": "month, vendor",
      "source": STEAM, "date_col": "month",
      "description": "GPU vendor share among Steam survey respondents.",
-     "notes": ["share_of_identified_pct renormalises listed models to 100%; share_pct is the raw sum of listed models.",
+     "notes": ["share_pct is the share of ALL Steam GPUs (raw sum of listed models); share_of_identified_pct renormalises NVIDIA/AMD/Intel models to 100%.",
+               "mom_change_pp / yoy_change_pp are on the share_pct basis; identified_* changes are on the share_of_identified_pct basis.",
+               "is_survey_anomaly marks months where Valve's sample swung and reverted; changes involving those months are null.",
                "The survey is opt-in and samples Steam users only; month-to-month noise of 1-2 points is normal."]},
     {"name": "gpu_model_share_monthly", "table": "fct_gpu_model_share_monthly", "order": "month, share_rank",
      "source": STEAM, "date_col": "month", "description": "Share of Steam users by GPU model."},
@@ -46,7 +53,11 @@ DATASETS: list[dict[str, Any]] = [
                "calendar_quarter maps each fiscal quarter to the calendar quarter it mostly covers."]},
     {"name": "segment_revenue_quarterly", "table": "fct_segment_revenue_quarterly",
      "order": "ticker, period_end, segment", "source": SEC, "date_col": "period_end",
-     "description": "Revenue by segment / market platform (e.g. Data Center, Gaming, AWS)."},
+     "description": "Revenue by segment / market platform (e.g. Data Center, Gaming, AWS).",
+     "notes": ["revenue is on the latest filing's segment definitions; first_reported_value is what the company originally reported and is_restated marks a later change.",
+               "revenue_yoy compares two values from the same filing(s), so growth never spans a re-segmentation (basis/yoy_basis name the filings).",
+               "share_of_company_revenue is null where segments include intersegment sales (Intel).",
+               "quality_flag: derived values out of line with neighbouring quarters are held back (revenue null, revenue_unverified kept)."]},
     {"name": "geographic_revenue_quarterly", "table": "fct_geographic_revenue_quarterly",
      "order": "ticker, period_end, region_raw", "source": SEC, "date_col": "period_end",
      "description": "Revenue by reported geography."},
@@ -61,9 +72,16 @@ DATASETS: list[dict[str, Any]] = [
      "description": "Daily closing prices; JSON holds ~2 years, CSV/Parquet hold full history."},
     {"name": "game_player_counts_daily", "table": "fct_player_counts_daily", "order": "sample_date, appid",
      "source": STEAMAPI, "date_col": "sample_date", "description": "Concurrent players for top Steam games, sampled ~8x daily."},
-    {"name": "gpu_prices_daily", "table": "fct_gpu_prices_daily", "order": "price_date, asin",
-     "source": KEEPA, "date_col": "price_date", "optional": True,
-     "description": "Daily Amazon price per GPU listing (only when Keepa is enabled)."},
+    {"name": "tsmc_revenue_monthly", "table": "fct_tsmc_revenue_monthly", "order": "month", "source": TSMC,
+     "date_col": "month", "optional": True,
+     "description": "TSMC consolidated net revenue by month (NT$ million): the foundry behind most GPUs and AI accelerators.",
+     "notes": ["basis = reported (the month's own report), comparative (quoted in a later report) or reported_rounded."]},
+    {"name": "earnings_releases", "table": "fct_earnings_releases", "order": "ticker, filed", "source": SEC8K,
+     "date_col": "filed", "optional": True,
+     "description": "Earnings press releases of the tracked companies (title and SEC link)."},
+    {"name": "us_imports_monthly", "table": "fct_us_imports_monthly", "order": "hs_code, month, cty_code",
+     "source": CENSUS, "date_col": "month", "optional": True, "requires": ("census_trade", "publish"),
+     "description": "U.S. imports of graphics-card and server customs codes by country of origin."},
     {"name": "companies", "table": "dim_company", "order": "ticker", "source": SEC,
      "description": "Companies tracked."},
     {"name": "source_status", "table": "pipeline_source_status", "order": "source", "source": None,
@@ -141,10 +159,20 @@ def build_facts(frames: dict[str, pd.DataFrame]) -> list[dict]:
         months = sorted(pd.to_datetime(g["month"]).unique())[-13:]
         for _, r in g[pd.to_datetime(g["month"]).isin(months)].iterrows():
             p, e = pd.Timestamp(r["month"]).strftime("%Y-%m"), r["vendor"]
+            # One basis per fact family, never mixed: gpu_share.* is the share of
+            # ALL Steam GPUs (what the site shows); gpu_share_identified.* is the
+            # share among NVIDIA/AMD/Intel cards only. Changes are null in
+            # flagged survey-glitch months.
             base = f"gpu_share.{e.lower()}.{p}"
-            add(base, "gpu_share_of_identified_pct", e, p, r["share_of_identified_pct"], "pct", "steam", "fct_gpu_share_monthly")
-            add(base + ".mom_pp", "gpu_share_mom_change_pp", e, p, r["mom_change_pp"], "pp", "steam", "fct_gpu_share_monthly")
-            add(base + ".yoy_pp", "gpu_share_yoy_change_pp", e, p, r["yoy_change_pp"], "pp", "steam", "fct_gpu_share_monthly")
+            add(base, "gpu_share_of_all_steam_gpus_pct", e, p, r["share_pct"], "pct", "steam", "fct_gpu_share_monthly")
+            add(base + ".mom_pp", "gpu_share_of_all_steam_gpus_mom_change_pp", e, p, r["mom_change_pp"], "pp", "steam", "fct_gpu_share_monthly")
+            add(base + ".yoy_pp", "gpu_share_of_all_steam_gpus_yoy_change_pp", e, p, r["yoy_change_pp"], "pp", "steam", "fct_gpu_share_monthly")
+            ibase = f"gpu_share_identified.{e.lower()}.{p}"
+            add(ibase, "gpu_share_of_identified_pct", e, p, r["share_of_identified_pct"], "pct", "steam", "fct_gpu_share_monthly")
+            add(ibase + ".mom_pp", "gpu_share_of_identified_mom_change_pp", e, p, r.get("identified_mom_change_pp"), "pp", "steam", "fct_gpu_share_monthly")
+            add(ibase + ".yoy_pp", "gpu_share_of_identified_yoy_change_pp", e, p, r.get("identified_yoy_change_pp"), "pp", "steam", "fct_gpu_share_monthly")
+            if bool(r.get("is_survey_anomaly")):
+                add(f"gpu_share_survey_anomaly.{p}", "steam_survey_sampling_anomaly", "Steam survey", p, 1, "flag", "steam", "fct_gpu_share_monthly")
 
     c = frames.get("cpu_vendor_share_monthly")
     if c is not None and not c.empty:
@@ -220,7 +248,11 @@ def headline(frames: dict[str, pd.DataFrame], facts: list[dict]) -> dict:
         last = pd.to_datetime(g["month"]).max()
         cur = g[pd.to_datetime(g["month"]) == last]
         out["gpu_share"] = {"month": last.strftime("%Y-%m"),
-                            "vendors": records(cur[["vendor", "share_of_identified_pct", "mom_change_pp", "yoy_change_pp"]])}
+                            "basis": "share_pct = share of all Steam GPUs; *_change_pp on that basis",
+                            "is_survey_anomaly": bool(cur["is_survey_anomaly"].any()) if "is_survey_anomaly" in cur else False,
+                            "vendors": records(cur[[c for c in ["vendor", "share_pct", "mom_change_pp", "yoy_change_pp",
+                                                                "share_of_identified_pct", "identified_mom_change_pp",
+                                                                "identified_yoy_change_pp"] if c in cur]])}
     h = frames.get("hyperscaler_capex_quarterly")
     if h is not None and not h.empty:
         tot = h[h["ticker"] == "TOTAL"].sort_values("calendar_quarter")
@@ -236,6 +268,7 @@ def headline(frames: dict[str, pd.DataFrame], facts: list[dict]) -> dict:
     b = frames.get("price_indexes_monthly")
     if b is not None and not b.empty:
         comp = b[b["series_id"] == "CUUR0000SEEE01"].sort_values("month")
+        comp = comp[comp["yoy_pct"].notna()]  # BLS skipped Oct 2025; fall back to the latest month with a YoY
         if not comp.empty:
             r = comp.iloc[-1]
             out["computer_prices"] = {"month": pd.Timestamp(r["month"]).strftime("%Y-%m"),
@@ -244,12 +277,114 @@ def headline(frames: dict[str, pd.DataFrame], facts: list[dict]) -> dict:
     return out
 
 
-def export() -> dict:
+def publishable(spec: dict) -> bool:
+    req = spec.get("requires")
+    if not req:
+        return True
+    from gmm.core import load_sources_config
+    return bool(load_sources_config().get(req[0], {}).get(req[1]))
+
+
+# ------------------------------------------------------------- Keepa (licensed)
+# Keepa API terms (T&C s.18(7), version 2026-11-16) allow displaying prices,
+# charts and statistics derived from API data to site visitors, but not
+# supplying the data itself as downloads, feeds, datasets or an API. So
+# Keepa-derived figures are written only as one display file for the site's
+# charts: per-model weekly summaries plus the latest snapshot. Never CSV or
+# Parquet, never listed as a dataset in the manifest, never per listing/ASIN.
+# s.18(8): after the subscription ends, mode 'archived' freezes the display
+# file (stamped with the archive date) and the raw data is purged.
+KEEPA_DISPLAY = "display/gpu_street_prices.json"
+
+
+def keepa_mode() -> str:
+    """'off' | 'live' | 'archived' for Keepa-derived output."""
+    from gmm.core import load_sources_config
+    c = load_sources_config().get("keepa", {})
+    if c.get("terminated_on"):
+        return "archived"
+    return "live" if c.get("enabled") and c.get("publish_derived") else "off"
+
+
+def keepa_publishable() -> bool:
+    """For downstream code (analytics, site): may Keepa-derived figures be published fresh?"""
+    return keepa_mode() == "live"
+
+
+def export_keepa_display(q, out, generated_at: str) -> dict | None:
+    path = out / KEEPA_DISPLAY
+    mode = keepa_mode()
+    if mode == "off":
+        if path.exists():
+            path.unlink()
+        return None
+    if mode == "archived":
+        # Frozen: the charts already shown stay up (s.18(8) leaves results delivered
+        # during the term unaffected) but are never refreshed from stored data.
+        from gmm.core import load_sources_config
+        if path.exists():
+            payload = json.loads(path.read_text())
+            if payload["meta"].get("mode") != "archived":
+                payload["meta"].update({"mode": "archived",
+                                        "archived_on": str(load_sources_config()["keepa"]["terminated_on"])})
+                path.write_text(json.dumps(payload, separators=(",", ":")))
+        return {"file": KEEPA_DISPLAY, "mode": "archived"}
+    try:
+        weekly = q("select * from marts.fct_gpu_model_prices_weekly order by gpu_model, variant, week")
+        latest = q("""select * from marts.fct_gpu_model_prices_daily
+                      where price_date = (select max(price_date) from marts.fct_gpu_model_prices_daily)
+                      order by gpu_model, variant""")
+    except Exception as e:
+        log.warning("keepa display export skipped: %s", e)
+        return None
+    if weekly.empty:
+        return None
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {"meta": {"generated_at": generated_at, "mode": "live", "archived_on": None,
+                        "attribution": {"text": "Data by Keepa", "url": "https://keepa.com"},
+                        "description": "Amazon.com street prices per GPU model vs US launch MSRP, "
+                                       "summarised over the listings we track. For display on this site only.",
+                        "license_note": "Display only. Not an open dataset: Keepa's terms do not allow "
+                                        "redistributing this data."},
+               "latest": records(latest), "weekly": records(weekly)}
+    path.write_text(json.dumps(payload, separators=(",", ":")))
+    return {"file": KEEPA_DISPLAY, "mode": "live", "models": int(latest[["gpu_model", "variant"]].drop_duplicates().shape[0])}
+
+
+TABLE_SECTION = {"fct_company_quarterly": "revenue", "fct_segment_revenue_quarterly": "revenue",
+                 "fct_geographic_revenue_quarterly": "revenue", "fct_hyperscaler_capex_quarterly": "capex",
+                 "fct_gpu_share_monthly": "share", "fct_gpu_model_share_monthly": "share",
+                 "fct_cpu_vendor_share_monthly": "share", "fct_price_index_monthly": "prices"}
+HEADLINE_SECTION = {"gpu_share": "share", "hyperscaler_capex": "capex", "latest_quarter": "revenue",
+                    "computer_prices": "prices"}
+
+
+def _read_json(path) -> Any:
+    try:
+        return json.loads(path.read_text())
+    except Exception:
+        return None
+
+
+def export(held: set[str] | None = None) -> dict:
+    """Write public/v1. Datasets in a `held` section (a verification check
+    failed) are NOT rewritten: their files stay at the last verified version,
+    and so do their facts and headline entries."""
+    held = held or set()
     out = public_dir()
     q = connect()
     generated_at = utcnow().isoformat()
-    manifest, frames = [], {}
+    old_manifest = {d["name"]: d for d in ((_read_json(out / "manifest.json") or {}).get("datasets") or [])}
+    manifest, frames, kept = [], {}, []
     for spec in DATASETS:
+        if not publishable(spec):
+            for old in out.glob(f"{spec['name']}.*"):
+                old.unlink()  # never leave a previously published copy behind
+            continue
+        if TABLE_SECTION.get(spec["table"]) in held and spec["name"] in old_manifest:
+            manifest.append({**old_manifest[spec["name"]], "held": True})
+            kept.append(spec["name"])
+            continue
         try:
             df = q(f"select * from marts.{spec['table']} order by {spec['order']}")
         except Exception:
@@ -258,15 +393,31 @@ def export() -> dict:
             raise
         frames[spec["name"]] = df
         manifest.append(write_dataset(spec, df, out, generated_at))
+    keepa_display = export_keepa_display(q, out, generated_at)
     facts = build_facts(frames)
+    if held:
+        old_facts = (_read_json(out / "facts.json") or {}).get("data") or []
+        facts += [f for f in old_facts if TABLE_SECTION.get(f.get("table")) in held]
+    head = headline(frames, facts)
+    if held:
+        old_head = _read_json(out / "headline.json") or {}
+        for key, sec in HEADLINE_SECTION.items():
+            if sec in held:
+                if key in old_head:
+                    head[key] = old_head[key]
+                else:
+                    head.pop(key, None)
     (out / "facts.json").write_text(json.dumps({"meta": {"generated_at": generated_at, "schema_version": SCHEMA_VERSION,
-                                                         "description": "Citable facts with stable ids for the AI briefing checker."},
+                                                         "description": "Citable facts with stable ids for the AI briefing checker.",
+                                                         "held_sections": sorted(held)},
                                                 "data": facts}, separators=(",", ":")))
-    (out / "headline.json").write_text(json.dumps({"generated_at": generated_at, **headline(frames, facts)}, indent=1))
+    (out / "headline.json").write_text(json.dumps({"generated_at": generated_at, **head,
+                                                   "held_sections": sorted(held)}, indent=1))
     (out / "manifest.json").write_text(json.dumps({"schema_version": SCHEMA_VERSION, "generated_at": generated_at,
                                                    "datasets": manifest,
-                                                   "extras": ["facts.json", "headline.json", "status.json"]}, indent=1))
-    return {"datasets": len(manifest), "facts": len(facts)}
+                                                   "extras": ["facts.json", "headline.json", "status.json",
+                                                              "verification.json", "locked_figures.json"]}, indent=1))
+    return {"datasets": len(manifest), "facts": len(facts), "held_datasets": kept, "keepa_display": keepa_display}
 
 
 def write_status(report: dict) -> None:

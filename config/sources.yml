@@ -51,11 +51,57 @@ steam_players:
   stale_after_hours: 24
   critical: false
 
+tsmc_revenue:
+  # TSMC's monthly revenue, from the Form 6-K it files with the SEC (~10th of
+  # each month). TSMC's website terms forbid republishing; SEC filings don't.
+  enabled: true
+  cadence_hours: 12
+  stale_after_hours: 1080   # ~45 days: one missed monthly report alerts
+  critical: false
+  since_year: 2015
+  max_filings_per_run: 80
+
+earnings_releases:
+  # 8-K Item 2.02 Exhibit 99.1 press releases, quoted by the AI briefing.
+  enabled: true
+  cadence_hours: 6
+  stale_after_hours: 0      # event-driven: no fixed cadence to go stale against
+  critical: false
+  since: "2023-01-01"
+  max_filings_per_run: 40
+
+census_trade:
+  # U.S. imports by HS code (graphics cards, AI servers). Unpublished until the
+  # codes are validated against known events (publish stays false until then).
+  # The API now requires a (free) key: CENSUS_API_KEY secret.
+  enabled: true
+  requires_env: CENSUS_API_KEY
+  cadence_hours: 72
+  stale_after_hours: 1440   # monthly data, ~5 week lag
+  critical: false
+  since: "2019-01"
+  publish: false
+
 keepa:
-  # Paid (EUR 49/mo). Flip to true after adding the KEEPA_API_KEY secret
-  # and filling transform/seeds/keepa_asins.csv.
-  enabled: false
+  # Paid: Keepa API Starter plan (EUR 49/mo, 20 tokens/min). Runs as soon as
+  # the KEEPA_API_KEY secret exists; until then it reports waiting_for_secret.
+  enabled: true
+  requires_env: KEEPA_API_KEY
   cadence_hours: 20
   stale_after_hours: 72
   critical: false
-  domain: 1                 # 1 = amazon.com
+  domain: 1                 # 1 = amazon.com (USD, matches US launch MSRPs)
+  buybox: true              # Buy Box history; costs extra tokens per ASIN
+  listings_per_variant: 6   # discovered ASINs kept per GPU variant
+  rediscover_days: 30       # search again for new listings this often
+  min_tokens_reserve: 50    # stop a run early rather than go negative
+  max_wait_minutes: 50      # wait for token refills at most this long per run
+  # Keepa data is licensed (T&C 2026-11-16, s.18). Raw prices and ASINs stay in
+  # the private cache; the site gets a display-only summary file, never a
+  # downloadable dataset. See docs/KEEPA.md.
+  publish_derived: true
+  # When the subscription ends, set this to the end date (YYYY-MM-DD). The
+  # pipeline stops fetching, freezes the site's price charts as archived, and
+  # deletes the stored Keepa data within the 60 days s.18(8) allows.
+  terminated_on: null
+  purge_after_days: 30      # delete stored Keepa data this long after terminated_on (terms allow 60)

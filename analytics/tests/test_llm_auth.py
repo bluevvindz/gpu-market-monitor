@@ -191,3 +191,57 @@ def test_glitch_months_prefers_pipeline_flag():
     share = pd.DataFrame({"month": pd.to_datetime(["2026-03-01", "2026-04-01"]), "is_survey_anomaly": [True, False]})
     assert run.glitch_months(share) == {"2026-03"}
     assert run.glitch_months(share.drop(columns="is_survey_anomaly")) == run.STEAM_GLITCH_MONTHS
+
+
+def test_render_drops_sign_after_direction_word_and_flags_causal_claims():
+    import pandas as pd
+    from analytics import briefing
+    facts = pd.DataFrame([
+        dict(fact_id="a", metric="m", entity="e", period="p", value=-25.5, unit="pct", source="s"),
+        dict(fact_id="b", metric="m", entity="e", period="p", value=-3.0, unit="pct", source="s"),
+        dict(fact_id="c", metric="m", entity="e", period="p", value=-0.05, unit="ratio", source="s")])
+    draft = {"title": "t", "bullets": ["NVDA dropped {{a}} against a {{b}} decline. Margin was {{c}}."], "body_md": "x"}
+    assert briefing.render(draft, facts)["bullets"][0] == "NVDA dropped 25.5% against a 3.0% decline. Margin was -5.0%."
+    bad = {"title": "t", "bullets": ["That demand shows up at the chipmakers."], "body_md": "x"}
+    assert any("causal" in p for p in briefing.check(bad, facts).problems)
+
+
+def test_results_overdue_uses_filing_lag_and_release_dates():
+    import pandas as pd
+    from analytics import run
+    ends = pd.to_datetime(["2026-01-25", "2026-04-26", "2026-07-26"])
+    co = pd.DataFrame({"ticker": "NVDA", "period_end": ends, "last_filed": ends + pd.Timedelta(days=30),
+                       "revenue": [1.0, 2.0, 3.0]})
+    assert run.results_overdue(co, today="2026-11-10") == {}
+    assert "NVDA" in run.results_overdue(co, today="2026-12-02")
+    rel = pd.DataFrame({"ticker": ["NVDA", "NVDA"], "filed": ["2026-08-26", "2026-11-17"]})
+    hit = run.results_overdue(co, rel, today="2026-11-18")
+    assert hit["NVDA"]["newer_release_filed"] == "2026-11-17"
+
+
+def test_segment_growth_stays_on_one_basis_and_never_divides_by_a_null():
+    import pandas as pd
+    from analytics import run
+    seg = pd.DataFrame({
+        "ticker": ["INTC", "INTC", "AMD", "AMD"],
+        "calendar_quarter": ["2025-07-01", "2024-07-01", "2022-10-01", "2021-10-01"],
+        "segment": ["Data Center and AI", "Data Center and AI", "Embedded", "Embedded"],
+        "segment_group": ["data_center", "data_center", "other", "other"],
+        # 2025 DCAI includes NEX (recast); the mart's yoy is on the recast basis
+        "revenue": [4.1e9, 3.3e9, 1.397e9, None],
+        "revenue_yoy": [0.05, -0.09, None, None],
+    })
+    out = run.normalize_segments(seg).set_index(["ticker", "calendar_quarter"])
+    assert abs(out.loc[("INTC", pd.Timestamp("2025-07-01")), "revenue_yoy"] - 0.05) < 1e-9   # not 4.1/3.3-1 = +24%
+    assert pd.isna(out.loc[("AMD", pd.Timestamp("2022-10-01")), "revenue_yoy"])               # not Infinity
+    assert ("AMD", pd.Timestamp("2021-10-01")) not in out.index                                 # null stays null, not $0
+
+
+def test_export_never_writes_non_finite_numbers(tmp_path, monkeypatch):
+    import json
+    import pandas as pd
+    from analytics import export
+    monkeypatch.setattr(export, "OUT", tmp_path)
+    p = export.write("x", pd.DataFrame({"a": [1.0, float("inf"), float("-inf"), float("nan")]}))
+    assert json.loads(p.read_text(), parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c))) is not None
+    assert "Infinity" not in p.read_text() and "NaN" not in p.read_text()

@@ -7,6 +7,7 @@ import PageHead from '../components/PageHead.astro';
 import Section from '../components/Section.astro';
 import { load, monthLabel } from '../lib/data.js';
 import { surveyAnomalies } from '../lib/view.js';
+import { metric } from '../lib/guard.js';
 const anomalies = surveyAnomalies();
 
 const share = load('share_vendor', []).slice().sort((a, b) => a.month.localeCompare(b.month));
@@ -23,7 +24,7 @@ const maxModel = Math.max(...models.map((m) => m.share_pct), 1);
 
   <div class="tiles three">
     {latest.map((r) => (
-      <Tile label={r.vendor} swatch={`--${r.vendor.toLowerCase()}`} value={r.share_pct.toFixed(1)} unit="%" delta={r.yoy_change_pp} deltaSuffix=" pp" vs={`in a year · ${Math.abs(r.mom_change_pp) < 0.005 ? 'flat' : (r.mom_change_pp > 0 ? '+' : '') + r.mom_change_pp.toFixed(2) + ' pp'} this month`}
+      <Tile label={r.vendor} swatch={`--${r.vendor.toLowerCase()}`} value={r.share_pct.toFixed(1)} unit="%" m={metric(r, 'share_pct', 'yoy_change_pp', { section: 'share' })} deltaSuffix=" pp" vs={(() => { const mo = metric(r, 'share_pct', 'mom_change_pp').delta; return mo == null ? 'in a year' : `in a year · ${Math.abs(mo) < 0.005 ? 'flat' : (mo > 0 ? '+' : '') + mo.toFixed(2) + ' pp'} this month`; })()}
         spark={share.filter((x) => x.vendor === r.vendor && !anomalies.includes(x.month.slice(0, 10))).slice(-24).map((x) => x.share_pct)} sparkColor={`--${r.vendor.toLowerCase()}`} />
     ))}
   </div>

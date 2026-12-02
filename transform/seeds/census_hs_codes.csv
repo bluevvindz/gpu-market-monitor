@@ -1,0 +1,5 @@
+hs_code,label,what_it_carries
+8473301180,"Parts of ADP machines: printed circuit assemblies, other",Add-in boards incl. graphics cards (shared with other PC boards)
+8471804000,ADP units suitable for physical incorporation into ADP machines,GPU/accelerator modules and cards classified as units
+847150,Processing units other than 8471.41/8471.49,Servers incl. AI servers
+847180,"Other units of ADP machines",Accelerator units and other ADP units

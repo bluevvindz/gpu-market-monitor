@@ -60,7 +60,7 @@ def price_signals(prices: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def monthly_premium(prices: pd.DataFrame) -> pd.DataFrame:
-    """Median % premium over MSRP per vendor per month (input to squeeze and elasticity)."""
+    """Median % premium over MSRP per vendor per month (input to the squeeze test)."""
     best = daily_best_price(prices)
     best["premium_pct"] = (best["price_usd"] / best["msrp_usd"] - 1) * 100
     best["month"] = best["date"].dt.to_period("M").dt.to_timestamp()

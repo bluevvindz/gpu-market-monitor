@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from gmm.core import REPO_ROOT, data_dir, log
+from gmm.core import REPO_ROOT, log, table_root
 
 T, D, INT, DATE, TS = "text", "double", "bigint", "date", "timestamptz"
 
@@ -34,7 +34,12 @@ RAW_SCHEMAS: dict[str, dict[str, str]] = {
     "pipeline_state": {"source": T, "enabled": T, "critical": T, "status": T, "last_attempt_at": TS,
                        "last_success_at": TS, "last_data_date": DATE, "rows": INT, "consecutive_failures": INT,
                        "stale_after_hours": D, "is_stale": T, "last_error": T},
-    "keepa_prices": {"asin": T, "gpu_model": T, "vendor": T, "board_partner": T, "title": T,
+    "tsmc_revenue": {"month": DATE, "revenue_ntd_m": D, "basis": T, "accn": T, "filed": DATE, "fetched_at": TS},
+    "earnings_releases": {"ticker": T, "accn": T, "filed": DATE, "report_date": DATE, "url": T, "title": T,
+                          "text": T, "chars": INT, "fetched_at": TS},
+    "census_trade": {"hs_code": T, "month": DATE, "cty_code": T, "cty_name": T, "general_value_usd": D,
+                     "consumption_value_usd": D, "quantity": D, "quantity_unit": T, "fetched_at": TS},
+    "keepa_prices": {"asin": T, "gpu_model": T, "variant": T, "vendor": T, "board_partner": T, "title": T,
                      "series": T, "observed_at": TS, "price_usd": D, "fetched_at": TS},
 }
 
@@ -76,7 +81,7 @@ def read_raw(table: str) -> pd.DataFrame:
     cols = RAW_SCHEMAS[table]
     if table == "pipeline_state":
         return coerce(read_state_table(), cols)
-    files = sorted((data_dir() / "raw" / table).glob("*.parquet"))
+    files = sorted(table_root(table).glob("*.parquet"))
     frames = [pd.read_parquet(f) for f in files]
     frames = [f for f in frames if not f.empty]
     df = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=list(cols))

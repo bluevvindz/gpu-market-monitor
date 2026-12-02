@@ -21,8 +21,7 @@ from statsmodels.tsa.seasonal import STL
 MODEL = os.getenv("GMM_BRIEFING_MODEL", "claude-opus-5-5")
 EFFORT = os.getenv("GMM_BRIEFING_EFFORT", "medium")
 PRICE_PER_MTOK = {"claude-sonnet-5-5": (2.0, 10.0), "claude-opus-5-5": (4.0, 20.0), "claude-haiku-5-5": (0.10, 0.50)}  # USD in, out
-PRICE_SUSPECT_ABOVE_MSRP_PCT = 100   # more than double MSRP: treat as a listing problem until confirmed
-PRICE_STALE_DAYS = 10
+from analytics.prices import STALE_DAYS as PRICE_STALE_DAYS, SUSPECT_ABOVE_MSRP_PCT as PRICE_SUSPECT_ABOVE_MSRP_PCT, listing_quality  # noqa: E402,F401
 PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}")
 UP_WORDS = {"up", "rose", "gained", "grew", "increased", "climbed", "gain", "rise", "increase"}
 DOWN_WORDS = {"down", "fell", "lost", "dropped", "declined", "slipped", "shrank", "drop", "decline", "fall", "loss", "decrease", "slide"}
@@ -64,9 +63,8 @@ def build_facts(share: pd.DataFrame, prices_current: pd.DataFrame | None, squeez
     if prices_current is not None and len(prices_current):
         # A price far from MSRP or not refreshed lately is more often a bad or stale listing than a market
         # price: such cards are counted, not quoted.
-        pc = prices_current.copy()
-        age = (pd.to_datetime(pc["price_date"]).max() - pd.to_datetime(pc["price_date"])).dt.days
-        suspect = (pc["pct_vs_msrp"] > PRICE_SUSPECT_ABOVE_MSRP_PCT) | (pc["pct_vs_msrp"] < -50) | (age > PRICE_STALE_DAYS)
+        pc = prices_current if "quality" in prices_current.columns else listing_quality(prices_current)
+        suspect = pc["quality"] != "ok"   # the same flag the prices page uses
         for _, p in pc[~suspect].iterrows():
             variant = str(p["variant"]).strip() if "variant" in pc.columns and pd.notna(p.get("variant")) else ""
             name = f"{p['gpu_model']} {variant}".strip()  # 8 GB and 16 GB versions are different products
@@ -76,8 +74,6 @@ def build_facts(share: pd.DataFrame, prices_current: pd.DataFrame | None, squeez
                      _fact(f"an_price_{k}_30d", "gpu_price_30d_change", name, p["price_date"], p["change_30d_pct"], "pct", "keepa")]
         rows.append(_fact("an_price_unquoted_count", "gpus_left_out_as_suspect_or_stale", "all", pc["price_date"].max(),
                           int(suspect.sum()), "count", "keepa"))
-        rows.append(_fact("an_price_buy_count", "gpus_with_buy_signal", "all", prices_current["price_date"].max(),
-                          int((prices_current["signal"] == "buy").sum()), "count", "keepa"))
         rows.append(_fact("an_price_tracked_count", "gpus_tracked", "all", prices_current["price_date"].max(),
                           len(prices_current), "count", "keepa"))
     seg = seg.copy()
@@ -155,6 +151,8 @@ def detect_anomalies(share: pd.DataFrame, prices_current: pd.DataFrame | None, f
         if abs(rz.iloc[-1]) >= z:
             out.append(dict(kind="share_shift", entity=v, period=str(s.index[-1].date()), score=round(float(rz.iloc[-1]), 1),
                             fact_ids=[f"an_share_{v.lower()}", f"an_share_{v.lower()}_mom"]))
+    if prices_current is not None and "quality" in prices_current.columns:
+        prices_current = prices_current[prices_current["quality"] == "ok"]   # a junk listing's jump is not a price move
     if prices_current is not None and len(prices_current) >= 5:
         rz = robust_z(prices_current["change_30d_pct"].astype(float))
         for i, r in prices_current[rz.abs() >= z].iterrows():
@@ -480,8 +478,8 @@ def draft_template(facts: pd.DataFrame, anomalies: list[dict], month: str) -> di
     news = facts[facts["fact_id"].astype(str).str.startswith("an_news_")].sort_values("period")
     if len(news):   # approved company events: each sentence word for word, with its date
         bullets.append(" ".join(f"On {pd.Timestamp(r.period):%B} {pd.Timestamp(r.period).day}, {{{{{r.fact_id}}}}}." for r in news.itertuples()))
-    if "an_price_buy_count" in ids:
-        bullets.append("{{an_price_buy_count}} of {{an_price_tracked_count}} tracked GPUs are a buy at today's prices.")
+    if "an_price_unquoted_count" in ids:
+        bullets.append("Of {{an_price_tracked_count}} tracked GPUs, {{an_price_unquoted_count}} listings were left out as suspect or stale.")
     if "an_fc_nvda_data_center" in ids:
         bullets.append("Next quarter's NVIDIA data-center revenue forecast: {{an_fc_nvda_data_center}}, range {{an_fc_nvda_data_center_p10}} to {{an_fc_nvda_data_center_p90}}.")
     body = "Flagged this month: " + ("; ".join(f"{a['kind'].replace('_', ' ')} in {a['entity']}" for a in anomalies) if anomalies else "nothing unusual.")

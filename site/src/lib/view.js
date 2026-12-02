@@ -193,3 +193,17 @@ export function downloads() {
     .map((e) => ({ name: e.file.replace(/^downloads\/|\.csv$/g, ''), description: EXTRA[e.file], source: 'SEC filings, analysed by GPU Market Monitor', href: RAW + 'analytics/' + e.file }));
   return [...ds, ...ex];
 }
+
+// How a company's results compared with its own guided range (analytics downloads CSV).
+export function guidanceRecord(ticker) {
+  const file = path.join(PUB, 'analytics', 'downloads', 'guidance_vs_actual.csv');
+  if (!fs.existsSync(file)) return null;
+  const [head, ...lines] = fs.readFileSync(file, 'utf8').trim().split('\n');
+  const cols = head.split(',');
+  const rows = lines.map((l) => Object.fromEntries(l.split(',').map((v, i) => [cols[i], v])))
+    .filter((r) => r.ticker === ticker && r.actual && r.guide_high && r.guide_mid)
+    .map((r) => ({ actual: +r.actual, high: +r.guide_high, mid: +r.guide_mid }));
+  if (rows.length < 4) return null;
+  const beat = rows.map((r) => (r.actual / r.mid - 1) * 100);
+  return { n: rows.length, above: rows.filter((r) => r.actual > r.high).length, avgBeat: beat.reduce((s, v) => s + v, 0) / beat.length };
+}

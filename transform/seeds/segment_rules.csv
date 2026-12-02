@@ -14,6 +14,7 @@ NVDA,%Graphics%,Graphics (segment),reportable_segment
 AMD,%DataCenter%,Data Center,data_center
 AMD,%Client%,Client,client
 AMD,%Gaming%,Gaming,gaming
+AMD,%ClientAndGaming%,Client and Gaming,client_gaming
 AMD,%Embedded%,Embedded,other
 AMD,%ComputingAndGraphics%,Computing and Graphics (legacy),legacy
 INTC,%DataCenter%,Data Center and AI,data_center

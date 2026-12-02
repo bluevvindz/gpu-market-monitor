@@ -95,7 +95,9 @@ keepa:
   listings_per_variant: 6   # discovered ASINs kept per GPU variant
   rediscover_days: 30       # search again for new listings this often
   min_tokens_reserve: 50    # stop a run early rather than go negative
-  max_wait_minutes: 50      # wait for token refills at most this long per run
+  max_wait_minutes: 5       # cap on waiting for token refills; a short run fetches what it can afford
+                            # (stalest listings first) and the next run takes the rest, so Keepa never
+                            # holds the pipeline's concurrency slot for long
   # Keepa data is licensed (T&C 2026-11-16, s.18). Raw prices and ASINs stay in
   # the private cache; the site gets a display-only summary file, never a
   # downloadable dataset. See docs/KEEPA.md.

@@ -21,8 +21,12 @@ Each run: one search (10 tokens) per catalog variant every `rediscover_days`
 (30), plus one product request per tracked listing (about 3 tokens with Buy Box).
 With ~34 variants and up to 6 listings each, a daily run costs a few hundred
 tokens, well within the ~28,800 tokens a day the plan refills. The source reads
-the live balance from Keepa's free `/token` endpoint and waits for refills
-rather than overdrawing.
+the live balance from Keepa's free `/token` endpoint and never overdraws. It
+waits at most `max_wait_minutes` (5) for refills: the token bucket only holds
+about an hour's worth, so a run that comes up short fetches what it can
+afford, stalest listings first, and the next run takes the rest. A long wait
+would hold the pipeline's concurrency slot and delay every other source's
+publish.
 
 ## Adding a GPU
 

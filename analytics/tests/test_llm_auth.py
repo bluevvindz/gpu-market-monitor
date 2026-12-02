@@ -570,3 +570,20 @@ def test_events_need_a_bullet_and_prices_no_judgement_words():
     assert briefing.framing_problems(d, f) == []
     assert not [x for x in briefing.check(d, f).problems if "number typed" in x]   # "8-K" is a form name, not a figure
     assert "<br>" in briefing.render({"title": "t", "bullets": ["b"], "body_md": "**Watch.** one\ntwo"}, f)["body_html"]
+
+
+def test_yearly_share_change_across_the_relabel_is_like_for_like_only():
+    facts = pd.DataFrame([
+        dict(fact_id="gpu_share.amd.2026-11", metric="gpu_share_of_all_steam_gpus_pct", entity="AMD", period="2026-11", value=14.2, unit="pct"),
+        dict(fact_id="gpu_share.amd.2026-11.yoy_pp", metric="gpu_share_of_all_steam_gpus_yoy_change_pp", entity="AMD", period="2026-11", value=0.8, unit="pp"),
+        dict(fact_id="an_cards_amd", metric="steam_share_of_graphics_cards", entity="AMD", period="2026-11-01", value=16.0, unit="pct"),
+        dict(fact_id="an_cards_amd_yoy", metric="steam_share_of_graphics_cards_yoy_change_like_for_like", entity="AMD", period="2026-11-01", value=-0.2, unit="pp"),
+    ])
+    sent = [f["fact_id"] for f in briefing.facts_for_model(facts)]
+    assert "gpu_share.amd.2026-11.yoy_pp" not in sent and "an_cards_amd_yoy" in sent and "gpu_share.amd.2026-11" in sent
+    bad = {"title": "t", "bullets": ["AMD held {{gpu_share.amd.2026-11}}, up {{gpu_share.amd.2026-11.yoy_pp}} on the year."], "body_md": ""}
+    assert any("not comparable" in p for p in briefing.framing_problems(bad, facts))
+    unlabelled = {"title": "t", "bullets": ["AMD held {{an_cards_amd}}, down {{an_cards_amd_yoy}} on the year."], "body_md": ""}
+    assert any("like for like" in p for p in briefing.framing_problems(unlabelled, facts))
+    good = {"title": "t", "bullets": ["AMD held {{an_cards_amd}}, down {{an_cards_amd_yoy}} on the year, like for like."], "body_md": ""}
+    assert not [p for p in briefing.framing_problems(good, facts) if "like" in p or "comparable" in p]

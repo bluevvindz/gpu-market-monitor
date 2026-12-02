@@ -57,6 +57,8 @@ def test_checker_blocks_typed_number_unknown_fact_and_wrong_direction():
     assert not briefing.check({"title": "t", "bullets": ["AMD holds 15% of GPUs."], "body_md": ""}, f).ok
     assert not briefing.check({"title": "t", "bullets": ["AMD holds {{an_made_up}}."], "body_md": ""}, f).ok
     assert not briefing.check({"title": "t", "bullets": ["AMD is up {{an_share_amd_yoy}}."], "body_md": ""}, f).ok
+    # nouns carry direction too: the first real draft wrote "a gain of" beside a negative figure
+    assert not briefing.check({"title": "t", "bullets": ["AMD posted a gain of {{an_share_amd_yoy}}."], "body_md": ""}, f).ok
 
 
 def test_forecast_short_history_falls_back():

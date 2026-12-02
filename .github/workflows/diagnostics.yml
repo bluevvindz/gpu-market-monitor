@@ -24,3 +24,7 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           CIK: ${{ inputs.cik }}
           ACCN: ${{ inputs.accn }}
+          RELEASE_DUMP_DIR: ${{ startsWith(inputs.accn, 'releases:') && 'release-texts' || '' }}
+      - if: startsWith(inputs.accn, 'releases:')
+        uses: actions/upload-artifact@v4
+        with: {name: release-texts, path: release-texts, retention-days: 3, if-no-files-found: ignore}

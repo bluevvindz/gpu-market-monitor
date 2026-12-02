@@ -7,6 +7,8 @@ and, when no guidance matched, the release's own outlook sentences, so new forma
 """
 from __future__ import annotations
 
+import json
+import os
 import re
 import sys
 
@@ -21,6 +23,7 @@ OUTLOOK = re.compile(r"[^.]{0,200}\b(expect|expects|outlook|guidance|forecast|an
 
 
 def main(cik: str, since: str = "2010-01-01") -> None:
+    dump = os.environ.get("RELEASE_DUMP_DIR")  # optional: save each release's text for offline parser work
     co = next(c for c in read_csv_config("companies.csv") if int(c["cik"]) == int(cik))
     http = Http()
     fs = sorted(release_filings(http, int(cik), since), key=lambda f: f["filed"])
@@ -35,6 +38,10 @@ def main(cik: str, since: str = "2010-01-01") -> None:
         if not url:
             print(f"{f['filed']} {f['accn']} no EX-99.1")
             continue
+        if dump:
+            os.makedirs(dump, exist_ok=True)
+            with open(os.path.join(dump, f"{co['ticker']}_{f['filed']}_{f['accn']}.json"), "w") as fh:
+                json.dump({**f, "ticker": co["ticker"], "url": url, "text": text}, fh)
         p = parse_headline(text, pd.Timestamp(f["filed"]).date(), int(co["fiscal_year_end_month"]))
         g = (p["guide_low_usd"], p["guide_high_usd"])
         n_guide += g[0] is not None

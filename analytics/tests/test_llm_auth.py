@@ -551,3 +551,19 @@ def test_watch_facts_use_company_names():
     from analytics import briefing
     w = briefing.watch_facts("2026-11", {"INTC": "2027-01-22"})
     assert w.loc[w.fact_id == "an_watch_results_intc", "value"].iloc[0].startswith("Intel's next quarterly results")
+
+
+def test_events_need_a_bullet_and_prices_no_judgement_words():
+    from analytics import briefing
+    f = pd.concat([_framing_facts(), pd.DataFrame([dict(fact_id="an_news_nvda_20261112", metric="company_event", value="the board announced a change",
+                                                         unit="label", entity="NVDA", period="2026-11-12", source="NVIDIA")])], ignore_index=True)
+    d = {"title": "t", "bullets": ["Steam was little changed."],
+         "body_md": "**Filings and events.** On November 12, {{an_news_nvda_20261112}}. This was disclosed in an 8-K the same day.\n\n"
+                    "**Street prices.** Card B sat just {{an_price_card_b_vs_msrp}} over MSRP."}
+    p = " | ".join(briefing.framing_problems(d, f))
+    assert "no bullet carries one" in p and "judgement word" in p
+    d["bullets"] = ["On November 12, {{an_news_nvda_20261112}}."]
+    d["body_md"] = d["body_md"].replace("sat just", "was")
+    assert briefing.framing_problems(d, f) == []
+    assert not [x for x in briefing.check(d, f).problems if "number typed" in x]   # "8-K" is a form name, not a figure
+    assert "<br>" in briefing.render({"title": "t", "bullets": ["b"], "body_md": "**Watch.** one\ntwo"}, f)["body_html"]

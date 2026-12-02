@@ -171,6 +171,7 @@ a.card p { color: var(--ink-2); font-size: 14px; margin: var(--s2) 0 0; }
 .delta .flat { color: var(--ink-2); font-weight: 600; }
 .swatch { flex: none; width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 .swatch.line { width: 14px; height: 3px; border-radius: 2px; }
+.swatch.ring { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid; background: var(--surface); }
 
 /* ---------- hero ---------- */
 .hero { display: grid; gap: var(--s6); padding: var(--s7) 0 var(--s5); align-items: end; }

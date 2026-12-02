@@ -12,84 +12,109 @@ const fc = load('forecasts', null);
 const score = load('forecast_scorecard', { rows: [], n: 0 });
 const lad = load('forecast_ladder', { ladder: [], summary: [] });
 const order = ['NVDA data center', 'NVDA total', 'AMD data center', 'AMD total', 'INTC data center', 'INTC client', 'INTC total'];
-const seriesNames = fc ? [...new Set(fc.series.map((r) => r.series))].sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99) : [];
-const summary = Object.fromEntries(lad.summary.map((s) => [s.series, s]));
-const modelName = { naive: 'Naive', seasonal_naive: 'Seasonal naive', ets: 'Damped ETS', arima: 'ARIMA', capex_driver: 'Capex driver' };
+const summaryRows = lad.summary || [];
+const allNames = [...new Set([...(fc ? fc.series.map((r) => r.series) : []), ...summaryRows.map((r) => r.series)])];
+const seriesNames = allNames.sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
+const summary = Object.fromEntries(summaryRows.map((s) => [s.series, s]));
+const modelName = { naive: 'Naive', seasonal_naive: 'Seasonal naive', repeat_yoy: 'Repeat last year\'s growth', ets: 'Damped ETS', arima: 'ARIMA', capex_driver: 'Capex driver' };
 const colorFor = (n) => (/data center/.test(n) ? '--seg-dc' : /client/.test(n) ? '--seg-client' : '--accent');
 const title = (s) => prettySeries(s).replace(/\b(data center|client|total)\b/, (m) => m === 'total' ? 'total revenue' : m + ' revenue');
-// How much the published model improves on the plain "same as last quarter" forecast, per series.
-const vsNaive = Object.fromEntries(seriesNames.map((name) => {
-  const best = summary[name]?.best_model;
+const rowsOf = (name, kind) => (fc ? fc.series.filter((r) => r.series === name && r.kind === kind) : []);
+const pct = (v) => `${v.toFixed(1)}%`;
+
+// Verdict against "same as last quarter". New analytics fields (procedure error on the same origins,
+// 10% minimum gain) win; the older ladder comparison is the fallback.
+function naiveVerdict(name) {
+  const s = summary[name] || {};
+  if (s.procedure_mape_pct != null && s.naive_same_quarters_mape_pct != null) {
+    const gain = (1 - s.procedure_mape_pct / s.naive_same_quarters_mape_pct) * 100;
+    const txt = `model-picking error ${pct(s.procedure_mape_pct)} vs ${pct(s.naive_same_quarters_mape_pct)} for "same as last quarter"`;
+    return s.beats_naive ? { ok: true, label: `Beats "same as last quarter" by ${gain.toFixed(0)}%`, title: txt }
+      : { ok: false, label: `No clear gain over "same as last quarter"`, title: `${txt}; needs ${s.min_gain_pct ?? 10}% less error to count` };
+  }
+  const best = s.best_model;
   const nv = lad.ladder.find((x) => x.series === name && x.model === 'naive');
   const b = lad.ladder.find((x) => x.series === name && x.model === best);
-  if (!best || !nv || !b || !(nv.mase > 0)) return [name, null];
-  return [name, { isNaive: best === 'naive', gain: (1 - b.mase / nv.mase) * 100, naiveMape: nv.mape_pct, bestMape: b.mape_pct }];
-}));
-const naiveVerdict = (v) => !v ? null : v.isNaive ? 'No model beats "same as last quarter"' : v.gain < 15 ? `Barely beats "same as last quarter" (${v.gain.toFixed(0)}% less error)` : `Beats "same as last quarter" by ${v.gain.toFixed(0)}%`;
-const scored = seriesNames.map((n) => vsNaive[n]).filter(Boolean);
-const weak = scored.filter((v) => v.isNaive || v.gain < 15).length;
+  if (!best || !nv || !b || !(nv.mase > 0)) return null;
+  const gain = (1 - b.mase / nv.mase) * 100;
+  return best === 'naive' ? { ok: false, label: 'No model beats "same as last quarter"' }
+    : { ok: gain >= 15, label: gain < 15 ? `Barely beats "same as last quarter" (${gain.toFixed(0)}% less error)` : `Beats "same as last quarter" by ${gain.toFixed(0)}%` };
+}
+function guidanceVerdict(name) {
+  const s = summary[name] || {};
+  if (s.guidance_same_quarters_mape_pct == null || s.h1_same_quarters_mape_pct == null) return null;
+  return { ok: !s.guidance_beats_us, label: s.guidance_beats_us ? 'Company guidance is more accurate' : 'More accurate than company guidance',
+    title: `Next-quarter error on the ${s.n_guidance_same_quarters} quarters both exist: company guidance ${pct(s.guidance_same_quarters_mape_pct)}, ours ${pct(s.h1_same_quarters_mape_pct)}` };
+}
+const cards = seriesNames.map((name) => ({ name, s: summary[name] || {}, next: rowsOf(name, 'forecast'), guide: rowsOf(name, 'guidance'), nv: naiveVerdict(name), gv: guidanceVerdict(name) }));
+const published = cards.filter((c) => c.next.length > 0);
+const withheld = cards.filter((c) => c.next.length === 0 && c.guide.length === 0);
+const beat = cards.filter((c) => c.nv?.ok).length;
+const judged = cards.filter((c) => c.nv).length;
+const guideWins = cards.filter((c) => c.s.guidance_beats_us === true).length;
+const guideJudged = cards.filter((c) => c.gv).length;
+const curVersion = score.method_version ?? lad.method_version ?? null;
+const scoreRows = curVersion != null && score.rows.some((r) => r.method_version != null) ? score.rows.filter((r) => r.method_version === curVersion) : score.rows;
+const oldRows = score.rows.length - scoreRows.length;
 const firstDue = fc ? [...new Set(fc.series.filter((r) => r.kind === 'forecast').map((r) => r.calendar_quarter))].sort()[0] : null;
 ---
 <Base title="Revenue forecasts" description="Next-two-quarter revenue forecasts for NVIDIA, AMD and Intel, with backtests and a public accuracy scorecard.">
   <PageHead eyebrow="Forecast track record" title="Where revenue is heading">
-    Next-two-quarter revenue for each segment with an 80% range. Five models compete on a rolling backtest per series and the most accurate one is published. Every forecast is logged when it's made, so the scorecard can't be rewritten after the fact.
+    Next-two-quarter revenue, published only where it has earned it. A model must beat "same as last quarter" by at least 10% on a backtest that picks models the way we would have at the time, and where the company's own guidance has been more accurate, we show that instead. Every forecast is logged when it's made, so the scorecard can't be rewritten.
   </PageHead>
   <Held section="forecasts" />
 
   {!fc ? <Coming>Forecasts appear after the first analytics run.</Coming> : (
     <div class="fc-grid">
-      {seriesNames.map((name) => {
-        const s = summary[name] || {};
-        const next = fc.series.filter((r) => r.series === name && r.kind === 'forecast');
-        return (
-          <div class="panel">
-            <h3>{title(name)}</h3>
-            <div class="fc-nums">
-              {next.map((r) => <div><div class="q">{qLabel(r.calendar_quarter)}</div><div class="v">{usdB(r.p50)}</div><div class="r">{usdB(r.p10)} to {usdB(r.p90)}</div></div>)}
-            </div>
-            <Chart cad="forecast" sources={['edgar_companyfacts', 'edgar_segments']} kind="forecast" data={fc.series.filter((r) => r.series === name)} options={{ since: '2023-01-01', color: colorFor(name),
-              table: [['calendar_quarter', 'Quarter', 'quarter'], ['kind', 'Type', 'text'], ['p10', 'Low (p10)', 'usdB'], ['p50', 'Middle', 'usdB'], ['p90', 'High (p90)', 'usdB']] }} height={220} label={`${name} revenue, actual and forecast`} />
-            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">
-              {s.best_model && <span class="badge accent">{modelName[s.best_model] || s.best_model}</span>}
-              {s.mape_pct != null && <span class="badge">Backtest error {s.mape_pct.toFixed(1)}%</span>}
-              {vsNaive[name] && <span class={`badge ${vsNaive[name].isNaive || vsNaive[name].gain < 15 ? 'hold' : 'ok'}`}>{naiveVerdict(vsNaive[name])}</span>}
-              {s.beats_seasonal_naive === false && <span class="badge hold">Doesn't beat seasonal naive</span>}
-              {s.coverage_80_pct != null && <span class={`badge ${s.coverage_80_pct < 65 ? 'hold' : 'ok'}`}>80% ranges caught {s.coverage_80_pct.toFixed(0)}%{s.tested ? ` of ${s.tested}` : ''}{s.coverage_80_pct < 65 ? ': too narrow' : ''}</span>}
-              {s.short_history && <span class="badge hold">Short history: {s.n_quarters} quarters</span>}
-            </div>
+      {cards.map(({ name, s, next, guide, nv, gv }) => (
+        <div class="panel">
+          <h3>{title(name)}</h3>
+          <div class="fc-nums">
+            {guide.map((r) => <div><div class="q">{qLabel(r.calendar_quarter)} · company guidance</div><div class="v">{usdB(r.p50)}</div><div class="r">{usdB(r.p10)} to {usdB(r.p90)} guided</div></div>)}
+            {next.map((r) => <div><div class="q">{qLabel(r.calendar_quarter)} · our forecast</div><div class="v">{usdB(r.p50)}</div><div class="r">{usdB(r.p10)} to {usdB(r.p90)}</div></div>)}
           </div>
-        );
-      })}
+          {next.length === 0 && guide.length === 0 && <p class="note" style="margin:4px 0 8px">Not published{s.not_published_reason ? `: ${s.not_published_reason}` : '.'}</p>}
+          {fc.series.some((r) => r.series === name) && <Chart cad="forecast" sources={['edgar_companyfacts', 'edgar_segments']} kind="forecast" data={fc.series.filter((r) => r.series === name)} options={{ since: '2023-01-01', color: colorFor(name),
+            table: [['calendar_quarter', 'Quarter', 'quarter'], ['kind', 'Type', 'text'], ['p10', 'Low', 'usdB'], ['p50', 'Middle', 'usdB'], ['p90', 'High', 'usdB']] }} height={220} label={`${name} revenue, actual and forecast`} />}
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">
+            {next.length > 0 && s.best_model && <span class="badge accent">{modelName[s.best_model] || s.best_model}</span>}
+            {nv && <span class={`badge ${nv.ok ? 'ok' : 'hold'}`} title={nv.title}>{nv.label}</span>}
+            {gv && <span class={`badge ${gv.ok ? 'ok' : 'hold'}`} title={gv.title}>{gv.label}</span>}
+            {s.coverage_80_pct != null && s.tested > 0 && <span class={`badge ${s.coverage_80_pct < 65 ? 'hold' : 'ok'}`}>80% ranges caught {s.coverage_80_pct.toFixed(0)}% of {s.tested}{s.band_widen_factor > 1 ? `, now widened ${s.band_widen_factor}x` : s.coverage_80_pct < 65 ? ': too narrow' : ''}</span>}
+            {s.short_history && <span class="badge hold">Short history: {s.n_quarters} quarters</span>}
+          </div>
+        </div>
+      ))}
     </div>
   )}
 
-  {scored.length > 0 && (
+  {cards.length > 0 && (
     <Section title="How good are these forecasts?">
-      <div class="prose"><p>The bar any forecast has to clear is "revenue next quarter equals revenue this quarter". {weak === scored.length
-        ? `None of the published series clears it by much: ${weak} of ${scored.length} either use that rule outright or cut its backtest error by less than 15%.`
-        : weak > 0 ? `${weak} of ${scored.length} published series barely clear it or don't clear it at all; the badges on each chart say which.`
-        : `All ${scored.length} published series clear it, by the margins shown on each chart.`} Quarterly revenue gives each model only a few dozen points to learn from, and turning points (a new product cycle, an export ban) are exactly where these models fail. Company guidance, which knows the order book, is the harder benchmark; we are adding that comparison.{seriesNames.some((n) => n.startsWith('NVDA')) ? '' : ' NVIDIA forecasts are paused until they can be checked against the company\'s own guidance, which none of these models uses.'}</p></div>
+      <div class="prose">
+        <p>Two bars matter. The low one is "revenue next quarter equals revenue this quarter". {judged > 0 ? `Picking the best model each quarter, the way we actually would, clears it by at least 10% for ${beat} of ${judged} series.` : ''} The high one is the company's own guidance, which knows the order book. {guideJudged > 0 ? `Guidance was more accurate than our next-quarter number for ${guideWins} of ${guideJudged} series, so there we show the company's range instead of ours.` : 'We publish no company forecast of ours until it has been compared with guidance on the same quarters.'}</p>
+        {withheld.length > 0 && <p>Not published right now: {withheld.map((c) => title(c.name)).join(', ')}. A forecast needs at least twelve out-of-sample tests of its range before it goes up, and a company total also needs a comparison with the company's guidance. Quarterly revenue gives these models few points to learn from, and turning points such as a product cycle or an export ban are where they fail.</p>}
+      </div>
     </Section>
   )}
 
   <Section title="Scorecard" id="scorecard">
-    <Fragment slot="intro">Every published forecast, scored against what the company later reported, hit or miss.</Fragment>
-    {score.n === 0 ? <Coming title="Nothing has come due yet.">{firstDue ? `The first forecasts are scored when ${qLabel(firstDue)} results are filed.` : 'Forecasts are scored once their quarter is reported.'} Results land here automatically.</Coming> : (
+    <Fragment slot="intro">Every published forecast, scored against what the company later reported, hit or miss.{oldRows > 0 ? ` Shows forecasts made with the current method; ${oldRows} made with earlier methods stay in the public log.` : ''}</Fragment>
+    {scoreRows.length === 0 ? <Coming title="Nothing has come due yet.">{firstDue ? `The first forecasts are scored when ${qLabel(firstDue)} results are filed.` : 'Forecasts are scored once their quarter is reported.'} Results land here automatically.</Coming> : (
       <div class="panel" style="padding:8px 0"><div class="table-wrap"><table>
-        <thead><tr><th>Series</th><th>Quarter</th><th class="num">Forecast</th><th class="num">Actual</th><th class="num">Error</th><th>In 80% range</th></tr></thead>
-        <tbody>{score.rows.map((r) => <tr><td>{prettySeries(r.series)}</td><td>{qLabel(r.calendar_quarter)}</td><td class="num">{usdB(r.p50)}</td><td class="num">{usdB(r.actual)}</td><td class="num">{r.ape_pct.toFixed(1)}%</td><td>{r.in_80 ? <span class="badge ok">Yes</span> : <span class="badge bad">No</span>}</td></tr>)}</tbody>
+        <thead><tr><th>Series</th><th>Quarter</th><th class="num">Forecast</th><th class="num">Actual</th><th class="num">Error</th><th>Model</th><th>In 80% range</th></tr></thead>
+        <tbody>{scoreRows.map((r) => <tr><td>{prettySeries(r.series)}</td><td>{qLabel(r.calendar_quarter)}</td><td class="num">{usdB(r.p50)}</td><td class="num">{usdB(r.actual)}</td><td class="num">{r.ape_pct.toFixed(1)}%</td><td>{modelName[r.model] || r.model || '—'}</td><td>{r.in_80 ? <span class="badge ok">Yes</span> : <span class="badge bad">No</span>}</td></tr>)}</tbody>
       </table></div></div>
     )}
   </Section>
 
   <Section title="Model ladder">
-    <Fragment slot="intro">Backtest accuracy (MASE) for every model and series. Below 1 beats a seasonal-naive forecast; compare each cell with the Naive column to see how much a model adds over "same as last quarter". Lower is better; the highlighted cell is the published model.</Fragment>
+    <Fragment slot="intro">Backtest accuracy (MASE) for every model and series. Below 1 beats a seasonal-naive forecast; compare each cell with the Naive column to see how much a model adds over "same as last quarter". Lower is better; the highlighted cell is the model behind a published forecast.</Fragment>
     <div class="panel" style="padding:8px 0"><div class="table-wrap"><table>
       <thead><tr><th>Series</th>{Object.values(modelName).map((m) => <th class="num">{m}</th>)}</tr></thead>
       <tbody>{seriesNames.map((name) => (
         <tr><td>{prettySeries(name)}</td>{Object.keys(modelName).map((m) => {
           const r = lad.ladder.find((x) => x.series === name && x.model === m);
-          const best = summary[name]?.best_model === m;
+          const best = summary[name]?.best_model === m && rowsOf(name, 'forecast').length > 0;
           return <td class="num" style={best ? 'font-weight:700;background:var(--accent-wash);color:var(--accent-ink)' : r ? '' : 'color:var(--ink-3)'}>{r ? r.mase.toFixed(2) : '—'}</td>;
         })}</tr>
       ))}</tbody>

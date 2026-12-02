@@ -148,6 +148,17 @@ jobs:
           path: data_private
           key: private-main-${{ github.run_id }}
 
+      # Per-model Keepa price series for the site's charts (gmm.licensing.DISPLAY_ONLY). They are
+      # held out of the public data branch; site.yml restores this cache into its local build
+      # copy. Actions caches can't be downloaded by the public, unlike artifacts. The "private-"
+      # prefix puts it under the Keepa purge above.
+      - name: Save site display files
+        if: always() && github.ref == 'refs/heads/main' && hashFiles('data_private/site_display/**') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: data_private/site_display
+          key: private-site-display-${{ github.run_id }}
+
       # GitHub pauses scheduled workflows in public repos after 60 days without
       # repository activity. Bot pushes to the data branch may not count, so
       # re-enable this workflow every run, which resets the timer.

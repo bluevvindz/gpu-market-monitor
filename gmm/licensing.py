@@ -1,11 +1,16 @@
 """Keepa T&C s.18(7): raw Keepa data must never be supplied to others.
 
-The public tree may carry Keepa-derived summaries (per GPU model) for display,
-never listing-level data. This scans every public file (CSV header, JSON keys,
-Parquet columns) for listing-level Keepa fields, deletes any file that has one,
-and reports it so the run fails and alerts.
+The public tree never carries listing-level data. Per-model Keepa price series
+(DISPLAY_ONLY) are display material for the site's charts, not a dataset, so they
+are held out of the public tree too: hold_display_only() moves them to the
+private dir (private/site_display, same relative paths), the pipeline caches that
+folder, and site.yml restores it into its local build copy, which is never pushed.
 
-    python -m gmm.licensing data/public     (exit 1 if anything was removed)
+This scans every public file (CSV header, JSON keys, Parquet columns) for
+listing-level Keepa fields, deletes any file that has one, and reports it so the
+run fails and alerts.
+
+    python -m gmm.licensing data/public     (hold display files, then scrub; exit 1 if anything was removed)
 """
 from __future__ import annotations
 
@@ -21,6 +26,25 @@ RAW_KEEPA_COLUMNS = {"asin", "amazon_price_usd", "new_3p_price_usd", "buy_box_pr
                      "keepa_series", "listing_title"}
 # Datasets that used to carry raw Keepa rows; removed wherever they linger.
 RETIRED = ["v1/gpu_prices_daily.csv", "v1/gpu_prices_daily.json", "v1/gpu_prices_daily.parquet"]
+# Per-model Keepa price series: shown on the site, never downloadable from the data branch.
+DISPLAY_ONLY = ["v1/display/gpu_street_prices.json", "v1/analytics/prices_current.json",
+                "v1/analytics/prices_weekly.json", "v1/analytics/price_premium_monthly.json"]
+SITE_DISPLAY = "site_display"
+
+
+def hold_display_only(root: Path, private_root: Path) -> list[str]:
+    """Move DISPLAY_ONLY files from the public tree to private_root/site_display/<same path>.
+    A file that is not regenerated this run keeps its last held copy. Returns the paths moved."""
+    root, dest_root = Path(root), Path(private_root) / SITE_DISPLAY
+    moved = []
+    for rel in DISPLAY_ONLY:
+        src = root / rel
+        if src.is_file():
+            dest = dest_root / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            src.replace(dest)
+            moved.append(rel)
+    return moved
 
 
 def _json_keys(o, depth: int = 0) -> set[str]:
@@ -55,7 +79,9 @@ def scrub_public(root: Path) -> list[str]:
     root = Path(root)
     for rel in RETIRED:
         (root / rel).unlink(missing_ok=True)
-    bad = []
+    bad = [f"{rel}: display-only file in the public tree" for rel in DISPLAY_ONLY if (root / rel).is_file()]
+    for rel in DISPLAY_ONLY:
+        (root / rel).unlink(missing_ok=True)
     for path in sorted(p for p in root.rglob("*") if p.is_file()):
         try:
             hit = columns(path) & RAW_KEEPA_COLUMNS
@@ -68,6 +94,9 @@ def scrub_public(root: Path) -> list[str]:
 
 
 if __name__ == "__main__":
+    from gmm.core import private_dir
+    for rel in hold_display_only(Path(sys.argv[1]), private_dir()):
+        print(f"held display-only file out of the public tree: {rel}")
     found = scrub_public(Path(sys.argv[1]))
     for b in found:
         print(f"REMOVED raw Keepa data from public tree: {b}")

@@ -17,8 +17,8 @@ from typing import Any
 
 import pandas as pd
 
-from gmm.core import log, public_dir, utcnow
-from gmm.licensing import scrub_public
+from gmm.core import log, private_dir, public_dir, utcnow
+from gmm.licensing import hold_display_only, scrub_public
 from gmm.load import target, warehouse_path
 
 SCHEMA_VERSION = "1.0"
@@ -337,7 +337,10 @@ def keepa_publishable() -> bool:
 
 
 def export_keepa_display(q, out, generated_at: str) -> dict | None:
-    path = out / KEEPA_DISPLAY
+    # Written straight to the held (private) copy: see gmm.licensing.DISPLAY_ONLY.
+    from gmm.licensing import SITE_DISPLAY
+    (out / KEEPA_DISPLAY).unlink(missing_ok=True)
+    path = private_dir() / SITE_DISPLAY / out.name / KEEPA_DISPLAY
     mode = keepa_mode()
     if mode == "off":
         if path.exists():
@@ -419,6 +422,7 @@ def export(held: set[str] | None = None) -> dict:
         frames[spec["name"]] = df
         manifest.append(write_dataset(spec, df, out, generated_at))
     keepa_display = export_keepa_display(q, out, generated_at)
+    hold_display_only(out.parent, private_dir())
     licensing_violations = scrub_public(out.parent)
     if licensing_violations:
         raise RuntimeError(f"raw Keepa data found in the public tree and removed: {licensing_violations}")

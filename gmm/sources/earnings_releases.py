@@ -13,11 +13,24 @@ import pandas as pd
 from lxml import html as lhtml
 
 from gmm.core import Http, SourceResult, data_dir, raw_dir, read_csv_config, upsert_parquet, utcnow
+from gmm.sources.release_headlines import parse_headline
 
 SUBMISSIONS = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
 INDEX_HTM = "https://www.sec.gov/Archives/edgar/data/{cik}/{accn_nd}/{accn}-index.htm"
 FILE = "https://www.sec.gov/Archives/edgar/data/{cik}/{accn_nd}/{name}"
-MAX_CHARS = 60_000  # a release is ~10-40k chars of text; tables flatten badly past that
+MAX_CHARS = 60_000
+PARSER_VERSION = 1  # bump when release_headlines changes: stored texts are re-parsed, not re-fetched
+HEADLINE_COLS = ["revenue_usd", "period_end", "guide_low_usd", "guide_high_usd", "parse_note"]
+
+
+def add_headlines(df: pd.DataFrame) -> pd.DataFrame:
+    fye = {c["ticker"]: int(c["fiscal_year_end_month"]) for c in read_csv_config("companies.csv")}
+    parsed = [parse_headline(t or "", pd.Timestamp(f).date(), fye.get(tk, 12))
+              for t, f, tk in zip(df["text"], df["filed"], df["ticker"], strict=True)]
+    for col in HEADLINE_COLS:
+        df[col] = [p[col] for p in parsed]
+    df["parser_version"] = PARSER_VERSION
+    return df  # a release is ~10-40k chars of text; tables flatten badly past that
 
 
 def processed_path():
@@ -52,6 +65,12 @@ def run(cfg: dict, http: Http) -> SourceResult:
     cap = int(cfg.get("max_filings_per_run", 40))
     pp = processed_path()
     processed = json.loads(pp.read_text()) if pp.exists() else {}
+    # Re-parse stored releases when the headline parser changes (no re-download).
+    store = raw_dir("earnings_releases") / "earnings_releases.parquet"
+    if store.exists():
+        old = pd.read_parquet(store)
+        if "parser_version" not in old or (old["parser_version"] != PARSER_VERSION).any():
+            add_headlines(old).to_parquet(store, index=False)
     todo = []
     for c in read_csv_config("companies.csv"):
         r = http.get(SUBMISSIONS.format(cik=int(c["cik"]))).json()["filings"]["recent"]
@@ -84,6 +103,7 @@ def run(cfg: dict, http: Http) -> SourceResult:
         df = pd.DataFrame(rows)
         for col in ("filed", "report_date"):
             df[col] = pd.to_datetime(df[col], errors="coerce").dt.date
+        df = add_headlines(df)
         upsert_parquet(df, raw_dir("earnings_releases") / "earnings_releases.parquet", keys=["accn"])
     return SourceResult(rows=len(rows), last_data_date=max((r["filed"] for r in rows), default=None),
                         detail={"backlog": max(0, len(todo) - cap), "errors": errors[:5]})

@@ -37,3 +37,13 @@ GOOGL,%GoogleServices%,Google Services,other
 GOOGL,%OtherBets%,Other Bets,other
 META,%FamilyOfApps%,Family of Apps,other
 META,%RealityLabs%,Reality Labs,other
+MU,%CloudMemory%,Cloud Memory (HBM and data center DRAM),memory_data_center
+MU,%CoreDataCenter%,Core Data Center,memory_data_center
+MU,%MobileAndClient%,Mobile and Client,memory_client
+MU,%AutomotiveAndEmbedded%,Automotive and Embedded,memory_other
+MU,%ComputeAndNetworking%,Compute and Networking (legacy),memory_legacy
+MU,%MobileBusinessUnit%,Mobile (legacy),memory_legacy
+MU,%StorageBusinessUnit%,Storage (legacy),memory_legacy
+MU,%EmbeddedBusinessUnit%,Embedded (legacy),memory_legacy
+MU,%DRAM%,DRAM,memory_product_dram
+MU,%NAND%,NAND,memory_product_nand

@@ -1,0 +1,42 @@
+import datetime as dt
+
+from gmm.sources.release_headlines import parse_headline
+
+D = dt.date(2025, 11, 20)
+
+
+def test_nvidia_revenue_quarter_and_pct_guidance():
+    t = ("NVIDIA today reported revenue for the third quarter ended October 26, 2025, of $57.0 billion, up 22%. "
+         "Outlook: Revenue is expected to be $65.0 billion, plus or minus 2%.")
+    r = parse_headline(t, D, 1)
+    assert r["revenue_usd"] == 57.0e9
+    assert r["period_end"] == dt.date(2025, 10, 26)
+    assert round(r["guide_low_usd"]) == round(63.7e9) and round(r["guide_high_usd"]) == round(66.3e9)
+
+
+def test_amd_abs_band_and_calendar_fallback():
+    t = ("Record revenue of $9.2 billion. AMD expects revenue to be approximately $9.6 billion, "
+         "plus or minus $300 million.")
+    r = parse_headline(t, dt.date(2025, 11, 4))
+    assert r["revenue_usd"] == 9.2e9
+    assert r["period_end"] == dt.date(2025, 9, 30)
+    assert (r["guide_low_usd"], r["guide_high_usd"]) == (9.3e9, 9.9e9)
+
+
+def test_meta_range_and_amzn_between():
+    r = parse_headline("Revenue was $51.24 billion. We expect total revenue to be in the range of $56-59 billion.", D)
+    assert r["revenue_usd"] == 51.24e9 and (r["guide_low_usd"], r["guide_high_usd"]) == (56e9, 59e9)
+    r = parse_headline("Net sales increased 13% to $180.2 billion in the third quarter. Net sales are expected to "
+                       "be between $206.0 billion and $213.0 billion.", D)
+    assert r["revenue_usd"] == 180.2e9 and r["guide_high_usd"] == 213e9
+
+
+def test_google_and_no_match():
+    r = parse_headline("Total revenues in Q3 2025 increased 16%, or 15% in constant currency, to $102.3 billion.", D)
+    assert r["revenue_usd"] == 102.3e9
+    r = parse_headline("Nothing to see here.", D)
+    assert r["revenue_usd"] is None and r["parse_note"] == "no revenue sentence matched"
+
+
+def test_calendar_fallback_january_rolls_back_year():
+    assert parse_headline("x", dt.date(2026, 1, 28))["period_end"] == dt.date(2025, 12, 31)

@@ -427,8 +427,9 @@ def test_event_tsmc_and_relative_return_facts():
                        "item_code": ["5.02", "2.02", "5.02", "5.02"],
                        "item_label": ["Departure of Directors or Certain Officers; Election of Directors; Appointment of Certain Officers"] * 4})
     e = briefing.event_facts(ev, "2026-11", {"NVDA", "AMD", "INTC"})
-    assert list(e["fact_id"]) == ["an_event_nvda_20261112_502"]
-    assert e["value"].iloc[0].startswith("an 8-K filed November 12, 2026 under Item 5.02 (Departure of Directors")
+    assert list(e["fact_id"]) == ["an_event_nvda_20261112_502", "an_event_item_502"]
+    assert e["value"].iloc[0] == "an 8-K filed November 12, 2026 under Item 5.02"
+    assert e["value"].iloc[1].startswith("Item 5.02 covers: departure of Directors")   # the SEC's wording, once
     t = briefing.tsmc_facts(pd.DataFrame({"month": ["2026-09-01", "2026-10-01"], "revenue_ntd_m": [511860.0, 586890.0],
                                           "yoy_pct": [54.6, 59.7], "mom_pct": [-0.6, 14.7]}))
     assert briefing.format_fact(t.iloc[0].to_dict()) == "NT$586.9 billion" and t["period"].iloc[0] == "2026-10"

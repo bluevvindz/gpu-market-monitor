@@ -17,7 +17,8 @@ Three feeds, all free and licensed for this use:
 
 GDELT asks for at most one request per 5 seconds and rate-limits GitHub's shared runner IPs
 (429). We space requests 6 s apart and back off for up to a minute; at one run a day that is
-about two minutes of waiting. A topic that still fails is reported and the others carry on.
+about two minutes of waiting. All GDELT calls share a time budget (gdelt_budget_s, default five
+minutes); whatever is left over is skipped and retried on the next run.
 """
 from __future__ import annotations
 
@@ -31,7 +32,7 @@ from urllib.parse import quote, urlencode
 import pandas as pd
 import yaml
 
-from gmm.core import CONFIG_DIR, Http, SourceResult, data_dir, raw_dir, upsert_parquet, utcnow
+from gmm.core import CONFIG_DIR, Http, SourceResult, data_dir, log, raw_dir, upsert_parquet, utcnow
 
 GDELT = "https://api.gdeltproject.org/api/v2/doc/doc"
 PAGEVIEWS = ("https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/"
@@ -76,18 +77,21 @@ def load_events() -> list[dict]:
 class Gdelt:
     """Polite GDELT client: requests spaced SPACING_S apart, backs off on 429."""
 
-    def __init__(self, http: Http, sleep=time.sleep, spacing: float = SPACING_S):
+    def __init__(self, http: Http, sleep=time.sleep, spacing: float = SPACING_S, budget_s: float = 300):
         self.http, self.sleep, self.spacing, self.last = http, sleep, spacing, 0.0
-        self.calls = 0
+        self.calls, self.deadline = 0, time.monotonic() + budget_s
 
     def get(self, params: dict) -> dict:
         url = f"{GDELT}?{urlencode({**params, 'format': 'json'})}"
         for wait in (*BACKOFF_S, None):
+            if time.monotonic() > self.deadline:   # whatever is left waits for tomorrow's run
+                raise RuntimeError("GDELT time budget used up")
             gap = self.spacing - (time.monotonic() - self.last)
             if gap > 0 and self.calls:
                 self.sleep(gap)
             self.last, self.calls = time.monotonic(), self.calls + 1
-            r = self.http.get(url, timeout=40, retries=0, ok_statuses=(200, 429), headers=UA)
+            r = self.http.get(url, timeout=30, retries=0, ok_statuses=(200, 429), headers=UA)
+            log.info("gdelt %s %s -> %s", params.get("mode"), params.get("query", "")[:40], r.status_code)
             if r.status_code == 200:
                 try:
                     return r.json()
@@ -159,7 +163,8 @@ def event_spread(g: Gdelt, ev: dict) -> dict:
 
 
 def run(cfg: dict, http: Http, sleep=time.sleep) -> SourceResult:
-    g = Gdelt(http, sleep=sleep, spacing=float(cfg.get("gdelt_spacing_s", SPACING_S)))
+    g = Gdelt(http, sleep=sleep, spacing=float(cfg.get("gdelt_spacing_s", SPACING_S)),
+              budget_s=float(cfg.get("gdelt_budget_s", 300)))
     detail, errors, n = {}, [], 0
     today = utcnow().date()
 
@@ -194,7 +199,8 @@ def run(cfg: dict, http: Http, sleep=time.sleep) -> SourceResult:
     sp = spread_path()
     spread = json.loads(sp.read_text()) if sp.exists() else {}
     for ev in load_events():
-        if not ev.get("query") or (spread.get(ev["id"], {}).get("final")):
+        prev = spread.get(ev["id"], {})
+        if not ev.get("query") or prev.get("final") or str(prev.get("fetched_at", ""))[:10] == today.isoformat():
             continue
         try:
             spread[ev["id"]] = event_spread(g, ev)

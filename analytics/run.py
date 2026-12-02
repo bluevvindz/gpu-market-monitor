@@ -14,7 +14,7 @@ import json
 import os
 import traceback
 
-from . import briefing, elasticity, export, forecast, prices, squeeze
+from . import briefing, elasticity, export, forecast, llm_auth, prices, squeeze
 from .db import Warehouse
 
 SEED_MSRP = Path(__file__).parent / "seeds" / "gpu_msrp.csv"
@@ -87,9 +87,12 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool) -> dict
     if month in published:
         status["status"] = "already published"
     else:
-        use_llm = bool(os.getenv("ANTHROPIC_API_KEY"))
+        use_llm = bool(llm_auth.available())
         try:
             draft = (briefing.draft_with_claude if use_llm else briefing.draft_template)(facts, anomalies, month)
+            for k in ("auth", "usage"):
+                if f"_{k}" in draft:
+                    status[k] = draft.pop(f"_{k}")
             result = briefing.check(draft, facts)
         except Exception as e:  # malformed model output counts as a failed check
             draft, result = {}, briefing.CheckResult(ok=False, problems=[f"draft failed: {e}"])

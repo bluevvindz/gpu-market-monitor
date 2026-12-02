@@ -134,8 +134,8 @@ const status = [
         <Chart cad="share" sources={['steam_survey']}
           kind="lines"
           title="Which GPUs gamers actually run"
-          subtitle={`Share of discrete graphics cards in PCs on Steam, by vendor. Integrated graphics excluded${anomalies.length ? `. Circles mark one-month spikes that reversed the next month, a sign Valve's sample shifted rather than the market. They're left out of the line.${lastMonth && anomalies.includes(lastMonth.slice(0, 10)) ? ' The latest one is provisional.' : ''}` : ''}`}
-          legend={[['NVIDIA', '--nvidia', true], ['AMD', '--amd', true], ['Intel', '--intel', true]]}
+          subtitle={`Share of discrete graphics cards in PCs on Steam, by vendor. Integrated graphics excluded${anomalies.length ? `. Circles: one-month jumps that reversed the next month, from shifts in Valve's sample rather than the market. They're left out of the line and the changes.${lastMonth && anomalies.includes(lastMonth.slice(0, 10)) ? ' The latest is provisional.' : ''}` : ''}`}
+          legend={[['NVIDIA', '--nvidia', true], ['AMD', '--amd', true], ['Intel', '--intel', true], ...(anomalies.length ? [['Survey sampling swing (not counted)', '--ink-3', 'ring']] : [])]}
           data={share}
           options={{ x: 'month', y: 'discrete_share_of_identified_pct', z: 'vendor', series: [['NVIDIA', '--nvidia'], ['AMD', '--amd'], ['Intel', '--intel']], yFormat: 'pct', yDomain: [0, 100], marginRight: 104, anomalies,
             table: [['month', 'Month', 'month'], ['vendor', 'Vendor', 'text'], ['discrete_share_of_identified_pct', 'Share of graphics cards', 'pct']] }}

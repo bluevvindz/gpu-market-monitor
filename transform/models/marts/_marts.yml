@@ -2,14 +2,14 @@ version: 2
 
 models:
   - name: dim_company
-    description: Companies tracked, with role (chip_vendor / hyperscaler) and fiscal year-end month.
+    description: Companies tracked, with role (chip_vendor / hyperscaler / memory_vendor) and fiscal year-end month.
     columns:
       - name: ticker
         data_tests: [unique, not_null]
       - name: role
         data_tests:
           - accepted_values:
-              arguments: {values: ['chip_vendor', 'hyperscaler']}
+              arguments: {values: ['chip_vendor', 'hyperscaler', 'memory_vendor']}
 
   - name: fct_company_quarterly
     description: >

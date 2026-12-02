@@ -78,7 +78,9 @@ DATASETS: list[dict[str, Any]] = [
      "notes": ["basis = reported (the month's own report), comparative (quoted in a later report) or reported_rounded."]},
     {"name": "earnings_releases", "table": "fct_earnings_releases", "order": "ticker, filed", "source": SEC8K,
      "date_col": "filed", "optional": True,
-     "description": "Earnings press releases of the tracked companies (title and SEC link)."},
+     "description": ("Earnings press releases of the tracked companies: SEC link, quarter end, headline revenue "
+                     "and next-quarter guidance parsed from the release (basis press_release), "
+                     "checked against the 10-Q once filed.")},
     {"name": "us_imports_monthly", "table": "fct_us_imports_monthly", "order": "hs_code, month, cty_code",
      "source": CENSUS, "date_col": "month", "optional": True, "requires": ("census_trade", "publish"),
      "description": "U.S. imports of graphics-card and server customs codes by country of origin."},

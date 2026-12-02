@@ -23,6 +23,9 @@ models:
           arguments: {columns: ['ticker', 'calendar_quarter']}
       - min_rows:
           arguments: {min_count: 1}
+          # warn, not error: a source that has never loaded is already alerted on,
+          # and must not block publishing every other dataset
+          config: {severity: warn}
     columns:
       - name: ticker
         data_tests:

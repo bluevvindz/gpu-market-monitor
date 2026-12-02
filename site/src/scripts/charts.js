@@ -89,10 +89,16 @@ const DRAW = {
     if (o.zero) marks.push(Plot.ruleY([0], { stroke: css('--rule-strong') }));
     if (o.ruleY != null) marks.push(Plot.ruleY([o.ruleY], { stroke: css('--ink-3'), strokeDasharray: '4 4' }));
     marks.push(...annotations(o, o.annotateY));
+    const badSet = new Set(o.anomalies || []);
     for (const [name, c] of series) {
-      const rs = rows.filter((r) => zOf(r) === name);
+      const rs = rows.filter((r) => zOf(r) === name && !badSet.has(String(r[o.x]).slice(0, 10)));
       if (o.area) marks.push(Plot.areaY(rs, { x: 'x', y: ys, fill: color(c), fillOpacity: 0.1, curve: o.curve || 'linear' }));
       marks.push(Plot.lineY(rs, { x: 'x', y: ys, stroke: color(c), strokeWidth: 2, curve: o.curve || 'linear', strokeLinecap: 'round', strokeLinejoin: 'round' }));
+    }
+    if (o.anomalies?.length) {
+      const bad = new Set(o.anomalies);
+      const flagged = rows.filter((r) => bad.has(String(r[o.x]).slice(0, 10)) && r[ys] != null);
+      marks.push(Plot.dot(flagged, { x: 'x', y: ys, r: 4.5, fill: css('--surface'), stroke: (d) => color((series.find((s) => s[0] === zOf(d)) || series[0])[1]), strokeWidth: 1.5 }));
     }
     marks.push(Plot.dot(last, { x: 'x', y: ys, fill: (d) => d._c, r: 4, stroke: css('--surface'), strokeWidth: 2 }));
     if (labels) {

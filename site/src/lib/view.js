@@ -34,3 +34,9 @@ export function nvdaDcSplit() {
 export const qLabel = (iso) => { const d = new Date(iso.slice(0, 10) + 'T00:00:00Z'); return `Q${Math.floor(d.getUTCMonth() / 3) + 1} ${d.getUTCFullYear()}`; };
 export const usdB = (v) => (v == null ? '—' : `$${(v / 1e9).toFixed(Math.abs(v) < 1e10 ? 1 : 0)}B`);
 export const prettySeries = (s) => s.replace(/^NVDA/, 'NVIDIA').replace(/^INTC/, 'Intel');
+
+// Steam survey months flagged as sampling glitches (is_survey_anomaly on the
+// published vendor-share table). Empty until the pipeline publishes the flag.
+export function surveyAnomalies() {
+  return [...new Set(loadPublic('gpu_vendor_share_monthly').filter((r) => r.is_survey_anomaly).map((r) => String(r.month).slice(0, 10)))].sort();
+}

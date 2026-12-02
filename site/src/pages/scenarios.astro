@@ -10,8 +10,11 @@ const el = load('elasticity', { available: false });
 const share = load('share_vendor', []).filter((r) => r.vendor === 'AMD').sort((a, b) => a.month.localeCompare(b.month));
 const amdNow = share.at(-1)?.share_pct ?? null;
 const cx = load('capex_scenarios', null);
-const capexRows = cx ? cx.scenarios.map((r) => ({ ...r, series: prettySeries(r.series) })) : [];
-const drivers = cx ? cx.drivers.map((d) => ({ ...d, series: prettySeries(d.series), significant: d.ci95[0] > 0 || d.ci95[1] < 0 })) : [];
+const drivers = cx ? (cx.drivers || []).map((d) => ({ ...d, series: prettySeries(d.series), significant: d.ci95[0] > 0 || d.ci95[1] < 0 })) : [];
+const meaningful = new Set(drivers.filter((d) => d.significant).map((d) => d.series));
+// Hide scenarios whose capex sensitivity can't be told apart from zero.
+const capexRows = cx ? cx.scenarios.map((r) => ({ ...r, series: prettySeries(r.series) })).filter((r) => !drivers.length || meaningful.has(r.series)) : [];
+const hidden = drivers.filter((d) => !d.significant).map((d) => d.series);
 const steps = [...new Set(capexRows.map((r) => Math.round(r.capex_shock_pct)))].sort((a, b) => a - b);
 ---
 <Base title="Scenario lab" description="What-if tools: hyperscaler capex swings and GPU price cuts, with uncertainty ranges.">
@@ -30,7 +33,8 @@ const steps = [...new Set(capexRows.map((r) => Math.round(r.capex_shock_pct)))].
       </div>
       <div id="capex-cards" class="cols-2"></div>
       <p class="note" style="margin-top:16px">Monte Carlo simulation, 4,000 runs per scenario, drawing on the uncertainty in each company's sensitivity to capex and its forecast range.</p>
-      <ul class="note" style="padding-left:1.2em;margin:0">{drivers.map((d) => <li>{d.series}: {d.beta.toFixed(2)}% revenue change per 1% capex change (95% range {d.ci95[0].toFixed(2)} to {d.ci95[1].toFixed(2)}, {d.n_quarters} quarters){d.significant ? '' : '. Not statistically distinguishable from zero, so treat this as illustrative.'}</li>)}</ul>
+      <ul class="note" style="padding-left:1.2em;margin:0">{drivers.filter((d) => d.significant).map((d) => <li>{d.series}: {d.beta.toFixed(2)}% revenue change per 1% capex change (95% range {d.ci95[0].toFixed(2)} to {d.ci95[1].toFixed(2)}, {d.n_quarters} quarters).</li>)}</ul>
+      {hidden.length > 0 && <p class="note" style="margin-top:8px">Not shown: {hidden.join(', ')}. Its link to capex can't be told apart from zero, so a scenario would be misleading.</p>}
     </div>
   )}
 

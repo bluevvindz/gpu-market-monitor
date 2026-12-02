@@ -51,6 +51,35 @@ steam_players:
   stale_after_hours: 24
   critical: false
 
+tsmc_revenue:
+  # TSMC's monthly revenue, from the Form 6-K it files with the SEC (~10th of
+  # each month). TSMC's website terms forbid republishing; SEC filings don't.
+  enabled: true
+  cadence_hours: 12
+  stale_after_hours: 1080   # ~45 days: one missed monthly report alerts
+  critical: false
+  since_year: 2015
+  max_filings_per_run: 80
+
+earnings_releases:
+  # 8-K Item 2.02 Exhibit 99.1 press releases, quoted by the AI briefing.
+  enabled: true
+  cadence_hours: 6
+  stale_after_hours: 0      # event-driven: no fixed cadence to go stale against
+  critical: false
+  since: "2023-01-01"
+  max_filings_per_run: 40
+
+census_trade:
+  # U.S. imports by HS code (graphics cards, AI servers). Unpublished until the
+  # codes are validated against known events (publish stays false until then).
+  enabled: true
+  cadence_hours: 72
+  stale_after_hours: 1440   # monthly data, ~5 week lag
+  critical: false
+  since: "2019-01"
+  publish: false
+
 keepa:
   # Paid: Keepa API Starter plan (EUR 49/mo, 20 tokens/min). Runs as soon as
   # the KEEPA_API_KEY secret exists; until then it reports waiting_for_secret.

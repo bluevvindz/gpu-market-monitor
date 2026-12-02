@@ -24,7 +24,8 @@ import traceback
 from gmm.core import Http, SourceResult, State, data_dir, load_sources_config, log, utcnow
 
 ORDER = ["edgar_companyfacts", "edgar_segments", "prices", "bls", "steam_survey",
-         "steam_survey_backfill", "steam_players", "keepa"]
+         "steam_survey_backfill", "steam_players", "tsmc_revenue", "earnings_releases", "census_trade",
+         "keepa"]
 
 
 def make_http(offline: bool):
@@ -69,7 +70,7 @@ def ingest(only: list[str] | None, force: bool, offline: bool) -> dict:
             if res.last_data_date:
                 s["last_data_date"] = res.last_data_date
             results[name] = {"status": "ok", "rows": res.rows, "detail": res.detail}
-            log.info("%s: ok (%s rows)", name, res.rows)
+            log.info("%s: ok (%s rows) %s", name, res.rows, json.dumps(res.detail, default=str)[:3000])
         except Exception as e:  # isolate: one source failing never stops the others
             s.update({"status": "failed", "last_error": f"{type(e).__name__}: {e}"[:1000],
                       "consecutive_failures": int(s.get("consecutive_failures", 0)) + 1})
@@ -136,6 +137,7 @@ def cmd_run(args) -> int:
         log.error("publish gate BLOCKED: public data left at last good version")
     report["stale"] = stale_sources()
     report["catalog_gaps"] = catalog_gaps() if report["gate"] == "passed" else None
+    log.info("catalog gaps: %s", json.dumps(report["catalog_gaps"], default=str))
     critical_failed = [n for n, r in report["ingest"].items() if r.get("status") == "failed" and r.get("critical")]
     other_failed = [n for n, r in report["ingest"].items() if r.get("status") == "failed" and not r.get("critical")]
     if report["gate"] == "blocked" or critical_failed:

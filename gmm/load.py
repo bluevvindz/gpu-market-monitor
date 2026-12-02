@@ -34,6 +34,11 @@ RAW_SCHEMAS: dict[str, dict[str, str]] = {
     "pipeline_state": {"source": T, "enabled": T, "critical": T, "status": T, "last_attempt_at": TS,
                        "last_success_at": TS, "last_data_date": DATE, "rows": INT, "consecutive_failures": INT,
                        "stale_after_hours": D, "is_stale": T, "last_error": T},
+    "tsmc_revenue": {"month": DATE, "revenue_ntd_m": D, "basis": T, "accn": T, "filed": DATE, "fetched_at": TS},
+    "earnings_releases": {"ticker": T, "accn": T, "filed": DATE, "report_date": DATE, "url": T, "title": T,
+                          "text": T, "chars": INT, "fetched_at": TS},
+    "census_trade": {"hs_code": T, "month": DATE, "cty_code": T, "cty_name": T, "general_value_usd": D,
+                     "consumption_value_usd": D, "quantity": D, "quantity_unit": T, "fetched_at": TS},
     "keepa_prices": {"asin": T, "gpu_model": T, "variant": T, "vendor": T, "board_partner": T, "title": T,
                      "series": T, "observed_at": TS, "price_usd": D, "fetched_at": TS},
 }

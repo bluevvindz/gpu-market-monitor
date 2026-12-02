@@ -189,5 +189,17 @@ models:
       - unique_combination:
           arguments: {columns: ['week', 'gpu_model', 'variant']}
 
+  - name: fct_tsmc_revenue_monthly
+    description: TSMC monthly consolidated net revenue (NT$ million) from SEC Form 6-K reports.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: ['month']}
+
+  - name: fct_earnings_releases
+    description: Earnings press releases (8-K Ex. 99.1) metadata; text stays in the raw table.
+
+  - name: fct_us_imports_monthly
+    description: U.S. monthly imports by HS code and country (Census). Unpublished until validated.
+
   - name: pipeline_source_status
     description: Per-source health from the run state, for the site's data-health badge.

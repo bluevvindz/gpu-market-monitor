@@ -27,6 +27,11 @@ STEAM = {"name": "Steam Hardware & Software Survey (Valve)", "url": "https://sto
 BLS = {"name": "U.S. Bureau of Labor Statistics", "url": "https://www.bls.gov/developers/"}
 PRICES = {"name": "Daily market prices (Yahoo Finance / Stooq)", "url": "https://finance.yahoo.com"}
 STEAMAPI = {"name": "Steam Web API (concurrent players)", "url": "https://partner.steamgames.com/doc/webapi/ISteamUserStats"}
+TSMC = {"name": "TSMC monthly revenue reports (SEC Form 6-K)",
+        "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001046179&type=6-K"}
+SEC8K = {"name": "Company earnings press releases (SEC Form 8-K, Exhibit 99.1)", "url": "https://www.sec.gov/edgar"}
+CENSUS = {"name": "U.S. Census Bureau, international trade (imports by HS code)",
+          "url": "https://www.census.gov/foreign-trade/data/index.html"}
 KEEPA = {"name": "Keepa (Amazon price history)", "url": "https://keepa.com", "attribution": "Price data: Keepa"}
 
 DATASETS: list[dict[str, Any]] = [
@@ -61,6 +66,16 @@ DATASETS: list[dict[str, Any]] = [
      "description": "Daily closing prices; JSON holds ~2 years, CSV/Parquet hold full history."},
     {"name": "game_player_counts_daily", "table": "fct_player_counts_daily", "order": "sample_date, appid",
      "source": STEAMAPI, "date_col": "sample_date", "description": "Concurrent players for top Steam games, sampled ~8x daily."},
+    {"name": "tsmc_revenue_monthly", "table": "fct_tsmc_revenue_monthly", "order": "month", "source": TSMC,
+     "date_col": "month", "optional": True,
+     "description": "TSMC consolidated net revenue by month (NT$ million): the foundry behind most GPUs and AI accelerators.",
+     "notes": ["basis = reported (the month's own report), comparative (quoted in a later report) or reported_rounded."]},
+    {"name": "earnings_releases", "table": "fct_earnings_releases", "order": "ticker, filed", "source": SEC8K,
+     "date_col": "filed", "optional": True,
+     "description": "Earnings press releases of the tracked companies (title and SEC link)."},
+    {"name": "us_imports_monthly", "table": "fct_us_imports_monthly", "order": "hs_code, month, cty_code",
+     "source": CENSUS, "date_col": "month", "optional": True, "requires": ("census_trade", "publish"),
+     "description": "U.S. imports of graphics-card and server customs codes by country of origin."},
     {"name": "companies", "table": "dim_company", "order": "ticker", "source": SEC,
      "description": "Companies tracked."},
     {"name": "source_status", "table": "pipeline_source_status", "order": "source", "source": None,
@@ -241,6 +256,14 @@ def headline(frames: dict[str, pd.DataFrame], facts: list[dict]) -> dict:
     return out
 
 
+def publishable(spec: dict) -> bool:
+    req = spec.get("requires")
+    if not req:
+        return True
+    from gmm.core import load_sources_config
+    return bool(load_sources_config().get(req[0], {}).get(req[1]))
+
+
 # ------------------------------------------------------------- Keepa (licensed)
 # Keepa API terms (T&C s.18(7), version 2026-11-16) allow displaying prices,
 # charts and statistics derived from API data to site visitors, but not
@@ -304,6 +327,10 @@ def export() -> dict:
     generated_at = utcnow().isoformat()
     manifest, frames = [], {}
     for spec in DATASETS:
+        if not publishable(spec):
+            for old in out.glob(f"{spec['name']}.*"):
+                old.unlink()  # never leave a previously published copy behind
+            continue
         try:
             df = q(f"select * from marts.{spec['table']} order by {spec['order']}")
         except Exception:

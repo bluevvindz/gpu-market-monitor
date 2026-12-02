@@ -3,6 +3,8 @@ import { u } from '../lib/url.js';
 import Base from '../layouts/Base.astro';
 import Held from '../components/Held.astro';
 import Chart from '../components/Chart.astro';
+import Cadence from '../components/Cadence.astro';
+import { cadenceFor } from '../lib/cadence.js';
 import Tile from '../components/Tile.astro';
 import Section from '../components/Section.astro';
 import { load, loadBriefings, meta } from '../lib/data.js';
@@ -79,13 +81,14 @@ const status = [
       <div class="hero-stat">
         <div class="big">{Math.round(nowQ.share)}<span>%</span></div>
         <p>of NVIDIA's revenue came from <strong>data centers</strong> in {qLabel(nowQ.q)} ({nvdaQLabel(nowQ.q)}). That says who wins any fight over supply. It isn't proof gamers lost one: everything else NVIDIA sells still grew{restGrowth != null ? ` ${Math.round(restGrowth)}%` : ''} since {qLabel(firstQ.q)}.</p>
+        <p class="fine"><Cadence c={cadenceFor('revenue', { asOf: nowQ.q, who: 'Hero stat' })} /></p>
       </div>
     )}
   </section>
 
   {split.length > 0 && (
     <div class="panel">
-      <Chart sources={['edgar_companyfacts', 'edgar_segments']}
+      <Chart cad="revenue" sources={['edgar_companyfacts', 'edgar_segments']}
         kind="stack"
         title="NVIDIA quarterly revenue: data center vs everything else"
         subtitle={`Data-center sales went from ${usdB(firstQ.dc)} to ${usdB(nowQ.dc)} a quarter. Gaming, pro graphics, auto and the rest: ${usdB(firstQ.rest)} then, ${usdB(nowQ.rest)} now.${cryptoNote}`}
@@ -103,10 +106,10 @@ const status = [
   )}
 
   <div class="tiles" style="margin-top:24px">
-    {capexNow && <Tile label="Big Tech capex, last quarter" value={usdB(capexNow.capex)} m={metric(capexNow, 'capex', 'capex_yoy', { section: 'capex', scale: 100 })} deltaFmt={(v) => v.toFixed(0)} deltaSuffix="%" vs="vs a year ago" goodWhen="none" spark={capexTotal.slice(-12).map((r) => r.capex)} sparkColor="--accent" />}
-    {latest.NVIDIA && <Tile label="NVIDIA share of graphics cards on Steam" swatch="--nvidia" value={latest.NVIDIA.discrete_share_of_identified_pct.toFixed(1)} unit="%" m={metric(latest.NVIDIA, 'discrete_share_of_identified_pct', 'discrete_yoy_change_pp', { section: 'share' })} deltaSuffix=" pp" vs="in a year" spark={shareSpark('NVIDIA')} sparkColor="--nvidia" />}
-    {latest.AMD && <Tile label="AMD share of graphics cards on Steam" swatch="--amd" value={latest.AMD.discrete_share_of_identified_pct.toFixed(1)} unit="%" m={metric(latest.AMD, 'discrete_share_of_identified_pct', 'discrete_yoy_change_pp', { section: 'share' })} deltaSuffix=" pp" vs="in a year" spark={shareSpark('AMD')} sparkColor="--amd" />}
-    {nvdaQ && <Tile label="NVIDIA revenue, last quarter" value={usdB(nvdaQ.revenue)} m={metric(nvdaQ, 'revenue', 'revenue_yoy', { section: 'revenue', scale: 100 })} deltaFmt={(v) => v.toFixed(0)} deltaSuffix="%" vs="vs a year ago" spark={split.slice(-12).map((r) => r.total)} sparkColor="--seg-dc" />}
+    {capexNow && <Tile cad="capex" asOf={capexNow.calendar_quarter} label="Big Tech capex, last quarter" value={usdB(capexNow.capex)} m={metric(capexNow, 'capex', 'capex_yoy', { section: 'capex', scale: 100 })} deltaFmt={(v) => v.toFixed(0)} deltaSuffix="%" vs="vs a year ago" goodWhen="none" spark={capexTotal.slice(-12).map((r) => r.capex)} sparkColor="--accent" />}
+    {latest.NVIDIA && <Tile cad="share" asOf={lastMonth} label="NVIDIA share of graphics cards on Steam" swatch="--nvidia" value={latest.NVIDIA.discrete_share_of_identified_pct.toFixed(1)} unit="%" m={metric(latest.NVIDIA, 'discrete_share_of_identified_pct', 'discrete_yoy_change_pp', { section: 'share' })} deltaSuffix=" pp" vs="in a year" spark={shareSpark('NVIDIA')} sparkColor="--nvidia" />}
+    {latest.AMD && <Tile cad="share" asOf={lastMonth} label="AMD share of graphics cards on Steam" swatch="--amd" value={latest.AMD.discrete_share_of_identified_pct.toFixed(1)} unit="%" m={metric(latest.AMD, 'discrete_share_of_identified_pct', 'discrete_yoy_change_pp', { section: 'share' })} deltaSuffix=" pp" vs="in a year" spark={shareSpark('AMD')} sparkColor="--amd" />}
+    {nvdaQ && <Tile cad="revenue" asOf={nvdaQ.calendar_quarter} label="NVIDIA revenue, last quarter" value={usdB(nvdaQ.revenue)} m={metric(nvdaQ, 'revenue', 'revenue_yoy', { section: 'revenue', scale: 100 })} deltaFmt={(v) => v.toFixed(0)} deltaSuffix="%" vs="vs a year ago" spark={split.slice(-12).map((r) => r.total)} sparkColor="--seg-dc" />}
   </div>
   <p class="fine" style="margin-top:8px">Capex is Microsoft, Alphabet, Amazon and Meta combined. Gamer share is from Valve's Steam Hardware Survey, {monthName}: discrete graphics cards only, among GPUs the survey names. It measures the installed base of surveyed PCs, not this month's sales.</p>
 
@@ -114,7 +117,7 @@ const status = [
     <Fragment slot="intro">{capLo != null ? `For the last ${cap.length} quarters, NVIDIA's data-center revenue has run at $${capLo.toFixed(2)} to $${capHi.toFixed(2)} for every dollar these four companies spent on capital projects. Their quarter-to-quarter growth rates don't line up, so capex is context for the level, not a short-term predictor. ` : ''}Capex here includes land, buildings and power, excludes finance leases, and leaves out Oracle, the newer AI clouds and government buyers.</Fragment>
     <div class="cols-2">
       <div class="panel">
-        <Chart sources={['edgar_companyfacts', 'edgar_segments']}
+        <Chart cad="capex" sources={['edgar_companyfacts', 'edgar_segments']}
           kind="stack"
           title="Big Tech capital spending by quarter"
           subtitle="Microsoft, Alphabet, Amazon and Meta"
@@ -128,7 +131,7 @@ const status = [
         />
       </div>
       <div class="panel">
-        <Chart sources={['steam_survey']}
+        <Chart cad="share" sources={['steam_survey']}
           kind="lines"
           title="Which GPUs gamers actually run"
           subtitle={`Share of discrete graphics cards in PCs on Steam, by vendor. Integrated graphics excluded${anomalies.length ? '. Hollow dots: survey sampling swings, not market moves' : ''}`}
@@ -158,7 +161,7 @@ const status = [
             </div>
             {ladder && <p class="note">Model: {({ naive: 'naive', seasonal_naive: 'seasonal naive', ets: 'damped-trend ETS', arima: 'ARIMA', capex_driver: 'capex-driven regression' })[ladder.best_model] || ladder.best_model}, picked from five on a rolling backtest (typical backtest error {ladder.mape_pct.toFixed(0)}%). Scored automatically when NVIDIA reports.</p>}
           </div>
-          <Chart sources={['edgar_companyfacts', 'edgar_segments']} kind="forecast" data={fcSeries} options={{ since: '2023-01-01', color: '--seg-dc', table: [['calendar_quarter', 'Quarter', 'quarter'], ['kind', 'Type', 'text'], ['p10', 'Low (p10)', 'usdB'], ['p50', 'Middle', 'usdB'], ['p90', 'High (p90)', 'usdB']] }} height={240} label="NVIDIA data-center revenue, reported and forecast" source="Reported figures: SEC EDGAR. Forecast: GPU Market Monitor" />
+          <Chart cad="forecast" sources={['edgar_companyfacts', 'edgar_segments']} kind="forecast" data={fcSeries} options={{ since: '2023-01-01', color: '--seg-dc', table: [['calendar_quarter', 'Quarter', 'quarter'], ['kind', 'Type', 'text'], ['p10', 'Low (p10)', 'usdB'], ['p50', 'Middle', 'usdB'], ['p90', 'High (p90)', 'usdB']] }} height={240} label="NVIDIA data-center revenue, reported and forecast" source="Reported figures: SEC EDGAR. Forecast: GPU Market Monitor" />
         </div>
       </div>
     </Section>

@@ -320,3 +320,20 @@ def test_auto_mode_is_blocked_by_a_skeptic_blocker(tmp_path, monkeypatch):
     st = run.run_briefing(share, seg, None, None, None, sample=False)
     assert st["status"] == "held for review" and any("overclaims" in p for p in st["problems"])
     assert not (tmp_path / "public" / "analytics" / "briefings").exists()
+
+
+def test_facts_are_tagged_with_cadence_and_freshness():
+    import pandas as pd
+    from analytics import briefing
+    f = pd.DataFrame([
+        dict(fact_id="steam_1", metric="gpu_share", entity="NVIDIA", period="2026-11", value=71.5, unit="pct", source="steam"),
+        dict(fact_id="px_1", metric="close_price", entity="NVDA", period="2026-11-30", value=1.0, unit="usd", source="prices"),
+        dict(fact_id="sec_1", metric="revenue", entity="NVDA", period="2026-Q3", value=1.0, unit="usd", source="sec"),
+        dict(fact_id="sec_2", metric="revenue", entity="AMD", period="2026-Q3", value=1.0, unit="usd", source="sec"),
+        dict(fact_id="an_fc_nvda_total", metric="revenue_forecast_p50", entity="NVDA total", period="2027-01-01", value=1.0, unit="usd", source="analytics"),
+    ])
+    t = briefing.tag_cadence(f, "2026-11", {"NVDA"}).set_index("fact_id")
+    assert list(t["cadence"]) == ["monthly", "daily", "quarterly", "quarterly", "quarterly"]
+    assert t.loc["sec_1", "new_this_month"] == True and t.loc["sec_2", "new_this_month"] == False  # noqa: E712
+    assert t.loc["steam_1", "new_this_month"] is None and t.loc["an_fc_nvda_total", "new_this_month"] == False  # noqa: E712
+    assert "cadence" in briefing.facts_for_model(t.reset_index())[0]

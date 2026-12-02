@@ -16,12 +16,21 @@ const s = sq.stats || {};
 const nObs = s.n ?? s.n_quarters ?? s.n_months;
 const nUnit = s.n_unit || (s.n_quarters != null ? 'quarter-over-quarter changes' : 'months');
 const b = s.basket;
-const basketLine = b && b.median_cards != null ? `Prices are a chained basket: each month-to-month step compares the same cards in both months (${b.min_cards}–${b.max_cards} cards, median ${b.median_cards}${b.start_month ? `, from ${b.start_month.slice(0, 7)}` : ''}).` : '';
+const basketLine = b && b.median_cards != null ? `Prices are a chained basket: each month-to-month step compares the same cards in both months, counting only cards whose price was recorded changing (${b.min_cards}–${b.max_cards} cards, median ${b.median_cards}${b.start_month ? `, from ${b.start_month.slice(0, 7)}` : ''}).` : '';
 const has = (sq.series || []).length > 0;
+// Each unbroken stretch of the chain is its own line, so a missing month shows as a gap instead of a bridge.
+const sqSeries = (sq.series || []).map((r) => ({ ...r, stretch: `Stretch ${r.segment ?? 1}` }));
+const stretches = [...new Set(sqSeries.map((r) => r.stretch))];
+const qName = (k) => (k ? `${k.slice(0, 4)} Q${k.slice(-1)}` : '');
+const fragile = s.robust === false && s.most_influential_quarter;
 const verdict = !s.slope_pp_per_pp ? null
-  : !s.conclusive ? `There's a ${s.correlation > 0 ? 'positive' : 'negative'} association (correlation ${s.correlation}) over ${nObs} ${nUnit}, but the evidence isn't strong enough to call it yet.`
-  : s.slope_pp_per_pp > 0 ? `The data so far is consistent with a squeeze: quarters where data-center share rose more also saw gaming price premiums rise more (about ${s.slope_pp_per_pp} points per point). That is an association, not proof of cause.`
-  : `The data so far is not consistent with a squeeze: gaming price premiums fell in the quarters when data-center share rose.`;
+  : s.conclusive && s.slope_pp_per_pp > 0 ? `The data so far is consistent with a squeeze: quarters where data-center share rose more also saw gaming price premiums rise more (about ${s.slope_pp_per_pp} points per point). That is an association, not proof of cause.`
+  : s.conclusive ? `Gaming price premiums fell in the quarters when data-center share rose, and that holds with any one quarter left out.`
+  : `No detectable link so far between NVIDIA's data-center share and gaming card prices, over ${nObs} ${nUnit}.`;
+const fragileLine = !fragile ? ''
+  : s.p_value < 0.05 ? `The full sample looks significant (p = ${s.p_value}; ${s.p_value_ols} with plain errors), but it rests on one quarter: leave out ${qName(s.most_influential_quarter)} and p becomes ${s.p_value_without_it}. A result one quarter can overturn isn't one we report.`
+  : `Leaving out ${qName(s.most_influential_quarter)} would change the answer (p = ${s.p_value_without_it} without it), so the result depends on a single quarter.`;
+const lastLine = s.last_month ? `The test runs to ${monthLabel(s.last_month + '-01')}, the last month NVIDIA's reported quarters cover.` : '';
 // ---- The memory squeeze (analytics/memory.py). Every number in the copy below comes from this file.
 const mem = load('memory_squeeze', {});
 const h = mem.headline || {};
@@ -135,7 +144,8 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
 
   {verdict ? (
     <div class="panel"><div class="card-kicker">Current answer</div><p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">{verdict}</p>
-      {s.slope_ci95 && <p class="note" style="margin:12px 0 0">Slope {s.slope_pp_per_pp} pp per pp, 95% interval {s.slope_ci95[0]} to {s.slope_ci95[1]}, p = {s.p_value}, n = {nObs} {nUnit}. {basketLine} {s.note}</p>}
+      {fragileLine && <p style="margin:12px 0 0">{fragileLine}</p>}
+      {s.slope_ci95 && <p class="note" style="margin:12px 0 0">Slope {s.slope_pp_per_pp} pp per pp, 95% interval {s.slope_ci95[0]} to {s.slope_ci95[1]}, p = {s.p_value} (Newey-West){s.p_value_ols != null ? `, ${s.p_value_ols} (plain OLS)` : ''}, n = {nObs} {nUnit}. {lastLine} {basketLine} {s.note}</p>}
     </div>
   ) : (
     <Coming title="The test switches on when retail prices arrive.">The demand side is already measured (below). The price side needs daily GPU street prices, which are being connected now; a verdict needs 12 quarters (three years) of both.</Coming>
@@ -154,9 +164,10 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
       </div>
       <div class="panel">
         {has ? (
-          <Chart cad="price_premium" sources={['keepa']} kind="lines" title="Price: median gaming GPU price vs MSRP" subtitle="Monthly, lowest in-stock price per card"
-            data={sq.series} options={{ x: 'month', y: 'premium_pct', zero: true, yFormat: 'pct', color: '--seg-gaming', endValue: true, seriesName: 'Premium over MSRP', table: [['month', 'Month', 'month'], ['premium_pct', 'Premium over MSRP', 'pct']] }}
+          <Chart cad="price_premium" sources={['keepa']} kind="lines" title="Price: all current gaming cards, chained" subtitle="Monthly. Steps use only cards whose price was recorded changing; gaps are months with too few"
+            data={sqSeries} options={{ x: 'month', y: 'premium_pct', z: 'stretch', series: stretches.map((n) => [n, '--seg-gaming']), endLabels: false, zero: true, yFormat: 'pct', seriesName: 'Chained premium over MSRP', table: [['month', 'Month', 'month'], ['premium_pct', 'Chained premium over MSRP', 'pct']] }}
             height={260}><Keepa slot="source" /></Chart>
+          <p class="note">This is a different measure from the one at the top of the page, on purpose. The top follows the same {h.cards ?? 11} current-generation cards since their launch. This test needs years of history, so it chains every card in production, a few at a time, and its level drifts with the mix. The test only uses its quarter-to-quarter changes.</p>
         ) : (
           <div class="figure">
             <div class="figure-head"><h3>Price: median gaming GPU price vs MSRP</h3><p>Monthly, lowest in-stock price per card</p></div>
@@ -199,7 +210,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
     <div class="cols-3">
       <div class="panel"><div class="card-kicker">1 · Measure</div><h3>Line up the quarters</h3><p class="note" style="margin:8px 0 0">Each quarter's change in NVIDIA's data-center share of revenue next to the change in the median premium over MSRP for tracked gaming cards.</p></div>
       <div class="panel"><div class="card-kicker">2 · Test</div><h3>Regress on changes</h3><p class="note" style="margin:8px 0 0">OLS with Newey-West errors on those changes. Using changes rather than levels stops two rising trends from looking linked.</p></div>
-      <div class="panel"><div class="card-kicker">3 · Call it</div><h3>Only when it's strong</h3><p class="note" style="margin:8px 0 0">Conclusive needs p &lt; 0.05 and at least 12 quarters of overlap. Until then the answer is "too early". Even a conclusive result would only say the data is consistent with a squeeze, not that AI caused it.</p></div>
+      <div class="panel"><div class="card-kicker">3 · Call it</div><h3>Only when it's strong</h3><p class="note" style="margin:8px 0 0">A verdict needs at least 12 quarters, p &lt; 0.05 with both Newey-West and plain errors, and the same answer with any one quarter left out. Otherwise the answer is "no detectable link". Even a verdict would only show an association, not that AI caused it.</p></div>
     </div>
     <p class="note" style="margin-top:16px">A correlation is not proof of cause: supply shocks, tariffs and launches move prices too. Full method on the <a href={u('/methodology')}>methodology page</a>.</p>
   </Section>

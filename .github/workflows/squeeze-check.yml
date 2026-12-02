@@ -37,3 +37,27 @@ jobs:
           for r in m["quarterly"]: print("Q", json.dumps(r))
           PY
 
+      - name: Staleness diagnostics (counts only)
+        run: |
+          python - <<'PY'
+          import duckdb, os, pandas as pd
+          from analytics import prices, squeeze
+          con = duckdb.connect(os.environ["GMM_WAREHOUSE"], read_only=True)
+          t = [r[0] for r in con.execute("select table_schema||'.'||table_name from information_schema.tables where table_name='fct_gpu_model_prices_daily'").fetchall()][0]
+          raw = con.execute(f"select * from {t}").df()
+          b = prices.daily_best_price(raw).sort_values(["gpu_model", "variant", "date"])
+          pp = b.groupby(["gpu_model", "variant"])["price_usd"].shift()
+          b["moved"] = pp.notna() & (b["price_usd"] != pp)
+          b["month"] = b["date"].dt.to_period("M")
+          cm = b.groupby(["gpu_model", "variant", "month"]).agg(moves=("moved", "sum"), days=("date", "size"), med=("price_usd", "median")).reset_index()
+          cm["dmed"] = cm.groupby(["gpu_model", "variant"])["med"].diff()
+          g = cm.groupby("month").agg(cards=("moves", "size"), moving=("moves", lambda x: int((x > 0).sum())),
+                                      med_moves=("moves", "median"), unchanged_median=("dmed", lambda x: int((x == 0).sum())))
+          for m, r in g[g.index >= pd.Period("2023-01", "M")].iterrows():
+              print("STALE", m, int(r.cards), int(r.moving), float(r.med_moves), int(r.unchanged_median))
+          # raw Keepa event density per month: listing-level events per card (aggregate)
+          ev = [r[0] for r in con.execute("select table_schema||'.'||table_name from information_schema.tables where table_name='stg_keepa_prices'").fetchall()]
+          if ev:
+              e = con.execute(f"select date_trunc('month', observed_date) m, count(*) n, count(distinct gpu_model) cards from {ev[0]} where observed_date >= '2023-01-01' group by 1 order by 1").df()
+              for _, r in e.iterrows(): print("EVENTS", str(r.m)[:7], int(r.n), int(r.cards))
+          PY

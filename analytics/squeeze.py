@@ -89,13 +89,15 @@ def squeeze_index(seg: pd.DataFrame, premium: pd.DataFrame, dc_share: pd.DataFra
             if r["dc_share_pct"].std() > 0:
                 f = _fit(r, "HAC")
                 loo.append((str(i), float(f.params["dc_share_pct"]), float(f.pvalues["dc_share_pct"])))
-        sig = stats["p_value"] < 0.05 and stats["p_value_ols"] < 0.05
+        hac_sig = stats["p_value"] < 0.05
         if loo:
-            worst = max(loo, key=lambda t: t[2]) if sig else min(loo, key=lambda t: t[2])
+            # For a significant fit, the quarter whose removal weakens it most; otherwise the one that strengthens it most.
+            worst = max(loo, key=lambda t: t[2]) if hac_sig else min(loo, key=lambda t: t[2])
             stats["most_influential_quarter"] = worst[0]
             stats["slope_without_it"] = round(worst[1], 3)
             stats["p_value_without_it"] = round(worst[2], 3)
-            stats["robust"] = bool(sig == (worst[2] < 0.05) and (worst[1] > 0) == (stats["slope_pp_per_pp"] > 0))
+            stats["robust"] = bool(hac_sig == (worst[2] < 0.05) and (worst[1] > 0) == (stats["slope_pp_per_pp"] > 0))
+        sig = hac_sig and stats["p_value_ols"] < 0.05
         stats["conclusive"] = bool(sig and stats["robust"])
     stats["note"] = ("Tested on quarter-over-quarter changes. A verdict needs p < 0.05 with both Newey-West and plain "
                      "errors and must survive dropping any one quarter. Even then it would show an association, not "

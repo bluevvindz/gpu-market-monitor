@@ -89,7 +89,9 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool) -> dict
     else:
         held_path = export.STATE / f"briefing_held_{month}.json"
         held = json.loads(held_path.read_text()) if held_path.exists() else {}
-        attempts = int(held.get("attempts", 1 if held else 0))
+        if held.get("drafter_version") != briefing.DRAFTER_VERSION:
+            held = {}  # the prompt or checker changed since the last attempt: start again
+        attempts = int(held.get("attempts", 0))
         last = pd.Timestamp(held["last_attempt"]) if held.get("last_attempt") else None
         use_llm = bool(llm_auth.available())
         if use_llm and attempts >= briefing.MAX_AI_ATTEMPTS:
@@ -104,6 +106,13 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool) -> dict
                 if f"_{k}" in draft:
                     status[k] = draft.pop(f"_{k}")
             result = briefing.check(draft, facts)
+            if use_llm and not result.ok:  # one chance to fix what the checker found
+                status["first_draft_problems"] = result.problems
+                draft = briefing.draft_with_claude(facts, anomalies, month, previous=draft, problems=result.problems)
+                draft.pop("_auth", None)
+                for k, v in draft.pop("_usage", {}).items():
+                    status["usage"][k] = round(status["usage"].get(k, 0) + v, 4)
+                result = briefing.check(draft, facts)
         except Exception as e:  # malformed model output counts as a failed check
             draft, result = {}, briefing.CheckResult(ok=False, problems=[f"draft failed: {e}"])
         status.update(drafted_by=briefing.MODEL if use_llm else "template", problems=result.problems)
@@ -111,13 +120,15 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool) -> dict
             doc = {"month": month, **briefing.render(draft, facts), "anomalies": anomalies,
                    "drafted_by": status["drafted_by"], "sample": sample,
                    "published_at": pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes"),
-                   "checks": {"numbers_verified": result.numbers_verified, "problems": []}}
+                   "checks": {"numbers_verified": result.numbers_verified, "problems": [],
+                              "corrected_after_check": status.get("first_draft_problems", [])}}
             export.write(f"briefings/{month}", doc)
             status["status"] = "published"
         else:
             export.STATE.mkdir(parents=True, exist_ok=True)
             held_path.write_text(json.dumps(
                 {"draft": draft, "problems": result.problems, "attempts": attempts + 1,
+                 "drafter_version": briefing.DRAFTER_VERSION,
                  "last_attempt": pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes")}, default=str, indent=1))
             status["attempts"] = attempts + 1
             status["status"] = "held for review"

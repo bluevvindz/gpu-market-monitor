@@ -87,7 +87,17 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool) -> dict
     if month in published:
         status["status"] = "already published"
     else:
+        held_path = export.STATE / f"briefing_held_{month}.json"
+        held = json.loads(held_path.read_text()) if held_path.exists() else {}
+        attempts = int(held.get("attempts", 1 if held else 0))
+        last = pd.Timestamp(held["last_attempt"]) if held.get("last_attempt") else None
         use_llm = bool(llm_auth.available())
+        if use_llm and attempts >= briefing.MAX_AI_ATTEMPTS:
+            use_llm = False  # the AI draft failed its checks too often: publish the plain version
+        elif use_llm and last is not None and pd.Timestamp.now(tz="UTC") - last < pd.Timedelta(hours=briefing.RETRY_AFTER_HOURS):
+            status.update(status="held for review", problems=held.get("problems", []), attempts=attempts)
+            export.write("facts", facts)
+            return status
         try:
             draft = (briefing.draft_with_claude if use_llm else briefing.draft_template)(facts, anomalies, month)
             for k in ("auth", "usage"):
@@ -106,8 +116,10 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool) -> dict
             status["status"] = "published"
         else:
             export.STATE.mkdir(parents=True, exist_ok=True)
-            (export.STATE / f"briefing_held_{month}.json").write_text(
-                json.dumps({"draft": draft, "problems": result.problems}, default=str, indent=1))
+            held_path.write_text(json.dumps(
+                {"draft": draft, "problems": result.problems, "attempts": attempts + 1,
+                 "last_attempt": pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes")}, default=str, indent=1))
+            status["attempts"] = attempts + 1
             status["status"] = "held for review"
     export.write("facts", facts)
     return status

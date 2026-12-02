@@ -84,3 +84,21 @@ def test_falls_back_to_key_when_keyless_fails(monkeypatch):
     monkeypatch.setattr(llm_auth, "available", lambda: ["keyless"])
     with pytest.raises(RuntimeError):
         briefing.draft_with_claude(facts, [], "2026-11")
+
+
+def test_dates_are_not_numbers_but_figures_are():
+    facts = pd.DataFrame([{"fact_id": "a", "value": 1.0}])
+    ok = {"title": "t", "bullets": ["Return to November 30 was {{a}} in Q3 2026."], "body_md": ""}
+    assert briefing.check(ok, facts).ok
+    bad = {"title": "t", "bullets": ["Share rose to 71 percent, see {{a}}."], "body_md": ""}
+    assert not briefing.check(bad, facts).ok
+
+
+def test_model_gets_latest_period_only():
+    facts = pd.DataFrame([
+        {"fact_id": "s.2026-10", "metric": "share", "entity": "AMD", "period": "2026-10", "value": 1.0, "unit": "pct"},
+        {"fact_id": "s.2026-11", "metric": "share", "entity": "AMD", "period": "2026-11", "value": 2.0, "unit": "pct"},
+        {"fact_id": "an_share_amd", "metric": "share", "entity": "AMD", "period": "2026-11", "value": 3.0, "unit": "pct"},
+        {"fact_id": "an_fc_x", "metric": "fc", "entity": "NVDA", "period": "2026-Q4", "value": 4.0, "unit": "usd"},
+    ])
+    assert [f["fact_id"] for f in briefing.facts_for_model(facts)] == ["s.2026-11", "an_fc_x"]

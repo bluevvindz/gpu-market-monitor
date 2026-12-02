@@ -172,3 +172,22 @@ def test_segment_sum_check_flags_only_overshoot():
     co = pd.DataFrame([{"ticker": "INTC", "calendar_quarter": "2026-07-01", "revenue": 100.0},
                        {"ticker": "AMD", "calendar_quarter": "2026-07-01", "revenue": 100.0}])
     assert segment_sum_check(seg, co) == [{"ticker": "INTC", "quarter": "2026-07-01", "segments_over_total_pct": 30.0}]
+
+
+def test_held_sections_maps_verification_file(tmp_path):
+    from analytics import run
+    assert run.held_sections(tmp_path / "missing.json") == {}
+    f = tmp_path / "verification.json"
+    f.write_text('{"sections": {"revenue": {"status": "held", "reason": "Intel segments mislabelled", '
+                 '"since": "2026-12-02"}, "share": {"status": "ok"}}}')
+    assert run.held_sections(f) == {"revenue": "held: Intel segments mislabelled since 2026-12-02"}
+    f.write_text("not json")
+    assert run.held_sections(f) == {}
+
+
+def test_glitch_months_prefers_pipeline_flag():
+    import pandas as pd
+    from analytics import run
+    share = pd.DataFrame({"month": pd.to_datetime(["2026-03-01", "2026-04-01"]), "is_survey_anomaly": [True, False]})
+    assert run.glitch_months(share) == {"2026-03"}
+    assert run.glitch_months(share.drop(columns="is_survey_anomaly")) == run.STEAM_GLITCH_MONTHS

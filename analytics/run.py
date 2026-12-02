@@ -26,6 +26,11 @@ def load_msrp(wh: Warehouse, sample: bool) -> pd.DataFrame:
     return pd.read_csv(SEED_MSRP)
 
 
+def quarter_end(q) -> pd.Series:
+    """First day after the calendar quarter that starts on `q`."""
+    return pd.to_datetime(q) + pd.DateOffset(months=3)
+
+
 def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame):
     out = forecast.run(seg, capex)
     if out is None:
@@ -45,6 +50,9 @@ def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame):
     key = ["series", "origin_quarter", "h"]
     new = fc.merge(log[key], on=key, how="left", indicator=True)
     new = new[new["_merge"] == "left_only"].drop(columns="_merge")
+    # A forecast only counts if it was made before the quarter it predicts had ended. Filings arrive
+    # weeks late, so the "next" quarter after the latest data can already be over (or even reported).
+    new = new[new["logged_at"] < quarter_end(new["calendar_quarter"])]
     log = pd.concat([log, new], ignore_index=True)
     export.STATE.mkdir(parents=True, exist_ok=True)
     log.to_csv(log_path, index=False)
@@ -52,7 +60,8 @@ def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame):
     hist = out["history"].copy()
     hist["calendar_quarter"] = pd.to_datetime(hist["calendar_quarter"])
     log["calendar_quarter"] = pd.to_datetime(log["calendar_quarter"])
-    sc = log.merge(hist, on=["series", "calendar_quarter"], how="inner")
+    sc = log[pd.to_datetime(log["logged_at"]) < quarter_end(log["calendar_quarter"])]
+    sc = sc.merge(hist, on=["series", "calendar_quarter"], how="inner")
     sc["ape_pct"] = (sc["p50"] - sc["actual"]).abs() / sc["actual"] * 100
     sc["in_80"] = (sc["actual"] >= sc["p10"]) & (sc["actual"] <= sc["p90"])
     export.write("forecast_scorecard", {"rows": sc.sort_values("calendar_quarter", ascending=False)
@@ -67,8 +76,12 @@ def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame):
                                "company_totals": out["company_totals"],
                                "origin_quarter": origin})
     export.write("forecast_ladder", {"ladder": out["ladder"], "summary": out["backtest_summary"]})
-    export.write("capex_scenarios", {"drivers": out["capex_drivers"], "baseline": out["capex_baseline"],
-                                     "scenarios": forecast.scenarios(out)})
+    drivers = out["capex_drivers"]
+    weak = [d["series"] for _, d in drivers.iterrows() if not forecast.driver_usable(d)] if not drivers.empty else []
+    export.write("capex_scenarios", {"drivers": drivers, "baseline": out["capex_baseline"],
+                                     "scenarios": forecast.scenarios(out),
+                                     "suppressed": [{"series": n, "reason": "the link between capex and this revenue line "
+                                                     "is not statistically distinguishable from zero"} for n in weak]})
     return "ok", fc
 
 
@@ -148,6 +161,10 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool) -> dict
     return status
 
 
+# Months where the Steam survey itself misreported (found by the accuracy audit); left out of the share model.
+STEAM_GLITCH_MONTHS = {"2026-02", "2026-09"}
+# Companies whose segment history still mixes reporting bases; totals are fine, segment forecasts wait.
+UNRELIABLE_SEGMENT_HISTORY = {"INTC"}
 COMBINED_GROUPS = {"edge": {"gaming"}, "client_gaming": {"client", "gaming"}}
 # Lines that can legitimately push the segment sum above reported revenue (Intel Foundry is mostly
 # sales to Intel itself, eliminated on consolidation), so they are left out of the sum check.
@@ -223,6 +240,31 @@ def nvda_dc_share(seg: pd.DataFrame, co: pd.DataFrame) -> pd.DataFrame:
     return out[(out["dc_share_pct"] > 0) & (out["dc_share_pct"] <= 100)]
 
 
+def glitch_months(share: pd.DataFrame) -> set[str]:
+    """Months where the Steam survey itself was off. Prefer the pipeline's flag, else the known list."""
+    if "is_survey_anomaly" in share.columns:
+        flagged = share.loc[share["is_survey_anomaly"].fillna(False).astype(bool), "month"]
+        return {pd.Timestamp(m).strftime("%Y-%m") for m in flagged}
+    return set(STEAM_GLITCH_MONTHS)
+
+
+def held_sections(path: Path | None = None) -> dict[str, str]:
+    """Sections the accuracy check is holding back, from public/v1/verification.json.
+
+    A missing or unreadable file means nothing is held."""
+    path = path or export.PUBLIC / "verification.json"
+    try:
+        sections = json.loads(path.read_text()).get("sections", {})
+    except (OSError, ValueError, AttributeError):
+        return {}
+    out = {}
+    for name, v in sections.items() if isinstance(sections, dict) else []:
+        if isinstance(v, dict) and str(v.get("status", "ok")).lower() not in ("ok", "verified", "pass"):
+            since = f" since {v['since']}" if v.get("since") else ""
+            out[name] = f"held: {v.get('reason') or 'failed verification'}{since}"
+    return out
+
+
 def company_totals(co: pd.DataFrame) -> pd.DataFrame:
     co = co[co["ticker"].isin(CHIP_TICKERS) & co["revenue"].notna()]
     return co.assign(segment="total")[["ticker", "calendar_quarter", "segment", "revenue", "revenue_yoy"]]
@@ -290,12 +332,15 @@ def main(argv=None) -> int:
     if "prem" in state:
         @section("squeeze")
         def _():
-            sq_df, state["sq_stats"] = squeeze.squeeze_index(seg, state["prem"])
+            co = wh.read("fct_company_quarterly") if wh.has("fct_company_quarterly") else None
+            dc = nvda_dc_share(seg, co) if co is not None else None
+            sq_df, state["sq_stats"] = squeeze.squeeze_index(seg, state["prem"], dc)
             export.write("squeeze", {"series": sq_df, "stats": state["sq_stats"]})
 
         @section("elasticity")
         def _():
-            export.write("elasticity", elasticity.amd_share_elasticity(share, state["prem"]))
+            export.write("elasticity", elasticity.amd_share_elasticity(share, state["prem"],
+                                                                       exclude_months=glitch_months(share)))
 
     suspect = set()
     if wh.has("fct_company_quarterly"):
@@ -307,7 +352,8 @@ def main(argv=None) -> int:
     @section("forecasts")
     def _():
         # Don't forecast, or log to the public scorecard, segment series that fail the sum check.
-        series = seg[seg["segment"].isin(FORECAST_GROUPS) & ~seg["ticker"].isin(suspect)]
+        skip = suspect | (set() if args.sample else UNRELIABLE_SEGMENT_HISTORY)
+        series = seg[seg["segment"].isin(FORECAST_GROUPS) & ~seg["ticker"].isin(skip)]
         if wh.has("fct_company_quarterly"):
             series = pd.concat([series, company_totals(wh.read("fct_company_quarterly"))], ignore_index=True)
         res = run_forecasts(series, capex)
@@ -315,10 +361,16 @@ def main(argv=None) -> int:
             res, state["fc"] = res
         return res
 
+    held = held_sections()
+
     @section("briefing")
     def _():
+        if held:  # never draft a public briefing on numbers the accuracy check is holding back
+            return "held: waiting on verification of " + ", ".join(sorted(held))
         meta["briefing"] = run_briefing(share, seg, state["current"], state["sq_stats"], state.get("fc"), args.sample)
         return meta["briefing"]["status"]
+
+    meta["sections"].update(held)
 
     if not args.sample and llm_auth.available():
         meta["claude_sign_in"] = llm_auth.probe(briefing.MODEL)

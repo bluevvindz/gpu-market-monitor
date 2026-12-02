@@ -1,0 +1,30 @@
+ticker,member_pattern,segment,segment_group
+NVDA,%DataCenter%,Data Center,data_center
+NVDA,%Gaming%,Gaming,gaming
+NVDA,%ProfessionalVisualization%,Professional Visualization,other
+NVDA,%Automotive%,Automotive,other
+NVDA,%OEM%,OEM and Other,other
+NVDA,%ComputeAndNetworking%,Compute & Networking (segment),reportable_segment
+NVDA,%Graphics%,Graphics (segment),reportable_segment
+AMD,%DataCenter%,Data Center,data_center
+AMD,%Client%,Client,client
+AMD,%Gaming%,Gaming,gaming
+AMD,%Embedded%,Embedded,other
+AMD,%ComputingAndGraphics%,Computing and Graphics (legacy),legacy
+INTC,%DataCenter%,Data Center and AI,data_center
+INTC,%ClientComputing%,Client Computing,client
+INTC,%NetworkAndEdge%,Network and Edge,other
+INTC,%Foundry%,Intel Foundry,other
+INTC,%Mobileye%,Mobileye,other
+INTC,%Altera%,Altera,other
+AMZN,%WebServices%,AWS,cloud
+AMZN,%NorthAmerica%,North America (retail),other
+AMZN,%International%,International (retail),other
+MSFT,%IntelligentCloud%,Intelligent Cloud,cloud
+MSFT,%ProductivityAndBusinessProcesses%,Productivity and Business Processes,other
+MSFT,%MorePersonalComputing%,More Personal Computing,other
+GOOGL,%GoogleCloud%,Google Cloud,cloud
+GOOGL,%GoogleServices%,Google Services,other
+GOOGL,%OtherBets%,Other Bets,other
+META,%FamilyOfApps%,Family of Apps,other
+META,%RealityLabs%,Reality Labs,other

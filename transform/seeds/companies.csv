@@ -1,0 +1,8 @@
+ticker,cik,name,role,fiscal_year_end_month
+NVDA,1045810,NVIDIA,chip_vendor,1
+AMD,2488,Advanced Micro Devices,chip_vendor,12
+INTC,50863,Intel,chip_vendor,12
+MSFT,789019,Microsoft,hyperscaler,6
+GOOGL,1652044,Alphabet,hyperscaler,12
+AMZN,1018724,Amazon,hyperscaler,12
+META,1326801,Meta Platforms,hyperscaler,12

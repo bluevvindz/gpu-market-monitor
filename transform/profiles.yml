@@ -1,0 +1,23 @@
+# Target is chosen by the pipeline: `neon` when NEON_DATABASE_URL is set
+# (parsed into the NEON_* variables by gmm.transform), otherwise `duckdb`.
+gmm:
+  target: "{{ env_var('GMM_DBT_TARGET', 'duckdb') }}"
+  outputs:
+    duckdb:
+      type: duckdb
+      path: "{{ env_var('GMM_WAREHOUSE', '../warehouse/gmm.duckdb') }}"
+      threads: 4
+      settings:
+        TimeZone: UTC
+    neon:
+      type: postgres
+      host: "{{ env_var('NEON_HOST', 'localhost') }}"
+      port: "{{ env_var('NEON_PORT', '5432') | int }}"
+      user: "{{ env_var('NEON_USER', 'postgres') }}"
+      password: "{{ env_var('NEON_PASSWORD', '') }}"
+      dbname: "{{ env_var('NEON_DBNAME', 'postgres') }}"
+      schema: public
+      sslmode: "{{ env_var('NEON_SSLMODE', 'require') }}"
+      threads: 4
+      connect_timeout: 30
+      retries: 3

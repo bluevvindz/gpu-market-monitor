@@ -1,0 +1,284 @@
+"""Publish marts as a static, versioned data API under data/public/v1/.
+
+Every dataset is written as JSON ({meta, data}), CSV and Parquet. The JSON
+meta block carries source attribution, definitions and freshness, so the
+site (and anyone downloading the files) can cite and caveat it correctly.
+
+facts.json is a flat table of headline numbers with stable ids. The AI
+briefing must cite a fact_id for every number it writes, and a checker
+matches each claim against this table before anything is published.
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+from typing import Any
+
+import pandas as pd
+
+from gmm.core import public_dir, utcnow
+from gmm.load import target, warehouse_path
+
+SCHEMA_VERSION = "1.0"
+
+SEC = {"name": "SEC EDGAR (XBRL financial data)", "url": "https://www.sec.gov/edgar/sec-api-documentation"}
+STEAM = {"name": "Steam Hardware & Software Survey (Valve)", "url": "https://store.steampowered.com/hwsurvey"}
+BLS = {"name": "U.S. Bureau of Labor Statistics", "url": "https://www.bls.gov/developers/"}
+PRICES = {"name": "Daily market prices (Yahoo Finance / Stooq)", "url": "https://finance.yahoo.com"}
+STEAMAPI = {"name": "Steam Web API (concurrent players)", "url": "https://partner.steamgames.com/doc/webapi/ISteamUserStats"}
+KEEPA = {"name": "Keepa (Amazon price history)", "url": "https://keepa.com"}
+
+DATASETS: list[dict[str, Any]] = [
+    {"name": "gpu_vendor_share_monthly", "table": "fct_gpu_share_monthly", "order": "month, vendor",
+     "source": STEAM, "date_col": "month",
+     "description": "GPU vendor share among Steam survey respondents.",
+     "notes": ["share_of_identified_pct renormalises listed models to 100%; share_pct is the raw sum of listed models.",
+               "The survey is opt-in and samples Steam users only; month-to-month noise of 1-2 points is normal."]},
+    {"name": "gpu_model_share_monthly", "table": "fct_gpu_model_share_monthly", "order": "month, share_rank",
+     "source": STEAM, "date_col": "month", "description": "Share of Steam users by GPU model."},
+    {"name": "cpu_vendor_share_monthly", "table": "fct_cpu_vendor_share_monthly", "order": "month, vendor",
+     "source": STEAM, "date_col": "month", "description": "CPU vendor share among Steam users (Windows)."},
+    {"name": "company_quarterly", "table": "fct_company_quarterly", "order": "ticker, period_end",
+     "source": SEC, "date_col": "period_end",
+     "description": "Quarterly financials for NVIDIA, AMD, Intel and the four largest hyperscalers.",
+     "notes": ["Quarters not reported directly are derived from year-to-date filings (revenue_derivation).",
+               "calendar_quarter maps each fiscal quarter to the calendar quarter it mostly covers."]},
+    {"name": "segment_revenue_quarterly", "table": "fct_segment_revenue_quarterly",
+     "order": "ticker, period_end, segment", "source": SEC, "date_col": "period_end",
+     "description": "Revenue by segment / market platform (e.g. Data Center, Gaming, AWS)."},
+    {"name": "geographic_revenue_quarterly", "table": "fct_geographic_revenue_quarterly",
+     "order": "ticker, period_end, region_raw", "source": SEC, "date_col": "period_end",
+     "description": "Revenue by reported geography."},
+    {"name": "hyperscaler_capex_quarterly", "table": "fct_hyperscaler_capex_quarterly",
+     "order": "calendar_quarter, ticker", "source": SEC, "date_col": "calendar_quarter",
+     "description": "Capital expenditure (payments for property & equipment) of Microsoft, Alphabet, Amazon and Meta.",
+     "notes": ["Excludes assets acquired under finance leases, which are material for Microsoft."]},
+    {"name": "price_indexes_monthly", "table": "fct_price_index_monthly", "order": "series_id, month",
+     "source": BLS, "date_col": "month", "description": "CPI computer price indexes and PPI for semiconductors."},
+    {"name": "stock_prices_daily", "table": "fct_stock_daily", "order": "ticker, trade_date",
+     "source": PRICES, "date_col": "trade_date", "json_days": 800,
+     "description": "Daily closing prices; JSON holds ~2 years, CSV/Parquet hold full history."},
+    {"name": "game_player_counts_daily", "table": "fct_player_counts_daily", "order": "sample_date, appid",
+     "source": STEAMAPI, "date_col": "sample_date", "description": "Concurrent players for top Steam games, sampled ~8x daily."},
+    {"name": "gpu_prices_daily", "table": "fct_gpu_prices_daily", "order": "price_date, asin",
+     "source": KEEPA, "date_col": "price_date", "optional": True,
+     "description": "Daily Amazon price per GPU listing (only when Keepa is enabled)."},
+    {"name": "companies", "table": "dim_company", "order": "ticker", "source": SEC,
+     "description": "Companies tracked."},
+    {"name": "source_status", "table": "pipeline_source_status", "order": "source", "source": None,
+     "description": "Health of each data source for the site's data-status badge."},
+]
+
+
+def connect():
+    if target() == "neon":
+        import psycopg2
+        conn = psycopg2.connect(os.environ["NEON_DATABASE_URL"])
+        return lambda sql: pd.read_sql_query(sql, conn)
+    import duckdb
+    con = duckdb.connect(str(warehouse_path()), read_only=True)
+    return lambda sql: con.execute(sql).df()
+
+
+def _clean(v):
+    if v is None:
+        return None
+    if isinstance(v, float):
+        if math.isnan(v) or math.isinf(v):
+            return None
+        return round(v, 6) if abs(v) < 1e6 else round(v, 2)
+    if hasattr(v, "isoformat"):
+        return v.isoformat()[:10] if not hasattr(v, "hour") or str(v)[11:19] == "00:00:00" else v.isoformat()
+    if hasattr(v, "item"):
+        return _clean(v.item())
+    return v
+
+
+def records(df: pd.DataFrame) -> list[dict]:
+    return [{k: _clean(v) for k, v in row.items()} for row in df.to_dict(orient="records")]
+
+
+def write_dataset(spec: dict, df: pd.DataFrame, out, generated_at: str) -> dict:
+    full = df
+    if spec.get("json_days") and spec.get("date_col") and not df.empty:
+        cutoff = pd.Timestamp(utcnow().date()) - pd.Timedelta(days=spec["json_days"])
+        df = df[pd.to_datetime(df[spec["date_col"]]) >= cutoff]
+    last = None
+    if spec.get("date_col") and not full.empty:
+        last = _clean(pd.to_datetime(full[spec["date_col"]]).max().date())
+    meta = {"dataset": spec["name"], "schema_version": SCHEMA_VERSION, "generated_at": generated_at,
+            "description": spec["description"], "source": spec.get("source"), "notes": spec.get("notes", []),
+            "rows": len(df), "columns": list(full.columns), "last_data_date": last,
+            "license_note": "Derived from public sources; cite the original source."}
+    (out / f"{spec['name']}.json").write_text(json.dumps({"meta": meta, "data": records(df)}, separators=(",", ":")))
+    full.to_csv(out / f"{spec['name']}.csv", index=False)
+    full.to_parquet(out / f"{spec['name']}.parquet", index=False)
+    return {"name": spec["name"], "rows": len(full), "last_data_date": last,
+            "files": [f"{spec['name']}.{ext}" for ext in ("json", "csv", "parquet")],
+            "description": spec["description"], "source": spec.get("source")}
+
+
+# --------------------------------------------------------------------- facts
+
+def _period_q(d) -> str:
+    d = pd.Timestamp(d)
+    return f"{d.year}-Q{(d.month - 1) // 3 + 1}"
+
+
+def build_facts(frames: dict[str, pd.DataFrame]) -> list[dict]:
+    facts: list[dict] = []
+
+    def add(fid, metric, entity, period, value, unit, source, table):
+        v = _clean(value)
+        if v is None:
+            return
+        facts.append({"fact_id": fid, "metric": metric, "entity": entity, "period": period,
+                      "value": v, "unit": unit, "source": source, "table": table})
+
+    g = frames.get("gpu_vendor_share_monthly")
+    if g is not None and not g.empty:
+        months = sorted(pd.to_datetime(g["month"]).unique())[-13:]
+        for _, r in g[pd.to_datetime(g["month"]).isin(months)].iterrows():
+            p, e = pd.Timestamp(r["month"]).strftime("%Y-%m"), r["vendor"]
+            base = f"gpu_share.{e.lower()}.{p}"
+            add(base, "gpu_share_of_identified_pct", e, p, r["share_of_identified_pct"], "pct", "steam", "fct_gpu_share_monthly")
+            add(base + ".mom_pp", "gpu_share_mom_change_pp", e, p, r["mom_change_pp"], "pp", "steam", "fct_gpu_share_monthly")
+            add(base + ".yoy_pp", "gpu_share_yoy_change_pp", e, p, r["yoy_change_pp"], "pp", "steam", "fct_gpu_share_monthly")
+
+    c = frames.get("cpu_vendor_share_monthly")
+    if c is not None and not c.empty:
+        months = sorted(pd.to_datetime(c["month"]).unique())[-13:]
+        for _, r in c[pd.to_datetime(c["month"]).isin(months)].iterrows():
+            p = pd.Timestamp(r["month"]).strftime("%Y-%m")
+            add(f"cpu_share.{r['vendor'].lower()}.{p}", "cpu_share_pct", r["vendor"], p, r["share_pct"], "pct",
+                "steam", "fct_cpu_vendor_share_monthly")
+
+    q = frames.get("company_quarterly")
+    if q is not None and not q.empty:
+        q = q.sort_values("period_end").groupby("ticker").tail(8)
+        for _, r in q.iterrows():
+            p, t = _period_q(r["calendar_quarter"]), r["ticker"]
+            for col, unit in (("revenue", "usd"), ("revenue_yoy", "ratio"), ("gross_margin", "ratio"),
+                              ("operating_margin", "ratio"), ("capex", "usd"), ("revenue_ttm", "usd")):
+                add(f"{col}.{t.lower()}.{p}", col, t, p, r.get(col), unit, "sec", "fct_company_quarterly")
+            add(f"fiscal_label.{t.lower()}.{p}", "fiscal_label", t, p, r.get("fiscal_label"), "label", "sec",
+                "fct_company_quarterly")
+
+    s = frames.get("segment_revenue_quarterly")
+    if s is not None and not s.empty:
+        s = s[s["segment_group"] != "unmapped"]
+        recent = sorted(pd.to_datetime(s["calendar_quarter"]).unique())[-8:]
+        for _, r in s[pd.to_datetime(s["calendar_quarter"]).isin(recent)].iterrows():
+            p, t = _period_q(r["calendar_quarter"]), r["ticker"]
+            seg = "".join(ch if ch.isalnum() else "_" for ch in str(r["segment"]).lower()).strip("_")
+            add(f"segment_revenue.{t.lower()}.{seg}.{p}", "segment_revenue", f"{t} {r['segment']}", p, r["revenue"],
+                "usd", "sec", "fct_segment_revenue_quarterly")
+            add(f"segment_revenue_yoy.{t.lower()}.{seg}.{p}", "segment_revenue_yoy", f"{t} {r['segment']}", p,
+                r["revenue_yoy"], "ratio", "sec", "fct_segment_revenue_quarterly")
+
+    h = frames.get("hyperscaler_capex_quarterly")
+    if h is not None and not h.empty:
+        recent = sorted(pd.to_datetime(h["calendar_quarter"]).unique())[-8:]
+        for _, r in h[pd.to_datetime(h["calendar_quarter"]).isin(recent)].iterrows():
+            p, t = _period_q(r["calendar_quarter"]), r["ticker"]
+            add(f"hyperscaler_capex.{t.lower()}.{p}", "hyperscaler_capex", t, p, r["capex"], "usd", "sec",
+                "fct_hyperscaler_capex_quarterly")
+            add(f"hyperscaler_capex_yoy.{t.lower()}.{p}", "hyperscaler_capex_yoy", t, p, r["capex_yoy"], "ratio", "sec",
+                "fct_hyperscaler_capex_quarterly")
+
+    b = frames.get("price_indexes_monthly")
+    if b is not None and not b.empty:
+        months = sorted(pd.to_datetime(b["month"]).unique())[-13:]
+        for _, r in b[pd.to_datetime(b["month"]).isin(months)].iterrows():
+            p = pd.Timestamp(r["month"]).strftime("%Y-%m")
+            add(f"price_index_yoy.{r['series_id'].lower()}.{p}", "price_index_yoy_pct", r["series_name"], p,
+                r["yoy_pct"], "pct", "bls", "fct_price_index_monthly")
+
+    st = frames.get("stock_prices_daily")
+    if st is not None and not st.empty:
+        st = st.copy()
+        st["trade_date"] = pd.to_datetime(st["trade_date"])
+        for t, d in st.groupby("ticker"):
+            d = d.sort_values("trade_date")
+            last = d.iloc[-1]
+            p = last["trade_date"].strftime("%Y-%m-%d")
+            add(f"close.{t.lower()}.{p}", "close_price", t, p, last["close"], "usd", "prices", "fct_stock_daily")
+            for days, label in ((30, "1m"), (365, "1y")):
+                prev = d[d["trade_date"] <= last["trade_date"] - pd.Timedelta(days=days)]
+                if not prev.empty and prev.iloc[-1]["adj_close"]:
+                    add(f"return_{label}.{t.lower()}.{p}", f"total_return_{label}", t, p,
+                        last["adj_close"] / prev.iloc[-1]["adj_close"] - 1, "ratio", "prices", "fct_stock_daily")
+    return facts
+
+
+def headline(frames: dict[str, pd.DataFrame], facts: list[dict]) -> dict:
+    """Small 'at a glance' payload for the home page hero."""
+    out: dict[str, Any] = {}
+    g = frames.get("gpu_vendor_share_monthly")
+    if g is not None and not g.empty:
+        last = pd.to_datetime(g["month"]).max()
+        cur = g[pd.to_datetime(g["month"]) == last]
+        out["gpu_share"] = {"month": last.strftime("%Y-%m"),
+                            "vendors": records(cur[["vendor", "share_of_identified_pct", "mom_change_pp", "yoy_change_pp"]])}
+    h = frames.get("hyperscaler_capex_quarterly")
+    if h is not None and not h.empty:
+        tot = h[h["ticker"] == "TOTAL"].sort_values("calendar_quarter")
+        if not tot.empty:
+            r = tot.iloc[-1]
+            out["hyperscaler_capex"] = {"quarter": _period_q(r["calendar_quarter"]), "capex": _clean(r["capex"]),
+                                        "capex_yoy": _clean(r["capex_yoy"]), "capex_ttm": _clean(r["capex_ttm"])}
+    q = frames.get("company_quarterly")
+    if q is not None and not q.empty:
+        chips = q[q["ticker"].isin(["NVDA", "AMD", "INTC"])].sort_values("period_end").groupby("ticker").tail(1)
+        out["latest_quarter"] = records(chips[["ticker", "fiscal_label", "calendar_quarter", "revenue",
+                                               "revenue_yoy", "gross_margin"]])
+    b = frames.get("price_indexes_monthly")
+    if b is not None and not b.empty:
+        comp = b[b["series_id"] == "CUUR0000SEEE01"].sort_values("month")
+        if not comp.empty:
+            r = comp.iloc[-1]
+            out["computer_prices"] = {"month": pd.Timestamp(r["month"]).strftime("%Y-%m"),
+                                      "yoy_pct": _clean(r["yoy_pct"]), "real_yoy_pct": _clean(r["real_yoy_pct"])}
+    out["fact_count"] = len(facts)
+    return out
+
+
+def export() -> dict:
+    out = public_dir()
+    q = connect()
+    generated_at = utcnow().isoformat()
+    manifest, frames = [], {}
+    for spec in DATASETS:
+        try:
+            df = q(f"select * from marts.{spec['table']} order by {spec['order']}")
+        except Exception:
+            if spec.get("optional"):
+                continue
+            raise
+        frames[spec["name"]] = df
+        manifest.append(write_dataset(spec, df, out, generated_at))
+    facts = build_facts(frames)
+    (out / "facts.json").write_text(json.dumps({"meta": {"generated_at": generated_at, "schema_version": SCHEMA_VERSION,
+                                                         "description": "Citable facts with stable ids for the AI briefing checker."},
+                                                "data": facts}, separators=(",", ":")))
+    (out / "headline.json").write_text(json.dumps({"generated_at": generated_at, **headline(frames, facts)}, indent=1))
+    (out / "manifest.json").write_text(json.dumps({"schema_version": SCHEMA_VERSION, "generated_at": generated_at,
+                                                   "datasets": manifest,
+                                                   "extras": ["facts.json", "headline.json", "status.json"]}, indent=1))
+    return {"datasets": len(manifest), "facts": len(facts)}
+
+
+def write_status(report: dict) -> None:
+    """Always written, even when the publish gate blocks the data export, so
+    the site can show 'data held at last good version' with the reason."""
+    from gmm.load import read_state_table
+
+    st = read_state_table()
+    payload = {"generated_at": utcnow().isoformat(), "run_status": report.get("status"),
+               "published": report.get("published"), "gate": report.get("gate"),
+               "dbt": {k: report.get("dbt", {}).get(k) for k in ("models", "tests", "passed")}
+               | {"errors": len(report.get("dbt", {}).get("errors", [])),
+                  "warnings": len(report.get("dbt", {}).get("warnings", []))},
+               "sources": records(st)}
+    (public_dir() / "status.json").write_text(json.dumps(payload, indent=1, default=str))

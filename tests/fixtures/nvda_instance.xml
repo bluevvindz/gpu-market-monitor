@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance" xmlns:xbrldi="http://xbrl.org/2006/xbrldi"
+  xmlns:us-gaap="http://fasb.org/us-gaap/2025" xmlns:srt="http://fasb.org/srt/2025" xmlns:nvda="http://www.nvidia.com/20251026">
+ <xbrli:context id="c-q"><xbrli:entity><xbrli:identifier scheme="http://www.sec.gov/CIK">0001045810</xbrli:identifier></xbrli:entity>
+  <xbrli:period><xbrli:startDate>2025-07-28</xbrli:startDate><xbrli:endDate>2025-10-26</xbrli:endDate></xbrli:period></xbrli:context>
+ <xbrli:context id="c-dc"><xbrli:entity><xbrli:identifier scheme="http://www.sec.gov/CIK">0001045810</xbrli:identifier>
+  <xbrli:segment><xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">nvda:DataCenterMember</xbrldi:explicitMember></xbrli:segment></xbrli:entity>
+  <xbrli:period><xbrli:startDate>2025-07-28</xbrli:startDate><xbrli:endDate>2025-10-26</xbrli:endDate></xbrli:period></xbrli:context>
+ <xbrli:context id="c-gm"><xbrli:entity><xbrli:identifier scheme="http://www.sec.gov/CIK">0001045810</xbrli:identifier>
+  <xbrli:segment><xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">nvda:GamingMember</xbrldi:explicitMember></xbrli:segment></xbrli:entity>
+  <xbrli:period><xbrli:startDate>2025-07-28</xbrli:startDate><xbrli:endDate>2025-10-26</xbrli:endDate></xbrli:period></xbrli:context>
+ <xbrli:context id="c-seg"><xbrli:entity><xbrli:identifier scheme="http://www.sec.gov/CIK">0001045810</xbrli:identifier>
+  <xbrli:segment><xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">nvda:ComputeAndNetworkingMember</xbrldi:explicitMember></xbrli:segment></xbrli:entity>
+  <xbrli:period><xbrli:startDate>2025-07-28</xbrli:startDate><xbrli:endDate>2025-10-26</xbrli:endDate></xbrli:period></xbrli:context>
+ <xbrli:context id="c-geo"><xbrli:entity><xbrli:identifier scheme="http://www.sec.gov/CIK">0001045810</xbrli:identifier>
+  <xbrli:segment><xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">country:TW</xbrldi:explicitMember></xbrli:segment></xbrli:entity>
+  <xbrli:period><xbrli:startDate>2025-07-28</xbrli:startDate><xbrli:endDate>2025-10-26</xbrli:endDate></xbrli:period></xbrli:context>
+ <xbrli:context id="c-2d"><xbrli:entity><xbrli:identifier scheme="http://www.sec.gov/CIK">0001045810</xbrli:identifier>
+  <xbrli:segment><xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">nvda:GamingMember</xbrldi:explicitMember>
+  <xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">country:TW</xbrldi:explicitMember></xbrli:segment></xbrli:entity>
+  <xbrli:period><xbrli:startDate>2025-07-28</xbrli:startDate><xbrli:endDate>2025-10-26</xbrli:endDate></xbrli:period></xbrli:context>
+ <xbrli:unit id="usd"><xbrli:measure>iso4217:USD</xbrli:measure></xbrli:unit>
+ <us-gaap:Revenues contextRef="c-q" unitRef="usd" decimals="-6">57006000000</us-gaap:Revenues>
+ <us-gaap:Revenues contextRef="c-dc" unitRef="usd" decimals="-6">51215000000</us-gaap:Revenues>
+ <us-gaap:Revenues contextRef="c-gm" unitRef="usd" decimals="-6">4265000000</us-gaap:Revenues>
+ <us-gaap:Revenues contextRef="c-seg" unitRef="usd" decimals="-6">51000000000</us-gaap:Revenues>
+ <us-gaap:Revenues contextRef="c-geo" unitRef="usd" decimals="-6">10000000000</us-gaap:Revenues>
+ <us-gaap:Revenues contextRef="c-2d" unitRef="usd" decimals="-6">1000000</us-gaap:Revenues>
+ <us-gaap:GrossProfit contextRef="c-q" unitRef="usd" decimals="-6">41000000000</us-gaap:GrossProfit>
+</xbrli:xbrl>

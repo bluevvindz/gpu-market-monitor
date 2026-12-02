@@ -1,0 +1,153 @@
+"""Command line entry point: `python -m gmm <command>`.
+
+  run        ingest due sources -> load -> dbt build -> (gate) -> export -> report
+  ingest     only ingest (respects cadence unless --force)
+  load       load raw Parquet into the warehouse raw schema
+  transform  dbt build
+  export     write data/public/v1 from the marts
+
+Exit code is non-zero only when the run FAILED: the publish gate blocked
+(dbt errors) or a critical source failed. Degraded runs (a non-critical
+source failed or a source went stale) exit 0 but are flagged in
+data/run_report.json, which the workflow turns into a GitHub issue.
+"""
+from __future__ import annotations
+
+import argparse
+import importlib
+import json
+import logging
+import sys
+import traceback
+
+from gmm.core import Http, SourceResult, State, data_dir, load_sources_config, log, utcnow
+
+ORDER = ["edgar_companyfacts", "edgar_segments", "prices", "bls", "steam_survey",
+         "steam_survey_backfill", "steam_players", "keepa"]
+
+
+def make_http(offline: bool):
+    if offline:
+        from gmm.testing import FixtureHttp
+        return FixtureHttp()
+    return Http()
+
+
+def ingest(only: list[str] | None, force: bool, offline: bool) -> dict:
+    cfg, state = load_sources_config(), State()
+    http = make_http(offline)
+    results = {}
+    for name in ORDER:
+        c = cfg.get(name, {})
+        if only and name not in only:
+            continue
+        if not c.get("enabled") and not (only and force):
+            results[name] = {"status": "disabled"}
+            continue
+        since = state.hours_since_success(name)
+        if not force and since is not None and since < float(c.get("cadence_hours", 0)):
+            results[name] = {"status": "not_due", "hours_since_success": round(since, 2)}
+            continue
+        s = state.source(name)
+        s["last_attempt_at"] = utcnow().isoformat()
+        try:
+            mod = importlib.import_module(f"gmm.sources.{name}")
+            res: SourceResult = mod.run(c, http)
+            s.update({"status": "ok", "last_success_at": utcnow().isoformat(), "rows": res.rows,
+                      "consecutive_failures": 0, "last_error": None, "detail": res.detail})
+            if res.last_data_date:
+                s["last_data_date"] = res.last_data_date
+            results[name] = {"status": "ok", "rows": res.rows, "detail": res.detail}
+            log.info("%s: ok (%s rows)", name, res.rows)
+        except Exception as e:  # isolate: one source failing never stops the others
+            s.update({"status": "failed", "last_error": f"{type(e).__name__}: {e}"[:1000],
+                      "consecutive_failures": int(s.get("consecutive_failures", 0)) + 1})
+            results[name] = {"status": "failed", "error": s["last_error"], "critical": bool(c.get("critical"))}
+            log.error("%s: FAILED %s\n%s", name, e, traceback.format_exc(limit=3))
+        state.save()
+    return results
+
+
+def stale_sources() -> list[dict]:
+    cfg, state = load_sources_config(), State()
+    out = []
+    for name, c in cfg.items():
+        limit = float(c.get("stale_after_hours") or 0)
+        if not c.get("enabled") or limit <= 0:
+            continue
+        h = state.hours_since_success(name)
+        if h is None or h > limit:
+            out.append({"source": name, "hours_since_success": None if h is None else round(h, 1),
+                        "stale_after_hours": limit, "last_error": state.source(name).get("last_error")})
+    return out
+
+
+def cmd_run(args) -> int:
+    from gmm import export as exp
+    from gmm import load as ld
+    from gmm import transform as tr
+
+    report: dict = {"run_at": utcnow().isoformat(), "target": ld.target(), "published": False}
+    report["ingest"] = ingest(args.only, args.force, args.offline)
+    try:
+        report["load"] = ld.load()
+        report["dbt"] = tr.build()
+    except Exception as e:
+        report["dbt"] = {"ok": False, "errors": [{"node": "load/transform", "message": str(e)[:1000]}]}
+    if report["dbt"].get("ok"):
+        if not args.no_publish:
+            report["export"] = exp.export()
+            report["published"] = True
+        report["gate"] = "passed"
+    else:
+        report["gate"] = "blocked"
+        log.error("publish gate BLOCKED: public data left at last good version")
+    report["stale"] = stale_sources()
+    critical_failed = [n for n, r in report["ingest"].items() if r.get("status") == "failed" and r.get("critical")]
+    other_failed = [n for n, r in report["ingest"].items() if r.get("status") == "failed" and not r.get("critical")]
+    if report["gate"] == "blocked" or critical_failed:
+        report["status"] = "failed"
+    elif other_failed or report["stale"]:
+        report["status"] = "degraded"
+    else:
+        report["status"] = "ok"
+    report["failed_sources"] = critical_failed + other_failed
+    exp.write_status(report)
+    (data_dir() / "run_report.json").write_text(json.dumps(report, indent=2, default=str))
+    log.info("run status: %s (gate %s, failed sources %s, stale %s)", report["status"], report["gate"],
+             report["failed_sources"], [s["source"] for s in report["stale"]])
+    return 1 if report["status"] == "failed" else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="gmm")
+    p.add_argument("command", choices=["run", "ingest", "load", "transform", "export"])
+    p.add_argument("--only", type=lambda s: [x.strip() for x in s.split(",") if x.strip()], default=None,
+                   help="comma-separated source names")
+    p.add_argument("--force", action="store_true", help="ignore cadence (and enable flags when used with --only)")
+    p.add_argument("--offline", action="store_true", help="serve fixture payloads instead of calling the network")
+    p.add_argument("--no-publish", action="store_true", help="build and test but do not export public files")
+    p.add_argument("-v", "--verbose", action="store_true")
+    args = p.parse_args(argv)
+    logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
+                        format="%(asctime)s %(levelname)s %(name)s: %(message)s", stream=sys.stdout)
+    if args.command == "run":
+        return cmd_run(args)
+    if args.command == "ingest":
+        res = ingest(args.only, args.force, args.offline)
+        print(json.dumps(res, indent=2, default=str))
+        return 1 if any(r.get("status") == "failed" for r in res.values()) else 0
+    if args.command == "load":
+        from gmm.load import load
+        print(load())
+        return 0
+    if args.command == "transform":
+        from gmm.transform import build
+        s = build()
+        print(json.dumps({k: v for k, v in s.items() if k != "warnings"}, indent=2))
+        return 0 if s["ok"] else 1
+    if args.command == "export":
+        from gmm.export import export
+        print(export())
+        return 0
+    return 2

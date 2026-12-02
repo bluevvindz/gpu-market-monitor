@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Raw tables loaded by gmm.load from Parquet landed by the ingestors.
+    tables:
+      - name: edgar_facts
+        description: SEC companyfacts, curated us-gaap concepts, every filing incl. comparatives.
+      - name: edgar_segments
+        description: Revenue facts with one XBRL dimension (segment / product / geography) from each filing's instance document.
+      - name: prices_daily
+        description: Daily OHLCV for company tickers and benchmark ETFs.
+      - name: bls_series
+        description: Monthly BLS CPI and PPI observations.
+      - name: steam_survey
+        description: Steam Hardware Survey rows, one per snapshot x section x item x month.
+      - name: steam_players
+        description: Concurrent player count samples for a fixed game basket.
+      - name: keepa_prices
+        description: Amazon price change events per ASIN from Keepa (empty while disabled).
+      - name: pipeline_state
+        description: Per-source run bookkeeping from data/state.json.

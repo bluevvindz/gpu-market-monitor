@@ -1,0 +1,61 @@
+# Source registry. Each source runs only when it is enabled AND due
+# (time since its last success >= cadence_hours), unless --force is passed.
+# stale_after_hours drives the freshness alert: if a source has not
+# succeeded for that long, the run opens a "stale data" issue.
+
+edgar_companyfacts:
+  enabled: true
+  cadence_hours: 20
+  stale_after_hours: 120
+  critical: true
+
+edgar_segments:
+  enabled: true
+  cadence_hours: 3          # cheap when nothing is new; drains the backfill quickly
+  stale_after_hours: 120
+  critical: false
+  since_year: 2016          # earliest filing year to parse for segment revenue
+  max_filings_per_run: 60   # politeness cap; backlog drains over a few runs
+
+prices:
+  enabled: true
+  cadence_hours: 20
+  stale_after_hours: 96     # covers long weekends
+  critical: false   # Yahoo hiccups are common; alert only once stale
+  start: "2010-01-01"
+
+bls:
+  enabled: true
+  cadence_hours: 20
+  stale_after_hours: 1200   # monthly release + lag
+  critical: false
+  start_year: 2005
+
+steam_survey:
+  enabled: true
+  cadence_hours: 20
+  stale_after_hours: 1200   # published monthly, usually in the first days
+  critical: false
+
+steam_survey_backfill:
+  enabled: true
+  cadence_hours: 2
+  stale_after_hours: 0      # 0 = never alert; backfill finishes and goes quiet
+  critical: false
+  since: "2012-01"
+  max_snapshots_per_run: 30
+
+steam_players:
+  enabled: true
+  cadence_hours: 2.5
+  stale_after_hours: 24
+  critical: false
+
+keepa:
+  # Paid (EUR 49/mo). Flip to true after adding the KEEPA_API_KEY secret
+  # and filling transform/seeds/keepa_asins.csv.
+  enabled: false
+  cadence_hours: 20
+  stale_after_hours: 72
+  critical: false
+  domain: 1                 # 1 = amazon.com

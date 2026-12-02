@@ -1,0 +1,30 @@
+name: gmm
+version: "0.1.0"
+config-version: 2
+profile: gmm
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  gmm:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  gmm:
+    +schema: reference
+
+data_tests:
+  +store_failures: false

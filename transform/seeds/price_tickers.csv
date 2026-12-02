@@ -1,0 +1,10 @@
+ticker,name,kind
+NVDA,NVIDIA,company
+AMD,Advanced Micro Devices,company
+INTC,Intel,company
+MSFT,Microsoft,company
+GOOGL,Alphabet,company
+AMZN,Amazon,company
+META,Meta Platforms,company
+SOXX,iShares Semiconductor ETF,benchmark
+SPY,SPDR S&P 500 ETF,benchmark

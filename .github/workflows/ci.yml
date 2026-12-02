@@ -1,0 +1,43 @@
+name: ci
+
+# Every push / PR: unit tests, then the full pipeline offline on fixtures,
+# against both DuckDB and a real Postgres (the Neon dialect), so SQL
+# portability breaks here instead of in production.
+on:
+  push:
+    branches-ignore: [data]
+  pull_request:
+
+jobs:
+  test-duckdb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt pytest ruff
+      - run: ruff check gmm scripts tests
+      - run: pytest -q
+
+  test-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_PASSWORD: postgres}
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NEON_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres?sslmode=disable
+      GMM_DATA_DIR: ${{ github.workspace }}/ci-data
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python -m gmm run --offline --force
+      - run: python -c "import json;r=json.load(open('ci-data/run_report.json'));print(r['status'],r['gate']);assert r['gate']=='passed'"

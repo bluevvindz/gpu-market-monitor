@@ -1,0 +1,124 @@
+name: pipeline
+
+# Unattended refresh. Every 3 hours; each source has its own cadence in
+# config/sources.yml, so most runs only sample Steam player counts and exit.
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Ignore cadence and refresh every enabled source"
+        type: boolean
+        default: false
+      only:
+        description: "Comma-separated sources to run (e.g. steam_survey,bls)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write   # push the data branch
+  issues: write     # failure alerts
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GMM_DATA_DIR: ${{ github.workspace }}/data
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+      KEEPA_API_KEY: ${{ secrets.KEEPA_API_KEY }}
+      NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+      HEALTHCHECKS_PING_URL: ${{ secrets.HEALTHCHECKS_PING_URL }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      GMM_WAREHOUSE: ${{ github.workspace }}/warehouse/gmm.duckdb
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ping Healthchecks (start)
+        if: env.HEALTHCHECKS_PING_URL != ''
+        run: curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL/start" || true
+
+      - name: Check out the data branch into ./data
+        run: |
+          git config user.name "gmm-pipeline[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin data >/dev/null; then
+            git fetch --depth 1 origin data
+            git worktree add data FETCH_HEAD
+          else
+            git worktree add --orphan -b data-new data
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Run pipeline
+        id: run
+        continue-on-error: true
+        run: |
+          ARGS=""
+          if [ "${{ inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
+          if [ -n "${{ inputs.only }}" ]; then ARGS="$ARGS --only ${{ inputs.only }}"; fi
+          python -m gmm run $ARGS
+
+      - name: Downstream analytics and site build (when present)
+        id: downstream
+        if: steps.run.outcome == 'success'
+        continue-on-error: true
+        run: |
+          if [ -f analytics/__init__.py ] || [ -f analytics/run.py ]; then python -m analytics.run; fi
+          if [ -f site/package.json ]; then (cd site && npm ci && npm run build); fi
+
+      - name: Commit data snapshot
+        if: always()
+        run: |
+          cd data
+          tail -n 2000 run_log.jsonl > run_log.tmp 2>/dev/null || true
+          python -c "import json;print(json.dumps(json.load(open('run_report.json'))))" >> run_log.tmp 2>/dev/null || true
+          mv run_log.tmp run_log.jsonl
+          git add -A
+          # Squash to a single commit: raw snapshots and run_log.jsonl are the
+          # audit trail, so git history isn't needed and the repo stays small.
+          git checkout -q --orphan data-squash
+          git commit -q -m "data snapshot $(date -u +%Y-%m-%dT%H:%MZ) run ${{ github.run_id }}" || exit 0
+          for i in 1 2 3 4; do git push -f origin HEAD:refs/heads/data && break || sleep $((i*5)); done
+
+      - name: Alerts (GitHub issue + optional webhook)
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+        run: python scripts/alert.py
+
+      - name: Upload run report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-report-${{ github.run_id }}
+          path: |
+            data/run_report.json
+            transform/target/run_results.json
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Ping Healthchecks (result)
+        if: always() && env.HEALTHCHECKS_PING_URL != ''
+        run: |
+          if [ "${{ steps.run.outcome }}" = "success" ]; then curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL" || true
+          else curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL/fail" || true; fi
+
+      - name: Fail the job when the run failed (triggers GitHub's own email)
+        if: steps.run.outcome != 'success'
+        run: exit 1

@@ -19,6 +19,7 @@ on:
 permissions:
   contents: write   # push the data branch
   issues: write     # failure alerts
+  actions: write    # keep-alive: re-enable the schedule so GitHub never pauses it
   id-token: write   # keyless sign-in to the Claude API for the briefing (no stored key)
 
 concurrency:
@@ -44,6 +45,8 @@ jobs:
       ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
       ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
       GMM_WAREHOUSE: ${{ github.workspace }}/warehouse/gmm.duckdb
+      # Licensed data (Keepa) lives here, never on the public data branch.
+      GMM_PRIVATE_DIR: ${{ github.workspace }}/data_private
       DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
     steps:
       - uses: actions/checkout@v4
@@ -67,6 +70,17 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+
+      # Private, repo-scoped cache for licensed raw data. If it is ever evicted
+      # the next Keepa run re-downloads full history (a few hundred tokens).
+      - name: Restore private data
+        uses: actions/cache/restore@v4
+        with:
+          path: data_private
+          key: private-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            private-${{ github.ref_name }}-
+            private-main-
 
       - name: Install
         run: pip install -r requirements.txt
@@ -108,6 +122,25 @@ jobs:
           git checkout -q --orphan data-squash
           git commit -q -m "data snapshot $(date -u +%Y-%m-%dT%H:%MZ) run ${{ github.run_id }}" || exit 0
           for i in 1 2 3 4; do git push -f origin HEAD:refs/heads/data && break || sleep $((i*5)); done
+
+      - name: Save private data
+        if: always() && github.ref == 'refs/heads/main' && hashFiles('data_private/**') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: data_private
+          key: private-main-${{ github.run_id }}
+
+      # GitHub pauses scheduled workflows in public repos after 60 days without
+      # repository activity. Bot pushes to the data branch may not count, so
+      # re-enable this workflow every run, which resets the timer.
+      - name: Keep schedules alive
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for wf in pipeline.yml; do
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable" || echo "keep-alive for $wf failed"
+          done
 
       - name: Alerts (GitHub issue + optional webhook)
         if: always() && github.ref == 'refs/heads/main'

@@ -160,7 +160,7 @@ models:
           arguments: {columns: ['sample_date', 'appid']}
 
   - name: fct_gpu_prices_daily
-    description: Daily Amazon price per GPU listing (Keepa). Empty until Keepa is enabled.
+    description: Daily Amazon price per GPU listing (Keepa). Licensed data, never exported.
     data_tests:
       - unique_combination:
           arguments: {columns: ['price_date', 'asin']}
@@ -170,6 +170,24 @@ models:
           - value_between:
               arguments: {min_value: 20, max_value: 20000}
               config: {severity: warn}
+
+  - name: fct_gpu_model_prices_daily
+    description: Daily Amazon street price per GPU model/variant vs US launch MSRP, aggregated over tracked listings (Keepa).
+    data_tests:
+      - unique_combination:
+          arguments: {columns: ['price_date', 'gpu_model', 'variant']}
+    columns:
+      - name: median_vs_msrp_pct
+        data_tests:
+          - value_between:
+              arguments: {min_value: -80, max_value: 400}
+              config: {severity: warn}
+
+  - name: fct_gpu_model_prices_weekly
+    description: Weekly summary of GPU street prices vs MSRP; the only Keepa-derived table the site displays.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: ['week', 'gpu_model', 'variant']}
 
   - name: pipeline_source_status
     description: Per-source health from the run state, for the site's data-health badge.

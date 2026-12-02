@@ -96,3 +96,57 @@ def test_asu_2023_07_segment_facts_with_consolidation_axis_are_kept():
     facts = edgar_segments.parse_instance((FIX / "asu2023_07_snippet.xml").read_bytes())
     assert [(f["axis"], f["member"], f["value"]) for f in facts] == [
         ("us-gaap:StatementBusinessSegmentsAxis", "amd:DataCenterSegmentMember", 4341000000.0)]
+
+
+def test_keepa_buy_box_triples_include_shipping():
+    pts = keepa.decode([0, 49999, 500, 60, -1, 0], stride=3)
+    assert pts[0] == (keepa.KEEPA_EPOCH, 504.99)
+    assert pts[1][1] is None
+
+
+@pytest.mark.parametrize("model,variant,title,ok", [
+    ("NVIDIA GeForce RTX 5070", "12GB", "ASUS TUF Gaming GeForce RTX 5070 12GB GDDR7 OC Edition Gaming Graphics Card", True),
+    ("NVIDIA GeForce RTX 5070", "12GB", "ASUS TUF Gaming GeForce RTX 5070 Ti 16GB GDDR7 Graphics Card", False),
+    ("NVIDIA GeForce RTX 5060 Ti", "8GB", "GIGABYTE GeForce RTX 5060 Ti WINDFORCE OC 16G Graphics Card, 16GB GDDR7", False),
+    ("AMD Radeon RX 7900 XT", "20GB", "XFX Speedster MERC310 AMD Radeon RX 7900XTX 24GB GDDR6 Graphics Card", False),
+    ("AMD Radeon RX 9070", "16GB", "Sapphire PULSE AMD Radeon RX 9070 Gaming Graphics Card with 16GB GDDR6", True),
+    ("NVIDIA GeForce RTX 4070", "12GB", "Skytech Gaming PC Desktop Ryzen 7 7700 RTX 4070 12GB GDDR6X", False),
+    ("Intel Arc A770", "8GB", "ASRock Intel Arc A770 Phantom Gaming 16GB OC GDDR6 Graphics Card", False),
+])
+def test_keepa_title_matching(model, variant, title, ok):
+    assert keepa.title_matches(title, keepa.model_pattern(model, variant)) is ok
+
+
+def test_keepa_run_discovers_listings_and_keeps_data_private(tmp_path, monkeypatch):
+    monkeypatch.setenv("GMM_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("GMM_PRIVATE_DIR", str(tmp_path / "private"))
+    monkeypatch.setenv("KEEPA_API_KEY", "test")
+    monkeypatch.setattr(keepa, "read_csv_config", lambda name: {
+        "gpu_catalog.csv": [{"gpu_model": "NVIDIA GeForce RTX 5070", "variant": "12GB", "vendor": "NVIDIA"}],
+        "keepa_asins.csv": []}[name])
+
+    class R:
+        def __init__(self, j, code=200):
+            self._j, self.status_code = j, code
+
+        def json(self):
+            return self._j
+
+    class FakeHttp:
+        def get(self, url, params=None, **kw):
+            if url.endswith("/token"):
+                return R({"tokensLeft": 1200, "refillRate": 20})
+            if url.endswith("/search"):
+                return R({"tokensLeft": 1190, "tokensConsumed": 10, "products": [
+                    {"asin": "B0GOOD", "title": "MSI GeForce RTX 5070 12G Gaming Graphics Card 12GB GDDR7",
+                     "categories": [284822]},
+                    {"asin": "B0TI", "title": "MSI GeForce RTX 5070 Ti 16G Graphics Card", "categories": [284822]}]})
+            assert params["asin"] == "B0GOOD"
+            return R({"tokensLeft": 1187, "tokensConsumed": 3, "products": [
+                {"asin": "B0GOOD", "title": "MSI ...", "brand": "MSI",
+                 "csv": [[7000000, 54999], [7000000, 52999]] + [None] * 16 + [[7000000, 53999, 0]]}]})
+
+    res = keepa.run({"domain": 1}, FakeHttp())
+    assert res.detail["listings"] == 1 and res.detail["tokens_used"] == 13
+    assert list((tmp_path / "private" / "raw" / "keepa_prices").glob("*.parquet"))
+    assert not (tmp_path / "data" / "raw" / "keepa_prices").exists()

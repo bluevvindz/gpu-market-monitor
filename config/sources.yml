@@ -52,10 +52,24 @@ steam_players:
   critical: false
 
 keepa:
-  # Paid (EUR 49/mo). Flip to true after adding the KEEPA_API_KEY secret
-  # and filling transform/seeds/keepa_asins.csv.
-  enabled: false
+  # Paid: Keepa API Starter plan (EUR 49/mo, 20 tokens/min). Runs as soon as
+  # the KEEPA_API_KEY secret exists; until then it reports waiting_for_secret.
+  enabled: true
+  requires_env: KEEPA_API_KEY
   cadence_hours: 20
   stale_after_hours: 72
   critical: false
-  domain: 1                 # 1 = amazon.com
+  domain: 1                 # 1 = amazon.com (USD, matches US launch MSRPs)
+  buybox: true              # Buy Box history; costs extra tokens per ASIN
+  listings_per_variant: 6   # discovered ASINs kept per GPU variant
+  rediscover_days: 30       # search again for new listings this often
+  min_tokens_reserve: 50    # stop a run early rather than go negative
+  max_wait_minutes: 50      # wait for token refills at most this long per run
+  # Keepa data is licensed (T&C 2026-11-16, s.18). Raw prices and ASINs stay in
+  # the private cache; the site gets a display-only summary file, never a
+  # downloadable dataset. See docs/KEEPA.md.
+  publish_derived: true
+  # When the subscription ends, set this to the end date (YYYY-MM-DD). The
+  # pipeline stops fetching, freezes the site's price charts as archived, and
+  # deletes the stored Keepa data within the 60 days s.18(8) allows.
+  terminated_on: null

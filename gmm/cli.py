@@ -17,6 +17,7 @@ import argparse
 import importlib
 import json
 import logging
+import os
 import sys
 import traceback
 
@@ -33,6 +34,12 @@ def make_http(offline: bool):
     return Http()
 
 
+def missing_secret(c: dict) -> str | None:
+    """Name of the env var a source needs but doesn't have (e.g. a paid key not added yet)."""
+    env = c.get("requires_env")
+    return env if env and not os.environ.get(env) else None
+
+
 def ingest(only: list[str] | None, force: bool, offline: bool) -> dict:
     cfg, state = load_sources_config(), State()
     http = make_http(offline)
@@ -43,6 +50,10 @@ def ingest(only: list[str] | None, force: bool, offline: bool) -> dict:
             continue
         if not c.get("enabled") and not (only and force):
             results[name] = {"status": "disabled"}
+            continue
+        if missing_secret(c):
+            # Waiting for a secret is a setup state, not a failure: no alert.
+            results[name] = {"status": "waiting_for_secret", "secret": missing_secret(c)}
             continue
         since = state.hours_since_success(name)
         if not force and since is not None and since < float(c.get("cadence_hours", 0)):
@@ -73,12 +84,33 @@ def stale_sources() -> list[dict]:
     out = []
     for name, c in cfg.items():
         limit = float(c.get("stale_after_hours") or 0)
-        if not c.get("enabled") or limit <= 0:
+        if not c.get("enabled") or limit <= 0 or missing_secret(c):
             continue
         h = state.hours_since_success(name)
         if h is None or h > limit:
             out.append({"source": name, "hours_since_success": None if h is None else round(h, 1),
                         "stale_after_hours": limit, "last_error": state.source(name).get("last_error")})
+    return out
+
+
+def catalog_gaps() -> dict:
+    """New GPUs missing from the catalog, and catalog GPUs Keepa found no listings for."""
+    from gmm.core import private_dir, read_csv_config
+    from gmm.export import connect
+
+    out: dict = {"steam_models_missing": [], "variants_without_listings": []}
+    try:
+        df = connect()("select gpu_model, vendor, first_seen, latest_share_pct from marts.catalog_gaps order by 4 desc")
+        out["steam_models_missing"] = json.loads(df.to_json(orient="records", date_format="iso"))
+    except Exception as e:  # never let the gap check break a run
+        log.warning("catalog gap check failed: %s", e)
+    lp = private_dir() / "raw_meta" / "keepa_listings.json"
+    if lp.exists():
+        listings = json.loads(lp.read_text())
+        for c in read_csv_config("gpu_catalog.csv"):
+            v = listings.get(f"{c['gpu_model']}|{c['variant']}")
+            if v is not None and not v.get("asins"):
+                out["variants_without_listings"].append(f"{c['gpu_model']} {c['variant']}")
     return out
 
 
@@ -103,6 +135,7 @@ def cmd_run(args) -> int:
         report["gate"] = "blocked"
         log.error("publish gate BLOCKED: public data left at last good version")
     report["stale"] = stale_sources()
+    report["catalog_gaps"] = catalog_gaps() if report["gate"] == "passed" else None
     critical_failed = [n for n, r in report["ingest"].items() if r.get("status") == "failed" and r.get("critical")]
     other_failed = [n for n, r in report["ingest"].items() if r.get("status") == "failed" and not r.get("critical")]
     if report["gate"] == "blocked" or critical_failed:

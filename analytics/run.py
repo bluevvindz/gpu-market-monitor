@@ -89,8 +89,63 @@ def run_forecasts(seg: pd.DataFrame, capex: pd.DataFrame):
     return "ok", fc
 
 
-def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool) -> dict:
+def results_overdue(co: pd.DataFrame, releases: pd.DataFrame | None = None, today=None) -> dict[str, dict]:
+    """Chip companies that have very likely reported a newer quarter than the warehouse holds.
+
+    A forecast for a quarter whose results are already public is worse than no forecast, and a
+    briefing written without those results misleads. With the pipeline's earnings-release table
+    the test is exact (a release filed too long after the last period we hold must belong to a
+    later quarter); without it, the company's own usual filing lag is used."""
+    today = pd.Timestamp(today or pd.Timestamp.now(tz="UTC").tz_localize(None)).normalize()
+    out = {}
+    co = co[co["ticker"].isin(CHIP_TICKERS) & co["revenue"].notna()].copy()
+    for c in ("period_end", "last_filed"):
+        if c not in co.columns:
+            return out
+        co[c] = pd.to_datetime(co[c])
+    for ticker, g in co.groupby("ticker"):
+        g = g.sort_values("period_end")
+        last_end = g["period_end"].iloc[-1]
+        # last_filed moves later when a quarter is restated as a comparative, so the shortest
+        # recent lag is the honest estimate of how fast this company files.
+        lag = (g["last_filed"] - g["period_end"]).dt.days.tail(8).min()
+        lag = int(min(max(lag if pd.notna(lag) else 45, 20), 75))
+        expected_by = last_end + pd.Timedelta(days=91 + lag + 3)
+        release = None
+        if releases is not None and len(releases) and {"ticker", "filed"} <= set(releases.columns):
+            later = pd.to_datetime(releases.loc[releases["ticker"] == ticker, "filed"])
+            later = later[later > last_end + pd.Timedelta(days=60)]
+            release = later.min() if len(later) else None
+        if release is not None or today > expected_by:
+            out[ticker] = {"ticker": ticker, "last_period_end": last_end.date().isoformat(),
+                           "newer_results_expected_by": expected_by.date().isoformat(),
+                           "newer_release_filed": release.date().isoformat() if release is not None else None}
+    return out
+
+
+def retract_outdated_briefings() -> list[str]:
+    """Take down briefings written by a drafter older than MIN_PUBLISHED_VERSION."""
+    out_dir = export.OUT / "briefings"
+    gone = []
+    for p in sorted(out_dir.glob("*.json")) if out_dir.exists() else []:
+        try:
+            doc = json.loads(p.read_text())
+        except ValueError:
+            continue
+        if not doc.get("sample") and int(doc.get("drafter_version") or 0) < MIN_PUBLISHED_VERSION:
+            p.unlink()
+            gone.append(p.stem)
+    return gone
+
+
+def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue: dict | None = None) -> dict:
     month = str(pd.to_datetime(share["month"]).max().date())[:7]
+    retracted = [] if sample else retract_outdated_briefings()
+    if overdue:
+        # Newer results are public but not in our data: anything written now would miss the month's main event.
+        export.write("facts", briefing.build_facts(share, prices_current, sq_stats, fc, seg))
+        return {"month": month, "retracted": retracted,
+                "status": "held: newer results are out for " + ", ".join(sorted(overdue)) + " than the data holds"}
     facts = briefing.build_facts(share, prices_current, sq_stats, fc, seg)
     pipeline_facts = export.PUBLIC / "facts.json"
     if pipeline_facts.exists():
@@ -103,7 +158,7 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool) -> dict
 
     out_dir = export.OUT / "briefings"
     published = {p.stem for p in out_dir.glob("*.json")} if out_dir.exists() else set()
-    status = {"month": month, "anomalies": len(anomalies)}
+    status = {"month": month, "anomalies": len(anomalies), "retracted": retracted}
     if month in published:
         status["status"] = "already published"
     else:
@@ -147,7 +202,7 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool) -> dict
         status.update(drafted_by=briefing.MODEL if use_llm else "template", problems=result.problems)
         if result.ok:
             doc = {"month": month, **briefing.render(draft, facts), "anomalies": anomalies,
-                   "drafted_by": status["drafted_by"], "sample": sample,
+                   "drafted_by": status["drafted_by"], "sample": sample, "drafter_version": briefing.DRAFTER_VERSION,
                    "published_at": pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes"),
                    "checks": {"numbers_verified": result.numbers_verified, "problems": [],
                               "corrected_after_check": status.get("first_draft_problems", [])}}
@@ -173,6 +228,8 @@ COMBINED_GROUPS = {"edge": {"gaming"}, "client_gaming": {"client", "gaming"}}
 # Lines that can legitimately push the segment sum above reported revenue (Intel Foundry is mostly
 # sales to Intel itself, eliminated on consolidation), so they are left out of the sum check.
 INTERSEGMENT_GROUPS = {"other"}
+# Briefings written before version 3 could forecast a quarter that had already been reported.
+MIN_PUBLISHED_VERSION = 3
 FORECAST_LOG_VALID_FROM = pd.Timestamp("2026-12-02 03:00")  # UTC
 SEGMENT_SUM_TOLERANCE = 0.05
 
@@ -356,6 +413,15 @@ def main(argv=None) -> int:
         if suspect:
             print("data check: segments exceed company revenue for", sorted(suspect), "- their segment forecasts are skipped")
 
+    overdue = {}
+    if wh.has("fct_company_quarterly") and not args.sample:
+        releases = wh.read("fct_earnings_releases") if wh.has("fct_earnings_releases") else None
+        overdue = results_overdue(wh.read("fct_company_quarterly"), releases)
+        meta.setdefault("data_checks", {})["results_out_not_ingested"] = list(overdue.values())
+        if overdue:
+            print("data check: newer results are public but not ingested for", sorted(overdue),
+                  "- their forecasts and the briefing are paused")
+
     @section("forecasts")
     def _():
         # Don't forecast, or log to the public scorecard, segment series that fail the sum check.
@@ -363,6 +429,8 @@ def main(argv=None) -> int:
         series = seg[seg["segment"].isin(FORECAST_GROUPS) & ~seg["ticker"].isin(skip)]
         if wh.has("fct_company_quarterly"):
             series = pd.concat([series, company_totals(wh.read("fct_company_quarterly"))], ignore_index=True)
+        # Never forecast a quarter the company has already reported.
+        series = series[~series["ticker"].isin(overdue)]
         res = run_forecasts(series, capex)
         if isinstance(res, tuple):
             res, state["fc"] = res
@@ -374,7 +442,7 @@ def main(argv=None) -> int:
     def _():
         if held:  # never draft a public briefing on numbers the accuracy check is holding back
             return "held: waiting on verification of " + ", ".join(sorted(held))
-        meta["briefing"] = run_briefing(share, seg, state["current"], state["sq_stats"], state.get("fc"), args.sample)
+        meta["briefing"] = run_briefing(share, seg, state["current"], state["sq_stats"], state.get("fc"), args.sample, overdue)
         return meta["briefing"]["status"]
 
     meta["sections"].update(held)

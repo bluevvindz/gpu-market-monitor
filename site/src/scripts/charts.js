@@ -144,10 +144,13 @@ const DRAW = {
   },
 
   // Actuals + 80% fan + dashed median. Rows: calendar_quarter, p10, p50, p90, kind.
+  // kind "guidance" rows are the company's own range (low, mid, high), drawn as a bar, not a fan.
   forecast({ data, options: o }, width) {
     const rows = data.map((r) => ({ ...r, x: toDate(r.calendar_quarter) })).filter((r) => r.x >= toDate(o.since || '2022-01-01'));
     const actual = rows.filter((r) => r.kind === 'actual');
     const fc = rows.filter((r) => r.kind === 'forecast');
+    const gd = rows.filter((r) => r.kind === 'guidance');
+    const ahead = fc.length || gd.length;
     const a = actual.at(-1);
     const bridge = a ? [{ ...a, p10: a.p50, p90: a.p50 }, ...fc] : fc;
     const c = color(o.color || '--accent');
@@ -160,17 +163,19 @@ const DRAW = {
       marks: [
         Plot.gridY({ stroke: css('--grid'), strokeOpacity: 1, ticks: 5 }),
         Plot.ruleY([0], { stroke: css('--rule-strong') }),
-        a ? Plot.ruleX([a.x], { stroke: css('--ink-3'), strokeDasharray: '2 3' }) : null,
-        a ? Plot.text([a], { x: 'x', frameAnchor: 'top', text: () => 'Forecast →', textAnchor: 'start', dx: 6, dy: 2, fill: css('--ink-2'), fontSize: 11, fontWeight: 550 }) : null,
-        Plot.areaY(bridge, { x: 'x', y1: 'p10', y2: 'p90', fill: c, fillOpacity: 0.16 }),
+        a && ahead ? Plot.ruleX([a.x], { stroke: css('--ink-3'), strokeDasharray: '2 3' }) : null,
+        a && ahead ? Plot.text([a], { x: 'x', frameAnchor: 'top', text: () => (fc.length ? 'Forecast →' : 'Guidance →'), textAnchor: 'start', dx: 6, dy: 2, fill: css('--ink-2'), fontSize: 11, fontWeight: 550 }) : null,
+        fc.length ? Plot.areaY(bridge, { x: 'x', y1: 'p10', y2: 'p90', fill: c, fillOpacity: 0.16 }) : null,
         Plot.lineY(actual, { x: 'x', y: 'p50', stroke: css('--ink'), strokeWidth: 2, strokeLinejoin: 'round' }),
-        Plot.lineY(bridge, { x: 'x', y: 'p50', stroke: c, strokeWidth: 2, strokeDasharray: '5 4' }),
+        fc.length ? Plot.lineY(bridge, { x: 'x', y: 'p50', stroke: c, strokeWidth: 2, strokeDasharray: '5 4' }) : null,
+        Plot.ruleX(gd, { x: 'x', y1: 'p10', y2: 'p90', stroke: css('--ink-2'), strokeWidth: 3, strokeLinecap: 'round' }),
+        Plot.dot(gd, { x: 'x', y: 'p50', fill: css('--surface'), stroke: css('--ink'), strokeWidth: 2, r: 4 }),
         Plot.dot(fc, { x: 'x', y: 'p50', fill: c, r: 4, stroke: css('--surface'), strokeWidth: 2 }),
         lastFc ? Plot.text([lastFc], { x: 'x', y: 'p50', text: (d) => f(d.p50), textAnchor: 'start', dx: 9, fill: css('--ink'), fontWeight: 650, fontSize: 12 }) : null,
         Plot.ruleX(rows, Plot.pointerX({ x: 'x', stroke: css('--ink-3') })),
         Plot.tip(rows, Plot.pointerX({
           x: 'x', y: 'p50', fill: css('--surface'), stroke: css('--rule-strong'),
-          title: (d) => d.kind === 'actual' ? `${qLabel(d.x)} · reported\n${f(d.p50)}` : `${qLabel(d.x)} · forecast\nMiddle: ${f(d.p50)}\n80% range: ${f(d.p10)} to ${f(d.p90)}`,
+          title: (d) => d.kind === 'actual' ? `${qLabel(d.x)} · reported\n${f(d.p50)}` : d.kind === 'guidance' ? `${qLabel(d.x)} · company guidance\nMidpoint: ${f(d.p50)}\nGuided range: ${f(d.p10)} to ${f(d.p90)}` : `${qLabel(d.x)} · forecast\nMiddle: ${f(d.p50)}\n80% range: ${f(d.p10)} to ${f(d.p90)}`,
         })),
       ].filter(Boolean),
     });

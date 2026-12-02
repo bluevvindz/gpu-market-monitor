@@ -28,7 +28,7 @@ const verdict = !s.slope_pp_per_pp ? null
   : s.conclusive ? `Gaming price premiums fell in the quarters when data-center share rose, and that holds with any one quarter left out.`
   : `No detectable link so far between NVIDIA's data-center share and gaming card prices, over ${nObs} ${nUnit}.`;
 const fragileLine = !fragile ? ''
-  : s.p_value < 0.05 ? `The full sample looks significant (p = ${s.p_value}; ${s.p_value_ols} with plain errors), but it rests on one quarter: leave out ${qName(s.most_influential_quarter)} and p becomes ${s.p_value_without_it}. A result one quarter can overturn isn't one we report.`
+  : s.p_value < 0.05 ? `With Newey-West errors the full sample looks significant (p = ${s.p_value}), but plain errors give p = ${s.p_value_ols}, and the result rests on one quarter: leave out ${qName(s.most_influential_quarter)} and p becomes ${s.p_value_without_it}. A result one quarter can overturn isn't one we report.`
   : `Leaving out ${qName(s.most_influential_quarter)} would change the answer (p = ${s.p_value_without_it} without it), so the result depends on a single quarter.`;
 const lastLine = s.last_month ? `The test runs to ${monthLabel(s.last_month + '-01')}, the last month NVIDIA's reported quarters cover.` : '';
 // ---- The memory squeeze (analytics/memory.py). Every number in the copy below comes from this file.
@@ -167,7 +167,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
           <Chart cad="price_premium" sources={['keepa']} kind="lines" title="Price: all current gaming cards, chained" subtitle="Monthly. Steps use only cards whose price was recorded changing; gaps are months with too few"
             data={sqSeries} options={{ x: 'month', y: 'premium_pct', z: 'stretch', series: stretches.map((n) => [n, '--seg-gaming']), endLabels: false, zero: true, yFormat: 'pct', seriesName: 'Chained premium over MSRP', table: [['month', 'Month', 'month'], ['premium_pct', 'Chained premium over MSRP', 'pct']] }}
             height={260}><Keepa slot="source" /></Chart>
-          <p class="note">This is a different measure from the one at the top of the page, on purpose. The top follows the same {h.cards ?? 11} current-generation cards since their launch. This test needs years of history, so it chains every card in production, a few at a time, and its level drifts with the mix. The test only uses its quarter-to-quarter changes.</p>
+          <p class="note">This is a different measure from the one at the top of the page, on purpose. The top follows the same {h.cards ?? 11} current-generation cards since their launch. This test needs years of history, so it chains every card in production, a few at a time, and its level drifts with the mix. The test only uses its quarter-to-quarter changes. Flat stretches, such as most of 2024, are months when the middle card's typical price held. They aren't filled in: Keepa recorded price changes for most cards in each of those months.</p>
         ) : (
           <div class="figure">
             <div class="figure-head"><h3>Price: median gaming GPU price vs MSRP</h3><p>Monthly, lowest in-stock price per card</p></div>

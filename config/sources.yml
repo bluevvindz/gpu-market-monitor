@@ -61,6 +61,15 @@ tsmc_revenue:
   since_year: 2015
   max_filings_per_run: 300    # drains the 2015+ backfill in one or two runs; steady state is ~1 filing a month
 
+corporate_events:
+  # Every 8-K (item codes + date + SEC link) for the tracked companies: the
+  # primary-source record of CEO changes, deals, impairments and so on.
+  enabled: true
+  cadence_hours: 6
+  stale_after_hours: 0      # event-driven
+  critical: false
+  since: "2019-01-01"
+
 earnings_releases:
   # 8-K Item 2.02 Exhibit 99.1 press releases, quoted by the AI briefing.
   enabled: true

@@ -531,7 +531,10 @@ def main(argv=None) -> int:
             co = wh.read("fct_company_quarterly") if wh.has("fct_company_quarterly") else None
             dc = nvda_dc_share(seg, co) if co is not None else None
             sq_df, state["sq_stats"] = squeeze.squeeze_index(seg, state["prem"], dc)
-            export.write("squeeze", {"series": sq_df, "stats": state["sq_stats"]})
+            # Data-center share is quarterly: the published monthly series carries prices only, and the
+            # comparison is published by quarter, so no quarterly figure is spread across months.
+            export.write("squeeze", {"series": sq_df[["month", "premium_pct"]], "quarterly": squeeze.quarterly_levels(sq_df),
+                                     "stats": state["sq_stats"]})
 
 
     suspect = set()

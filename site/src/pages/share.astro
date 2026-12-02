@@ -7,6 +7,8 @@ import PageHead from '../components/PageHead.astro';
 import Section from '../components/Section.astro';
 import { load, monthLabel } from '../lib/data.js';
 import { surveyAnomalies } from '../lib/view.js';
+import Cadence from '../components/Cadence.astro';
+import { cadenceFor } from '../lib/cadence.js';
 import { metric } from '../lib/guard.js';
 const anomalies = surveyAnomalies();
 
@@ -24,14 +26,14 @@ const maxModel = Math.max(...models.map((m) => m.share_pct), 1);
 
   <div class="tiles three">
     {latest.map((r) => (
-      <Tile label={r.vendor} swatch={`--${r.vendor.toLowerCase()}`} value={r.share_pct.toFixed(1)} unit="%" m={metric(r, 'share_pct', 'yoy_change_pp', { section: 'share' })} deltaSuffix=" pp" vs={(() => { const mo = metric(r, 'share_pct', 'mom_change_pp').delta; return mo == null ? 'in a year' : `in a year · ${Math.abs(mo) < 0.005 ? 'flat' : (mo > 0 ? '+' : '') + mo.toFixed(2) + ' pp'} this month`; })()}
+      <Tile cad="share" asOf={r.month} label={r.vendor} swatch={`--${r.vendor.toLowerCase()}`} value={r.share_pct.toFixed(1)} unit="%" m={metric(r, 'share_pct', 'yoy_change_pp', { section: 'share' })} deltaSuffix=" pp" vs={(() => { const mo = metric(r, 'share_pct', 'mom_change_pp').delta; return mo == null ? 'in a year' : `in a year · ${Math.abs(mo) < 0.005 ? 'flat' : (mo > 0 ? '+' : '') + mo.toFixed(2) + ' pp'} this month`; })()}
         spark={share.filter((x) => x.vendor === r.vendor && !anomalies.includes(x.month.slice(0, 10))).slice(-24).map((x) => x.share_pct)} sparkColor={`--${r.vendor.toLowerCase()}`} />
     ))}
   </div>
 
   <Section title="Share over time">
     <div class="panel">
-      <Chart sources={['steam_survey']} kind="lines" title="GPU vendor share on Steam" subtitle={`Monthly, through ${lastMonth ? monthLabel(lastMonth) : ''}. Month-to-month noise of 1 to 2 points is normal for this survey.${anomalies.length ? ' Hollow dots mark sampling swings in Valve\'s survey, not market moves.' : ''}`}
+      <Chart cad="share" sources={['steam_survey']} kind="lines" title="GPU vendor share on Steam" subtitle={`Monthly, through ${lastMonth ? monthLabel(lastMonth) : ''}. Month-to-month noise of 1 to 2 points is normal for this survey.${anomalies.length ? ' Hollow dots mark sampling swings in Valve\'s survey, not market moves.' : ''}`}
         legend={[['NVIDIA', '--nvidia', true], ['AMD', '--amd', true], ['Intel', '--intel', true]]}
         data={share} options={{ x: 'month', y: 'share_pct', z: 'vendor', series: [['NVIDIA', '--nvidia'], ['AMD', '--amd'], ['Intel', '--intel']], yFormat: 'pct', yDomain: [0, 90], anomalies,
           table: [['month', 'Month', 'month'], ['vendor', 'Vendor', 'text'], ['share_pct', 'Share', 'pct'], ['mom_change_pp', 'Change (pp)', 'num']] }}
@@ -41,6 +43,7 @@ const maxModel = Math.max(...models.map((m) => m.share_pct), 1);
 
   {models.length > 0 && (
     <Section title={`Most common GPUs, ${monthLabel(lastMonth)}`}>
+      <p class="fine" style="margin:0 0 8px"><Cadence c={cadenceFor('share', { asOf: lastMonth, who: 'GPU model table' })} /></p>
       <div class="panel" style="padding:8px 0">
         <div class="table-wrap"><table>
           <thead><tr><th class="num">#</th><th>GPU</th><th style="width:45%">Share of Steam PCs</th></tr></thead>

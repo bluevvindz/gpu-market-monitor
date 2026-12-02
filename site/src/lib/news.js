@@ -32,17 +32,25 @@ export const fmtCal = (iso) => {
 const ev = load('events', null);
 export const events = ev && news?.visible ? ev : null;
 
-// Cumulative returns from the close two trading days before day 0: the stock, what chip stocks
-// implied for it (the market model), and the chip index itself. Percent.
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+// Series names for one study: the stock, what its benchmark implied for it, and the benchmark.
+export function eventNames(study) {
+  const bench = study.bench_name || 'chip stocks (SOXX)';
+  return { stock: cap(study.name), expected: `Expected from ${bench.replace(/ \(.*\)$/, '')}`, bench: cap(bench) };
+}
+
+// Cumulative returns from the close two trading days before day 0: the stock, what the benchmark
+// implied for it (the market model), and the benchmark itself. Percent.
 export function eventPath(study, last = 10) {
+  const n = eventNames(study);
   const rows = [];
   let a = 1, e = 1, b = 1;
   const days = study.main.daily.filter((d) => d.rel_day >= -1 && d.rel_day <= last);
-  rows.push({ d: -2, z: study.name, v: 0 }, { d: -2, z: 'Expected from chip stocks', v: 0 }, { d: -2, z: 'Chip stocks (SOXX)', v: 0 });
+  rows.push({ d: -2, z: n.stock, v: 0 }, { d: -2, z: n.expected, v: 0 }, { d: -2, z: n.bench, v: 0 });
   for (const d of days) {
     a *= 1 + d.ret; e *= 1 + d.ret - d.ar; b *= 1 + d.bench_ret;
-    rows.push({ d: d.rel_day, z: study.name, v: (a - 1) * 100 }, { d: d.rel_day, z: 'Expected from chip stocks', v: (e - 1) * 100 },
-      { d: d.rel_day, z: 'Chip stocks (SOXX)', v: (b - 1) * 100 });
+    rows.push({ d: d.rel_day, z: n.stock, v: (a - 1) * 100 }, { d: d.rel_day, z: n.expected, v: (e - 1) * 100 },
+      { d: d.rel_day, z: n.bench, v: (b - 1) * 100 });
   }
   return rows;
 }

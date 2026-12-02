@@ -2,14 +2,16 @@
 // One event: what happened (with sources), how the stock moved against chip stocks (event study),
 // and how far the news spread (Wikipedia attention, GDELT coverage). See analytics/events.py.
 import Chart from './Chart.astro';
-import { eventPath, fmtDay, fmtPct, events } from '../lib/news.js';
+import { eventNames, eventPath, fmtDay, fmtPct, events } from '../lib/news.js';
 const { e } = Astro.props;
 const others = (events?.events || []).filter((o) => o.id !== e.id);
 const st = e.studies.find((s) => s.main);
+const n = st && eventNames(st);
 const w = st?.main.windows;
 const ROW = [['d0', 'Day 0'], ['m1p1', 'Days −1 to +1'], ['p0p5', 'Days 0 to +5'], ['m1p10', 'Days −1 to +10']];
 const att = e.attention;
-const marks = att ? [e, ...others].filter((o) => att.daily.some((d) => d.date === o.date)).map((o) => ({ x: o.date, label: fmtDay(o.date).replace(/, \d{4}$/, '') })) : [];
+const related = (o) => o.id === e.id || o.tickers?.includes('SOXX') || o.tickers?.some((t) => e.tickers?.includes(t));
+const marks = att ? [e, ...others].filter((o) => related(o) && att.daily.some((d) => d.date === o.date)).map((o) => ({ x: o.date, label: fmtDay(o.date).replace(/, \d{4}$/, '') })) : [];
 ---
 <article class="event" id={e.id}>
   <header class="event-head">
@@ -23,11 +25,11 @@ const marks = att ? [e, ...others].filter((o) => att.daily.some((d) => d.date ==
       {st.verdict_long?.status !== 'pending' && st.verdict_long?.text !== st.verdict.text && <p class="event-verdict muted">Longer window: {st.verdict_long.text}</p>}
       <div class="event-grid">
         <Chart cad="events" asOf={st.main.daily.at(-1)?.date} kind="lines" data={eventPath(st)} height={240}
-          title={`${st.name} against chip stocks`} subtitle="Cumulative return from two trading days before; day 0 is the first session after the news"
-          legend={[[st.name, '--accent'], ['Expected from chip stocks', '--ink-3', true], ['Chip stocks (SOXX)', '--co-2', true]]}
-          options={{ x: 'd', y: 'v', z: 'z', xNumeric: true, xTipPrefix: 'Day ', yFormat: 'pct', zero: true, endLabels: false,
-            series: [[st.name, '--accent'], ['Expected from chip stocks', '--ink-3'], ['Chip stocks (SOXX)', '--co-2']] }}
-          source="Daily closes (Yahoo Finance); market model fit on the prior year" />
+          title={`${n.stock} against ${st.bench_name}`} subtitle="Cumulative return from two trading days before; day 0 is the first session after the news"
+          legend={[[n.stock, '--accent'], [n.expected, '--ink-3', true], [n.bench, '--co-2', true]]}
+          options={{ x: 'd', y: 'v', z: 'z', xNumeric: true, xTipPrefix: 'Day ', xLabel: 'Trading days from the news', yFormat: 'pct', zero: true, endLabels: false,
+            series: [[n.stock, '--accent'], [n.expected, '--ink-3'], [n.bench, '--co-2']] }}
+          source={`Daily closes (Yahoo Finance); market model fit on the prior year (${st.main.est_days} trading days)`} />
         {att && (
           <Chart cad="events" asOf={att.daily.at(-1)?.date} kind="lines" data={att.daily} height={240}
             title={`Attention: Wikipedia views of “${att.article}”`} subtitle={`Peak ${att.peak.toLocaleString('en-US')} views on ${fmtDay(att.peak_date)}, ${att.ratio}× the usual ${att.baseline.toLocaleString('en-US')} a day`}
@@ -36,7 +38,7 @@ const marks = att ? [e, ...others].filter((o) => att.daily.some((d) => d.date ==
         )}
       </div>
       <table class="event-table">
-        <thead><tr><th>Window</th><th>{st.name}</th><th>Chip stocks</th><th>Gap vs expected</th><th>How unusual</th></tr></thead>
+        <thead><tr><th>Window</th><th>{n.stock}</th><th>{n.bench.replace(/ \(.*\)$/, '')}</th><th>Gap vs expected</th><th>How unusual</th></tr></thead>
         <tbody>
           {ROW.filter(([k]) => w[k]?.complete).map(([k, label]) => (
             <tr><td>{label}</td><td>{fmtPct(w[k].raw)}</td><td>{fmtPct(w[k].bench_raw)}</td><td>{fmtPct(w[k].car)}</td>

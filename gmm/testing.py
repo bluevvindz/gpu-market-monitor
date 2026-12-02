@@ -25,6 +25,8 @@ class FakeResponse:
 
 
 class FixtureHttp:
+    offline = True   # sources skip politeness waits (e.g. GDELT spacing)
+
     def __init__(self):
         self.cf = json.loads((FIX / "companyfacts.json").read_text())
         self.cik_to_ticker = {f"{v['cik']:010d}": k for k, v in self.cf.items()}

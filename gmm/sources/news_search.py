@@ -16,8 +16,9 @@ Three feeds, all free and licensed for this use:
              Refreshed while the event is under 30 days old, then frozen.
 
 GDELT asks for at most one request per 5 seconds and rate-limits GitHub's shared runner IPs
-(429). We space requests 6 s apart and back off for up to a minute; at one run a day that is
-about two minutes of waiting. All GDELT calls share a time budget (gdelt_budget_s, default five
+(429). We space requests 30 s apart (faster callers on the
+shared IPs get 429s) and back off once; topics run stalest first, so a run cut short still covers
+every topic within two days. All GDELT calls share a time budget (gdelt_budget_s, default five
 minutes); whatever is left over is skipped and retried on the next run.
 """
 from __future__ import annotations
@@ -25,6 +26,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import re
 import time
 from pathlib import Path
 from urllib.parse import quote, urlencode
@@ -53,8 +55,8 @@ TOPICS = {
 WIKI = {"NVDA": ["Nvidia", "Jensen_Huang"], "AMD": ["AMD", "Lisa_Su"], "INTC": ["Intel", "Lip-Bu_Tan"],
         "MU": ["Micron_Technology"], "TSM": ["TSMC"]}
 
-SPACING_S = 6.0
-BACKOFF_S = (15, 30, 45)
+SPACING_S = 30.0          # GitHub runners share IPs; GDELT answers 429 to faster callers
+BACKOFF_S = (45,)
 
 
 def articles_path() -> Path:
@@ -112,9 +114,17 @@ def _seen(s: str | None) -> str | None:
     return (t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")).isoformat()
 
 
+def topic_state_path() -> Path:
+    return data_dir() / "raw_meta" / "news_search_topics.json"
+
+
 def topic_articles(g: Gdelt, days: int) -> tuple[list[dict], dict]:
+    """Stalest topics first, so a run cut short by rate limits still covers every topic over two days."""
+    sp = topic_state_path()
+    last = json.loads(sp.read_text()) if sp.exists() else {}
     rows, detail = [], {}
-    for topic, q in TOPICS.items():
+    for topic in sorted(TOPICS, key=lambda t: last.get(t, "")):
+        q = TOPICS[topic]
         try:
             doc = g.get({"query": f"{q} sourcelang:english", "mode": "artlist", "maxrecords": "250",
                          "timespan": f"{days}d", "sort": "hybridrel"})
@@ -123,9 +133,12 @@ def topic_articles(g: Gdelt, days: int) -> tuple[list[dict], dict]:
             continue
         arts = [a for a in doc.get("articles", []) if a.get("url") and a.get("title")]
         detail[topic] = f"ok ({len(arts)})"
+        last[topic] = utcnow().isoformat(timespec="minutes")
+        sp.parent.mkdir(parents=True, exist_ok=True)
+        sp.write_text(json.dumps(last, indent=1, sort_keys=True))
         for a in arts:
             rows.append({"id": hashlib.sha1(a["url"].encode()).hexdigest()[:16], "topic": topic, "url": a["url"],
-                         "title": a["title"].strip(), "domain": (a.get("domain") or "").lower(),
+                         "title": a["title"].strip(), "domain": outlet(a["url"], a.get("domain", "")),
                          "country": a.get("sourcecountry") or "", "seen_at": _seen(a.get("seendate"))})
     return rows, detail
 
@@ -142,12 +155,11 @@ def pageviews(http: Http, start: dt.date, end: dt.date) -> list[dict]:
     return rows
 
 
-def event_spread(g: Gdelt, ev: dict) -> dict:
-    """News cycle and breadth for one curated event, from GDELT."""
-    day0 = dt.date.fromisoformat(str(ev["date"]))
-    start, end = day0 - dt.timedelta(days=7), min(day0 + dt.timedelta(days=21), utcnow().date())
+def query_spread(g: Gdelt, query: str, start: dt.date, end: dt.date, english_only: bool = False) -> dict:
+    """GDELT's daily article count for a query (the news cycle) and the outlets and countries in a
+    sample of up to 250 articles (breadth, a lower bound)."""
     span = {"startdatetime": start.strftime("%Y%m%d000000"), "enddatetime": end.strftime("%Y%m%d235959")}
-    q = f"{ev['query']} sourcelang:english" if ev.get("english_only") else ev["query"]
+    q = f"{query} sourcelang:english" if english_only else query
     tl = g.get({"query": q, "mode": "timelinevolraw", **span})
     series = []
     for s in tl.get("timeline", []):
@@ -155,14 +167,28 @@ def event_spread(g: Gdelt, ev: dict) -> dict:
             series = [{"date": f"{p['date'][:4]}-{p['date'][4:6]}-{p['date'][6:8]}", "articles": int(p["value"]),
                        "all_articles": int(p.get("norm", 0))} for p in s.get("data", [])]
     arts = g.get({"query": q, "mode": "artlist", "maxrecords": "250", "sort": "hybridrel", **span}).get("articles", [])
-    doms = sorted({(a.get("domain") or "").lower() for a in arts if a.get("domain")})
+    doms = sorted({outlet(a.get("url", ""), a.get("domain", "")) for a in arts if a.get("domain")})
     countries = sorted({a.get("sourcecountry") for a in arts if a.get("sourcecountry")})
-    return {"id": ev["id"], "query": ev["query"], "from": start.isoformat(), "to": end.isoformat(),
-            "daily": series, "sample_articles": len(arts), "outlets": len(doms), "countries": countries,
-            "fetched_at": utcnow().isoformat(timespec="minutes"), "final": end >= day0 + dt.timedelta(days=21)}
+    return {"query": query, "from": start.isoformat(), "to": end.isoformat(), "daily": series,
+            "sample_articles": len(arts), "outlets": len(doms), "countries": countries,
+            "fetched_at": utcnow().isoformat(timespec="minutes")}
+
+
+# Syndication networks publish one story under dozens of local-sounding domains. Counting each as
+# an outlet would overstate breadth, so they collapse to one.
+SYNDICATION = [(re.compile(r"/news/\d{9}/"), "Big News Network")]
+
+
+def outlet(url: str, domain: str) -> str:
+    for pat, name in SYNDICATION:
+        if pat.search(url or ""):
+            return name
+    return (domain or "").lower()
 
 
 def run(cfg: dict, http: Http, sleep=time.sleep) -> SourceResult:
+    if getattr(http, "offline", False):   # fixtures: no politeness waits
+        sleep = lambda s: None  # noqa: E731
     g = Gdelt(http, sleep=sleep, spacing=float(cfg.get("gdelt_spacing_s", SPACING_S)),
               budget_s=float(cfg.get("gdelt_budget_s", 300)))
     detail, errors, n = {}, [], 0
@@ -195,17 +221,27 @@ def run(cfg: dict, http: Http, sleep=time.sleep) -> SourceResult:
             detail["pageviews"] = "failed"
             errors.append(f"pageviews: {type(e).__name__}: {str(e)[:120]}")
 
-    # 3. Spread of curated events, refreshed until final.
+    # 3. Spread of curated events: one pair of GDELT calls per query, covering every event that uses
+    # it (a week before the first to three weeks after the last). Refreshed daily until final.
     sp = spread_path()
     spread = json.loads(sp.read_text()) if sp.exists() else {}
+    groups: dict[str, list[dict]] = {}
     for ev in load_events():
-        prev = spread.get(ev["id"], {})
-        if not ev.get("query") or prev.get("final") or str(prev.get("fetched_at", ""))[:10] == today.isoformat():
+        if ev.get("query"):
+            groups.setdefault(ev["query"], []).append(ev)
+    for query, evs in groups.items():
+        days = [dt.date.fromisoformat(str(e["date"])) for e in evs]
+        start, final_end = min(days) - dt.timedelta(days=7), max(days) + dt.timedelta(days=21)
+        prev = spread.get(query, {})
+        if prev.get("final") or str(prev.get("fetched_at", ""))[:10] == today.isoformat():
             continue
         try:
-            spread[ev["id"]] = event_spread(g, ev)
+            rec = query_spread(g, query, start, min(final_end, today), any(e.get("english_only") for e in evs))
+            rec["final"] = today > final_end
+            rec["events"] = [e["id"] for e in evs]
+            spread[query] = rec
         except Exception as e:
-            errors.append(f"spread {ev['id']}: {type(e).__name__}: {str(e)[:120]}")
+            errors.append(f"spread {query[:30]}: {type(e).__name__}: {str(e)[:120]}")
     if spread:
         sp.parent.mkdir(parents=True, exist_ok=True)
         sp.write_text(json.dumps(spread, indent=1))

@@ -36,7 +36,7 @@ from . import export
 
 PRICE_TICKERS = {"NVDA", "AMD", "INTC", "MSFT", "GOOGL", "AMZN", "META"}
 NAMES = {"NVDA": "NVIDIA", "AMD": "AMD", "INTC": "Intel", "MU": "Micron", "TSM": "TSMC", "MSFT": "Microsoft",
-         "GOOGL": "Alphabet", "AMZN": "Amazon", "META": "Meta", "SOXX": "Chip stocks (SOXX)"}
+         "GOOGL": "Alphabet", "AMZN": "Amazon", "META": "Meta", "SOXX": "chip stocks (SOXX)"}
 WIKI = {"NVDA": ["Nvidia", "Jensen_Huang"], "AMD": ["AMD", "Lisa_Su"], "INTC": ["Intel", "Lip-Bu_Tan"],
         "MU": ["Micron_Technology"], "TSM": ["TSMC"]}
 ATTN_ELEVATED = 3.0      # a day counts as "in the news cycle" at 3x the pre-event median
@@ -85,14 +85,26 @@ def automatic(now: pd.Timestamp) -> list[dict]:
         when = pd.Timestamp(r["published"])
         if when < now - pd.Timedelta(days=AUTO_DAYS):
             continue
-        et = when.tz_convert("America/New_York")
+        # A bare date (midnight UTC, as SEC filing dates and Federal Register issues come) is that
+        # US date, not the evening before in New York.
+        bare = when.tz_convert("UTC").strftime("%H:%M:%S") == "00:00:00"
+        et = when.tz_convert("UTC").tz_localize(None) if bare else when.tz_convert("America/New_York")
         policy = r["source"] == "fedreg"
         tickers = ["SOXX"] if policy else ([r["company"]] if r.get("company") in PRICE_TICKERS else [])
         out.append({"id": f"auto-{r['id']}", "date": et.date().isoformat(), "kind": "official", "approved": True,
-                    "after_close": et.hour >= 16, "tickers": tickers, "market_wide": policy,
+                    "after_close": (not bare) and et.hour >= 16, "tickers": tickers, "market_wide": policy,
                     "label": r["title"], "company": r.get("company"),
                     "sources": [{"publisher": r["publisher"], "url": r["url"]}], "news_kind": r["kind"]})
-    return out
+    # One event, one entry: a company's own release beats its 8-K for the same event (within a day).
+    rank = {"press_release": 0, "rule": 0, "filing": 1}
+    out.sort(key=lambda e: (e["date"], rank.get(e["news_kind"], 2)))
+    kept: list[dict] = []
+    for e in out:
+        if any(set(k["tickers"]) == set(e["tickers"]) and abs((pd.Timestamp(k["date"]) - pd.Timestamp(e["date"])).days) <= 1
+               and rank.get(k["news_kind"], 2) <= rank.get(e["news_kind"], 2) for k in kept):
+            continue
+        kept.append(e)
+    return kept
 
 
 def earnings_events() -> list[dict]:
@@ -202,17 +214,21 @@ def analyse(ev: dict, ret: pd.DataFrame, others: list[dict], pv: pd.DataFrame, s
             continue
         rob = es.study(ret, tk, dt.date.fromisoformat(ev["date"]), ev.get("after_close", False),
                        bench=robust_bench) if robust_bench else None
-        conf_short = es.confounders(ev, others, main, "m1p1")
-        conf_long = es.confounders(ev, others, main, "m1p10")
+        # An event that is itself a results release is not confounded by those same results.
+        is_results = re.search(r"result|8-K: quarterly", ev.get("label", ""), re.I) is not None
+        pool = [o for o in others if not (is_results and o.get("kind") == "earnings" and tk in o.get("tickers", [])
+                                          and abs((pd.Timestamp(o["date"]) - pd.Timestamp(ev["date"])).days) <= 2)]
+        conf_short = es.confounders(ev, pool, main, "m1p1")
+        conf_long = es.confounders(ev, pool, main, "m1p10")
         name = NAMES.get(tk, tk)
         out["studies"].append({
-            "ticker": tk, "name": name, "main": _slim(main), "robust": _slim(rob),
+            "ticker": tk, "name": name, "bench_name": es.BENCH_NAME[main["bench"]], "main": _slim(main), "robust": _slim(rob),
             "verdict": es.verdict(name, main, conf_short, rob, "m1p1"),
             "verdict_long": es.verdict(name, main, conf_long, rob, "m1p10"),
             "confounders": [{"id": c["id"], "date": c["date"], "label": c["label"]} for c in conf_long]})
     out["attention"] = attention(pv, [t for t in ev.get("tickers", []) if t in WIKI] or
                                  ([ev["company"]] if ev.get("company") in WIKI else []), ev["date"])
-    out["spread"] = spread_summary(sp.get(ev["id"]), ev["date"])
+    out["spread"] = spread_summary(sp.get(ev.get("query") or ""), ev["date"])
     unusual = any(s.get("verdict", {}).get("status", "").startswith("unusual") for s in out["studies"])
     big_attn = bool(out["attention"] and out["attention"]["ratio"] >= HIGH_ATTENTION)
     wide = bool(out["spread"] and (out["spread"]["outlets_in_sample"] or 0) >= HIGH_OUTLETS)

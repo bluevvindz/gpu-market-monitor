@@ -128,7 +128,8 @@ def test_news_search_offline_stores_articles_privately_and_pageviews_publicly(en
     pv = pd.read_parquet(data_dir() / "raw" / "wiki_pageviews" / "wiki_pageviews.parquet")
     assert {"Nvidia", "Jensen_Huang"} <= set(pv["article"])
     spread = json.loads((data_dir() / "raw_meta" / "event_spread.json").read_text())
-    assert spread["nvda-ceo-resigns-2026-11"]["daily"][8]["articles"] == 510
+    rec = spread["\"Jensen Huang\""]
+    assert rec["daily"][8]["articles"] == 510 and len(rec["events"]) == 4
 
 
 def test_gdelt_client_backs_off_on_429():
@@ -141,11 +142,14 @@ def test_gdelt_client_backs_off_on_429():
         def json(self):
             return {"articles": []}
 
-    codes = iter([429, 429, 200])
+    codes = iter([429, 200])
     waits = []
     http = type("H", (), {"get": lambda self, url, **kw: R(next(codes))})()
     assert Gdelt(http, sleep=waits.append).get({"query": "x"}) == {"articles": []}
-    assert waits[:2] == [15, 30] or 15 in waits
+    assert 45 in waits
+    codes = iter([429, 429])
+    with pytest.raises(RuntimeError):
+        Gdelt(http, sleep=waits.append).get({"query": "x"})
 
 
 def test_press_clusters_need_three_outlets_and_are_never_published_as_rumours(env):

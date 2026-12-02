@@ -140,8 +140,8 @@ news_search:
   stale_after_hours: 50
   critical: false
   topics: true
-  topic_days: 2
+  topic_days: 3            # overlaps, so a topic skipped one day is still covered
   pageviews: true
   pageview_days: 120
-  gdelt_spacing_s: 6
-  gdelt_budget_s: 300     # all GDELT calls together; the rest waits for the next run
+  gdelt_spacing_s: 30
+  gdelt_budget_s: 420     # all GDELT calls together; the rest waits for the next run

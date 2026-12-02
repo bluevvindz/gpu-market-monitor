@@ -1,28 +1,77 @@
 ---
 import { u } from '../lib/url.js';
 import Base from '../layouts/Base.astro';
+import Held from '../components/Held.astro';
 import Chart from '../components/Chart.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+import Coming from '../components/Coming.astro';
 import { load } from '../lib/data.js';
+import { nvdaDcSplit, qLabel } from '../lib/view.js';
 
 const sq = load('squeeze', { series: [], stats: {} });
 const s = sq.stats || {};
-const verdict = !s.slope_pp_per_pp ? 'Not enough overlapping data yet to test this.'
+const has = (sq.series || []).length > 0;
+const verdict = !s.slope_pp_per_pp ? null
   : !s.conclusive ? `There's a ${s.correlation > 0 ? 'positive' : 'negative'} association (correlation ${s.correlation}) over ${s.n_months} months, but the evidence isn't strong enough to call it yet.`
   : s.slope_pp_per_pp > 0 ? `Yes, so far: each extra point of data-center revenue share has come with about ${s.slope_pp_per_pp} more points of gaming price premium.`
   : `No: gaming GPU premiums have fallen as data-center share rose.`;
+const split = nvdaDcSplit();
 ---
-<Base title="The AI squeeze" description="Is data-center demand pushing gaming GPU prices above MSRP?">
-  <h1>Is AI demand squeezing gamers?</h1>
-  <p class="lede">NVIDIA sells data-center chips and gaming cards from the same factories. When data centers take a bigger share of its revenue, do gaming cards get scarcer and pricier? This page tests that each month.</p>
+<Base title="The AI squeeze" description="Is data-center demand pushing gaming GPU prices above MSRP? A monthly statistical test.">
+  <PageHead eyebrow="The core question" title="Is AI demand squeezing gamers?">
+    NVIDIA sells data-center chips and gaming cards built on the same wafers. When data centers take a bigger share of its revenue, do gaming cards get scarcer and pricier? This page tests that every month.
+  </PageHead>
+  <Held section="squeeze" />
 
-  <div class="card"><strong>Current answer:</strong> {verdict}</div>
-  {s.slope_ci95 && <p class="note">Slope {s.slope_pp_per_pp} pp per pp, 95% interval {s.slope_ci95[0]} to {s.slope_ci95[1]}, p = {s.p_value}, n = {s.n_months} months. {s.note}</p>}
+  {verdict ? (
+    <div class="panel"><div class="card-kicker">Current answer</div><p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">{verdict}</p>
+      {s.slope_ci95 && <p class="note" style="margin:12px 0 0">Slope {s.slope_pp_per_pp} pp per pp, 95% interval {s.slope_ci95[0]} to {s.slope_ci95[1]}, p = {s.p_value}, n = {s.n_months} months. {s.note}</p>}
+    </div>
+  ) : (
+    <Coming title="The test switches on when retail prices arrive.">The demand side is already measured (below). The price side needs daily GPU street prices, which are being connected now; a verdict appears once 12 months of both overlap.</Coming>
+  )}
 
-  {sq.series.length > 0 && (<>
-    <h2>Data-center share of NVIDIA revenue vs gaming GPU price premium</h2>
-    <Chart kind="scatter" label="Monthly data-center share vs price premium" data={sq.series} options={{ x: 'dc_share_pct', y: 'premium_pct', xLabel: 'NVIDIA revenue from data centers (%)', yLabel: 'Median GPU price vs MSRP (%)' }} />
-    <h2>Over time</h2>
-    <Chart kind="line" label="Median GPU price premium over MSRP by month" data={sq.series} options={{ x: 'month', y: 'premium_pct', zero: true, yLabel: 'Median price vs MSRP (%)' }} />
-  </>)}
-  <p class="note">This is a correlation, not proof of cause. Supply shocks, tariffs and product launches move prices too. The method is on the <a href={u('/methodology')}>methodology page</a>.</p>
+  <Section title="The two sides of the test">
+    <Fragment slot="intro">Demand pressure on one side, gamers' prices on the other. We regress one on the other and only call it when the evidence is strong.</Fragment>
+    <div class="cols-2">
+      <div class="panel">
+        <Chart kind="lines" title="Demand: data-center share of NVIDIA revenue" subtitle="Quarterly, from SEC filings"
+          data={split.map((r) => ({ q: r.q, share: r.share }))}
+          options={{ x: 'q', y: 'share', yFormat: 'pct', yDomain: [0, 100], area: true, color: '--seg-dc', endValue: true, periodLabel: 'quarter', seriesName: 'Data-center share',
+            annotate: [{ x: '2022-10-01', label: 'ChatGPT' }], annotateY: 100,
+            table: [['q', 'Quarter', 'quarter'], ['share', 'Data-center share', 'pct']] }}
+          height={260} source="SEC EDGAR" />
+      </div>
+      <div class="panel">
+        {has ? (
+          <Chart kind="lines" title="Price: median gaming GPU price vs MSRP" subtitle="Monthly, lowest in-stock price per card"
+            data={sq.series} options={{ x: 'month', y: 'premium_pct', zero: true, yFormat: 'pct', color: '--seg-gaming', endValue: true, seriesName: 'Premium over MSRP', table: [['month', 'Month', 'month'], ['premium_pct', 'Premium over MSRP', 'pct']] }}
+            height={260} source="Keepa (Amazon US)" />
+        ) : (
+          <div class="figure">
+            <div class="figure-head"><h3>Price: median gaming GPU price vs MSRP</h3><p>Monthly, lowest in-stock price per card</p></div>
+            <div style="height:260px;display:grid;place-items:center;border:1px dashed var(--rule-strong);border-radius:8px;color:var(--ink-2);font-size:14px;text-align:center;padding:24px">Waiting on the retail price feed.<br />This chart fills in automatically.</div>
+          </div>
+        )}
+      </div>
+    </div>
+  </Section>
+
+  {has && (
+    <Section title="Putting them together">
+      <div class="panel">
+        <Chart kind="scatter" title="Data-center share vs gaming price premium" subtitle="One dot per month" data={sq.series} options={{ x: 'dc_share_pct', y: 'premium_pct', xLabel: 'NVIDIA revenue from data centers (%)', yLabel: 'Median GPU price vs MSRP (%)' }} />
+      </div>
+    </Section>
+  )}
+
+  <Section title="How the test works">
+    <div class="cols-3">
+      <div class="panel"><div class="card-kicker">1 · Measure</div><h3>Line up the months</h3><p class="note" style="margin:8px 0 0">Data-center share of NVIDIA revenue (quarterly, held across its three months) next to the median premium over MSRP for tracked gaming cards.</p></div>
+      <div class="panel"><div class="card-kicker">2 · Test</div><h3>Regress, honestly</h3><p class="note" style="margin:8px 0 0">OLS with Newey-West errors, since quarterly revenue repeats across months and the real sample is about a third the size.</p></div>
+      <div class="panel"><div class="card-kicker">3 · Call it</div><h3>Only when it's strong</h3><p class="note" style="margin:8px 0 0">Conclusive needs p &lt; 0.05 and at least 24 months. Until then the answer is "too early", and we say so.</p></div>
+    </div>
+    <p class="note" style="margin-top:16px">A correlation is not proof of cause: supply shocks, tariffs and launches move prices too. Full method on the <a href={u('/methodology')}>methodology page</a>.</p>
+  </Section>
 </Base>

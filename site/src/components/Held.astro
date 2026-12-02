@@ -1,0 +1,11 @@
+---
+// Shows a visible note when the pipeline holds a section for verification
+// (meta.sections[<section>] = "held: <reason> since <date>"). The page keeps
+// showing the last verified data underneath.
+import { meta } from '../lib/data.js';
+const { section } = Astro.props;
+const v = meta.sections?.[section];
+const held = typeof v === 'string' && v.startsWith('held');
+const text = held ? v.replace(/^held:?\s*/, '') : '';
+---
+{held && <div class="banner" role="status"><strong>Held for verification.</strong> {text ? `${text[0].toUpperCase()}${text.slice(1)}.` : ''} Showing the last verified data.</div>}

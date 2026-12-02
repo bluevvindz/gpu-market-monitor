@@ -28,6 +28,23 @@ wide as (
     left join q on q.ticker = p.ticker and q.end_date = p.end_date
     group by p.ticker, p.start_date, p.end_date, p.last_filed
 ),
+wide_dedup as (
+    -- Old filings occasionally tag the same quarter with end dates a day apart
+    -- (NVIDIA 2010: Jul 31 vs Aug 1). Keep one row per company and calendar
+    -- quarter: the one with the most metrics, then the latest filing.
+    select * from (
+        select w.*,
+               row_number() over (
+                   partition by w.ticker, {{ calendar_quarter('w.period_end') }}
+                   order by (case when w.revenue is not null then 1 else 0 end
+                             + case when w.capex is not null then 1 else 0 end
+                             + case when w.net_income is not null then 1 else 0 end) desc,
+                            w.last_filed desc, w.period_end desc
+               ) as rn
+        from wide w
+    ) x
+    where rn = 1
+),
 inst as (
     select
         ticker, end_date,
@@ -54,7 +71,7 @@ enriched as (
         i.cash,
         w.revenue_derivation,
         w.last_filed
-    from wide w
+    from wide_dedup w
     join {{ ref('dim_company') }} c on c.ticker = w.ticker
     left join inst i on i.ticker = w.ticker and i.end_date = w.period_end
 ),

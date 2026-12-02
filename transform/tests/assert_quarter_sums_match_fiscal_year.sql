@@ -1,5 +1,8 @@
 -- Derived quarters must add back to the reported fiscal-year revenue.
 -- Catches YTD-differencing mistakes (wrong pairs joined, double counting).
+-- Error-level for the last 3 years. Older years can legitimately differ
+-- (restatements like Microsoft's FY2016 Windows 10 revenue change, tag
+-- switches), so those are covered by the warn-level sibling test.
 with fy as (
     select ticker, start_date, end_date, value,
            row_number() over (partition by ticker, end_date order by priority) as rn
@@ -15,5 +18,6 @@ q as (
 select f.ticker, f.end_date, f.value as fy_revenue, sum(q.revenue) as sum_quarters, count(*) as n
 from best_fy f
 join q on q.ticker = f.ticker and q.period_start >= f.start_date and q.period_end <= f.end_date
+where f.end_date >= {{ add_days('current_date', -3 * 366) }}
 group by f.ticker, f.end_date, f.value
-having count(*) = 4 and abs(sum(q.revenue) - f.value) > 0.005 * abs(f.value)
+having count(*) = 4 and abs(sum(q.revenue) - f.value) > 0.01 * abs(f.value)

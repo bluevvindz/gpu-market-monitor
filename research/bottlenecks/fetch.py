@@ -200,6 +200,30 @@ def xbrlcc():
             print(date, form, inst[0], n, flush=True)
     pd.DataFrame(out).to_csv(f"{OUT}/nvda_xbrl_concentration.csv", index=False); print("xbrlcc rows", len(out))
 
+def cccheck():
+    """Run the site's NVIDIA customer parser (copied) over every NVDA 10-Q/10-K since 2018."""
+    sys.path.insert(0, os.path.dirname(__file__))
+    import nvda_customers_copy as nc
+    out = []
+    sub = S.get("https://data.sec.gov/submissions/CIK0001045810.json", timeout=30).json()
+    recs = [sub["filings"]["recent"]] + [S.get("https://data.sec.gov/submissions/" + f["name"], timeout=30).json() for f in sub["filings"].get("files", [])]
+    for rec in recs:
+        for form, acc, date, rd in zip(rec["form"], rec["accessionNumber"], rec["filingDate"], rec["reportDate"]):
+            if form not in ("10-Q", "10-K") or date < "2018-01-01": continue
+            base = f"https://www.sec.gov/Archives/edgar/data/1045810/{acc.replace('-','')}/"
+            try:
+                names = [i["name"] for i in S.get(base + "index.json", timeout=30).json()["directory"]["item"]]
+                inst = [n for n in names if n.lower().endswith("_htm.xml")] or [n for n in names if n.endswith(".xml") and not re.search(r"_(cal|def|lab|pre|ref)\.xml$", n) and n != "FilingSummary.xml"]
+                time.sleep(0.2)
+                rows = nc.parse_instance(S.get(base + inst[0], timeout=90).content, rd, form)
+            except Exception as e:
+                print("ERR", acc, repr(e)[:150]); continue
+            for r in rows:
+                if (acc, r["member"]) in nc.KNOWN_MISTAGS: continue
+                out.append({**r, "accn": acc, "form": form, "filed": date, "report_date": rd})
+            print(date, form, rd, len(rows), flush=True)
+    pd.DataFrame(out).to_csv(f"{OUT}/nvda_customers_check.csv", index=False); print("cccheck rows", len(out))
+
 def probe():
     for url in ["https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_113_1_0.html", "https://mops.twse.com.tw/nas/t21/sii/t21sc03_113_1_0.html",
                 "https://mopsov.twse.com.tw/server-java/FileDownLoad?step=9&filePath=/home/html/nas/t21/sii/&fileName=t21sc03_113_1.csv",

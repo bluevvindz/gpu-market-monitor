@@ -9,8 +9,10 @@ def co_rows(pairs):
     q = pd.date_range("2024-01-01", periods=len(pairs), freq="QS")
     rows = []
     for d, (nv, mu) in zip(q, pairs):
-        rows += [dict(ticker="NVDA", calendar_quarter=d, fiscal_label="x", operating_margin=nv, gross_margin=0.7, revenue=1.0),
-                 dict(ticker="MU", calendar_quarter=d, fiscal_label="y", operating_margin=mu, gross_margin=0.5, revenue=1.0)]
+        # NVIDIA's quarter ends late in the 1st month after the calendar quarter; Micron's about a month later
+        nv_end, mu_end = d + pd.DateOffset(months=3, days=25), d + pd.DateOffset(months=4, days=27)
+        rows += [dict(ticker="NVDA", calendar_quarter=d, period_end=nv_end, fiscal_label="x", operating_margin=nv, gross_margin=0.7, revenue=1.0),
+                 dict(ticker="MU", calendar_quarter=d + pd.DateOffset(months=3), period_end=mu_end, fiscal_label="y", operating_margin=mu, gross_margin=0.5, revenue=1.0)]
     return pd.DataFrame(rows)
 
 
@@ -25,6 +27,22 @@ def test_margin_episodes_find_runs_and_ongoing():
 def test_margins_computed_when_mart_lacks_the_ratio():
     co = co_rows([(0.5, 0.2)]).drop(columns=["operating_margin", "gross_margin"]).assign(operating_income=0.3, gross_profit=0.6)
     assert b.margins(co)["operating_margin"].tolist() == [30.0, 30.0]
+
+
+def test_pairs_each_nvidia_quarter_with_nearest_micron_quarter():
+    m = b.margins(co_rows([(0.6, 0.7), (0.6, 0.65)]))
+    mu = m[m.ticker == "MU"].set_index("calendar_quarter")
+    nv = m[m.ticker == "NVDA"].set_index("calendar_quarter")
+    gap = (mu["period_end"] - nv["period_end"]).dt.days
+    assert gap.between(25, 40).all()  # about a month, not the two a calendar-bucket match would give
+
+
+def test_micron_bit_wording():
+    s = ("Sales of DRAM products increased 60% primarily due to a mid-40% range increase in bit shipments and a "
+         "low-teen percentage range increase in average selling prices.")
+    assert b.bits_stated(s) == ("mid-40% range", 44.0, 46.0)
+    s = "Sales of DRAM products decreased 51% primarily due to a high-40% range decline in average selling prices and decreases in bit shipments in the high-single-digit percent range."
+    assert b.bits_stated(s) == ("high-single-digit percent range", -9.0, -7.0)
 
 
 def test_price_volume_split_uses_micron_range_and_adds_up():

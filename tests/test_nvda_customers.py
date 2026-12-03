@@ -65,3 +65,13 @@ def test_unusable_customer_fact_is_not_read_as_no_customer():
     x = doc(ctx("q", "2019-01-28", "2019-04-28"),
             ctx("c", "2019-01-28", "2019-04-28", **{"srt:MajorCustomersAxis": "nvda:CustomerOneandCustomerTwoMember", **REV}), fact("c", "0.11"))
     assert parse_instance(x, "2019-04-28", "10-Q") == []
+
+
+def test_receivables_facts_do_not_hide_a_none_period():
+    # A 10-K tags receivables concentration over the fiscal year; that must not suppress "no customer at 10%".
+    x = doc(ctx("fy", "2021-02-01", "2022-01-30"),
+            ctx("ar", "2021-02-01", "2022-01-30", **{"srt:MajorCustomersAxis": "nvda:CustomerOneMember",
+                "us-gaap:ConcentrationRiskByBenchmarkAxis": "us-gaap:AccountsReceivableMember",
+                "us-gaap:ConcentrationRiskByTypeAxis": "us-gaap:CustomerConcentrationRiskMember"}), fact("ar", "0.12"))
+    rows = parse_instance(x, "2022-01-30", "10-K")
+    assert [(r["member"], r["own_period"]) for r in rows] == [(None, 1)]

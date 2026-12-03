@@ -31,14 +31,15 @@ CIK = 1045810
 PARSER_VERSION = 1
 XBRLI = "http://www.xbrl.org/2003/instance"
 XBRLDI = "http://xbrl.org/2006/xbrldi"
+REVENUE_BENCHMARKS = ("SalesRevenueNetMember", "RevenueFromContractWithCustomerMember", "RevenueBenchmarkMember")
 # Groups of customers, not one customer. Matched against the member's local name.
 CATEGORY_MEMBERS = re.compile(r"(CloudServiceProvider|ServiceProviders?|Hyperscaler|EndCustomers?|Indirect)", re.I)
 COMBINED_MEMBERS = re.compile(r"\w+and(Customer|One|Two)", re.I)
 # Facts a later NVIDIA filing contradicts, checked against the filing text. (accession, member) -> why.
 KNOWN_MISTAGS = {
     ("0001045810-23-000227", "CustomerCMember"):
-        "10% is the third quarter of fiscal 2023 (prior-year comparative), tagged with the fiscal 2024 quarter. "
-        "The 10-Q text and NVIDIA's next 10-Q list only Customer A (12%) for that quarter.",
+        "This 10% belongs to Q3 FY2023 (a prior-year comparative) but is tagged with Q3 FY2024's dates. "
+        "For Q3 FY2024 the 10-Q text, and NVIDIA's next 10-Q, list only Customer A at 12%.",
 }
 COLUMNS = ["accn", "form", "filed", "report_date", "period_start", "period_end", "period_kind", "own_period",
            "member", "share_pct", "segment", "url", "parser_version", "fetched_at"]
@@ -76,12 +77,12 @@ def parse_instance(xml_bytes: bytes, report_date: str, form: str) -> list[dict]:
             continue
         s, e, dims, typed = c
         member = dims.get("MajorCustomersAxis")
-        if (typed or not member or dims.get("ConcentrationRiskByBenchmarkAxis") not in ("SalesRevenueNetMember", "RevenueFromContractWithCustomerMember", "RevenueBenchmarkMember")
+        if (typed or not member or dims.get("ConcentrationRiskByBenchmarkAxis") not in REVENUE_BENCHMARKS
                 or dims.get("ConcentrationRiskByTypeAxis") != "CustomerConcentrationRiskMember"
                 or set(dims) - {"MajorCustomersAxis", "ConcentrationRiskByBenchmarkAxis", "ConcentrationRiskByTypeAxis", "StatementBusinessSegmentsAxis"}
                 or CATEGORY_MEMBERS.search(member) or COMBINED_MEMBERS.search(member)):
-            if member and not typed:
-                skipped.add((s, e))  # a customer fact we can't use: the period is not "no customer"
+            if member and not typed and dims.get("ConcentrationRiskByBenchmarkAxis") in REVENUE_BENCHMARKS:
+                skipped.add((s, e))  # a revenue customer fact we can't use: the period is not "no customer"
             continue
         kind = _kind(s, e)
         if kind is None:

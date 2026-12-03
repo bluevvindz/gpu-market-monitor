@@ -7,7 +7,9 @@ benchmark = revenue), which is sturdier than parsing NVIDIA's wording, which cha
 
 For each 10-Q/10-K we also record the filing's own period (the quarter, or for a 10-K the fiscal
 year). If the filing tags no customer for its own period, that period gets one row with no customer,
-meaning "no direct customer at 10% or more", as NVIDIA's text states in those years.
+meaning "no direct customer at 10% or more", as NVIDIA's text states in those years. A filing whose only
+customer fact for its own period is one we can't use (a combined or category member) gets no row, so
+a later filing's comparative fills that period instead.
 
 Kept out: customer categories (e.g. "cloud service providers", which is a group, not a customer),
 members that combine two customers into one figure, receivables concentration, geography splits,
@@ -63,7 +65,7 @@ def parse_instance(xml_bytes: bytes, report_date: str, form: str) -> list[dict]:
         dims = {m.get("dimension", "").split(":")[-1]: (m.text or "").strip().split(":")[-1]
                 for m in c.iter(f"{{{XBRLDI}}}explicitMember")}
         ctx[c.get("id")] = (s.strip(), e.strip(), dims, bool(list(c.iter(f"{{{XBRLDI}}}typedMember"))))
-    rows, seen = [], set()
+    rows, seen, skipped = [], set(), set()
     for el in root.iter():
         if not isinstance(el.tag, str) or not el.tag.endswith("}ConcentrationRiskPercentage1"):
             continue
@@ -76,6 +78,8 @@ def parse_instance(xml_bytes: bytes, report_date: str, form: str) -> list[dict]:
                 or dims.get("ConcentrationRiskByTypeAxis") != "CustomerConcentrationRiskMember"
                 or set(dims) - {"MajorCustomersAxis", "ConcentrationRiskByBenchmarkAxis", "ConcentrationRiskByTypeAxis", "StatementBusinessSegmentsAxis"}
                 or CATEGORY_MEMBERS.search(member) or COMBINED_MEMBERS.search(member)):
+            if member and not typed:
+                skipped.add((s, e))  # a customer fact we can't use: the period is not "no customer"
             continue
         kind = _kind(s, e)
         if kind is None:
@@ -95,12 +99,12 @@ def parse_instance(xml_bytes: bytes, report_date: str, form: str) -> list[dict]:
     if own:
         s, e = max(own)  # the latest start = the shortest period of that kind ending on the report date
         for r in rows:
-            r["own_period"] = (r["period_start"], r["period_end"]) == (s, e)
-        if not any(r["own_period"] for r in rows):
+            r["own_period"] = int((r["period_start"], r["period_end"]) == (s, e))
+        if not any(r["own_period"] for r in rows) and (s, e) not in skipped:
             rows.append({"period_start": s, "period_end": e, "period_kind": own_kind, "member": None,
-                         "share_pct": None, "segment": None, "own_period": True})
+                         "share_pct": None, "segment": None, "own_period": 1})
     for r in rows:
-        r.setdefault("own_period", False)
+        r.setdefault("own_period", 0)
     return rows
 
 

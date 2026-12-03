@@ -9,6 +9,7 @@ from gmm.sources.micron_dram import parse_filing, phrase_bounds
     ("a mid-single-digit percent range", (4, 6)),
     ("a high-single-digit percent range", (7, 9)),
     ("a low-double-digit percent range", (10, 13)),
+    ("a low-teen percentage range", (10, 13)),
     ("a mid-teens percentage range", (14, 16)),
     ("a high-teen percentage", (17, 19)),
     ("a mid-60% range", (64, 66)),

@@ -1,0 +1,159 @@
+---
+import Base from '../layouts/Base.astro';
+import Held from '../components/Held.astro';
+import Chart from '../components/Chart.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+import Coming from '../components/Coming.astro';
+import { load } from '../lib/data.js';
+import { u } from '../lib/url.js';
+
+// Where the binding constraint in GPUs sits, from SEC filings only. Every sentence below is built
+// from bottleneck.json, so it rolls forward with each filing. No forecasts.
+const b = load('bottleneck', { margins: [], margin_summary: {}, dram_price_volume: [], customers: [], notes: [] });
+const pct = (v, d = 0) => (v == null ? '—' : `${(+v).toFixed(d)}%`);
+const signed = (v, d = 0) => (v == null ? '—' : `${v >= 0 ? '+' : '−'}${Math.abs(+v).toFixed(d)}%`);
+const pp = (v) => (v == null ? '—' : `${v >= 0 ? '+' : '−'}${Math.abs(+v).toFixed(0)} pts`);
+const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
+const nWord = (n) => words[n] ?? String(n);
+const list = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+
+// 1. Follow the margin
+const NAME = { NVDA: 'NVIDIA', MU: 'Micron' };
+const marginRows = (b.margins || []).map((r) => ({ ...r, company: NAME[r.ticker] || r.ticker }));
+const ms = b.margin_summary || {};
+const episodes = (ms.episodes || []);
+const past = episodes.filter((e) => !e.ongoing);
+const now = episodes.find((e) => e.ongoing);
+// Did a gap open because Micron's margin rose or because NVIDIA's fell (each vs its own prior four quarters)?
+const cause = (e) => (e.mu_change_pp == null || e.nvda_change_pp == null ? null
+  : e.mu_change_pp >= -e.nvda_change_pp ? 'Micron rose' : 'NVIDIA fell');
+const risen = past.filter((e) => cause(e) === 'Micron rose');
+const fallen = past.filter((e) => cause(e) === 'NVIDIA fell');
+const span = (e) => (e.start_label === e.end_label ? e.start_label : `${e.start_label} to ${e.end_label}`);
+
+// 2. Memory: price or volume
+const pv = (b.dram_price_volume || []).filter((r) => r.sales_change_pct != null);
+const lastPv = pv.at(-1);
+const volumeLed = pv.filter((r) => r.sales_change_pct > 0 && r.price_share != null && r.price_share < 0.5);
+const share = (r) => (r.price_share == null ? '—' : r.price_share > 1 ? 'all of it' : `${Math.round(r.price_share * 100)}%`);
+
+// 3. Who buys NVIDIA
+const cust = b.customers || [];
+const years = cust.filter((r) => r.kind === 'year').sort((a, c) => String(a.period_end).localeCompare(String(c.period_end)));
+const quarters = cust.filter((r) => r.kind === 'quarter').sort((a, c) => String(a.period_end).localeCompare(String(c.period_end)));
+const lastQ = quarters.at(-1);
+const peakQ = quarters.reduce((m, r) => (m == null || r.combined_pct > m.combined_pct ? r : m), null);
+const lastNoneQ = quarters.filter((r) => r.customers_10pct === 0).at(-1);
+const lastY = years.at(-1);
+const recentQ = quarters.filter((r) => lastNoneQ == null || String(r.period_end) >= String(lastNoneQ.period_end));
+const shares = (r) => (r.shares_pct.length ? r.shares_pct.map((v) => pct(v)).join(', ') : 'none at 10%+');
+
+const hasAny = marginRows.length || pv.length || cust.length;
+---
+<Base title="Where the bottleneck is" description="Which part of the GPU supply chain is scarce right now, from SEC filings: who earns the margin, whether memory revenue is price or volume, and how few buyers NVIDIA depends on.">
+  <PageHead eyebrow="Supply and demand" title="Where the bottleneck is">
+    When an input is scarce, its maker can raise prices without shipping much more, and its profit margin shows it. Three checks from SEC filings on where the constraint in GPUs sits now: who earns the margin, whether memory revenue is growing through price or volume, and how few buyers NVIDIA depends on.
+  </PageHead>
+  <Held section="bottleneck" />
+
+  {!hasAny && <Coming>This page fills in after the next analytics run.</Coming>}
+
+  {marginRows.length > 0 && (
+    <Section title="Follow the margin" id="margin">
+      <Fragment slot="intro">Operating margin: the share of each sales dollar left after making the product and running the company.</Fragment>
+      <div class="panel">
+        <Chart cad="revenue" sources={['edgar_companyfacts']} kind="lines" title="Operating margin, NVIDIA and Micron" subtitle="Quarterly, from 10-Q and 10-K filings"
+          data={marginRows} legend={[['NVIDIA', '--nvidia', true], ['Micron', '--seg-dc', true]]}
+          options={{ x: 'calendar_quarter', y: 'operating_margin', z: 'company', series: [['NVIDIA', '--nvidia'], ['Micron', '--seg-dc']], yFormat: 'pct', zero: true, periodLabel: 'quarter', eras: true,
+            table: [['calendar_quarter', 'Quarter', 'quarter'], ['company', 'Company', 'text'], ['fiscal_label', 'Fiscal quarter', 'text'], ['operating_margin', 'Operating margin', 'pct'], ['gross_margin', 'Gross margin', 'pct']] }}
+          height={300} source="SEC EDGAR (10-Q, 10-K)" />
+        {ms.latest && (
+          <p class="note" style="margin:12px 0 0">
+            In {ms.latest_label}, Micron kept {pct(ms.latest.MU)} of sales as operating profit and NVIDIA {pct(ms.latest.NVDA)}.
+            {now ? ` Micron has out-earned NVIDIA per dollar of sales since ${now.start_label}, and the gap opened because ${cause(now) === 'Micron rose' ? `Micron's margin rose (${pp(now.mu_change_pp)} on its prior four quarters), not because NVIDIA's fell (${pp(now.nvda_change_pp)})` : `NVIDIA's margin fell (${pp(now.nvda_change_pp)} on its prior four quarters)`}. On this measure, memory makers have more pricing power than the GPU maker right now.` : ` NVIDIA earns more per dollar of sales than Micron, so on this measure memory is not the scarce input right now.`}
+          </p>
+        )}
+        {past.length > 0 && (
+          <p class="note" style="margin:8px 0 0">
+            It has happened before{risen.length ? `: in ${list(risen.map(span))}, Micron's margin rose and pulled ahead` : ''}{fallen.length ? `${risen.length ? ', while in' : ': in'} ${list(fallen.map(span))} the gap came from NVIDIA's margin falling, not from memory getting scarce` : ''}.
+            {risen.length ? ` Each earlier memory lead ended within ${Math.max(...risen.map((e) => e.quarters))} quarters.` : ''} A margin lead is a sign of scarcity, not proof of it, and says nothing about how long it lasts.
+          </p>
+        )}
+      </div>
+      {episodes.length > 0 && (
+        <div class="panel" style="padding:8px 0;margin-top:12px"><div class="table-wrap"><table>
+          <thead><tr><th>Quarters Micron's margin was higher</th><th class="num">Quarters</th><th class="num">Micron avg</th><th class="num">NVIDIA avg</th><th class="num">Micron vs prior 4 qtrs</th><th class="num">NVIDIA vs prior 4 qtrs</th></tr></thead>
+          <tbody>{episodes.map((e) => (
+            <tr><td>{span(e)}{e.ongoing ? ' (latest)' : ''}</td><td class="num">{e.quarters}</td><td class="num">{pct(e.mu_avg)}</td><td class="num">{pct(e.nvda_avg)}</td><td class="num">{pp(e.mu_change_pp)}</td><td class="num">{pp(e.nvda_change_pp)}</td></tr>
+          ))}</tbody>
+        </table></div></div>
+      )}
+    </Section>
+  )}
+
+  {pv.length > 0 && (
+    <Section title="Memory: more price, or more chips?" id="memory" more="DRAM price index and company quotes" moreHref={u('/squeeze')}>
+      <Fragment slot="intro">Micron states each year how much its DRAM revenue changed and how much its average selling price did. Volume is what's left: (1 + revenue change) ÷ (1 + price change) − 1.</Fragment>
+      <div class="panel" style="padding:8px 0"><div class="table-wrap"><table>
+        <thead><tr><th>Micron fiscal year</th><th class="num">DRAM revenue</th><th class="num">Average price (Micron's words)</th><th class="num">Implied volume</th><th class="num">Growth from price</th></tr></thead>
+        <tbody>{pv.slice().reverse().map((r) => (
+          <tr><td>{r.url ? <a href={r.url} rel="noopener">{r.label}</a> : r.label}</td><td class="num">{signed(r.sales_change_pct)}</td>
+            <td class="num">{r.price_low_pct === r.price_high_pct ? signed(r.price_low_pct) : `${signed(r.price_low_pct)} to ${signed(r.price_high_pct)}`}</td>
+            <td class="num">{r.volume_low_pct === r.volume_high_pct ? signed(r.volume_mid_pct) : `${signed(r.volume_low_pct)} to ${signed(r.volume_high_pct)}`}</td>
+            <td class="num">{r.sales_change_pct > 0 ? share(r) : '—'}</td></tr>
+        ))}</tbody>
+      </table></div></div>
+      {lastPv && lastPv.sales_change_pct > 0 && (
+        <p class="note" style="margin:12px 0 0">
+          In fiscal {lastPv.fiscal_year}, Micron's DRAM revenue rose {pct(lastPv.sales_change_pct)}. Its average price rose about {pct(lastPv.price_mid_pct)} and the volume it shipped about {pct(lastPv.volume_mid_pct)}, so price carried {share(lastPv)} of the growth (split on a log scale so the two parts add up).
+          {volumeLed.length ? ` Compare fiscal ${list(volumeLed.map((r) => String(r.fiscal_year)))}, when growth came mostly from shipping more.` : ''}
+          {' '}Revenue that grows through price while volume grows slowly is what a supply limit looks like. Micron's average price mixes HBM, the stacked memory sold with AI accelerators, with ordinary DRAM, so part of the rise is a shift toward the dearer product.
+        </p>
+      )}
+    </Section>
+  )}
+
+  {cust.length > 0 && (
+    <Section title="Who buys NVIDIA" id="buyers">
+      <Fragment slot="intro">Direct customers that each bought 10% or more of NVIDIA's revenue, as NVIDIA tags them in its filings. NVIDIA doesn't name them and reuses the letters every period, so only the count and the combined share compare across periods.</Fragment>
+      {lastQ && (
+        <p class="note" style="margin:0 0 12px">
+          {lastNoneQ ? `As recently as ${lastNoneQ.fiscal_label}, no single customer reached 10% of NVIDIA's revenue. ` : ''}
+          {peakQ && peakQ.customers_10pct > 0 ? `At the peak, in ${peakQ.fiscal_label}, ${nWord(peakQ.customers_10pct)} customers together bought ${pct(peakQ.combined_pct)}. ` : ''}
+          In {lastQ.fiscal_label}, the latest quarter filed, {lastQ.customers_10pct === 0 ? 'none did' : `${nWord(lastQ.customers_10pct)} ${lastQ.customers_10pct === 1 ? 'customer' : 'customers'} cleared 10%, ${pct(lastQ.combined_pct)} together`}.
+          {lastY ? ` For fiscal ${lastY.fiscal_label.replace('FY', '')} as a whole, ${lastY.customers_10pct === 0 ? 'none did' : `${nWord(lastY.customers_10pct)} cleared 10%, ${pct(lastY.combined_pct)} together`}.` : ''}
+          {' '}The count swings from quarter to quarter, so read the fiscal-year rows for the trend.
+        </p>
+      )}
+      <div class="cols-2">
+        {recentQ.length > 0 && (
+          <div class="panel" style="padding:8px 0;min-width:0"><div class="table-wrap"><table>
+            <thead><tr><th>Quarter</th><th class="num">At 10%+</th><th class="num">Each</th><th class="num">Together</th></tr></thead>
+            <tbody>{recentQ.slice().reverse().map((r) => (
+              <tr><td>{r.url ? <a href={r.url} rel="noopener">{r.fiscal_label}</a> : r.fiscal_label}</td><td class="num">{r.customers_10pct}</td><td class="num">{shares(r)}</td><td class="num">{r.customers_10pct ? pct(r.combined_pct) : '—'}</td></tr>
+            ))}</tbody>
+          </table></div></div>
+        )}
+        {years.length > 0 && (
+          <div class="panel" style="padding:8px 0;min-width:0"><div class="table-wrap"><table>
+            <thead><tr><th>Fiscal year</th><th class="num">At 10%+</th><th class="num">Each</th><th class="num">Together</th></tr></thead>
+            <tbody>{years.slice().reverse().map((r) => (
+              <tr><td>{r.url ? <a href={r.url} rel="noopener">{r.fiscal_label}</a> : r.fiscal_label}</td><td class="num">{r.customers_10pct}</td><td class="num">{shares(r)}</td><td class="num">{r.customers_10pct ? pct(r.combined_pct) : '—'}</td></tr>
+            ))}</tbody>
+          </table></div></div>
+        )}
+      </div>
+      <p class="note" style="margin:12px 0 0">These are direct customers: often distributors, server makers and system integrators that resell to the companies running the chips, so the end buyers behind them may be even fewer. A few buyers is a demand-side lever, not a supply limit: a handful of purchase decisions can move NVIDIA's revenue in either direction. NVIDIA's fiscal year ends in late January, so fiscal 2026 is roughly calendar 2025.</p>
+    </Section>
+  )}
+
+  {hasAny && (
+    <Section title="How this is measured" id="method">
+      <div class="panel prose">
+        <ul class="note" style="margin:0;padding-left:18px">{(b.notes || []).map((n) => <li>{n}</li>)}</ul>
+        <p class="note">All three panels come from SEC filings and update when a new 10-Q or 10-K is filed. Downloads: <a href="https://github.com/bluevvindz/gpu-market-monitor/tree/data/public/v1">company_quarterly, micron_dram_asp and nvda_major_customers</a>.</p>
+      </div>
+    </Section>
+  )}
+</Base>

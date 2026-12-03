@@ -209,6 +209,12 @@ models:
       - unique_combination:
           arguments: {columns: ['fiscal_year', 'fiscal_quarter', 'compare_fy', 'compare_fq']}
 
+  - name: fct_nvda_customer_concentration
+    description: NVIDIA direct customers at 10%+ of revenue per quarter / fiscal year; one filing per period (its own filing when there is one).
+    data_tests:
+      - unique_combination:
+          arguments: {columns: ['period_start', 'period_end', 'member']}
+
   - name: fct_earnings_releases
     description: Earnings press releases (8-K Ex. 99.1) metadata; text stays in the raw table.
 

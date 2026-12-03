@@ -8,25 +8,20 @@ permissions:
   contents: write
 concurrency: {group: research-bottlenecks, cancel-in-progress: true}
 jobs:
-  tw:
+  fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      max-parallel: 8
-      matrix:
-        years: ["2010 2011", "2012 2013", "2014 2015", "2016 2017", "2018 2019", "2020 2021", "2022 2023", "2024 2025 2026"]
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install pandas requests
-      - run: timeout 36m python -u research/bottlenecks/fetch.py tw 2>&1 | tail -5
+      - run: pip install pandas requests lxml
+      - run: timeout 35m python -u research/bottlenecks/fetch.py 2>&1 | tail -150
         env:
-          TW_YEARS: ${{ matrix.years }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
       - if: always()
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add research/bottlenecks/data
-          git commit -m "research: Taiwan monthly revenue ${{ matrix.years }}" || exit 0
+          git commit -m "research: $(cat research/bottlenecks/stages.txt)" || exit 0
           for i in 1 2 3 4 5; do git pull --rebase origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME} && break; sleep $((RANDOM % 10 + 3)); done

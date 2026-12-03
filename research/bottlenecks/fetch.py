@@ -166,6 +166,40 @@ def tsmc6k():
                     out.append({"filed": date, "url": base + i["name"], "sentence": m.group(0).strip()[:600]})
     pd.DataFrame(out).drop_duplicates(["filed", "sentence"]).to_csv(f"{OUT}/tsmc_6k_sentences.csv", index=False); print("tsmc6k", len(out))
 
+def xbrlcc():
+    """NVDA customer-concentration facts from each 10-Q/10-K XBRL instance (all dimensions kept)."""
+    from lxml import etree
+    import io
+    X = "http://www.xbrl.org/2003/instance"; XD = "http://xbrl.org/2006/xbrldi"
+    out = []
+    sub = S.get("https://data.sec.gov/submissions/CIK0001045810.json", timeout=30).json()
+    recs = [sub["filings"]["recent"]] + [S.get("https://data.sec.gov/submissions/" + f["name"], timeout=30).json() for f in sub["filings"].get("files", [])]
+    for rec in recs:
+        for form, acc, date in zip(rec["form"], rec["accessionNumber"], rec["filingDate"]):
+            if form not in ("10-Q", "10-K") or date < "2018-01-01": continue
+            base = f"https://www.sec.gov/Archives/edgar/data/1045810/{acc.replace('-','')}/"
+            try:
+                items = S.get(base + "index.json", timeout=30).json()["directory"]["item"]
+                names = [i["name"] for i in items]
+                inst = [n for n in names if n.lower().endswith("_htm.xml")] or [n for n in names if n.endswith(".xml") and not re.search(r"_(cal|def|lab|pre|ref)\.xml$", n) and n != "FilingSummary.xml"]
+                time.sleep(0.2)
+                root = etree.parse(io.BytesIO(S.get(base + inst[0], timeout=90).content), etree.XMLParser(huge_tree=True, recover=True)).getroot()
+            except Exception as e:
+                print("ERR", acc, repr(e)[:150]); continue
+            ctx = {}
+            for c in root.iter(f"{{{X}}}context"):
+                per = c.find(f"{{{X}}}period")
+                dims = ";".join(f"{m.get('dimension')}={(m.text or '').strip()}" for m in c.iter(f"{{{XD}}}explicitMember"))
+                ctx[c.get("id")] = (per.findtext(f"{{{X}}}startDate"), per.findtext(f"{{{X}}}endDate"), dims)
+            n = 0
+            for el in root.iter():
+                if not isinstance(el.tag, str) or "Concentration" not in el.tag: continue
+                s0, e0, dims = ctx.get(el.get("contextRef"), (None, None, ""))
+                out.append({"filed": date, "form": form, "accn": acc, "concept": el.tag.split("}")[-1], "start": s0, "end": e0,
+                            "dims": dims, "val": (el.text or "").strip()[:40]}); n += 1
+            print(date, form, inst[0], n, flush=True)
+    pd.DataFrame(out).to_csv(f"{OUT}/nvda_xbrl_concentration.csv", index=False); print("xbrlcc rows", len(out))
+
 def probe():
     for url in ["https://mopsov.twse.com.tw/nas/t21/sii/t21sc03_113_1_0.html", "https://mops.twse.com.tw/nas/t21/sii/t21sc03_113_1_0.html",
                 "https://mopsov.twse.com.tw/server-java/FileDownLoad?step=9&filePath=/home/html/nas/t21/sii/&fileName=t21sc03_113_1.csv",

@@ -12,7 +12,7 @@ import EarningsCalendar from '../components/EarningsCalendar.astro';
 import { news, events } from '../lib/news.js';
 import { load, loadBriefings, meta } from '../lib/data.js';
 import { metric } from '../lib/guard.js';
-import { nvdaDcSplit, loadPublic, qLabel, usdB, surveyAnomalies, captureRatio, nvdaQEnd, roughQ, discreteShare, guidanceRecord, lflVs, newerRelease } from '../lib/view.js';
+import { nvdaDcSplit, loadPublic, qLabel, usdB, surveyAnomalies, captureRatio, nvdaQEnd, roughQ, discreteShare, guidanceByEra, guidanceCsvRows, lflVs, newerRelease } from '../lib/view.js';
 
 // --- the headline: NVIDIA's revenue mix ---
 const split = nvdaDcSplit();
@@ -53,7 +53,7 @@ const shareSpark = (v) => share.filter((r) => r.vendor === v && !anomalies.inclu
 const monthName = lastMonth ? new Date(lastMonth + 'T00:00:00Z').toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
 
 // --- company guidance track record ---
-const guide = guidanceRecord('NVDA');
+const guide = (() => { const r = guidanceCsvRows('NVDA'); return r.length >= 4 ? guidanceByEra(r) : null; })();
 
 // --- things still being measured (never headline empty states) ---
 const squeeze = load('squeeze', { series: [], stats: {} });
@@ -179,7 +179,7 @@ const status = [
 
   {guide && (
     <Section title="Company guidance, checked" more="Guidance vs results for six companies" moreHref={u('/guidance')}>
-      <Fragment slot="intro">NVIDIA has finished above the top of its own guided revenue range in {guide.above} of the last {guide.n} quarters, {guide.avgBeat >= 0 ? 'beating' : 'missing'} the midpoint by {Math.abs(guide.avgBeat).toFixed(0)}% on average. We track every guided range against what was reported for NVIDIA, AMD, Intel, Micron, Amazon and Meta. We don't publish a revenue forecast of our own, because on our backtests the companies' guidance beat every model we built.</Fragment>
+      <Fragment slot="intro">{guide.ai.ranged > 0 && guide.ai.above === guide.ai.ranged ? `Since 2023 NVIDIA has finished above the top of its own guided revenue range in all ${guide.ai.ranged} quarters, ${Math.abs(guide.ai.avg).toFixed(0)}% ${guide.ai.avg >= 0 ? 'above' : 'below'} the midpoint on average.` : `Since 2023 NVIDIA has finished above the top of its own guided revenue range in ${guide.ai.above} of ${guide.ai.ranged} quarters.`}{guide.ordinary.ranged > 0 ? ` In ordinary quarters before that, it did so ${guide.ordinary.above} times in ${guide.ordinary.ranged}, and landed inside the range ${guide.ordinary.inside} times.` : ''} We track every guided range since 2010 against what was reported for NVIDIA, AMD, Intel, Micron, Amazon and Meta, era by era. We don't publish a revenue forecast of our own, because on our backtests the companies' guidance was more accurate than our best model-picking procedure.</Fragment>
     </Section>
   )}
 

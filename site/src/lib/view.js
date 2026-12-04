@@ -263,3 +263,52 @@ export function regimeGate() {
   }
   return out;
 }
+
+// Guidance track record by market era. Overlaps resolve as AI era > pandemic > crypto > ordinary,
+// so each quarter counts once (the pandemic and the second crypto boom overlap in 2020-22).
+// Point guidance (low = high, Intel 2018-22) can't be "inside" a range, so it is counted apart.
+const eraSpan = (id) => ERAS.find((e) => e.id === id);
+export function guideEra(q) {
+  const d = String(q).slice(0, 10);
+  const inE = (id) => { const e = eraSpan(id); return e && d >= e.from && (!e.to || d <= e.to); };
+  return inE('ai') ? 'ai' : inE('pandemic') ? 'pandemic' : inE('crypto1') || inE('crypto2') ? 'crypto' : 'ordinary';
+}
+const qLab = (iso) => { const d = new Date(String(iso).slice(0, 10) + 'T00:00:00Z'); return `Q${Math.floor(d.getUTCMonth() / 3) + 1} ${d.getUTCFullYear()}`; };
+export const GUIDE_ERAS = (() => {
+  const c1 = eraSpan('crypto1'), c2 = eraSpan('crypto2'), p = eraSpan('pandemic'), ai = eraSpan('ai');
+  const dayAfter = (iso) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
+  const c2from = [c2.from, dayAfter(p.to)].sort().at(-1);
+  return [
+    { key: 'ordinary', label: 'Ordinary quarters before 2023', short: 'ordinary quarters before 2023' },
+    { key: 'crypto', label: `Crypto cycles (${qLab(c1.from)} to ${qLab(c1.to)}, ${qLab(c2from)} to ${qLab(c2.to)})`, short: 'crypto cycles' },
+    { key: 'pandemic', label: `Pandemic shortage (${qLab(p.from)} to ${qLab(p.to)})`, short: 'the pandemic shortage' },
+    { key: 'ai', label: `Since ${qLab(ai.from)}`, short: `since ${new Date(ai.from + 'T00:00:00Z').getUTCFullYear()}` },
+  ];
+})();
+// rows: {calendar_quarter, guide_low, guide_mid, guide_high, actual}
+export function guidanceByEra(rows) {
+  const out = {};
+  for (const g of GUIDE_ERAS) {
+    const rs = rows.filter((r) => r.actual != null && r.guide_mid > 0 && guideEra(r.calendar_quarter) === g.key);
+    const ranged = rs.filter((r) => r.guide_low != null && r.guide_high != null && r.guide_high > r.guide_low);
+    const vs = rs.map((r) => (r.actual / r.guide_mid - 1) * 100);
+    out[g.key] = {
+      n: rs.length, ranged: ranged.length, point: rs.length - ranged.length,
+      inside: ranged.filter((r) => r.actual >= r.guide_low && r.actual <= r.guide_high).length,
+      above: ranged.filter((r) => r.actual > r.guide_high).length,
+      below: ranged.filter((r) => r.actual < r.guide_low).length,
+      avg: vs.length ? vs.reduce((a, v) => a + v, 0) / vs.length : null,
+    };
+  }
+  return out;
+}
+export function guidanceCsvRows(ticker) {
+  const file = path.join(PUB, 'analytics', 'downloads', 'guidance_vs_actual.csv');
+  if (!fs.existsSync(file)) return [];
+  const [head, ...lines] = fs.readFileSync(file, 'utf8').trim().split('\n');
+  const cols = head.split(',');
+  const num = (v) => (v === '' || v == null ? null : +v);
+  return lines.map((l) => Object.fromEntries(l.split(',').map((v, i) => [cols[i], v])))
+    .filter((r) => r.ticker === ticker)
+    .map((r) => ({ calendar_quarter: r.calendar_quarter, guide_low: num(r.guide_low), guide_mid: num(r.guide_mid), guide_high: num(r.guide_high), actual: num(r.actual) }));
+}

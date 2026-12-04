@@ -238,4 +238,4 @@ models:
     description: U.S. monthly imports by HS code and country (Census). Unpublished until validated.
 
   - name: pipeline_source_status
-    description: Per-source health from the run state, for the site's data-health badge.
+    description: Per-source health from the run state, for the site's data-health badge. Enabled sources only.

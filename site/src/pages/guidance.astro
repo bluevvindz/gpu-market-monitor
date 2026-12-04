@@ -21,12 +21,62 @@ const tickers = [...new Set(guidance.map((r) => r.ticker))].sort((a, b) => (ORDE
 const usdG = (v) => (v == null ? '—' : `$${(v / 1e9).toFixed(Math.abs(v) < 1e11 ? 1 : 0)}B`);
 const signed = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
 
-// Fiscal quarters with 14 weeks (52/53-week calendars), from the filed period dates.
-const longQ = new Map();
+// Fiscal quarters with 14 weeks (52/53-week calendars). Reported quarters: from the filed period
+// start and end dates. The guided, unreported quarter: its end is the
+// year-ago end plus 52 weeks, pushed a week later when that would fall earlier in the month than
+// any past end of the same fiscal quarter (the 53rd week is due).
+const iso = (v) => String(v).slice(0, 10);
+const dayMs = 864e5;
+const qEnds = new Map(); // ticker -> Map(calendar_quarter -> period_end)
+const longQ = new Set();
 for (const r of loadPublic('company_quarterly')) {
   if (!r.period_start || !r.period_end) continue;
-  const days = (Date.parse(String(r.period_end).slice(0, 10)) - Date.parse(String(r.period_start).slice(0, 10))) / 864e5 + 1;
-  if (days >= 95) longQ.set(`${r.ticker}|${String(r.calendar_quarter).slice(0, 10)}`, Math.round(days / 7));
+  if ((Date.parse(iso(r.period_end)) - Date.parse(iso(r.period_start))) / dayMs + 1 >= 95) longQ.add(`${r.ticker}|${iso(r.calendar_quarter)}`);
+}
+for (const r of [...loadPublic('company_quarterly'), ...loadPublic('earnings_releases')]) {
+  if (!/^\d{4}-\d\d-\d\d/.test(String(r.period_end)) || !/^\d{4}-\d\d-\d\d/.test(String(r.calendar_quarter))) continue;
+  if (!qEnds.has(r.ticker)) qEnds.set(r.ticker, new Map());
+  qEnds.get(r.ticker).set(iso(r.calendar_quarter), iso(r.period_end));
+}
+const addDays = (d, n) => new Date(Date.parse(d) + n * dayMs).toISOString().slice(0, 10);
+const prevQ = (q, k) => { const d = new Date(q + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - 3 * k); return d.toISOString().slice(0, 10); };
+function projectWeeks(ends, q) {
+  const prev = ends.get(prevQ(q, 1));
+  if (!prev) return null;
+  // Only for companies whose recorded quarter ends fall on a weekly calendar (91 or 98 days apart).
+  const seq = [...ends].sort(([a], [b]) => a.localeCompare(b)).map(([, v]) => Date.parse(v)).slice(-12);
+  if (seq.length < 8 || !seq.slice(1).every((v, i) => [91, 98].includes(Math.round((v - seq[i]) / dayMs)))) return null;
+  let end;
+  {
+    const yearAgo = ends.get(prevQ(q, 4));
+    if (!yearAgo) return null;
+    end = addDays(yearAgo, 364);
+    // Past ends of this fiscal quarter, as a day of a non-leap year. A 52/53-week calendar keeps them
+    // in one 7-day window ending at the latest of them (reached in each 53-week year, so the history
+    // must span one); landing before that window means the extra week is due.
+    const slot = (d) => (Date.UTC(2001, +d.slice(5, 7) - 1, +d.slice(8, 10)) - Date.UTC(2001, 0, 1)) / dayMs;
+    const past = [...ends].filter(([k]) => k.slice(5) === q.slice(5) && k < q).map(([, v]) => slot(v));
+    if (past.length < 7) return null;
+    if (slot(end) < Math.max(...past) - 6) end = addDays(end, 7);
+  }
+  return Math.round((Date.parse(end) - Date.parse(prev)) / dayMs / 7);
+}
+// Use the projection only for a company whose own history it gets right every time (it does for
+// NVIDIA; Micron has put its extra week in Q1 in some years and Q4 in others, so it is skipped).
+function guidedWeeks(t, q) {
+  const ends = qEnds.get(t);
+  if (!ends || ends.has(q)) return null;
+  const all = [...ends].sort(([a], [b]) => a.localeCompare(b));
+  let tested = 0;
+  for (const [k, v] of all) {
+    const prior = new Map(all.filter(([x]) => x < k));
+    const w = projectWeeks(prior, k);
+    if (w == null) continue;
+    tested++;
+    const prev = prior.get(prevQ(k, 1));
+    if (w !== Math.round((Date.parse(v) - Date.parse(prev)) / dayMs / 7)) return null;
+  }
+  return tested >= 20 ? projectWeeks(ends, q) : null;
 }
 const companies = tickers.map((t) => {
   const rows = guidance.filter((r) => r.ticker === t).sort((a, b) => String(a.calendar_quarter).localeCompare(String(b.calendar_quarter)));
@@ -37,8 +87,9 @@ const companies = tickers.map((t) => {
   const misses = done.filter((r) => r.guide_high > r.guide_low && r.actual < r.guide_low).map((r) => ({ q: r.calendar_quarter, era: guideEra(r.calendar_quarter), vs: (r.actual / r.guide_mid - 1) * 100 }));
   const chart = done.map((r) => ({ calendar_quarter: r.calendar_quarter, surprise: (r.actual / r.guide_mid - 1) * 100,
     guide_low: r.guide_low, guide_high: r.guide_high, actual: r.actual, era: GUIDE_ERAS.find((g) => g.key === guideEra(r.calendar_quarter)).label }));
-  const long = done.filter((r) => longQ.has(`${t}|${String(r.calendar_quarter).slice(0, 10)}`)).map((r) => r.calendar_quarter);
-  return { t, name: NAMES[t] || t, rows, done, next, n: done.length, eras, misses, chart, long };
+  const long = done.filter((r) => longQ.has(`${t}|${iso(r.calendar_quarter)}`)).map((r) => r.calendar_quarter);
+  const nextLong = next ? guidedWeeks(t, iso(next.calendar_quarter)) === 14 : false;
+  return { t, name: NAMES[t] || t, rows, done, next, n: done.length, eras, misses, chart, long, nextLong };
 }).filter((c) => c.n > 0 || c.next);
 
 // Why there is no model forecast: the gate each series had to clear, and guidance on the same quarters.
@@ -117,7 +168,7 @@ function eraNote(c) {
             <h3>{c.name} revenue</h3>
             {ROLE[c.t] && <p class="note" style="margin:0 0 8px">{ROLE[c.t]}</p>}
             <div class="fc-nums">
-              {c.next && <div><div class="q">{qLabel(c.next.calendar_quarter)} · company guidance</div><div class="v">{usdG(c.next.guide_mid)}</div><div class="r">{usdG(c.next.guide_low)} to {usdG(c.next.guide_high)} guided</div></div>}
+              {c.next && <div><div class="q">{qLabel(c.next.calendar_quarter)} · company guidance</div><div class="v">{usdG(c.next.guide_mid)}</div><div class="r">{usdG(c.next.guide_low)} to {usdG(c.next.guide_high)} guided{c.nextLong ? ' · a 14-week quarter, one week longer than the last, so about 8% more days of sales' : ''}</div></div>}
               {c.done.at(-1) && <div><div class="q">{qLabel(c.done.at(-1).calendar_quarter)} · reported</div><div class="v">{usdG(c.done.at(-1).actual)}</div><div class="r">guided {usdG(c.done.at(-1).guide_low)} to {usdG(c.done.at(-1).guide_high)}</div></div>}
             </div>
             {c.n >= 4 && <p class="note" style="margin:4px 0 8px">{eraNote(c)}</p>}

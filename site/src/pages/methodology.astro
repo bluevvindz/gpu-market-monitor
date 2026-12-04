@@ -25,7 +25,12 @@ const hasControls = (load('memory_squeeze', {}).retail_controls || []).length > 
   <ul>
     <li><a href="https://store.steampowered.com/hwsurvey">Steam Hardware &amp; Software Survey</a>: monthly GPU share among Steam users. Earlier months are rebuilt from archived copies of the page on the Wayback Machine.</li>
     <li><a href="https://www.sec.gov/edgar/sec-api-documentation">SEC EDGAR</a>: quarterly revenue, segment revenue and capex from 10-Q and 10-K filings for NVIDIA, AMD, Intel, Microsoft, Alphabet, Amazon and Meta.</li>
-    <li><a href="https://www.bls.gov/developers/">Bureau of Labor Statistics</a>: consumer and producer price indexes for computers and semiconductors.</li>
+    <li>Micron's 10-Q and 10-K filings on SEC EDGAR: the quarter-over-quarter change in its average DRAM selling price, chained into an index.</li>
+    <li>TSMC's monthly revenue reports, filed with the SEC on Form 6-K.</li>
+    <li>Company earnings releases, filed with the SEC on Form 8-K: reported revenue and next-quarter guidance.</li>
+    <li><a href="https://www.census.gov/data/developers/data-sets/international-trade.html">US Census Bureau</a>: monthly US imports by product code.</li>
+    <li><a href="https://www.federalregister.gov/developers/documentation/api/v1">Federal Register</a>: federal rules and notices shown on the news page.</li>
+    <li><a href="https://www.bls.gov/developers/">Bureau of Labor Statistics</a>: consumer and producer price indexes for computers and semiconductors, used in the monthly briefing.</li>
     <li><a href="https://keepa.com">Keepa</a>: daily Amazon US prices for current GPUs. MSRPs come from manufacturer launch announcements.</li>
   </ul>
 
@@ -34,8 +39,8 @@ const hasControls = (load('memory_squeeze', {}).retail_controls || []).length > 
   {dl.length > 0 && <ul>{dl.map((d) => <li><a href={d.href}>{d.name.replace(/_/g, ' ')}</a> (CSV): {d.description} <span class="note">Source: {d.sourceUrl ? <a href={d.sourceUrl}>{d.source}</a> : d.source}.</span></li>)}</ul>}
   <p>Retail GPU prices aren't offered for download. They're licensed from Keepa for display on this site only.</p>
 
-  <h2>Buy-or-wait signal</h2>
-  <p>We take the lowest in-stock price across listings for each GPU each day. <strong>Buy</strong> means today's price is in the cheapest quarter of its last 12 months and no more than 5% over MSRP. <strong>Wait</strong> means it's in the priciest quarter, or more than 20% over MSRP. A new card's 12-month history starts at launch, so early signals are less reliable.</p>
+  <h2>Street prices</h2>
+  <p>We take the lowest in-stock price across listings for each GPU each day and set it against the card's US launch MSRP. The prices page shows where today's price sits in the card's own last 12 months. It gives no buy or wait call. Listings that look wrong or stale are left out and listed with the reason. A new card's 12-month history starts at launch.</p>
 
   <h2>AI squeeze test</h2>
   <p>We compare NVIDIA's data-center share of revenue with the median premium over MSRP across tracked gaming GPUs, quarter by quarter. The test runs on quarter-over-quarter changes rather than levels, so two series that both trend upward don't look linked by accident. Prices are a chained basket of current cards, and a card only counts in a month-to-month step when Keepa recorded its price changing; a step with too few such cards is left missing, never carried. It's an OLS regression, reported with Newey-West and plain standard errors. We only state a verdict with at least 12 quarters of overlap, p &lt; 0.05 under both, and the same answer with any single quarter left out; otherwise the answer is "no detectable link". Even a verdict would show an association, not that AI caused it.</p>

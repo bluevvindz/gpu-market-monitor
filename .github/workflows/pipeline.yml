@@ -5,7 +5,7 @@ name: pipeline
 on:
   schedule:
     # GitHub's cron is best-effort and fired once in its first ~40 slots here, so
-    # heartbeat.yml is the main trigger (chains a dispatch 3h after each run). This
+    # heartbeat.yml is the main trigger (each run dispatches it; it dispatches the next run 3h later). This
     # cron stays as a backup; heartbeat skips a dispatch when a run started recently.
     - cron: "41 */3 * * *"
   workflow_dispatch:
@@ -219,6 +219,16 @@ jobs:
         run: |
           if [ "${{ steps.run.outcome }}" = "success" ] && [ "${{ steps.claims.outcome }}" != "failure" ]; then curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL" || true
           else curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL/fail" || true; fi
+
+      # Hand off explicitly: runs started by GITHUB_TOKEN (every heartbeat run) emit no
+      # workflow_run event, so site.yml and heartbeat.yml wouldn't hear this run finish.
+      - name: Rebuild the site and schedule the next run
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/site.yml/dispatches" -f ref=main || echo "::warning::site dispatch failed"
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/heartbeat.yml/dispatches" -f ref=main || echo "::warning::heartbeat dispatch failed"
 
       - name: Fail the job when the run failed (triggers GitHub's own email)
         if: steps.run.outcome != 'success' || steps.claims.outcome == 'failure'

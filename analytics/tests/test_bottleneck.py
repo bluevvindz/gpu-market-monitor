@@ -74,3 +74,23 @@ def test_customer_periods_and_fiscal_labels():
                                             ("2026-01-25", "year", "FY2026"), ("2021-01-31", "year", "FY2021")])
 def test_nvda_fiscal_label(end, kind, label):
     assert b.nvda_fiscal_label(end, kind) == label
+
+
+def test_missing_quarter_breaks_a_run_and_is_reported():
+    import pandas as pd
+    from analytics.bottleneck import margin_episodes
+    q = ["2010-01-01", "2010-07-01", "2010-10-01"]  # 2010-04-01 has no pair
+    m = pd.DataFrame([{"calendar_quarter": pd.Timestamp(d), "ticker": t, "fiscal_label": "x", "operating_margin": v, "gross_margin": None}
+                      for d, mu, nv in zip(q, [20, 17, 8], [14, 12, 20]) for t, v in (("MU", mu), ("NVDA", nv))])
+    s = margin_episodes(m)
+    assert [e["quarters"] for e in s["episodes"]] == [1, 1]
+    assert s["missing_quarters"] == ["Q2 2010"] and s["quarters_compared"] == 3
+
+
+def test_stated_clause_copies_micron_wording():
+    from analytics.bottleneck import stated_clause
+    s = ("Sales of DRAM products increased 252% primarily due to an approximate 180% increase in average selling prices "
+         "and a mid-20% range increase in bit shipments.")
+    assert stated_clause(s, "average selling price") == "an approximate 180% increase in average selling prices"
+    assert stated_clause(s, "bit shipment") == "a mid-20% range increase in bit shipments"
+    assert stated_clause(None, "bit shipment") is None

@@ -14,8 +14,8 @@ const briefings = loadBriefings();
 
   <h2>Under the hood</h2>
   <ul>
-    <li><strong>Data engineering:</strong> Python ingestion, dbt models with data tests, Postgres, and GitHub Actions on a schedule.</li>
-    <li><strong>Analytics:</strong> price signals, the AI squeeze test, and company guidance checked against reported revenue, with the backtest that showed our own forecasts weren't good enough to publish.</li>
+    <li><strong>Data engineering:</strong> Python ingestion, dbt models with data tests on DuckDB (the same models are tested on Postgres in CI), and GitHub Actions on a schedule.</li>
+    <li><strong>Analytics:</strong> street-price tracking against MSRP, the AI squeeze test, and company guidance checked against reported revenue, with the backtest that showed our own forecasts weren't good enough to publish.</li>
     <li><strong>AI automation:</strong> a monthly briefing grounded in computed facts, with code that checks every number before it can publish{briefings.length ? '' : ' (the first one is still in review)'}.</li>
   </ul>
   </div>

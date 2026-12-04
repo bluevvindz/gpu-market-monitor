@@ -77,6 +77,12 @@ jobs:
           SITE_BASE: ${{ steps.pages.outputs.base_path }}
         run: npm ci && npm run build
 
+      # Wording that reads as machine-written (site/scripts/copy-lint-rules.json) fails the build,
+      # including text generated from data, so the last good site stays live and the alert opens.
+      # Each hit is one line: page, rule, phrase.
+      - name: Copy lint
+        working-directory: site
+        run: node scripts/copy-lint.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/dist

@@ -29,6 +29,7 @@ import datetime as dt
 import json
 import os
 import re
+from pathlib import Path
 
 import pandas as pd
 
@@ -153,7 +154,17 @@ def check_summary(summary: str, source_text: str, body: str | None = None) -> st
     grams = {tuple(tw[i:i + 8]) for i in range(len(tw) - 7)}
     if any(tuple(sw[i:i + 8]) in grams for i in range(len(sw) - 7)):
         return "copies the source"
+    plain = summary.replace("\u2019", "'").replace("\u2018", "'")  # the site lint reads curly quotes as straight
+    for rule in COPY_LINT:
+        if m := rule["re"].search(plain):
+            return f"reads as machine-written ({rule['id']}: {m.group(0)!r})"
     return None
+
+
+# The site's copy lint (site/scripts/copy-lint.mjs) fails a deploy on these patterns, so a summary
+# that trips one is dropped here instead, like any other failing summary.
+COPY_LINT = [{**r, "re": re.compile(r["pattern"], re.I)} for r in json.loads(
+    (Path(__file__).resolve().parents[1] / "site" / "scripts" / "copy-lint-rules.json").read_text(encoding="utf-8"))["rules"]]
 
 
 # -------------------------------------------------------------- rules

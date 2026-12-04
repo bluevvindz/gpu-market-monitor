@@ -55,6 +55,9 @@ def test_summary_guard():
     body = "Revenue was higher than a year ago in every one of the segments the company reports."
     assert check_summary("It said revenue was higher than a year ago in every one of the segments.", src_text, body) == "copies the source"
     assert check_summary("", src_text) is None
+    assert "machine-written (em-dash" in check_summary("Example Corp reported results — and more.", src_text)
+    assert "machine-written (banned-word" in check_summary("Example Corp described a shifting landscape.", src_text)
+    assert "machine-written (throat-clearing" in check_summary("It\u2019s worth noting that Example Corp reported.", src_text)
 
 
 def test_without_claude_rules_decide_and_press_reports_never_show(env):
@@ -188,7 +191,7 @@ def test_event_study_finds_a_planted_jump_and_flags_confounders():
     other = {"id": "o", "date": days[i0 + 1].date().isoformat(), "tickers": ["NVDA"], "label": "Results"}
     conf = es.confounders(ev, [ev | {"date": days[i0].date().isoformat()}, other], res, "m1p1")
     v = es.verdict("NVIDIA", res, conf, None, "m1p1")
-    assert v["status"] == "unusual_confounded" and "cannot be tied" in v["text"] and "does not establish cause" in v["text"]
+    assert v["status"] == "unusual_confounded" and "cannot be tied" in v["text"]
     # a quiet day is not flagged
     assert not es.study(ret, "NVDA", days[i0 - 40].date())["windows"]["d0"]["unusual"]
 

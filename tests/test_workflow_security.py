@@ -60,3 +60,11 @@ def test_site_only_follows_the_pipeline():
     if "workflow_run" in on:
         assert on["workflow_run"]["workflows"] == ["pipeline"]
     assert on["push"]["branches"] == ["main"]
+
+
+def test_pipeline_passes_the_briefing_settings_the_owner_controls():
+    """The spend ceiling and the draft/auto switch are repository variables: they do nothing unless the job gets them."""
+    from pathlib import Path
+    text = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "pipeline.yml").read_text()
+    for name in ("GMM_BRIEFING_MONTHLY_BUDGET_USD", "GMM_BRIEFING_MODE"):
+        assert f"{name}: ${{{{ vars.{name} ||" in text

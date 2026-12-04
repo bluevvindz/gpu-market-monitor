@@ -1,14 +1,14 @@
 ---
 import '@fontsource-variable/inter';
 import '../styles/global.css';
-import { meta } from '../lib/data.js';
+import { meta, loadBriefings } from '../lib/data.js';
 import { news } from '../lib/news.js';
 import { u, stripBase } from '../lib/url.js';
 const { title, description = 'Tracking whether AI demand is squeezing PC gamers, from SEC filings, Steam\'s hardware survey and retail prices. Company guidance is checked against what was reported.' } = Astro.props;
 const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
 const primary = [
   ['/squeeze', 'The squeeze'], ['/earnings', 'Earnings'], ['/share', 'Market share'],
-  ['/guidance', 'Guidance'], ['/briefings', 'Briefings'],
+  ['/guidance', 'Guidance'], ...(loadBriefings().length ? [['/briefings', 'Briefings']] : []),
 ];
 const secondary = [['/bottleneck', 'The bottleneck'], ...(news?.visible ? [['/news', 'News']] : []), ['/prices', 'Prices'], ['/methodology', 'Methodology'], ['/about', 'About']];
 const refreshed = meta.refreshed_at
@@ -26,6 +26,8 @@ const fullTitle = title === 'GPU Market Monitor' ? 'GPU Market Monitor: is AI sq
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />}
+    {Astro.site && <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />}
     <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />

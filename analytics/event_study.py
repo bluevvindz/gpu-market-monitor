@@ -36,6 +36,12 @@ MIN_EST = 120
 WINDOWS = {"d0": (0, 0), "m1p1": (-1, 1), "p0p5": (0, 5), "m1p10": (-1, 10)}
 WINDOW_LABEL = {"d0": "day 0", "m1p1": "days -1 to +1", "p0p5": "days 0 to +5", "m1p10": "days -1 to +10"}
 ALPHA = 0.05
+# One primary window carries the verdict; the others are shown as supporting detail. Four windows,
+# two tests and two benchmarks would otherwise give a sizeable chance of something reading
+# "unusual" by luck.
+PRIMARY = "m1p1"
+VOL_WINDOW = "m1p10"
+CALM_RATIO = 2.0      # benchmark volatility around the event vs the fitting year that earns a caveat
 
 
 def returns(prices: pd.DataFrame) -> pd.DataFrame:
@@ -75,9 +81,17 @@ def study(ret: pd.DataFrame, ticker: str, event_date: dt.date, after_close: bool
     resid = y - (a + b * x)
     s = float(np.std(resid, ddof=2))
     ar = r[ticker] - (a + b * r[bench])
-    out = {"ticker": ticker, "bench": bench, "day0": dates[i0].date().isoformat(), "alpha": float(a), "beta": float(b),
-           "resid_sd": s, "est_days": len(est), "windows": {}, "daily": []}
     last = len(dates) - 1
+    # How much rougher the benchmark itself was around the event than in the fitting year. The fit
+    # comes from calmer times when this is large, and the verdict says so.
+    lo_v, hi_v = WINDOWS[VOL_WINDOW]
+    ev_bench = r[bench].iloc[max(0, i0 + lo_v): min(last, i0 + hi_v) + 1]
+    est_sd = float(np.std(x, ddof=1))
+    vol_ratio = float(np.std(ev_bench, ddof=1) / est_sd) if len(ev_bench) > 2 and est_sd > 0 else float("nan")
+    out = {"ticker": ticker, "bench": bench, "day0": dates[i0].date().isoformat(), "alpha": float(a), "beta": float(b),
+           "resid_sd": s, "est_days": len(est), "bench_vol_ratio": vol_ratio,
+           "bench_max_move": float(ev_bench.iloc[int(np.argmax(ev_bench.abs().to_numpy()))]) if len(ev_bench) else float("nan"),
+           "windows": {}, "daily": []}
     for k, (lo, hi) in WINDOWS.items():
         if i0 + hi > last:      # window not complete yet
             out["windows"][k] = {"complete": False}
@@ -117,7 +131,7 @@ def pct(x: float) -> str:
 BENCH_NAME = {"SOXX": "chip stocks (SOXX)", "SPY": "the S&P 500 (SPY)"}
 
 
-def verdict(name: str, res: dict, conf: list[dict], robust: dict | None = None, window: str = "m1p1") -> dict:
+def verdict(name: str, res: dict, conf: list[dict], robust: dict | None = None, window: str = PRIMARY) -> dict:
     """Plain-English reading of one study. States size and how unusual, never a cause."""
     w = res["windows"].get(window, {})
     if not w.get("complete"):
@@ -146,5 +160,11 @@ def verdict(name: str, res: dict, conf: list[dict], robust: dict | None = None, 
         body += (" Other events fall in the same window (" + "; ".join(c["label"] for c in conf[:3]) +
                  "), so the move cannot be tied to this event alone.")
         status += "_confounded"
+    vr = res.get("bench_vol_ratio")
+    if vr is not None and vr == vr and vr >= CALM_RATIO:
+        body += (f" {BENCH_NAME[res['bench']][0].upper() + BENCH_NAME[res['bench']][1:]} swung about {vr:.1f} times as much "
+                 f"as in the year the model was fitted on (largest daily move {pct(res['bench_max_move'])}), "
+                 "so this compares the event with calmer times.")
+        status += "_volatile"
     body += " This measures timing and size; it does not establish cause."
     return {"status": status, "text": head + body}

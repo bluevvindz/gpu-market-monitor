@@ -42,6 +42,8 @@ WIKI = {"NVDA": ["Nvidia", "Jensen_Huang"], "AMD": ["AMD", "Lisa_Su"], "INTC": [
 ATTN_ELEVATED = 3.0      # a day counts as "in the news cycle" at 3x the pre-event median
 HIGH_ATTENTION = 10.0    # peak attention 10x baseline flags an event as high-impact
 HIGH_OUTLETS = 50
+# Kept with the data so the verdicts never travel without it (the site says it once per section).
+CAVEAT = "Event studies measure the timing and size of a stock's move against a benchmark. They do not establish cause."
 AUTO_DAYS = 400          # automatic events kept for this long
 # A notice of when results will come out is not itself news: the results release is the event.
 SCHEDULING = re.compile(r"\bto (report|announce|release|host)\b.*\b(results|earnings|conference call|webcast)\b"
@@ -328,11 +330,12 @@ def run(prices: pd.DataFrame, now: pd.Timestamp | None = None) -> str:
         "show": bool(load_sources_config().get("news", {}).get("show_events", False)),
         "method": {"benchmark": es.BENCH, "robustness": es.ROBUST, "estimation_days": list(es.EST),
                    "windows": {k: list(v) for k, v in es.WINDOWS.items()}, "alpha": es.ALPHA,
-                   "attention_elevated_multiple": ATTN_ELEVATED},
+                   "attention_elevated_multiple": ATTN_ELEVATED, "primary_window": es.PRIMARY},
+        "caveat": CAVEAT,
         "events": public})
     path = export.STATE / "events_review.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"generated_at": now.isoformat(timespec="minutes"), "events": review}, indent=1))
+    path.write_text(json.dumps({"generated_at": now.isoformat(timespec="minutes"), "caveat": CAVEAT, "events": review}, indent=1))
     hi = sum(e["high_impact"] for e in public)
     return f"{len(public)} events published ({hi} high-impact), {len(review)} for review"
 

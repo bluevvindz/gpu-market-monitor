@@ -41,7 +41,7 @@ const marks = att ? [e, ...others].filter((o) => related(o) && att.daily.some((d
         <thead><tr><th>Window</th><th>{n.stock}</th><th>{n.bench.replace(/ \(.*\)$/, '')}</th><th>Gap vs expected</th><th>How unusual</th></tr></thead>
         <tbody>
           {ROW.filter(([k]) => w[k]?.complete).map(([k, label]) => (
-            <tr><td>{label}</td><td>{fmtPct(w[k].raw)}</td><td>{fmtPct(w[k].bench_raw)}</td><td>{fmtPct(w[k].car)}</td>
+            <tr class={k === 'm1p1' ? 'primary' : 'supporting'}><td>{label}{k === 'm1p1' ? <span class="muted">Primary window</span> : <span class="muted">Supporting</span>}</td><td>{fmtPct(w[k].raw)}</td><td>{fmtPct(w[k].bench_raw)}</td><td>{fmtPct(w[k].car)}</td>
               <td>{w[k].unusual ? 'Unusual' : 'Normal range'} <span class="muted">({w[k].p_empirical === 0 ? 'no' : `${Math.round(w[k].p_empirical * 100)}% of`} comparable windows; p {w[k].p_t < 0.001 ? '< 0.001' : w[k].p_t.toFixed(3)})</span></td></tr>
           ))}
         </tbody>
@@ -67,6 +67,8 @@ const marks = att ? [e, ...others].filter((o) => related(o) && att.daily.some((d
   .event-table th, .event-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
   .event-table td:nth-child(n+2):nth-child(-n+4), .event-table th:nth-child(n+2):nth-child(-n+4) { text-align: right; font-variant-numeric: tabular-nums; }
   .event-table .muted { display: block; font-size: var(--f-xs); }
+  .event-table tr.primary td { font-weight: 600; }
+  .event-table tr.primary td .muted { font-weight: 400; }
   .event-spread { color: var(--ink-2); font-size: var(--f-sm); }
   @media (max-width: 600px) { .event-table th:nth-child(3), .event-table td:nth-child(3) { display: none; } }
 </style>

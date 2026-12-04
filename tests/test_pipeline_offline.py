@@ -29,6 +29,9 @@ def test_offline_run_publishes_contract(tmp_path):
     # Yahoo / Stooq prices are used, never redistributed.
     assert "stock_prices_daily" not in names and not list(pub.glob("stock_prices_daily.*"))
     assert not (tmp_path / "data" / "raw" / "prices_daily").exists()
+    # A source switched off in config/sources.yml (steam_players) leaves the data-health table.
+    status = {r["source"] for r in json.loads((pub / "source_status.json").read_text())["data"]}
+    assert status and "steam_players" not in status
     facts = json.loads((pub / "facts.json").read_text())["data"]
     ids = [f["fact_id"] for f in facts]
     assert len(ids) == len(set(ids)), "fact ids must be unique"

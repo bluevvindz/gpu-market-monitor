@@ -250,3 +250,8 @@ def test_verdict_flags_a_benchmark_far_rougher_than_the_fitting_year():
     assert es.PRIMARY == "m1p1"
     calm = es.study(ret, "NVDA", days[300].date())
     assert "calmer times" not in es.verdict("NVIDIA", calm, [])["text"]
+
+
+def test_event_outputs_carry_the_no_cause_caveat():
+    from analytics import events
+    assert "do not establish cause" in events.CAVEAT

@@ -74,10 +74,13 @@ DATASETS: list[dict[str, Any]] = [
      "notes": ["Excludes assets acquired under finance leases, which are material for Microsoft."]},
     {"name": "price_indexes_monthly", "table": "fct_price_index_monthly", "order": "series_id, month",
      "source": BLS, "date_col": "month", "description": "CPI computer price indexes and PPI for semiconductors."},
-    {"name": "stock_prices_daily", "table": "fct_stock_daily", "order": "ticker, trade_date",
+    # private: read for facts.json (display-only) and the event studies, never written to the public
+    # tree: Yahoo / Stooq allow use, not redistribution.
+    {"name": "stock_prices_daily", "table": "fct_stock_daily", "order": "ticker, trade_date", "private": True,
      "source": PRICES, "date_col": "trade_date", "json_days": 800,
      "description": "Daily closing prices; JSON holds ~2 years, CSV/Parquet hold full history."},
     {"name": "game_player_counts_daily", "table": "fct_player_counts_daily", "order": "sample_date, appid",
+     "requires": ("steam_players", "enabled"),
      "source": STEAMAPI, "date_col": "sample_date", "description": "Concurrent players for top Steam games, sampled ~8x daily."},
     {"name": "tsmc_revenue_monthly", "table": "fct_tsmc_revenue_monthly", "order": "month", "source": TSMC,
      "date_col": "month", "optional": True,
@@ -428,6 +431,10 @@ def export(held: set[str] | None = None) -> dict:
                 continue
             raise
         frames[spec["name"]] = df
+        if spec.get("private"):
+            for old in out.glob(f"{spec['name']}.*"):
+                old.unlink()
+            continue
         manifest.append(write_dataset(spec, df, out, generated_at))
     keepa_display = export_keepa_display(q, out, generated_at)
     hold_display_only(out.parent, private_dir())

@@ -59,6 +59,14 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
 
+      # Guarded wording must still match the data (site/src/lib/claims.js). A failure stops the
+      # build, so the last good site stays live, and the alert job below opens an issue.
+      - name: Claim guards
+        working-directory: site
+        env:
+          GMM_DATA_DIR: ${{ github.workspace }}/data
+        run: node scripts/check-claims.mjs
+
       - id: pages
         uses: actions/configure-pages@v5
 
@@ -86,3 +94,31 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # A failed build (claim guard or anything else) leaves the last good site live. Say so in one
+  # issue, closed again by the next successful build.
+  alert:
+    needs: [build, deploy]
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      FAILED: ${{ needs.build.result == 'failure' || needs.deploy.result == 'failure' }}
+      DEPLOYED: ${{ needs.deploy.result == 'success' }}
+    steps:
+      - run: |
+          gh api -X POST "repos/$REPO/labels" -f name=site-alert -f color=d73a4a >/dev/null 2>&1 || true
+          open=$(gh api "repos/$REPO/issues?labels=site-alert&state=open" --jq '.[0].number // empty')
+          if [ "$FAILED" = "true" ]; then
+            body="The site build or deploy failed, so the last good site is still live. If the failing step is **Claim guards**, a guarded sentence is no longer supported by the data: see the job log for which one (site/src/lib/claims.js). Run: $RUN_URL"
+            if [ -z "$open" ]; then gh api -X POST "repos/$REPO/issues" -f title="Site not updated: build failed" -f body="$body" -f 'labels[]=site-alert' >/dev/null
+            else gh api -X POST "repos/$REPO/issues/$open/comments" -f body="Still failing: $RUN_URL" >/dev/null; fi
+          elif [ "$DEPLOYED" = "true" ] && [ -n "$open" ]; then
+            gh api -X POST "repos/$REPO/issues/$open/comments" -f body="Recovered: $RUN_URL deployed. Closing." >/dev/null
+            gh api -X PATCH "repos/$REPO/issues/$open" -f state=closed >/dev/null
+          fi

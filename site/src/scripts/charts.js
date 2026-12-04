@@ -71,7 +71,8 @@ function eraMarks(bands) {
   if (!bands.length) return [];
   return [
     Plot.rect(bands, { x1: 'x1', x2: 'x2', fill: css('--ink-3'), fillOpacity: 0.07 }),
-    Plot.text(bands.filter((b) => b.text), { x: 'x1', frameAnchor: 'top', text: 'text', textAnchor: 'start', dx: 4, dy: (d) => 4 + d.row * 13, fill: css('--ink-3'), fontSize: 10.5, fontStyle: 'italic' }),
+    // dy must be a constant in Plot, so each label row gets its own text mark.
+    ...[...new Set(bands.map((b) => b.row))].map((row) => Plot.text(bands.filter((b) => b.text && b.row === row), { x: 'x1', frameAnchor: 'top', text: 'text', textAnchor: 'start', dx: 4, dy: 4 + row * 13, fill: css('--ink-3'), fontSize: 10.5, fontStyle: 'italic' })),
   ];
 }
 

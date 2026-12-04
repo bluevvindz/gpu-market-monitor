@@ -202,7 +202,7 @@ export const CLAIMS = [
   },
   {
     id: 'squeeze.through-memory', page: 'squeeze.astro',
-    quote: 'In 2026 the squeeze that reached gamers ran through memory.',
+    quote: 'The evidence points to memory as the channel through which AI demand reached gamers in 2026.',
     shown: memShown,
     check: (ctx) => {
       const h = mem(ctx);
@@ -218,6 +218,12 @@ export const CLAIMS = [
     check: (ctx) => { const h = mem(ctx); return { ok: h.gpu_latest_pct - h.gpu_base_pct >= 5, detail: `typical card premium over MSRP: ${r1(h.gpu_base_pct)}% late 2025, ${r1(h.gpu_latest_pct)}% latest (must rise 5 points+)` }; },
   },
   {
+    id: 'squeeze.second-rise', page: 'squeeze.astro',
+    quote: "What's unusual is the second rise",
+    shown: (ctx) => pricesShown(ctx) && mem(ctx).launch_pct != null && mem(ctx).trough_pct != null,
+    check: (ctx) => { const h = mem(ctx); return { ok: h.gpu_latest_pct - h.trough_pct >= 5 && h.trough_pct < h.launch_pct, detail: `launch ${r1(h.launch_pct)}%, trough ${r1(h.trough_pct)}%, latest ${r1(h.gpu_latest_pct)}% (latest must be 5 points+ above the trough, trough below launch)` }; },
+  },
+  {
     id: 'squeeze.cpus-no-surge', page: 'squeeze.astro',
     quote: 'CPUs sell through the same retailer and channel and show no surge',
     shown: (ctx) => (ctx.memory?.retail_controls || []).some((r) => !r.partial && r.cpu_index != null),
@@ -229,7 +235,7 @@ export const CLAIMS = [
   },
   {
     id: 'squeeze.kits-before-cards', page: 'squeeze.astro',
-    quote: 'Memory kits rose months before card prices did.',
+    quote: 'Memory kits rose months before card prices did',
     shown: (ctx) => (ctx.memory?.retail_controls || []).some((r) => !r.partial && r.memory_index != null),
     check: (ctx) => {
       const ctrl = (ctx.memory.retail_controls || []).filter((r) => !r.partial && r.memory_index != null && String(r.month) >= EPISODE);

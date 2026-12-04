@@ -1,76 +1,15 @@
 ---
+// The scenario lab was retired with the site's own forecasts (2 Dec 2026). Kept so old links still land.
 import { u } from '../lib/url.js';
-import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
-import Section from '../components/Section.astro';
-import Coming from '../components/Coming.astro';
-import { load } from '../lib/data.js';
-import { prettySeries } from '../lib/view.js';
-
-const cx = load('capex_scenarios', null);
-const drivers = cx ? (cx.drivers || []).map((d) => ({ ...d, series: prettySeries(d.series), significant: d.ci95[0] > 0 || d.ci95[1] < 0 })) : [];
-const meaningful = new Set(drivers.filter((d) => d.significant).map((d) => d.series));
-// Hide scenarios whose capex sensitivity can't be told apart from zero.
-const capexRows = cx ? cx.scenarios.map((r) => ({ ...r, series: prettySeries(r.series) })).filter((r) => (!drivers.length || meaningful.has(r.series)) && r.p50 != null && r.baseline_p50 > 0) : [];
-const hidden = drivers.filter((d) => !d.significant).map((d) => d.series);
-const steps = [...new Set(capexRows.map((r) => Math.round(r.capex_shock_pct)))].sort((a, b) => a - b);
+const to = u('/guidance');
 ---
-<Base title="Scenario lab" description="Why this site no longer publishes what-if revenue scenarios.">
-  <PageHead eyebrow="Scenarios" title="Scenario lab">
-    {cx?.discontinued ? 'This page used to turn a change in Big Tech capex into a revenue estimate. That needed a revenue forecast to start from, and this site no longer publishes one.' : 'Move a slider to see what the models estimate. Each answer comes with its uncertainty, because these are estimates from noisy public data, not predictions to bet on.'}
-  </PageHead>
-
-  {!cx ? <Coming>The capex scenario appears after the first forecasting run.</Coming> : cx.discontinued ? <Coming title="Scenarios are retired.">{cx.discontinued.reason} See <a href={u('/forecasts')}>guidance against results</a> for what each company said and what it then reported.</Coming> : capexRows.length === 0 ? <Coming title="No reliable link found.">There's no scenario to show this run: either the models found no statistically meaningful link between Big Tech capex and data-center revenue, or the baseline forecast it would build on isn't published.</Coming> : (
-    <div class="panel" id="capex-lab" data-rows={JSON.stringify(capexRows)} data-steps={JSON.stringify(steps)}>
-      <div class="card-kicker">If Big Tech capex changed…</div>
-      <div class="lab-control">
-        <label for="shock">Capex versus its expected path, next two quarters</label>
-        <output id="shock-out">0%</output>
-        <input id="shock" type="range" min="0" max={steps.length - 1} value={steps.indexOf(0)} step="1" aria-describedby="shock-out" />
-        <div class="ticks">{steps.map((s) => <span>{s > 0 ? '+' : ''}{s}%</span>)}</div>
-      </div>
-      <div id="capex-cards" class="cols-2"></div>
-      <p class="note" style="margin-top:16px">Monte Carlo simulation, 4,000 runs per scenario, drawing on the uncertainty in each company's sensitivity to capex and its forecast range.</p>
-      <ul class="note" style="padding-left:1.2em;margin:0">{drivers.filter((d) => d.significant).map((d) => <li>{d.series}: {d.beta.toFixed(2)}% revenue change per 1% capex change (95% range {d.ci95[0].toFixed(2)} to {d.ci95[1].toFixed(2)}, {d.n_quarters} quarters).</li>)}</ul>
-      {hidden.length > 0 && <p class="note" style="margin-top:8px">Not shown: {hidden.join(', ')}. Its link to capex can't be told apart from zero, so a scenario would be misleading.</p>}
-    </div>
-  )}
-
-  <Section title="Why there is no price-cut slider">
-    <p class="note">An earlier version estimated how AMD's Steam share would respond to a price cut. We removed it. Steam share is the installed base of every gamer's PC, and it moves 1 to 2 points a month from sampling noise alone, while a price cut shifts it by a few hundredths of a point a month. Prices are also set in response to share, so the estimate can't separate cause from effect. For who is winning new buyers, see each vendor's share of current-generation cards on the <a href={u('/share')}>market share page</a>.</p>
-  </Section>
-
-  <script>
-    const cl = document.getElementById('capex-lab');
-    if (cl) {
-      const rows = JSON.parse(cl.dataset.rows);
-      const steps = JSON.parse(cl.dataset.steps);
-      const input = document.getElementById('shock');
-      const b = (v) => '$' + (v / 1e9).toFixed(1) + 'B';
-      const draw = () => {
-        const s = steps[Number(input.value)];
-        document.getElementById('shock-out').textContent = (s > 0 ? '+' : '') + s + '%';
-        const box = document.getElementById('capex-cards');
-        box.replaceChildren(...rows.filter((r) => Math.round(r.capex_shock_pct) === s).map((r) => {
-          const d = (r.p50 / r.baseline_p50 - 1) * 100;
-          const lo = Math.min(r.p10, r.baseline_p50 * 0.5), hi = Math.max(r.p90, r.baseline_p50 * 1.5);
-          const pos = (v) => ((v - lo) / (hi - lo)) * 100;
-          const div = document.createElement('div');
-          div.style.cssText = 'border:1px solid var(--rule);border-radius:10px;padding:16px';
-          div.innerHTML = `<div class="card-kicker"></div><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span style="font-size:26px;font-weight:650;letter-spacing:-.02em">${b(r.p50)}</span><span class="badge ${d > 0.5 ? 'ok' : d < -0.5 ? 'bad' : ''}">${d > 0 ? '+' : ''}${d.toFixed(1)}% vs baseline</span></div>
-            <div style="position:relative;height:28px;margin-top:14px" aria-hidden="true">
-              <div style="position:absolute;top:12px;left:0;right:0;height:4px;border-radius:2px;background:var(--surface-2)"></div>
-              <div style="position:absolute;top:10px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--seg-dc) 35%,transparent);left:${pos(r.p10)}%;width:${pos(r.p90) - pos(r.p10)}%"></div>
-              <div style="position:absolute;top:4px;width:2px;height:20px;background:var(--ink-3);left:${pos(r.baseline_p50)}%" title="baseline"></div>
-              <div style="position:absolute;top:7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--seg-dc);border:2px solid var(--surface);left:${pos(r.p50)}%"></div>
-            </div>
-            <div class="note" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin-top:4px"><span>Low ${b(r.p10)}</span><span>Baseline ${b(r.baseline_p50)}</span><span>High ${b(r.p90)}</span></div>`;
-          div.querySelector('.card-kicker').textContent = r.series + ' · next 2 quarters';
-          return div;
-        }));
-      };
-      input.addEventListener('input', draw);
-      draw();
-    }
-  </script>
-</Base>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={to} />
+    <title>Moved to Guidance vs results</title>
+  </head>
+  <body><p>The scenario lab was retired. See <a href={to}>Guidance vs results</a>.</p></body>
+</html>

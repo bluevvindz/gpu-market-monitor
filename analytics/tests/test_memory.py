@@ -65,6 +65,10 @@ def test_card_premiums_exclude_the_5090_and_pair_up_same_chips():
     h = memory.headline(pd.DataFrame(), series)
     assert h["gpu_latest_pct"] is not None
     assert h["nvidia_cards"] + h["amd_cards"] == h["cards"]
+    # launch context: every card in today's basket has a launch premium and an age, and the trough sits in the full-basket months
+    assert h["launch_cards"] == h["cards"] and h["card_age_min"] <= h["card_age_months"] <= h["card_age_max"]
+    if h.get("basket_full_from"):
+        assert h["trough_month"] >= h["basket_full_from"]
 
 
 def test_control_index_is_relative_and_never_prices():

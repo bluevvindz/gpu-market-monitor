@@ -37,7 +37,7 @@ const marks = att ? [e, ...others].filter((o) => related(o) && att.daily.some((d
             source="Wikimedia pageviews (CC0)" sourceHref={att.source} />
         )}
       </div>
-      <table class="event-table">
+      <div class="table-wrap"><table class="event-table">
         <thead><tr><th>Window</th><th>{n.stock}</th><th>{n.bench.replace(/ \(.*\)$/, '')}</th><th>Gap vs expected</th><th>How unusual</th></tr></thead>
         <tbody>
           {ROW.filter(([k]) => w[k]?.complete).map(([k, label]) => (
@@ -45,7 +45,7 @@ const marks = att ? [e, ...others].filter((o) => related(o) && att.daily.some((d
               <td>{w[k].unusual ? 'Unusual' : 'Normal range'} <span class="muted">({w[k].p_empirical === 0 ? 'no' : `${Math.round(w[k].p_empirical * 100)}% of`} comparable windows; p {w[k].p_t < 0.001 ? '< 0.001' : w[k].p_t.toFixed(3)})</span></td></tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       {st.confounders.length > 0 && <p class="note">Also in this window: {st.confounders.map((c, i) => <>{i > 0 && '; '}{fmtDay(c.date)}, {c.label}</>)}.</p>}
     </>
   ) : <p class="note">No price data for this company yet.</p>}
@@ -55,6 +55,7 @@ const marks = att ? [e, ...others].filter((o) => related(o) && att.daily.some((d
   </p>
 </article>
 <style is:global>
+  #impact, #calendar, #event-method { scroll-margin-top: 80px; }
   .event { border-top: 1px solid var(--rule); padding: var(--s5) 0; }
   .event-head h3 { margin: 4px 0; font-size: var(--f-lg); }
   .event-date { margin: 0; color: var(--ink-2); font-size: var(--f-sm); display: flex; gap: 8px; align-items: center; }

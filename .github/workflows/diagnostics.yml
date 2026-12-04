@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       cik: {description: "CIK", required: true}
-      accn: {description: "Accession number, e.g. 0000002488-24-000163, or 'list' to list recent filings", required: true}
+      accn: {description: "Accession number, e.g. 0000002488-24-000163; 'list' for recent filings; 'releases:2010-01-01' to audit the release parser", required: true}
 permissions:
   contents: read
 jobs:
@@ -17,9 +17,16 @@ jobs:
       - run: pip install -r requirements.txt
       - run: |
           if [ "$ACCN" = "list" ]; then PYTHONPATH=. python scripts/list_filings.py "$CIK" 25
+          elif [ "$ACCN" = "mistagged" ]; then PYTHONPATH=. python scripts/mistagged_facts.py
+          elif [ "${ACCN%%:*}" = "facts" ]; then PYTHONPATH=. python scripts/facts_vintages.py "$CIK" "${ACCN#facts:}"
           elif [ "${ACCN%%:*}" = "probe" ]; then python scripts/probe_page.py "$CIK" "${ACCN#probe:}"
+          elif [ "${ACCN%%:*}" = "releases" ]; then PYTHONPATH=. python scripts/audit_releases.py "$CIK" "${ACCN#releases:}"
           else PYTHONPATH=. python scripts/inspect_xbrl.py "$CIK" "$ACCN"; fi
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           CIK: ${{ inputs.cik }}
           ACCN: ${{ inputs.accn }}
+          RELEASE_DUMP_DIR: ${{ startsWith(inputs.accn, 'releases:') && 'release-texts' || '' }}
+      - if: startsWith(inputs.accn, 'releases:')
+        # Public SEC text, printed into the log (artifact storage is unreachable from the sandbox).
+        run: echo "RELEASE-TEXTS-BEGIN $(tar czf - release-texts | base64 -w0) RELEASE-TEXTS-END"

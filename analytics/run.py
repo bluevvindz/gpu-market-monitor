@@ -16,7 +16,7 @@ import json
 import os
 import traceback
 
-from . import briefing, events, export, forecast, llm_auth, memory, news, prices, squeeze
+from . import bottleneck, briefing, events, export, forecast, llm_auth, memory, news, prices, squeeze
 from .db import Warehouse
 
 PRICES_TABLE = "fct_gpu_model_prices_daily"
@@ -832,6 +832,15 @@ def main(argv=None) -> int:
         if out["dram_index"] is None or len(out["dram_index"]) == 0:
             return "no Micron DRAM statements yet"
         return "ok" if live else "Micron only (price publishing is off)"
+
+    @section("bottleneck")
+    def _():
+        # Where the bottleneck is: margins, Micron DRAM price vs volume, NVIDIA's major customers. SEC filings only.
+        read = lambda t: wh.read(t) if wh.has(t) else None  # noqa: E731
+        out = bottleneck.build(read("fct_company_quarterly"), read("fct_micron_dram_asp"), read("fct_nvda_customer_concentration"))
+        export.write("bottleneck", out)
+        missing = [k for k in ("margins", "dram_price_volume", "customers") if out[k] is None or len(out[k]) == 0]
+        return f"waiting on {', '.join(missing)}" if missing else "ok"
 
     suspect = set()
     if wh.has("fct_company_quarterly"):

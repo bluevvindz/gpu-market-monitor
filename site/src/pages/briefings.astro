@@ -18,7 +18,7 @@ const monthName = (m) => new Date(m + '-01T00:00:00Z').toLocaleString('en-US', {
 
   {briefings.length === 0 && (
     held ? <Coming title={`The ${monthName(meta.briefing.month)} briefing is held for review.`}>The automated fact check caught a problem with the draft, so it was held for review instead of publishing.</Coming>
-         : <Coming>The first briefing publishes once the analytics are running on live data.</Coming>
+         : <Coming>The first briefing is drafted and waiting for a human review before it publishes here.</Coming>
   )}
   {briefings.map((b) => (
     <article class="panel briefing" id={b.month} style="margin-top:24px">

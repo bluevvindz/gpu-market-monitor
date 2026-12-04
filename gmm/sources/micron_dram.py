@@ -22,7 +22,7 @@ from gmm.core import Http, SourceResult, data_dir, raw_dir, upsert_parquet, utcn
 CIK = 723125
 SUBMISSIONS = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
 DOC = "https://www.sec.gov/Archives/edgar/data/{cik}/{accn_nd}/{doc}"
-PARSER_VERSION = 1
+PARSER_VERSION = 2  # 2: "low-teens" read as 10-13%, not 13-14%
 ORD = {"first": 1, "second": 2, "third": 3, "fourth": 4}
 
 # "low-single-digit percent range", "mid-60% range", "high-teen percentage", "low-double-digit"
@@ -37,7 +37,9 @@ _BOUNDS = {"low": (0, 3), "mid": (4, 6), "high": (7, 9)}
 _WORD_RANGES = {
     "single": {"low": (1, 3), "mid": (4, 6), "high": (7, 9)},
     "double": {"low": (10, 13), "mid": (14, 16), "high": (17, 19)},
-    "teen": {"low": (13, 14), "mid": (14, 16), "high": (17, 19)},
+    # "low-teens" = 10-13, like "low-40%" = 40-43. Micron's own FY2024 sentence pins it: DRAM sales +60% on
+    # mid-40% bit growth leaves ~10-11% for "a low-teen percentage range increase in average selling prices".
+    "teen": {"low": (10, 13), "mid": (14, 16), "high": (17, 19)},
 }
 
 

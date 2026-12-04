@@ -70,14 +70,24 @@ corporate_events:
   critical: false
   since: "2019-01-01"
 
+nvda_customers:
+  # NVIDIA's direct customers at 10%+ of revenue, from each 10-Q/10-K XBRL instance.
+  # Unnamed and re-lettered every period; the site compares counts and combined share only.
+  enabled: true
+  cadence_hours: 12
+  stale_after_hours: 2880   # quarterly filer: alert after ~4 months without a new filing
+  critical: false
+  since_year: 2018
+  max_filings_per_run: 40
+
 earnings_releases:
   # 8-K Item 2.02 Exhibit 99.1 press releases, quoted by the AI briefing.
   enabled: true
   cadence_hours: 6
   stale_after_hours: 0      # event-driven: no fixed cadence to go stale against
   critical: false
-  since: "2023-01-01"
-  max_filings_per_run: 40
+  since: "2010-01-01"       # guidance vs results back to 2010
+  max_filings_per_run: 200   # one-off catch-up of ~550 older releases over three runs
 
 micron_dram:
   # Micron's DRAM average-selling-price change, in its own words, from each 10-Q/10-K
@@ -145,7 +155,7 @@ news:
   federal_register: true
   gdelt: false             # GDELT rate-limits GitHub's shared runner IPs (429 on every try in Dec 2026 tests)
   show_on_site: true      # Kevin approved the panel (Dec 2, 2026)
-  show_events: false      # event studies stay hidden until Kevin has reviewed the sample
+  show_events: true       # Kevin approved the event studies and all four labels (Dec 4, 2026)
 
 news_search:
   # Broad daily news search (GDELT topic searches), Wikipedia pageviews for attention, and the

@@ -46,6 +46,9 @@ RAW_SCHEMAS: dict[str, dict[str, str]] = {
                         "dram_sales_change_pct": D, "asp_low": D, "asp_high": D, "asp_phrase": T, "sentence": T,
                         "accn": T, "form": T, "filed": DATE, "report_date": DATE, "url": T, "parser_version": INT,
                         "fetched_at": TS},
+    "nvda_customers": {"accn": T, "form": T, "filed": DATE, "report_date": DATE, "period_start": DATE, "period_end": DATE,
+                       "period_kind": T, "own_period": INT, "member": T, "share_pct": D, "segment": T, "url": T,
+                       "parser_version": INT, "fetched_at": TS},
     "keepa_prices": {"asin": T, "gpu_model": T, "variant": T, "vendor": T, "board_partner": T, "title": T,
                      "series": T, "observed_at": TS, "price_usd": D, "fetched_at": TS},
 }

@@ -34,6 +34,8 @@ def range_position(percentile: float) -> str:
     return "low" if percentile <= 25 else "high" if percentile >= 75 else "mid"
 
 
+FROZEN_MIN_DAYS = 60           # a price identical on at least this many of the last 90 days is a placeholder, not a market
+JUMP_OVER_90D_LOW = 2.0        # a third-party price above this multiple of the card's own 90-day low is not a street price
 THIN_LISTINGS = 3              # a current card far above MSRP stays only if Amazon sells it or this many listings price it
 DROP_AFTER_DAYS = 90           # no price for this long: the card is no longer tracked at all
 
@@ -44,9 +46,11 @@ def listing_quality(current: pd.DataFrame) -> pd.DataFrame:
     A high price is not in itself a bad price: current cards well above MSRP are the squeeze the
     site is about, and they stay. What is set apart is a price that is not a street price:
       * stale: nothing recorded within STALE_DAYS of the newest price in the table;
-      * suspect: more than double MSRP (or under half) on a card from a superseded generation,
-        which trades on leftover listings; or on a current card that Amazon does not sell and
-        fewer than THIN_LISTINGS sellers price.
+      * superseded: a card from a generation its maker has replaced, which trades on leftover
+        listings. The table covers current cards only;
+      * suspect: under half MSRP; or, where Amazon itself does not sell the card, a price that
+        has not moved in 90 days (a placeholder), a price more than double the card's own 90-day
+        low, or a price more than double MSRP backed by fewer than THIN_LISTINGS sellers.
     Optional columns `in_production`, `listings_in_stock` and `amazon_listings` drive the last two
     tests; without them only the stale test and the under-half test apply. A current card kept
     above double MSRP carries `far_above_msrp` so the page can say why it is there."""
@@ -61,15 +65,23 @@ def listing_quality(current: pd.DataFrame) -> pd.DataFrame:
         current_gen = bool(row["in_production"]) if has("in_production") and pd.notna(row["in_production"]) else None
         n = int(row["listings_in_stock"]) if has("listings_in_stock") and pd.notna(row["listings_in_stock"]) else None
         amazon = int(row["amazon_listings"]) if has("amazon_listings") and pd.notna(row["amazon_listings"]) else None
+        price = float(row["price_usd"]) if has("price_usd") and pd.notna(row["price_usd"]) else None
+        low90 = float(row["low_90d"]) if has("low_90d") and pd.notna(row["low_90d"]) else None
+        high90 = float(row["high_90d"]) if has("high_90d") and pd.notna(row["high_90d"]) else None
+        days90 = int(row["days_90d"]) if has("days_90d") and pd.notna(row["days_90d"]) else None
         q, why, flag = "ok", "", False
         if days > STALE_DAYS:
             q, why = "stale", f"no price for {int(days)} days"
+        elif current_gen is False:
+            q, why = "superseded", "from a superseded generation: the table covers current cards only"
+        elif amazon == 0 and price and low90 and high90 and low90 == high90 == price and (days90 or 0) >= FROZEN_MIN_DAYS:
+            q, why = "suspect", "the price has not moved in 90 days and Amazon does not sell it: likely a placeholder listing"
+        elif amazon == 0 and price and low90 and price > JUMP_OVER_90D_LOW * low90:
+            q, why = "suspect", f"more than double its own 90-day low (${low90:,.0f}) and not sold by Amazon"
         elif pct < SUSPECT_BELOW_MSRP_PCT:
             q, why = "suspect", "less than half MSRP: likely a mislabelled or used listing"
         elif pct > SUSPECT_ABOVE_MSRP_PCT:
-            if current_gen is False:
-                q, why = "suspect", "more than double MSRP on a card from a superseded generation: leftover listings, not a street price"
-            elif current_gen and amazon == 0 and n is not None and n < THIN_LISTINGS:
+            if current_gen and amazon == 0 and n is not None and n < THIN_LISTINGS:
                 q, why = "suspect", f"more than double MSRP, not sold by Amazon and priced by only {n} sellers"
             elif current_gen:
                 flag = True
@@ -115,13 +127,14 @@ def price_signals(prices: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
             price_usd=float(last["price_usd"]), price_date=last["date"].date().isoformat(),
             pct_vs_msrp=round(float(last["pct_vs_msrp"]), 1),
             low_90d=float(last90["price_usd"].min()), high_90d=float(last90["price_usd"].max()),
+            days_90d=int(last90["date"].nunique()),
             percentile_365d=round(pctile, 0),
             change_30d_pct=round(float(trend30.iloc[-1] / trend30.iloc[0] - 1) * 100, 1) if len(trend30) > 1 else None,
             range_position=range_position(pctile),
         ))
     current = pd.DataFrame(rows).sort_values(["vendor", "msrp_usd"]).merge(card_status(prices), on=KEYS, how="left")
     # The listing counts decide the flag and are not published per card.
-    current = listing_quality(current).drop(columns=["listings_in_stock", "amazon_listings"], errors="ignore")
+    current = listing_quality(current).drop(columns=["listings_in_stock", "amazon_listings", "days_90d"], errors="ignore")
     # Weeks run Monday to Sunday and are labelled by their Monday, so the current week never
     # carries a future date.
     weekly = (best.set_index("date").groupby(KEYS)["price_usd"]

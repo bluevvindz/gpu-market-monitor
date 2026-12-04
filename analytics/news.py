@@ -294,10 +294,19 @@ def decide(cands: pd.DataFrame, decisions: dict, use_llm: bool, now: pd.Timestam
 MIN_PRESS_OUTLETS = 3
 
 
+def _is_scheduling(c: dict) -> bool:
+    """A notice of when results will come out. The earnings calendar carries the date; the results
+    release itself is the news."""
+    from .events import SCHEDULING
+    return bool(SCHEDULING.search(c.get("title") or ""))
+
+
 def publishable(c: dict, d: dict) -> bool:
     """Official items need relevance 2. Press stories need relevance 3, an attributable corporate or
     policy fact (never a rumour, an allegation about a person, or opinion), several outlets, and at
     least one established outlet among them."""
+    if _is_scheduling(c):
+        return False
     if c["source"] != "gdelt":
         return d["relevance"] >= 2
     meta = json.loads(c.get("meta") or "{}")
@@ -311,7 +320,7 @@ def review_items(cands: pd.DataFrame, decisions: dict, now: pd.Timestamp) -> lis
     out = []
     for c in ([] if cands.empty else cands.to_dict("records")):
         d = decisions.get(c["id"])
-        if not d or d["relevance"] < 2 or publishable(c, d) or not c.get("published"):
+        if not d or d["relevance"] < 2 or publishable(c, d) or not c.get("published") or _is_scheduling(c):
             continue
         if pd.Timestamp(c["published"]) < now - pd.Timedelta(days=WINDOW_DAYS):
             continue

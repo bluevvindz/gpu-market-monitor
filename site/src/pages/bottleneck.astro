@@ -38,6 +38,8 @@ const span = (e) => (e.start_label === e.end_label ? e.start_label : `${e.start_
 const pv = (b.dram_price_volume || []).filter((r) => r.sales_change_pct != null);
 const lastPv = pv.at(-1);
 const volumeLed = pv.filter((r) => r.sales_change_pct > 0 && r.price_share != null && r.price_share < 0.5);
+const pvYears = new Set(pv.map((r) => r.fiscal_year));
+const gapYears = pv.length ? Array.from({ length: lastPv.fiscal_year - pv[0].fiscal_year + 1 }, (_, i) => pv[0].fiscal_year + i).filter((y) => !pvYears.has(y)) : [];
 const share = (r) => (r.price_share == null ? '—' : r.price_share > 1 ? 'all of it' : `${Math.round(r.price_share * 100)}%`);
 
 // 3. Who buys NVIDIA
@@ -55,7 +57,7 @@ const hasAny = marginRows.length || pv.length || cust.length;
 ---
 <Base title="Where the bottleneck is" description="Which part of the GPU supply chain is scarce right now, from SEC filings: who earns the margin, whether memory revenue is price or volume, and how few buyers NVIDIA depends on.">
   <PageHead eyebrow="Supply and demand" title="Where the bottleneck is">
-    When an input is scarce, its maker can raise prices without shipping much more, and that should show up in its margin. Three checks from SEC filings: who earns the margin, whether Micron's memory revenue is growing through price or volume, and how few buyers NVIDIA depends on. Foundry and packaging (TSMC's CoWoS) are not covered here: TSMC files no quarterly report with the SEC.
+    When an input is scarce, its maker can raise prices without shipping much more, and that should show up in its margin. Three checks from SEC filings: who earns the margin, whether Micron's memory revenue is growing through price or volume, and how few buyers NVIDIA depends on. Micron stands in for memory because it is the one major memory maker that reports to the SEC; it is the smallest of the three big DRAM makers and third in HBM, behind SK hynix and Samsung. Foundry and packaging (TSMC, including its CoWoS packaging) are not covered: TSMC's quarterly results reach the SEC as Form 6-K reports that aren't tagged as data and don't separate packaging from wafer sales, so its margin couldn't isolate CoWoS.
   </PageHead>
   <Held section="bottleneck" />
 
@@ -67,7 +69,7 @@ const hasAny = marginRows.length || pv.length || cust.length;
       <div class="panel">
         <Chart cad="revenue" sources={['edgar_companyfacts']} kind="lines" title="Operating margin, NVIDIA and Micron" subtitle="Quarterly, from 10-Q and 10-K filings"
           data={marginRows} legend={[['NVIDIA', '--nvidia', true], ['Micron', '--seg-dc', true]]}
-          options={{ x: 'calendar_quarter', y: 'operating_margin', z: 'company', series: [['NVIDIA', '--nvidia'], ['Micron', '--seg-dc']], yFormat: 'pct', zero: true, periodLabel: 'quarter',
+          options={{ x: 'calendar_quarter', y: 'operating_margin', z: 'company', series: [['NVIDIA', '--nvidia'], ['Micron', '--seg-dc']], yFormat: 'pct', zero: true, periodLabel: 'quarter', eras: true,
             table: [['calendar_quarter', 'Quarter', 'quarter'], ['company', 'Company', 'text'], ['fiscal_label', 'Fiscal quarter', 'text'], ['operating_margin', 'Operating margin', 'pct'], ['gross_margin', 'Gross margin', 'pct']] }}
           height={300} source="SEC EDGAR (10-Q, 10-K)" />
         {ms.latest && (
@@ -85,10 +87,10 @@ const hasAny = marginRows.length || pv.length || cust.length;
         <div class="panel" style="padding:8px 0;margin-top:12px"><div class="table-wrap"><table>
           <thead><tr><th>Micron's margin higher</th><th class="num">Qtrs</th><th class="num">Micron avg</th><th class="num">NVIDIA avg</th><th class="num">Micron change</th><th class="num">NVIDIA change</th></tr></thead>
           <tbody>{episodes.map((e) => (
-            <tr><td>{span(e)}{e.ongoing ? ' (latest)' : ''}{e.mu_change_pp == null ? ' (series starts here)' : ''}</td><td class="num">{e.quarters}</td><td class="num">{pct(e.mu_avg)}</td><td class="num">{pct(e.nvda_avg)}</td><td class="num">{pp(e.mu_change_pp)}</td><td class="num">{pp(e.nvda_change_pp)}</td></tr>
+            <tr><td>{span(e)}{e.ongoing ? ' (latest)' : ''}{e.mu_change_pp == null ? (String(e.start).slice(0, 10) === String(ms.first_quarter).slice(0, 10) ? ' (series starts here)' : ' (too few quarters before it to compare)') : ''}</td><td class="num">{e.quarters}</td><td class="num">{pct(e.mu_avg)}</td><td class="num">{pct(e.nvda_avg)}</td><td class="num">{pp(e.mu_change_pp)}</td><td class="num">{pp(e.nvda_change_pp)}</td></tr>
           ))}</tbody>
         </table></div>
-        <p class="note" style="margin:8px 16px">Quarters are NVIDIA's calendar quarters. Change = each company's average over the stretch minus its average over the four quarters before.</p></div>
+        <p class="note" style="margin:8px 16px">Quarters are NVIDIA's calendar quarters. Change = each company's average over the stretch minus its average over the four quarters before.{(ms.missing_quarters || []).length ? ` No Micron quarter pairs with NVIDIA's ${list(ms.missing_quarters)}, so ${ms.missing_quarters.length === 1 ? 'that quarter is' : 'those quarters are'} left out and a stretch ends there.` : ''}</p></div>
       )}
     </Section>
   )}
@@ -97,19 +99,19 @@ const hasAny = marginRows.length || pv.length || cust.length;
     <Section title="Micron's memory: more price, or more chips?" id="memory" more="DRAM price index and company quotes" moreHref={u('/squeeze')}>
       <Fragment slot="intro">Each year Micron states how its DRAM revenue changed and why: the change in average selling price and in bits shipped, in its own words. Micron's fiscal year ends around the start of September, so fiscal 2026 is roughly Sep 2025 to Aug 2026.</Fragment>
       <div class="panel" style="padding:8px 0"><div class="table-wrap"><table>
-        <thead><tr><th>Micron fiscal year</th><th class="num">DRAM revenue</th><th>Average price, Micron's words</th><th>Bits shipped, Micron's words</th><th class="num">Share of growth from price (our estimate)</th></tr></thead>
+        <thead><tr><th>Micron fiscal year</th><th class="num">DRAM revenue</th><th>Price, in Micron's words</th><th>Bits shipped, in Micron's words</th><th class="num">Share of growth from price (our estimate)</th></tr></thead>
         <tbody>{pv.slice().reverse().map((r) => (
           <tr><td>{r.url ? <a href={r.url} rel="noopener">{r.label}</a> : r.label}</td><td class="num">{signed(r.sales_change_pct)}</td>
-            <td>{r.phrase ? `${r.price_low_pct < 0 ? 'down' : 'up'} ${r.phrase}` : '—'}</td>
-            <td>{r.bits_phrase ? `${r.bits_low_pct < 0 ? 'down' : 'up'} ${r.bits_phrase}` : '—'}</td>
+            <td>{r.price_words ? `“${r.price_words}”` : (r.phrase ?? '—')}</td>
+            <td>{r.bits_words ? `“${r.bits_words}”` : (r.bits_phrase ?? '—')}</td>
             <td class="num">{r.sales_change_pct > 0 ? share(r) : '—'}</td></tr>
         ))}</tbody>
       </table></div></div>
       {lastPv && lastPv.sales_change_pct > 0 && (
         <p class="note" style="margin:12px 0 0">
-          In fiscal {lastPv.fiscal_year}, Micron's DRAM revenue rose {pct(lastPv.sales_change_pct)}: average price {lastPv.price_low_pct < 0 ? 'down' : 'up'} "{lastPv.phrase}"{lastPv.bits_phrase ? `, bits shipped ${lastPv.bits_low_pct < 0 ? 'down' : 'up'} "${lastPv.bits_phrase}"` : ''}, in Micron's words. Reading those as numbers, price carried roughly {share(lastPv)} of the growth (our estimate: a log split of revenue, using the middle of each stated range).
+          In fiscal {lastPv.fiscal_year}, Micron's DRAM revenue rose {pct(lastPv.sales_change_pct)}{lastPv.price_words ? `, which Micron put down to "${lastPv.price_words}"${lastPv.bits_words ? ` and "${lastPv.bits_words}"` : ''}` : ''}. Reading those as numbers, price carried roughly {share(lastPv)} of the growth (our estimate: a log split of revenue, using the middle of each stated range).
           {volumeLed.length ? ` In fiscal ${list(volumeLed.map((r) => String(r.fiscal_year)))}, growth came mostly from shipping more${volumeLed.some((r) => pv.some((q) => q.fiscal_year === r.fiscal_year - 1 && q.sales_change_pct < 0)) ? ', partly a rebound from the year before' : ''}.` : ''}
-          {' '}Revenue growing through price while bits grow modestly is consistent with a supply limit. It is also consistent with a richer product mix, since Micron's average price blends HBM, the stacked memory sold with AI accelerators, with ordinary DRAM, and with makers holding back supply after a downturn. Years missing from the table are years whose 10-K statement we can't read reliably.
+          {' '}Revenue growing through price while bits grow modestly is consistent with a supply limit. It is also consistent with a richer product mix, since Micron's average price blends HBM, the stacked memory sold with AI accelerators, with ordinary DRAM, and with makers holding back supply after a downturn. {gapYears.length ? `Fiscal ${list(gapYears.map(String))} ${gapYears.length === 1 ? 'has' : 'have'} no row: we couldn't reliably read a price-and-bits statement for ${gapYears.length === 1 ? 'that year' : 'those years'} from Micron's 10-K, so ${gapYears.length === 1 ? 'it is' : 'they are'} left out rather than estimated.` : ''}
         </p>
       )}
     </Section>
@@ -145,7 +147,7 @@ const hasAny = marginRows.length || pv.length || cust.length;
           </table></div></div>
         )}
       </div>
-      <p class="note" style="margin:12px 0 0">These are direct customers: often distributors, server makers and system integrators that resell to the companies running the chips. Since fiscal 2024 NVIDIA has also estimated, in its filings' text, that one or two indirect customers buying through them each reached 10% or more in several periods (about 19% for one in fiscal 2024); those estimates aren't tagged as data, so they aren't in these tables. Few buyers is a demand-side lever, not a supply limit: a handful of purchase decisions can move NVIDIA's revenue in either direction. That NVIDIA keeps its margins while selling to so few suggests the scarce side has been the supply, not the buyers. NVIDIA's fiscal year ends in late January, so fiscal 2026 is roughly calendar 2025.</p>
+      <p class="note" style="margin:12px 0 0">These are direct customers: often distributors, server makers and system integrators that resell to the companies running the chips. Since fiscal 2024 NVIDIA has also estimated, in its filings' text, that one or two indirect customers buying through them each reached 10% or more in several periods (about 19% for one in fiscal 2024); those estimates aren't tagged as data, so they aren't in these tables. Few buyers is a demand-side lever, not a supply limit: a handful of purchase decisions can move NVIDIA's revenue in either direction. NVIDIA's fiscal year ends in late January, so fiscal 2026 is roughly calendar 2025.</p>
     </Section>
   )}
 

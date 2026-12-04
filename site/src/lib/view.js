@@ -33,7 +33,7 @@ export function nvdaDcSplit() {
 }
 
 export const qLabel = (iso) => { const d = new Date(iso.slice(0, 10) + 'T00:00:00Z'); return `Q${Math.floor(d.getUTCMonth() / 3) + 1} ${d.getUTCFullYear()}`; };
-export const usdB = (v) => (v == null ? '—' : `$${(v / 1e9).toFixed(Math.abs(v) < 1e10 ? 1 : 0)}B`);
+export const usdB = (v) => (v == null ? '—' : `$${(v / 1e9).toFixed(Math.abs(v) < 1e11 ? 1 : 0)}B`); // one decimal under $100B, same as the guidance page
 export const prettySeries = (s) => s.replace(/^NVDA/, 'NVIDIA').replace(/^INTC/, 'Intel');
 
 // Steam survey months flagged as sampling glitches (is_survey_anomaly on the

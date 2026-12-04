@@ -12,7 +12,7 @@ const qLabel = (d) => `Q${Math.floor(d.getUTCMonth() / 3) + 1} ${d.getUTCFullYea
 const mLabel = (d) => d.toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 const FMT = {
-  usdB: (v) => (v == null ? '—' : `$${(v / 1e9).toFixed(Math.abs(v) < 1e10 ? 1 : 0)}B`),
+  usdB: (v) => (v == null ? '—' : `$${(v / 1e9).toFixed(Math.abs(v) < 1e11 ? 1 : 0)}B`),
   usdBAxis: (v) => (v === 0 ? '$0' : `$${(v / 1e9).toLocaleString('en-US', { maximumFractionDigits: 1 })}B`),
   pct: (v) => (v == null ? '—' : `${(+v).toFixed(1)}%`),
   pctAxis: (v) => `${v}%`,

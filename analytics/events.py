@@ -34,7 +34,7 @@ import yaml
 from . import event_study as es
 from . import export
 
-PRICE_TICKERS = {"NVDA", "AMD", "INTC", "MSFT", "GOOGL", "AMZN", "META"}
+PRICE_TICKERS = {"NVDA", "AMD", "INTC", "MU", "MSFT", "GOOGL", "AMZN", "META"}
 NAMES = {"NVDA": "NVIDIA", "AMD": "AMD", "INTC": "Intel", "MU": "Micron", "TSM": "TSMC", "MSFT": "Microsoft",
          "GOOGL": "Alphabet", "AMZN": "Amazon", "META": "Meta", "SOXX": "chip stocks (SOXX)"}
 WIKI = {"NVDA": ["Nvidia", "Jensen_Huang"], "AMD": ["AMD", "Lisa_Su"], "INTC": ["Intel", "Lip-Bu_Tan"],
@@ -43,6 +43,9 @@ ATTN_ELEVATED = 3.0      # a day counts as "in the news cycle" at 3x the pre-eve
 HIGH_ATTENTION = 10.0    # peak attention 10x baseline flags an event as high-impact
 HIGH_OUTLETS = 50
 AUTO_DAYS = 400          # automatic events kept for this long
+# A notice of when results will come out is not itself news: the results release is the event.
+SCHEDULING = re.compile(r"\bto (report|announce|release|host)\b.*\b(results|earnings|conference call|webcast)\b"
+                        r"|\b(conference call|webcast) (date|schedule)\b|\bschedules?\b.*\b(results|earnings)\b", re.I)
 
 
 def _data_dir():
@@ -81,6 +84,8 @@ def automatic(now: pd.Timestamp) -> list[dict]:
     for r in c.to_dict("records"):
         d = dec.get(r["id"])
         if not d or d["relevance"] < 3 or r["source"] not in ("sec", "ir", "fedreg") or not r.get("published"):
+            continue
+        if SCHEDULING.search(r.get("title") or ""):
             continue
         when = pd.Timestamp(r["published"])
         if when < now - pd.Timedelta(days=AUTO_DAYS):
@@ -314,7 +319,8 @@ def run(prices: pd.DataFrame, now: pd.Timestamp | None = None) -> str:
     pv, sp = pageviews(), spreads()
     done = [analyse(e, ret, everything, pv, sp) for e in cur + auto]
     done.sort(key=lambda e: e["date"], reverse=True)
-    public = [e for e in done if e["approved"]]
+    # An event with no stock to measure (no price series for it yet) has nothing to show.
+    public = [e for e in done if e["approved"] and e["studies"]]
     review = [e for e in done if not e["approved"]]
     from gmm.core import load_sources_config
     export.write("events", {

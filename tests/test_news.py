@@ -213,3 +213,12 @@ def test_briefing_events_for_a_month():
     assert [(r["ticker"], r["date"]) for r in rows] == [("NVDA", "2026-11-12"), ("NVDA", "2026-11-23")]
     assert all(r["url"].startswith("https://nvidianews.nvidia.com/") and r["coverage"] for r in rows)
     assert events.briefing_context("2026-10") == []
+
+
+def test_results_date_notices_are_not_events():
+    from analytics.events import SCHEDULING
+    assert SCHEDULING.search("Micron Technology to Report Fiscal First Quarter Results on December 17, 2026")
+    assert SCHEDULING.search("AMD to Host Conference Call to Discuss Fourth Quarter Results")
+    assert not SCHEDULING.search("AMD Reports Third Quarter 2026 Financial Results")
+    assert not SCHEDULING.search("NVIDIA Announces Financial Results for Third Quarter Fiscal 2027")
+    assert not SCHEDULING.search("Addressing Remote Access to Advanced Semiconductors")

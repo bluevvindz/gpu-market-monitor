@@ -129,7 +129,8 @@ def verdict(name: str, res: dict, conf: list[dict], robust: dict | None = None, 
     head = (f"Over {WINDOW_LABEL[window]}, {name[0].upper() + name[1:]} returned {pct(w['raw'])} while {BENCH_NAME[res['bench']]} returned "
             f"{pct(w['bench_raw'])}. Allowing for how the two usually move together, {name} did {gap} than expected.")
     if w["unusual"]:
-        body = f" A gap this large {rarity}, and a t-test agrees (p = {max(w['p_t'], 0.001):.3f})."
+        pt = "p < 0.001" if w["p_t"] < 0.001 else f"p = {w['p_t']:.3f}"
+        body = f" A gap this large {rarity}, and a t-test agrees ({pt})."
         status = "unusual"
     else:
         body = f" That is within normal variation (a gap this large {rarity}; t-test p = {w['p_t']:.2f})."

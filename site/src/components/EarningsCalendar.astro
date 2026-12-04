@@ -6,7 +6,7 @@ const rows = calendar();
 ---
 {rows.length > 0 && (
   <div class="cal">
-    <table class="cal-table">
+    <div class="table-wrap"><table class="cal-table">
       <thead><tr><th scope="col">Company</th><th scope="col">Next results</th><th scope="col">Last</th></tr></thead>
       <tbody>
         {rows.map((r) => (
@@ -22,7 +22,7 @@ const rows = calendar();
           </tr>
         ))}
       </tbody>
-    </table>
+    </table></div>
     <p class="fine">Confirmed dates are from each company's announcement. Estimates assume the same week as a year earlier. Last links to the most recent results filing on SEC EDGAR.</p>
   </div>
 )}

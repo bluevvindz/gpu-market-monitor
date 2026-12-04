@@ -6,7 +6,8 @@ import PageHead from '../components/PageHead.astro';
 import Section from '../components/Section.astro';
 import Coming from '../components/Coming.astro';
 import { load } from '../lib/data.js';
-import { qLabel, prettySeries } from '../lib/view.js';
+import { qLabel, prettySeries, regimeGate, REGIMES, GUIDE_ERAS, guidanceByEra, guideEra, guidanceVsModelByEra } from '../lib/view.js';
+import { ERAS } from '../lib/eras.js';
 
 // What each company said its next quarter would bring, against what it then reported.
 // No model forecast of ours is shown anywhere: the backtest at the bottom is the reason.
@@ -24,15 +25,12 @@ const companies = tickers.map((t) => {
   const rows = guidance.filter((r) => r.ticker === t).sort((a, b) => String(a.calendar_quarter).localeCompare(String(b.calendar_quarter)));
   const done = rows.filter((r) => r.actual != null);
   const next = rows.filter((r) => r.actual == null).at(-1) || null;
-  const above = done.filter((r) => r.guide_high != null && r.actual > r.guide_high).length;
-  const below = done.filter((r) => r.guide_low != null && r.actual < r.guide_low).length;
-  const vsMid = done.map((r) => (r.actual / r.guide_mid - 1) * 100);
-  const avg = vsMid.length ? vsMid.reduce((a, v) => a + v, 0) / vsMid.length : null;
-  const chart = [
-    ...done.map((r) => ({ calendar_quarter: r.calendar_quarter, kind: 'actual', p50: r.actual })),
-    ...rows.map((r) => ({ calendar_quarter: r.calendar_quarter, kind: 'guidance', p10: r.guide_low ?? r.guide_mid, p50: r.guide_mid, p90: r.guide_high ?? r.guide_mid })),
-  ];
-  return { t, name: NAMES[t] || t, rows, done, next, n: done.length, inside: done.filter((r) => r.inside_range).length, above, below, avg, chart };
+  const eras = guidanceByEra(done);
+  // Quarters that landed below the bottom of a ranged guide, by era.
+  const misses = done.filter((r) => r.guide_high > r.guide_low && r.actual < r.guide_low).map((r) => ({ q: r.calendar_quarter, era: guideEra(r.calendar_quarter), vs: (r.actual / r.guide_mid - 1) * 100 }));
+  const chart = done.map((r) => ({ calendar_quarter: r.calendar_quarter, surprise: (r.actual / r.guide_mid - 1) * 100,
+    guide_low: r.guide_low, guide_high: r.guide_high, actual: r.actual, era: GUIDE_ERAS.find((g) => g.key === guideEra(r.calendar_quarter)).label }));
+  return { t, name: NAMES[t] || t, rows, done, next, n: done.length, eras, misses, chart };
 }).filter((c) => c.n > 0 || c.next);
 
 // Why there is no model forecast: the gate each series had to clear, and guidance on the same quarters.
@@ -42,26 +40,66 @@ const cleared = gated.filter((s) => s.beats_naive);
 const vsGuide = summary.filter((s) => s.guidance_same_quarters_mape_pct != null && s.h1_same_quarters_mape_pct != null);
 const guideBetter = vsGuide.filter((s) => s.guidance_same_quarters_mape_pct < s.h1_same_quarters_mape_pct);
 const modelName = { naive: 'Naive', seasonal_naive: 'Seasonal naive', repeat_yoy: 'Repeat last year\'s growth', ets: 'Damped ETS', arima: 'ARIMA', capex_driver: 'Capex driver' };
+const regimes = regimeGate();
+const short = { all: 'on all quarters', no_pandemic: 'without the pandemic quarters', no_pandemic_crypto: 'without the pandemic and crypto quarters', since_2023: 'since 2023' };
+const listJoin = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
+// Guidance vs our procedure, era by era, on the same quarters.
+const guideVsEra = guidanceVsModelByEra().filter((r) => r.all);
+const guideEraText = (() => {
+  if (!guideVsEra.length) return '';
+  const span = guideVsEra.map((r) => r.all.n);
+  const cells = guideVsEra.flatMap((r) => GUIDE_ERAS.filter((g) => r[g.key]).map((g) => ({ series: r.series, era: g, x: r[g.key] })));
+  const lost = cells.filter((c) => c.x.guide >= c.x.ours);
+  const head = `Split by era (ordinary quarters, crypto cycles, the pandemic shortage, since 2023), guidance had the lower error in ${cells.length - lost.length} of ${cells.length} series-era comparisons`;
+  return lost.length === 0
+    ? `${head}, so the result doesn't come from any one period.`
+    : `${head}. Ours was as good or better in ${lost.map((c) => `${prettySeries(c.series)} during ${c.era.short} (${c.x.ours.toFixed(1)}% vs ${c.x.guide.toFixed(1)}%, ${c.x.n} quarters)`).join('; ')}.`;
+})();
+const regimeText = (() => {
+  const mixed = [], never = [];
+  for (const r of regimes) {
+    const known = REGIMES.filter((g) => r[g.key]);
+    const pass = known.filter((g) => r[g.key].clears);
+    if (pass.length === 0) never.push(prettySeries(r.series));
+    else if (pass.length < known.length) mixed.push(`${prettySeries(r.series)} passes ${listJoin(pass.map((g) => short[g.key]))}, but not ${listJoin(known.filter((g) => !r[g.key].clears).map((g) => short[g.key]))}`);
+  }
+  return [...mixed.map((m) => `${m}.`), never.length ? `${listJoin(never)} ${never.length === 1 ? 'fails' : 'fail'} in every version.` : ''].join(' ');
+})();
 const ladderSeries = [...new Set(lad.ladder.map((r) => r.series))].sort();
 const pct = (v) => (v == null ? '—' : `${v.toFixed(1)}%`);
+const eraShort = Object.fromEntries(GUIDE_ERAS.map((g) => [g.key, g.short]));
+// One card sentence per company, era by era. Never a pooled count across eras.
+function eraNote(c) {
+  const e = c.eras, parts = [];
+  const rec = (x) => `inside ${x.inside}, above the top ${x.above}, below the bottom ${x.below}${x.point ? ` (plus ${x.point} single-number ${x.point === 1 ? 'guide' : 'guides'})` : ''}; ${signed(x.avg)} against the midpoint on average`;
+  if (e.ai.n) parts.push(e.ai.ranged && e.ai.above === e.ai.ranged ? `Since 2023 revenue has finished above the top of the range in all ${e.ai.ranged} quarters, ${signed(e.ai.avg)} against the midpoint on average, so the range has worked as a floor.` : `Since 2023 (${e.ai.n} quarters): ${rec(e.ai)}.`);
+  if (e.pandemic.n) parts.push(`Pandemic shortage (${e.pandemic.n}): ${rec(e.pandemic)}.`);
+  if (e.ordinary.n) parts.push(`Ordinary quarters before 2023 (${e.ordinary.n}): ${rec(e.ordinary)}.`);
+  if (e.crypto.n) parts.push(`Crypto cycles (${e.crypto.n}): ${rec(e.crypto)}.`);
+  if (c.misses.length) {
+    const byEra = GUIDE_ERAS.map((g) => [g, c.misses.filter((m) => m.era === g.key)]).filter(([, m]) => m.length);
+    parts.push(`Misses below the range: ${byEra.map(([g, m]) => `${m.length} in ${g.short} (${m.map((x) => `${qLabel(x.q)}, ${signed(x.vs)}`).join('; ')})`).join(', ')}.`);
+  }
+  return parts.join(' ');
+}
 ---
 <Base title="Guidance vs results" description="What NVIDIA, AMD, Intel, Micron, Amazon and Meta guided for each quarter, what they then reported, and the current guided ranges.">
   <PageHead eyebrow="Company guidance" title="What they guided, and what happened">
-    Each quarter these companies tell investors what revenue to expect next quarter. Here is every guided range we can source against what was then reported, and the range for the quarter in progress. We don't publish a revenue forecast of our own: on our backtests, the companies' guidance has been more accurate than any model we could build from filings.
+    Each quarter these companies tell investors what revenue to expect next quarter. Here is every guided range we can source against what was then reported, and the range for the quarter in progress. We don't publish a revenue forecast of our own: on our backtests, the companies' guidance has been more accurate than our best model-picking procedure, run the way it would have been at the time.
   </PageHead>
   <Held section="forecasts" />
 
   {companies.length === 0 ? <Coming>Guidance history appears after the first analytics run.</Coming> : (
     <Fragment>
       <Section title="Track record at a glance">
-        <Fragment slot="intro">Quarters where the company gave a numeric revenue range and has since reported. "Vs midpoint" is the average of reported revenue against the middle of the range; positive means it came in higher.</Fragment>
+        <Fragment slot="intro">Every quarter since 2010 where the company gave a numeric revenue outlook and has since reported, split by market era, because guidance behaves differently in each. "Vs midpoint" is the average of reported revenue against the middle of the range; positive means it came in higher. Single-number guides (Intel 2018 to 2022) can't land inside a range, so they are counted apart.</Fragment>
         <div class="panel" style="padding:8px 0"><div class="table-wrap"><table>
-          <thead><tr><th>Company</th><th class="num">Quarters</th><th class="num">Inside range</th><th class="num">Above top</th><th class="num">Below bottom</th><th class="num">Vs midpoint</th><th>Guided now</th></tr></thead>
-          <tbody>{companies.map((c) => (
-            <tr><td><a href={`#${c.t.toLowerCase()}`}>{c.name}</a></td><td class="num">{c.n}</td><td class="num">{c.inside}</td><td class="num">{c.above}</td><td class="num">{c.below}</td><td class="num">{c.avg == null ? '—' : signed(c.avg)}</td>
-              <td>{c.next ? `${qLabel(c.next.calendar_quarter)}: ${usdG(c.next.guide_low)} to ${usdG(c.next.guide_high)}` : '—'}</td></tr>
-          ))}</tbody>
+          <thead><tr><th>Company</th><th>Era</th><th class="num">Quarters</th><th class="num">Inside range</th><th class="num">Above top</th><th class="num">Below bottom</th><th class="num">Single-number guides</th><th class="num">Vs midpoint</th></tr></thead>
+          <tbody>{companies.flatMap((c) => GUIDE_ERAS.filter((g) => c.eras[g.key].n > 0).map((g, i, arr) => (
+            <tr style={i === arr.length - 1 ? 'border-bottom:2px solid var(--rule-strong)' : ''}><td>{i === 0 ? <a href={`#${c.t.toLowerCase()}`}>{c.name}</a> : ''}</td><td>{g.label}</td><td class="num">{c.eras[g.key].n}</td><td class="num">{c.eras[g.key].inside}</td><td class="num">{c.eras[g.key].above}</td><td class="num">{c.eras[g.key].below}</td><td class="num">{c.eras[g.key].point || ''}</td><td class="num">{c.eras[g.key].avg == null ? '—' : signed(c.eras[g.key].avg)}</td></tr>
+          )))}</tbody>
         </table></div></div>
+        <p class="note" style="margin-top:12px">Where eras overlap, a quarter counts once: since 2023 first, then the pandemic, then crypto. Era dates are approximate.</p>
       </Section>
 
       <div class="fc-grid">
@@ -73,13 +111,13 @@ const pct = (v) => (v == null ? '—' : `${v.toFixed(1)}%`);
               {c.next && <div><div class="q">{qLabel(c.next.calendar_quarter)} · company guidance</div><div class="v">{usdG(c.next.guide_mid)}</div><div class="r">{usdG(c.next.guide_low)} to {usdG(c.next.guide_high)} guided</div></div>}
               {c.done.at(-1) && <div><div class="q">{qLabel(c.done.at(-1).calendar_quarter)} · reported</div><div class="v">{usdG(c.done.at(-1).actual)}</div><div class="r">guided {usdG(c.done.at(-1).guide_low)} to {usdG(c.done.at(-1).guide_high)}</div></div>}
             </div>
-            {c.n >= 4 && <p class="note" style="margin:4px 0 8px">Over the last {c.n} quarters revenue landed inside the guided range {c.inside} {c.inside === 1 ? 'time' : 'times'}, above the top {c.above} and below the bottom {c.below}, and averaged {signed(c.avg)} against the midpoint.{c.above === c.n ? ` ${c.name} has finished above its own range every quarter, so its range reads as a floor, not a central estimate.` : ''}</p>}
-            <Chart cad="guidance" sources={['edgar_companyfacts', 'earnings_releases']} kind="forecast" data={c.chart} options={{ since: '2023-01-01', color: '--accent',
-              table: [['calendar_quarter', 'Quarter', 'quarter'], ['kind', 'Type', 'text'], ['p10', 'Guided low', 'usdB'], ['p50', 'Reported / midpoint', 'usdB'], ['p90', 'Guided high', 'usdB']] }} height={220} label={`${c.name} quarterly revenue against its guided ranges`} />
+            {c.n >= 4 && <p class="note" style="margin:4px 0 8px">{eraNote(c)}</p>}
+            <Chart cad="guidance" sources={['edgar_companyfacts', 'earnings_releases']} kind="lines" data={c.chart} options={{ x: 'calendar_quarter', y: 'surprise', yFormat: 'pct', zero: true, periodLabel: 'quarter', color: '--accent', seriesName: 'Reported vs guided midpoint', eras: ['crypto1', 'pandemic', 'crypto2', 'ai'],
+              table: [['calendar_quarter', 'Quarter', 'quarter'], ['era', 'Era', 'text'], ['guide_low', 'Guided low', 'usdB'], ['guide_high', 'Guided high', 'usdB'], ['actual', 'Reported', 'usdB'], ['surprise', 'Vs midpoint', 'pct']] }} height={200} label={`${c.name}: reported revenue against the guided midpoint, by quarter`} />
           </div>
         ))}
       </div>
-      <p class="note" style="margin-top:12px">Bars are the guided range for each quarter, with a ring at the midpoint; the line is reported revenue. Calendar quarters; NVIDIA's and Micron's fiscal quarters are mapped to the calendar quarter they mostly cover. Every row is in <a href="https://github.com/bluevvindz/gpu-market-monitor/blob/data/public/v1/analytics/downloads/guidance_vs_actual.csv">guidance_vs_actual.csv</a>.</p>
+      <p class="note" style="margin-top:12px">Each chart shows how far reported revenue landed from the middle of the company's own guide, quarter by quarter; above zero is a beat. Shaded bands mark the crypto cycles, the pandemic shortage and the AI era. Calendar quarters; NVIDIA's and Micron's fiscal quarters are mapped to the calendar quarter they mostly cover. Every row is in <a href="https://github.com/bluevvindz/gpu-market-monitor/blob/data/public/v1/analytics/downloads/guidance_vs_actual.csv">guidance_vs_actual.csv</a>.</p>
     </Fragment>
   )}
 
@@ -93,13 +131,26 @@ const pct = (v) => (v == null ? '—' : `${v.toFixed(1)}%`);
             <td class="num">{pct(s.guidance_same_quarters_mape_pct)}</td><td class="num">{pct(s.h1_same_quarters_mape_pct)}</td></tr>
         ))}</tbody>
       </table></div></div>
-      <p class="note" style="margin-top:12px">Average absolute error, as a percentage of reported revenue. "Needed" is 10% below the "same as last quarter" error. The last two columns cover only the quarters with both a guided range and our backtest forecast.</p>
+      <p class="note" style="margin-top:12px">Average absolute error, as a percentage of reported revenue. "Needed" is 10% below the "same as last quarter" error. The last two columns cover only the quarters with both company guidance and our backtest forecast{guideVsEra.length ? `: ${guideVsEra.map((r) => `${prettySeries(r.series)} ${r.all.n} quarters from ${qLabel(r.all.from)}`).join(', ')}` : ''}. {guideEraText}</p>
+      {regimes.length > 0 && (
+        <Fragment>
+          <h3 style="margin-top:24px">Does the verdict depend on which years count?</h3>
+          <p class="note">The backtest runs back to 2011 for NVIDIA and Intel, so it includes the pandemic supply crunch and the crypto booms and busts. Below, the same backtest forecasts are re-scored with those quarters left out. Each cell is how much less error the model-picking procedure had than "same as last quarter"; it needs 10% to pass. The models were still trained on those years, so this checks the score, not a model rebuilt without them.</p>
+          <div class="panel" style="padding:8px 0"><div class="table-wrap"><table>
+            <thead><tr><th>Series</th>{REGIMES.map((g) => <th class="num" title={g.label}>{g.label.replace(/ \(.*\)$/, '')}</th>)}</tr></thead>
+            <tbody>{regimes.map((r) => (
+              <tr><td>{prettySeries(r.series)}</td>{REGIMES.map((g) => { const c = r[g.key]; return <td class="num" style={c?.clears ? 'font-weight:700' : ''}>{c ? `${c.gain >= 0 ? '+' : ''}${c.gain.toFixed(0)}%${c.clears ? ' ✓' : ''}` : '—'}<span class="note" style="display:block;font-weight:400">{c ? `${c.n} forecasts` : ''}</span></td>; })}</tr>
+            ))}</tbody>
+          </table></div></div>
+          <p class="note" style="margin-top:12px">{regimeText} A pass since 2023 says little on its own: when revenue multiplies, almost any trend model beats "same as last quarter". {guideEraText ? `The guidance comparison is split by era in the note under the accuracy table above.` : ''} {ERAS.filter((e) => e.id !== 'ai').map((e) => `${e.label}: ${qLabel(e.from)} to ${qLabel(e.to)}.`).join(' ')} The dates are approximate.</p>
+        </Fragment>
+      )}
     </Section>
   )}
 
   {ladderSeries.length > 0 && (
     <Section title="Every model we tested">
-      <Fragment slot="intro">Backtest accuracy (MASE) for each model and series. Below 1 beats a seasonal-naive forecast; compare each cell with the Naive column for how much a model adds over "same as last quarter". Lower is better. Quarterly revenue gives each series only a few dozen points, and turning points such as a product cycle or an export ban are where these models fail.</Fragment>
+      <Fragment slot="intro">Backtest accuracy (MASE) for each model and series. Below 1 beats a seasonal-naive forecast; compare each cell with the Naive column for how much a model adds over "same as last quarter". Lower is better. MASE averages errors in dollars, so the most recent, largest quarters dominate it; the percentage errors in the table above weigh every quarter alike. That is why a model can look far better than naive here while the model-picking procedure only just beats it above. Quarterly revenue gives each series only a few dozen points, and turning points such as a product cycle or an export ban are where these models fail.</Fragment>
       <div class="panel" style="padding:8px 0"><div class="table-wrap"><table>
         <thead><tr><th>Series</th>{Object.values(modelName).map((m) => <th class="num">{m}</th>)}</tr></thead>
         <tbody>{ladderSeries.map((name) => (

@@ -54,5 +54,9 @@ def test_identity_token_only_where_expected():
 def test_site_only_follows_the_pipeline():
     doc, _ = _load(next(p for p in WORKFLOWS if p.name == "site.yml"))
     on = doc.get("on", doc.get(True))
-    assert on["workflow_run"]["workflows"] == ["pipeline"]
+    # Built from main only: pushes to main, dispatches (pipeline.yml dispatches it after each run),
+    # and, if ever restored, the pipeline's own workflow_run.
+    assert set(on) <= {"push", "workflow_dispatch", "workflow_run"}
+    if "workflow_run" in on:
+        assert on["workflow_run"]["workflows"] == ["pipeline"]
     assert on["push"]["branches"] == ["main"]

@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
-      - run: node --test site/src/lib/guard.test.mjs site/src/lib/eras.test.mjs
+      - run: node --test site/src/lib/guard.test.mjs site/src/lib/eras.test.mjs site/src/lib/claims.test.mjs
 
   test-duckdb:
     runs-on: ubuntu-latest

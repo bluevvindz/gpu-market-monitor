@@ -4,20 +4,17 @@ name: heartbeat
 # fired once in its first ~40 slots on this repo (Dec 2-4, 2026). Self-contained: no
 # personal token, no outside service. GITHUB_TOKEN may start workflow_dispatch runs.
 #
-# Chain: each finished pipeline run starts this workflow, which waits until 3 hours
-# after that run started and dispatches the next one. A newer pipeline run cancels the
-# older wait (concurrency below), so only one chain is ever alive.
+# Chain: every pipeline run on main ends by dispatching this workflow, which waits until
+# 3 hours after the latest pipeline run started and dispatches the next one. (It can't
+# listen for workflow_run: runs started by GITHUB_TOKEN don't emit it, so a chain built on
+# it stops after one hop.) A newer dispatch cancels the older wait, so one chain is alive.
 # Watchdog: the hourly schedule restarts the chain if it ever breaks (no pipeline run
-# started in the last 3h15m). The cron in pipeline.yml stays as a third trigger; a run
-# is skipped when another started less than 2h50m ago.
+# started in the last 3h15m), on the hours GitHub's cron does fire. The cron in
+# pipeline.yml stays as a third trigger; a run is skipped when another started recently.
 on:
-  workflow_run:
-    workflows: [pipeline]
-    types: [completed]
-    branches: [main]
+  workflow_dispatch:
   schedule:
     - cron: "23 * * * *"
-  workflow_dispatch:
 
 permissions:
   actions: write   # dispatch pipeline.yml
@@ -36,13 +33,13 @@ jobs:
       INTERVAL: 10800   # 3h between runs
     steps:
       - name: Wait for the next slot (chain only)
-        if: github.event_name == 'workflow_run'
-        env:
-          STARTED: ${{ github.event.workflow_run.run_started_at }}
+        if: github.event_name == 'workflow_dispatch'
         run: |
-          due=$(( $(date -d "$STARTED" +%s) + INTERVAL ))
+          started=$(gh api "repos/$REPO/actions/workflows/pipeline.yml/runs?branch=main&per_page=1" \
+                      --jq '.workflow_runs[0].run_started_at // .workflow_runs[0].created_at // empty')
+          due=$(( $(date -d "${started:-now}" +%s) + INTERVAL ))
           wait=$(( due - $(date +%s) ))
-          echo "previous pipeline run started $STARTED; next due $(date -u -d @$due +%FT%TZ)"
+          echo "latest pipeline run started ${started:-never}; next due $(date -u -d @$due +%FT%TZ)"
           if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
 
       - name: Dispatch the pipeline unless a recent run exists

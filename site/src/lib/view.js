@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { load, readJson } from './data.js';
+import { ERAS } from './eras.js';
 
 const ROOT = path.resolve(process.cwd(), '..');
 const PUB = path.join(path.resolve(ROOT, process.env.GMM_DATA_DIR || 'data'), 'public', 'v1');
@@ -226,4 +227,117 @@ export function newerRelease(ticker, lastQ) {
   const rel = loadPublic('earnings_releases').filter((r) => r.ticker === ticker && r.revenue_usd > 0 && String(r.calendar_quarter).slice(0, 10) > String(lastQ).slice(0, 10))
     .sort((a, b) => String(b.calendar_quarter).localeCompare(String(a.calendar_quarter)));
   return rel[0] || null;
+}
+
+// Model-picking backtest vs "same as last quarter", re-scored with abnormal stretches left out, so
+// the publish verdict can be read against the pandemic and crypto cycles. Scores only the target
+// quarters outside each stretch; the models were still trained on everything before each origin.
+const era = (id) => ERAS.find((e) => e.id === id);
+const span = (id) => [era(id).from, era(id).to];
+export const REGIMES = [
+  { key: 'all', label: 'All quarters', drop: [] },
+  { key: 'no_pandemic', label: 'Without the pandemic', drop: [span('pandemic')] },
+  { key: 'no_pandemic_crypto', label: 'Without the pandemic and both crypto cycles', drop: [span('crypto1'), span('pandemic'), span('crypto2')] },
+  { key: 'since_2023', label: 'Since 2023 only', drop: [['1900-01-01', era('ai').from]], exclusiveEnd: true },
+];
+export function regimeGate() {
+  const file = path.join(PUB, 'analytics', 'downloads', 'forecast_backtest.csv');
+  if (!fs.existsSync(file)) return [];
+  const [head, ...lines] = fs.readFileSync(file, 'utf8').trim().split('\n');
+  const cols = head.split(',');
+  const rows = lines.map((l) => Object.fromEntries(l.split(',').map((v, i) => [cols[i], v])));
+  const key = (r) => `${r.series}|${r.made_after_quarter}|${r.calendar_quarter}`;
+  const naive = new Map(rows.filter((r) => r.model === 'naive').map((r) => [key(r), +r.abs_pct_error]));
+  const proc = rows.filter((r) => r.model === 'procedure' && naive.has(key(r)));
+  const out = [];
+  for (const series of [...new Set(proc.map((r) => r.series))].sort()) {
+    const res = { series };
+    for (const g of REGIMES) {
+      const p = proc.filter((r) => r.series === series && !g.drop.some(([a, b]) => { const q = r.calendar_quarter.slice(0, 10); return q >= a && (g.exclusiveEnd ? q < b : q <= b); }));
+      if (p.length < 8) { res[g.key] = null; continue; }
+      const m = p.reduce((s, r) => s + +r.abs_pct_error, 0) / p.length;
+      const n = p.reduce((s, r) => s + naive.get(key(r)), 0) / p.length;
+      res[g.key] = { n: p.length, gain: (1 - m / n) * 100, clears: m <= 0.9 * n };
+    }
+    out.push(res);
+  }
+  return out;
+}
+
+// Guidance track record by market era. Overlaps resolve as AI era > pandemic > crypto > ordinary,
+// so each quarter counts once (the pandemic and the second crypto boom overlap in 2020-22).
+// Point guidance (low = high, Intel 2018-22) can't be "inside" a range, so it is counted apart.
+const eraSpan = (id) => ERAS.find((e) => e.id === id);
+export function guideEra(q) {
+  const d = String(q).slice(0, 10);
+  const inE = (id) => { const e = eraSpan(id); return e && d >= e.from && (!e.to || d <= e.to); };
+  return inE('ai') ? 'ai' : inE('pandemic') ? 'pandemic' : inE('crypto1') || inE('crypto2') ? 'crypto' : 'ordinary';
+}
+const qLab = (iso) => { const d = new Date(String(iso).slice(0, 10) + 'T00:00:00Z'); return `Q${Math.floor(d.getUTCMonth() / 3) + 1} ${d.getUTCFullYear()}`; };
+export const GUIDE_ERAS = (() => {
+  const c1 = eraSpan('crypto1'), c2 = eraSpan('crypto2'), p = eraSpan('pandemic'), ai = eraSpan('ai');
+  const dayAfter = (iso) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
+  const c2from = [c2.from, dayAfter(p.to)].sort().at(-1);
+  return [
+    { key: 'ordinary', label: 'Ordinary quarters before 2023', short: 'ordinary quarters before 2023' },
+    { key: 'crypto', label: `Crypto cycles (${qLab(c1.from)} to ${qLab(c1.to)}, ${qLab(c2from)} to ${qLab(c2.to)})`, short: 'crypto cycles' },
+    { key: 'pandemic', label: `Pandemic shortage (${qLab(p.from)} to ${qLab(p.to)})`, short: 'the pandemic shortage' },
+    { key: 'ai', label: `Since ${qLab(ai.from)}`, short: `since ${new Date(ai.from + 'T00:00:00Z').getUTCFullYear()}` },
+  ];
+})();
+// rows: {calendar_quarter, guide_low, guide_mid, guide_high, actual}
+export function guidanceByEra(rows) {
+  const out = {};
+  for (const g of GUIDE_ERAS) {
+    const rs = rows.filter((r) => r.actual != null && r.guide_mid > 0 && guideEra(r.calendar_quarter) === g.key);
+    const ranged = rs.filter((r) => r.guide_low != null && r.guide_high != null && r.guide_high > r.guide_low);
+    const vs = rs.map((r) => (r.actual / r.guide_mid - 1) * 100);
+    out[g.key] = {
+      n: rs.length, ranged: ranged.length, point: rs.length - ranged.length,
+      inside: ranged.filter((r) => r.actual >= r.guide_low && r.actual <= r.guide_high).length,
+      above: ranged.filter((r) => r.actual > r.guide_high).length,
+      below: ranged.filter((r) => r.actual < r.guide_low).length,
+      avg: vs.length ? vs.reduce((a, v) => a + v, 0) / vs.length : null,
+    };
+  }
+  return out;
+}
+// Company guidance vs our backtest procedure's next-quarter forecast, on the same quarters, by era.
+// Guidance error is |midpoint - actual| / actual (ape_pct); ours is the procedure's 1-quarter-ahead
+// abs_pct_error. Returns [{series, all: {n, guide, ours}, ordinary|crypto|pandemic|ai: {...} | null}].
+export function guidanceVsModelByEra() {
+  const read = (f) => {
+    const file = path.join(PUB, 'analytics', 'downloads', f);
+    if (!fs.existsSync(file)) return [];
+    const [head, ...lines] = fs.readFileSync(file, 'utf8').trim().split('\n');
+    const cols = head.split(',');
+    return lines.map((l) => Object.fromEntries(l.split(',').map((v, i) => [cols[i], v])));
+  };
+  const guide = new Map(read('guidance_vs_actual.csv').filter((r) => r.ape_pct !== '' && r.series)
+    .map((r) => [`${r.series}|${r.calendar_quarter.slice(0, 10)}`, +r.ape_pct]));
+  const ours = read('forecast_backtest.csv').filter((r) => r.model === 'procedure' && r.quarters_ahead === '1')
+    .map((r) => ({ series: r.series, q: r.calendar_quarter.slice(0, 10), ours: +r.abs_pct_error }))
+    .filter((r) => guide.has(`${r.series}|${r.q}`));
+  const agg = (rs) => (rs.length === 0 ? null : {
+    n: rs.length,
+    from: rs.map((r) => r.q).sort()[0],
+    guide: rs.reduce((s, r) => s + guide.get(`${r.series}|${r.q}`), 0) / rs.length,
+    ours: rs.reduce((s, r) => s + r.ours, 0) / rs.length,
+  });
+  return [...new Set(ours.map((r) => r.series))].sort().map((series) => {
+    const rs = ours.filter((r) => r.series === series);
+    const res = { series, all: agg(rs) };
+    for (const e of GUIDE_ERAS) res[e.key] = agg(rs.filter((r) => guideEra(r.q) === e.key));
+    return res;
+  });
+}
+export function guidanceCsvRows(ticker) {
+  const file = path.join(PUB, 'analytics', 'downloads', 'guidance_vs_actual.csv');
+  if (!fs.existsSync(file)) return [];
+  const [head, ...lines] = fs.readFileSync(file, 'utf8').trim().split('\n');
+  const cols = head.split(',');
+  const num = (v) => (v === '' || v == null ? null : +v);
+  return lines.map((l) => Object.fromEntries(l.split(',').map((v, i) => [cols[i], v])))
+    .filter((r) => r.ticker === ticker)
+    .map((r) => ({ calendar_quarter: r.calendar_quarter, guide_low: num(r.guide_low), guide_mid: num(r.guide_mid), guide_high: num(r.guide_high), actual: num(r.actual) }));
 }

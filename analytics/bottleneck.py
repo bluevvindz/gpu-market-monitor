@@ -70,6 +70,20 @@ def _q_label(ts) -> str:
     return f"Q{(t.month - 1) // 3 + 1} {t.year}"
 
 
+def stated_clause(sentence, topic: str) -> str | None:
+    """Micron's own words about one driver, copied from its sentence: the clause naming the topic.
+
+    'Sales ... increased 252% primarily due to an approximate 180% increase in average selling prices and ...'
+    with topic 'average selling price' -> 'an approximate 180% increase in average selling prices'."""
+    if not isinstance(sentence, str):
+        return None
+    tail = re.split(r"\bdue to\s+", sentence, maxsplit=1)[-1]
+    for clause in re.split(r",?\s+(?:partially offset by|and|as well as)\s+|;\s*", tail):
+        if topic in clause.lower():
+            return clause.strip().rstrip(".").strip() or None
+    return None
+
+
 def margins(co: pd.DataFrame | None) -> pd.DataFrame:
     """Quarterly operating and gross margin (percent), NVIDIA's quarters each paired with Micron's nearest one.
 
@@ -108,8 +122,10 @@ def margins(co: pd.DataFrame | None) -> pd.DataFrame:
 
 
 def _change(x: pd.Series, start: int, end: int) -> float | None:
-    """Episode average minus the average of the four quarters before it (None at the series start)."""
-    if start < 4:
+    """Episode average minus the average of the four calendar quarters before it.
+
+    None at the series start, or when fewer than three of those four quarters have a paired value."""
+    if start < 4 or x.iloc[start - 4:start].notna().sum() < 3:
         return None
     return round(float(x.iloc[start:end + 1].mean() - x.iloc[start - 4:start].mean()), 1)
 
@@ -121,7 +137,13 @@ def margin_episodes(m: pd.DataFrame) -> dict:
     w = m.pivot_table(index="calendar_quarter", columns="ticker", values="operating_margin").dropna()
     if not set(MARGIN_TICKERS) <= set(w.columns) or w.empty:
         return {}
-    ahead = (w["MU"] > w["NVDA"]).to_numpy()
+    paired = len(w)
+    # every calendar quarter in the span, so a quarter with no pair breaks a run instead of being skipped over
+    full = pd.date_range(pd.Timestamp(w.index[0]), pd.Timestamp(w.index[-1]), freq="QS")
+    w.index = pd.to_datetime(w.index)
+    w = w.reindex(full)
+    gaps = [_q_label(t) for t in w.index[w["MU"].isna() | w["NVDA"].isna()]]
+    ahead = (w["MU"] > w["NVDA"]).to_numpy()  # False where a quarter is missing
     idx = list(w.index)
     runs, start = [], None
     for i, a in enumerate(ahead):
@@ -139,7 +161,7 @@ def margin_episodes(m: pd.DataFrame) -> dict:
                          "mu_change_pp": _change(w["MU"], start, end), "nvda_change_pp": _change(w["NVDA"], start, end)})
             start = None
     last = w.index[-1]
-    at = m[m["calendar_quarter"] == last].set_index("ticker")
+    at = m[pd.to_datetime(m["calendar_quarter"]) == last].set_index("ticker")
     return {
         "latest_fiscal": {t: at.loc[t, "fiscal_label"] for t in MARGIN_TICKERS if t in at.index},
         "latest_gross": {t: float(at.loc[t, "gross_margin"]) for t in MARGIN_TICKERS if t in at.index and pd.notna(at.loc[t, "gross_margin"])},
@@ -147,8 +169,9 @@ def margin_episodes(m: pd.DataFrame) -> dict:
         "latest": {t: float(w.loc[last, t]) for t in MARGIN_TICKERS},
         "mu_ahead_now": bool(ahead[-1]),
         "episodes": runs,
-        "quarters_compared": int(len(w)),
+        "quarters_compared": int(paired),
         "first_quarter": w.index[0],
+        "missing_quarters": gaps,
     }
 
 
@@ -181,6 +204,8 @@ def dram_price_volume(asp: pd.DataFrame | None) -> pd.DataFrame:
             "price_log_pts": round(lp * 100, 1), "volume_log_pts": round((ls - lp) * 100, 1),
             "price_share": round(lp / ls, 2) if abs(ls) > 1e-9 else None,
             "phrase": getattr(r, "asp_phrase", None), "sentence": getattr(r, "sentence", None),
+            "price_words": stated_clause(getattr(r, "sentence", None), "average selling price"),
+            "bits_words": stated_clause(getattr(r, "sentence", None), "bit shipment"),
             **dict(zip(("bits_phrase", "bits_low_pct", "bits_high_pct"), bits_stated(getattr(r, "sentence", None)))),
             "filed": getattr(r, "filed", None), "url": getattr(r, "url", None),
         })

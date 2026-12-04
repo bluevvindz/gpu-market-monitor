@@ -9,7 +9,7 @@
     {
       "id": "banned-word",
       "why": "Stock AI vocabulary. Say the specific thing.",
-      "pattern": "\\b(delve[sd]?|delving|landscape|tapestry|testament|pivotal|realm|crucial(?:ly)?|notably|seamless(?:ly)?|game[- ]changer|ever[- ]evolving|unlock(?:s|ed|ing)?|harness(?:es|ed|ing)?|leverag(?:e|es|ed|ing)|underscor(?:e|es|ed|ing)|showcas(?:e|es|ed|ing)|vibrant|multifaceted|paramount|holistic|embark(?:s|ed|ing)?|furthermore|moreover|nuanced|intricate|boasts?|elevat(?:e|es|ed|ing)|navigat(?:e|es|ing) the|deep dive|dive into)\\b"
+      "pattern": "\\b(delve[sd]?|delving|landscape|tapestry|testament|pivotal|realm|crucial(?:ly)?|notably|seamless(?:ly)?|game[- ]changer|ever[- ]evolving|unlock(?:s|ed|ing)?|harness(?:es|ed|ing)?|underscor(?:e|es|ed|ing)|showcas(?:e|es|ed|ing)|vibrant|multifaceted|paramount|holistic|embark(?:s|ed|ing)?|furthermore|moreover|nuanced|intricate|boasts?|navigat(?:e|es|ing) the|deep dive|dive into)\\b"
     },
     {
       "id": "throat-clearing",

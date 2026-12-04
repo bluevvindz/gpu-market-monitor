@@ -57,6 +57,7 @@ def test_summary_guard():
     assert check_summary("", src_text) is None
     assert "machine-written (em-dash" in check_summary("Example Corp reported results — and more.", src_text)
     assert "machine-written (banned-word" in check_summary("Example Corp described a shifting landscape.", src_text)
+    assert "machine-written (throat-clearing" in check_summary("It\u2019s worth noting that Example Corp reported.", src_text)
 
 
 def test_without_claude_rules_decide_and_press_reports_never_show(env):

@@ -163,7 +163,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
   )}
 
   <Section title="The two sides of the test">
-    <Fragment slot="intro">We regress gamers' card prices on NVIDIA's data-center share, and only call a result when the evidence is strong.</Fragment>
+    <Fragment slot="intro">We regress quarterly changes in gamers' card premiums over MSRP on changes in NVIDIA's data-center share, and only call a result when the evidence is strong.</Fragment>
     <div class="cols-2">
       <div class="panel">
         <Chart cad="revenue" sources={['edgar_companyfacts', 'edgar_segments']} kind="lines" title="Demand: data-center share of NVIDIA revenue" subtitle="Quarterly, from SEC filings"

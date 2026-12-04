@@ -28,8 +28,8 @@ export function visibleText(html) {
     // Quoted source text (filing excerpts, source headlines) is someone else's wording: not ours to lint.
     .replace(/<blockquote\b[\s\S]*?<\/blockquote>/gi, ' ')
     .replace(/<(\w+)\b[^>]*\sdata-verbatim\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
-    // A table cell holding only a dash means "no value", not punctuation.
-    .replace(/<t([dh])\b([^>]*)>\s*(?:—|&mdash;|&#8212;|&#x2014;)\s*<\/t\1>/gi, '<t$1$2></t$1>')
+    // An element holding only a dash (a table cell, a tile) means "no value", not punctuation.
+    .replace(/>\s*(?:—|&mdash;|&#8212;|&#x2014;)\s*</g, '><')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&#x27;|&apos;/g, "'")
     .replace(/&mdash;|&#8212;|&#x2014;/gi, '—').replace(/&ndash;/g, '–').replace(/&lt;/g, '<').replace(/&gt;/g, '>')

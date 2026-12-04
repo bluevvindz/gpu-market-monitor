@@ -154,8 +154,9 @@ def check_summary(summary: str, source_text: str, body: str | None = None) -> st
     grams = {tuple(tw[i:i + 8]) for i in range(len(tw) - 7)}
     if any(tuple(sw[i:i + 8]) in grams for i in range(len(sw) - 7)):
         return "copies the source"
+    plain = summary.replace("\u2019", "'").replace("\u2018", "'")  # the site lint reads curly quotes as straight
     for rule in COPY_LINT:
-        if m := rule["re"].search(summary):
+        if m := rule["re"].search(plain):
             return f"reads as machine-written ({rule['id']}: {m.group(0)!r})"
     return None
 

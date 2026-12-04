@@ -32,11 +32,12 @@ test('leaves analyst phrasing alone', () => {
     'Few buyers is a demand-side lever, not a supply limit.',
     'Guidance may be conservative; the gap could close.',
     'The comprehensive list of filings is in the CSV.',
+    'Memory prices remain elevated, and operating leverage lifted the margin.',
   ]) assert.deepEqual(rules(text), [], text);
 });
 
 test('skips quoted source text and empty table cells', () => {
-  const html = '<p>Our text.</p><blockquote>A crucial — quote</blockquote><a data-verbatim href="#">Unlocking the landscape</a><table><tr><td>—</td></tr></table>';
+  const html = '<p>Our text.</p><blockquote>A crucial — quote</blockquote><a data-verbatim href="#">Unlocking the landscape</a><table><tr><td>—</td></tr></table><span class="v"> — </span>';
   assert.deepEqual(lint(visibleText(html)), []);
   assert.ok(rules(visibleText('<p>A crucial point</p>')).includes('banned-word'));
 });

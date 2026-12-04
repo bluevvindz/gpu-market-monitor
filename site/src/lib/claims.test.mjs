@@ -26,8 +26,8 @@ const good = () => ({
   memory: {
     headline: { dram_multiple: 3.1, gpu_base_pct: 5, gpu_latest_pct: 40, vendor_gap_pp: 18 },
     dram_index: [{ month: '2025-07-01', index: 100 }],
-    gpu_premium: [{ month: '2025-09-01', nvidia_pct: 5 }, { month: '2025-12-01', nvidia_pct: 8 }, { month: '2026-03-01', nvidia_pct: 30 }],
-    retail_controls: [{ month: '2025-09-01', memory_index: 100, cpu_index: 100 }, { month: '2025-11-01', memory_index: 160, cpu_index: 98 }],
+    gpu_premium: [{ month: '2024-01-01', nvidia_pct: -20 }, { month: '2025-09-01', nvidia_pct: 5 }, { month: '2025-12-01', nvidia_pct: 8 }, { month: '2026-03-01', nvidia_pct: 30 }],
+    retail_controls: [{ month: '2019-07-01', memory_index: 150, cpu_index: 160 }, { month: '2025-09-01', memory_index: 100, cpu_index: 100 }, { month: '2025-11-01', memory_index: 160, cpu_index: 98 }],
     cards: [{ card: 'x' }],
     card_fit: { separable: false, same_chip_pairs: [{ extra_gb: 8, extra_rise_usd: 120 }, { extra_gb: 8, extra_rise_usd: 20 }] },
   },
@@ -62,7 +62,7 @@ test('a claim fails when the data turns against it', () => {
   const d = good(); d.ladder.summary[1].guidance_same_quarters_mape_pct = 20;
   assert.equal(status(d, 'home.guidance-beats-models'), 'fail');
   assert.equal(status(d, 'methodology.guidance-beats-models'), 'fail');
-  const e = good(); e.memory.retail_controls[1].cpu_index = 130;
+  const e = good(); e.memory.retail_controls[2].cpu_index = 130;
   assert.equal(status(e, 'squeeze.cpus-no-surge'), 'fail');
   const f = good(); f.memory.headline.gpu_latest_pct = 3;
   assert.equal(status(f, 'squeeze.cards-followed'), 'fail');

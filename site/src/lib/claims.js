@@ -77,6 +77,8 @@ function intelOther(ctx) {
   return { q: q.slice(0, 7), sum, total, excess: sum - total, other: rows.find((r) => r.segment === 'other')?.revenue };
 }
 
+// The memory episode the squeeze page charts starts here (retail indexes: September 2025 = 100).
+const EPISODE = '2025-09';
 const mem = (ctx) => ctx.memory?.headline || {};
 const memShown = (ctx) => (ctx.memory?.dram_index || []).length > 0;
 const pricesShown = (ctx) => memShown(ctx) && (ctx.memory?.gpu_premium || []).some((r) => !r.partial);
@@ -229,9 +231,9 @@ export const CLAIMS = [
     quote: 'CPUs sell through the same retailer and channel and show no surge',
     shown: (ctx) => (ctx.memory?.retail_controls || []).some((r) => !r.partial && r.cpu_index != null),
     check: (ctx) => {
-      const c = (ctx.memory.retail_controls || []).filter((r) => !r.partial && r.cpu_index != null).map((r) => r.cpu_index);
+      const c = (ctx.memory.retail_controls || []).filter((r) => !r.partial && r.cpu_index != null && String(r.month) >= EPISODE).map((r) => r.cpu_index);
       const hi = Math.max(...c);
-      return { ok: hi <= 115, detail: `desktop CPU index (Sep 2025 = 100), highest month: ${r1(hi)} (must stay at 115 or below)` };
+      return { ok: hi <= 115, detail: `desktop CPU index (Sep 2025 = 100), highest month since then: ${r1(hi)} (must stay at 115 or below)` };
     },
   },
   {
@@ -239,8 +241,8 @@ export const CLAIMS = [
     quote: 'Memory kits rose months before card prices did.',
     shown: (ctx) => (ctx.memory?.retail_controls || []).some((r) => !r.partial && r.memory_index != null),
     check: (ctx) => {
-      const ctrl = (ctx.memory.retail_controls || []).filter((r) => !r.partial && r.memory_index != null);
-      const gp = (ctx.memory.gpu_premium || []).filter((r) => !r.partial && r.nvidia_pct != null);
+      const ctrl = (ctx.memory.retail_controls || []).filter((r) => !r.partial && r.memory_index != null && String(r.month) >= EPISODE);
+      const gp = (ctx.memory.gpu_premium || []).filter((r) => !r.partial && r.nvidia_pct != null && String(r.month) >= EPISODE);
       const kit = ctrl.find((r) => r.memory_index >= 120)?.month;
       const base = gp[0]?.nvidia_pct;
       const card = gp.find((r) => r.nvidia_pct >= base + 10)?.month;

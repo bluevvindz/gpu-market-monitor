@@ -66,6 +66,6 @@ const gen = news?.generated_at;
 .cal-table tbody th { font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--ink); }
 .cal .fine { margin-top: var(--s2); }
 .news-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--s5); align-items: start; }
-@media (max-width: 860px) { .news-grid { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .news-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .news-item { grid-template-columns: 1fr; gap: var(--s1); } .news-when { flex-direction: row; gap: var(--s2); } }
 </style>

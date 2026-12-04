@@ -24,7 +24,7 @@ events:
     tickers: [NVDA]
     label: "NVIDIA board opens independent investigation, Nov 8"
     query: '"Jensen Huang"'
-    approved: false
+    approved: true
     sources:
       - {publisher: CBS News, url: "https://www.cbsnews.com/news/jensen-huang-nvidia-resignation-scandal-timeline/"}
 
@@ -48,7 +48,7 @@ events:
     tickers: [NVDA]
     label: "Quarterly results; board says it won't reinstate the former CEO, Nov 17"
     query: '"Jensen Huang"'
-    approved: false
+    approved: true
     sources:
       - {publisher: NPR, url: "https://www.npr.org/2026/11/17/nx-s1-6044213/jensen-huang-nvidia-congress"}
       - {publisher: CBS News, url: "https://www.cbsnews.com/news/jensen-huang-nvidia-resignation-scandal-timeline/"}
@@ -58,7 +58,7 @@ events:
     tickers: [NVDA]
     label: "Board reinstates Jensen Huang as CEO, Nov 23"
     query: '"Jensen Huang"'
-    approved: false
+    approved: true
     briefing:
       statement: "NVIDIA's board reinstated Jensen Huang as chief executive, effective immediately."
       source: {publisher: NVIDIA, url: "https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director"}

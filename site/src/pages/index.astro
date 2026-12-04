@@ -9,7 +9,7 @@ import Tile from '../components/Tile.astro';
 import Section from '../components/Section.astro';
 import NewsPanel from '../components/NewsPanel.astro';
 import EarningsCalendar from '../components/EarningsCalendar.astro';
-import { news } from '../lib/news.js';
+import { news, events } from '../lib/news.js';
 import { load, loadBriefings, meta } from '../lib/data.js';
 import { metric } from '../lib/guard.js';
 import { nvdaDcSplit, loadPublic, qLabel, usdB, surveyAnomalies, captureRatio, nvdaQEnd, roughQ, discreteShare, guidanceRecord, lflVs, newerRelease } from '../lib/view.js';
@@ -57,6 +57,14 @@ const guide = guidanceRecord('NVDA');
 
 // --- things still being measured (never headline empty states) ---
 const squeeze = load('squeeze', { series: [], stats: {} });
+// "Start here" cards. The bottleneck line rolls forward from analytics/bottleneck.json; "a sign", not proof.
+const ms = load('bottleneck', null)?.margin_summary;
+const mNow = ms?.latest?.MU != null && ms?.latest?.NVDA != null ? ms.latest : null;
+const bottleneckLine = !mNow ? 'Who earns the margin, whether memory revenue is price or volume, and how few buyers NVIDIA depends on.'
+  : (ms.episodes || []).find((e) => e.ongoing)
+    ? `Micron's operating margin (${mNow.MU.toFixed(0)}%) is above NVIDIA's (${mNow.NVDA.toFixed(0)}%), a sign memory is where supply is tightest right now.`
+    : `NVIDIA's operating margin (${mNow.NVDA.toFixed(0)}%) is above Micron's (${mNow.MU.toFixed(0)}%).`;
+const nEvents = events?.events?.length ?? 0;
 const briefing = loadBriefings()[0];
 const bStatus = meta.briefing?.status;
 const status = [
@@ -83,6 +91,16 @@ const status = [
         <p class="fine"><Cadence c={cadenceFor('revenue', { asOf: nowQ.q, who: 'Hero stat' })} /></p>
       </div>
     )}
+  </section>
+
+  <section class="start-here" aria-label="Start here" style="margin-bottom:24px">
+    <div class="cols-3">
+      <a class="card" href={u('/bottleneck')}><div class="card-kicker">Headline finding</div><h3>Where the bottleneck is</h3><p>{bottleneckLine}</p></a>
+      <a class="card" href={u('/squeeze')}><div class="card-kicker">The squeeze</div><h3>From memory chips to gaming cards</h3><p>How AI's demand for memory showed up in DRAM prices, and then in what gamers pay for graphics cards.</p></a>
+      {nEvents > 0
+        ? <a class="card" href={u('/news#impact')}><div class="card-kicker">News, measured</div><h3>How the big events moved the stocks</h3><p>Event studies of {nEvents} recent events against chip stocks overall: how big each move was, how unusual, and how far the news spread.</p></a>
+        : <a class="card" href={u('/news')}><div class="card-kicker">News</div><h3>What's moving</h3><p>Filings, company releases and federal rules that could move these numbers, plus the next earnings dates.</p></a>}
+    </div>
   </section>
 
   {split.length > 0 && (

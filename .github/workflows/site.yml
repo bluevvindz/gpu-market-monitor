@@ -3,9 +3,8 @@ name: site
 # Builds the public site from the latest data snapshot and deploys it to GitHub Pages.
 # Runs after every pipeline run, and when the site or analytics code changes on main.
 on:
-  workflow_run:
-    workflows: [pipeline]
-    types: [completed]
+  # pipeline.yml dispatches this at the end of every run on main. (workflow_run would miss
+  # runs started by GITHUB_TOKEN, which is every heartbeat run.)
   push:
     branches: [main]
     paths: ["site/**", "analytics/**", ".github/workflows/site.yml"]

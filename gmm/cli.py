@@ -21,7 +21,7 @@ import os
 import sys
 import traceback
 
-from gmm.core import Http, SourceResult, State, data_dir, load_sources_config, log, utcnow
+from gmm.core import Http, SourceResult, State, data_dir, load_sources_config, log, move_private_tables, utcnow
 
 ORDER = ["edgar_companyfacts", "edgar_segments", "prices", "bls", "steam_survey",
          "steam_survey_backfill", "steam_players", "tsmc_revenue", "earnings_releases", "corporate_events", "micron_dram", "nvda_customers", "census_trade",
@@ -42,6 +42,7 @@ def missing_secret(c: dict) -> str | None:
 
 
 def ingest(only: list[str] | None, force: bool, offline: bool) -> dict:
+    move_private_tables()  # before anything reads or writes raw tables
     cfg, state = load_sources_config(), State()
     http = make_http(offline)
     results = {}

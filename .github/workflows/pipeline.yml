@@ -18,6 +18,10 @@ on:
         description: "Comma-separated sources to run (e.g. steam_survey,bls)"
         type: string
         default: ""
+      accept_drops:
+        description: "Raw tables allowed to shrink this run (comma-separated); see gmm/completeness.py"
+        type: string
+        default: ""
 
 permissions:
   contents: write   # push the data branch
@@ -52,6 +56,7 @@ jobs:
       # Licensed data (Keepa) lives here, never on the public data branch.
       GMM_PRIVATE_DIR: ${{ github.workspace }}/data_private
       DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+      GMM_ACCEPT_DROPS: ${{ inputs.accept_drops }}   # completeness guard override, one run only
     steps:
       - uses: actions/checkout@v4
 

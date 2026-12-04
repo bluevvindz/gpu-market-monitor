@@ -29,7 +29,8 @@ const monthName = (m) => new Date(m + '-01T00:00:00Z').toLocaleString('en-US', {
         {b.checks?.corrected_after_check?.length > 0 && <span class="badge">{b.checks.corrected_after_check.length} fixed after fact check</span>}
         <span class="badge">{b.drafted_by === 'template' ? 'Fixed template, no AI model' : `Drafted by ${b.drafted_by}`}</span>
       </div>
-      <ul class="key">{b.bullets.map((x) => <li>{x}</li>)}</ul>
+      {/* A bullet carrying a quoted, sourced sentence is marked so the copy lint skips the quote. */}
+      <ul class="key">{b.bullets.map((x) => (b.verbatim ?? []).some((v) => x.includes(v)) ? <li data-verbatim>{x}</li> : <li>{x}</li>)}</ul>
       <div class="prose"><Fragment set:html={b.body_html} /></div>
     </article>
   ))}

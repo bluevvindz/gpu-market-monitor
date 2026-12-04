@@ -621,3 +621,44 @@ def test_markets_use_the_calendar_month_not_the_trailing_thirty_days():
     assert "an_ret_nvda" in sent and not any(i.startswith("return_1m.") for i in sent)
     bad = {"title": "t", "bullets": ["NVIDIA fell {{return_1m.nvda.2026-12-03}}."], "body_md": ""}
     assert any("trailing-30-day" in p for p in briefing.framing_problems(bad, facts))
+
+
+def _lint_facts():
+    import pandas as pd
+    from analytics import briefing
+    rows = [briefing._fact("an_ret_nvda", briefing.CALENDAR_RETURN, "NVDA", "2026-11", -8.1, "pct", "prices"),
+            briefing._fact("an_news_nvda_20261112", "company_event", "NVDA", "2026-11-12", 0, "text", "company release")]
+    f = pd.DataFrame(rows)
+    f["value"] = f["value"].astype(object)
+    f.loc[f["fact_id"] == "an_news_nvda_20261112", "value"] = "NVIDIA said its chief executive resigned — a pivotal change"
+    return f
+
+
+def test_copy_lint_gates_the_briefing_but_not_quoted_sentences():
+    from analytics import briefing
+    facts = _lint_facts()
+    clean = {"title": "November", "bullets": ["On November 12, {{an_news_nvda_20261112}}."],
+             "body_md": "**Markets.** NVIDIA fell {{an_ret_nvda}} in November."}
+    assert briefing.copy_problems(clean, facts) == []          # the em dash and "pivotal" sit inside a quoted fact
+    bad = {**clean, "body_md": "**Markets.** It’s worth noting that NVIDIA fell {{an_ret_nvda}} — a pivotal month. "
+                               "This could potentially matter."}
+    got = " ".join(briefing.copy_problems(bad, facts))
+    for rule in ("em-dash", "banned-word", "throat-clearing", "hedge-stack"):
+        assert rule in got
+    assert not briefing.check(bad, facts).ok
+
+
+def test_quoted_sentences_are_marked_verbatim_in_the_page():
+    from analytics import briefing
+    facts = _lint_facts()
+    doc = briefing.render({"title": "November", "bullets": ["On November 12, {{an_news_nvda_20261112}}."],
+                           "body_md": "**Filings.** On November 12, {{an_news_nvda_20261112}}."}, facts)
+    quote = "NVIDIA said its chief executive resigned — a pivotal change"
+    assert f"<span data-verbatim>{quote}</span>" in doc["body_html"]
+    assert doc["verbatim"] == [quote] and "\x02" not in doc["body_md"] + doc["bullets"][0] + doc["title"]
+
+
+def test_the_drafter_prompt_and_template_pass_the_copy_lint():
+    from analytics import briefing
+    assert "rules out the retailer" not in briefing.SYSTEM and "as new cards often do" not in briefing.SYSTEM
+    assert "No em dashes" in briefing.SYSTEM

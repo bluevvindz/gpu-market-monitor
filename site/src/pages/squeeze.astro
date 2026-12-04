@@ -18,6 +18,11 @@ const nUnit = s.n_unit || (s.n_quarters != null ? 'quarter-over-quarter changes'
 const b = s.basket;
 const basketLine = b && b.median_cards != null ? `Prices are a chained basket: each month-to-month step compares the same cards in both months, counting only cards whose price was recorded changing (${b.min_cards}–${b.max_cards} cards, median ${b.median_cards}${b.start_month ? `, from ${b.start_month.slice(0, 7)}` : ''}).` : '';
 const has = (sq.series || []).length > 0;
+// The test runs on quarter-over-quarter changes, so the scatter plots changes too (adjacent quarters only).
+const sqQ = sq.quarterly || [];
+const sqChanges = sqQ.slice(1).map((r, i) => ({ r, p: sqQ[i] }))
+  .filter(({ r, p }) => (new Date(r.quarter) - new Date(p.quarter)) / 864e5 < 100)
+  .map(({ r, p }) => ({ quarter: r.quarter, d_dc: +(r.dc_share_pct - p.dc_share_pct).toFixed(2), d_prem: +(r.premium_pct - p.premium_pct).toFixed(2) }));
 // Each unbroken stretch of the chain is its own line, so a missing month shows as a gap instead of a bridge.
 const sqSeries = (sq.series || []).map((r) => ({ ...r, stretch: `Stretch ${r.segment ?? 1}` }));
 const stretches = [...new Set(sqSeries.map((r) => r.stretch))];
@@ -37,7 +42,12 @@ const h = mem.headline || {};
 const dram = mem.dram_index || [];
 const gp = (mem.gpu_premium || []).filter((r) => !r.partial);
 const gpLong = gp.flatMap((r) => [{ month: r.month, vendor: 'NVIDIA', v: r.nvidia_pct }, { month: r.month, vendor: 'AMD', v: r.amd_pct }]).filter((r) => r.v != null);
-const ctrl = (mem.retail_controls || []).filter((r) => !r.partial);
+// Only months with every product of both groups priced. Each product is indexed to its own Sep 2025 price, so a longer
+// history would mostly show a thinner, older set of products being dear when new.
+const ctrlAll = (mem.retail_controls || []).filter((r) => !r.partial);
+const ctrlLast = ctrlAll.at(-1) || {};
+const ctrlFrom = ctrlAll.find((r, i) => ctrlAll.slice(i).every((q) => q.memory_products === ctrlLast.memory_products && q.cpu_products === ctrlLast.cpu_products))?.month;
+const ctrl = ctrlFrom ? ctrlAll.filter((r) => r.month >= ctrlFrom) : [];
 const ctrlLong = ctrl.flatMap((r) => [{ month: r.month, group: 'Memory kits', v: r.memory_index }, { month: r.month, group: 'CPUs', v: r.cpu_index }]).filter((r) => r.v != null);
 const cards = mem.cards || [];
 const fit = mem.card_fit || {};
@@ -56,7 +66,7 @@ const pct = (v) => (v == null ? '—' : `${Math.round(v)}%`);
 // Filing language from NVIDIA and AMD, quoted verbatim with the filing it comes from.
 const COMPANY_QUOTES = [
   { who: 'NVIDIA, 10-Q for the quarter ended Jul 26, 2026', text: 'The increases were driven by strong sales of Blackwell workstations, partially offset by slower consumer PC sales that were tempered by elevated memory and systems prices.', url: 'https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm' },
-  { who: 'AMD, 10-Q for the quarter ended Sep 26, 2026', text: 'For example, there is currently an industry-wide memory shortage as the demand for such components has outpaced supply. The price of memory has also increased as a result of the shortage.', url: 'https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/amd-20260926.htm' },
+  { who: 'AMD, 10-Q for the quarter ended Sep 26, 2026 (risk factors)', text: 'For example, there is currently an industry-wide memory shortage as the demand for such components has outpaced supply. The price of memory has also increased as a result of the shortage.', url: 'https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/amd-20260926.htm' },
   { who: 'Micron, 10-K for fiscal 2025', text: 'During 2025, we shifted a portion of our DRAM supply to the data center and hyperscale cloud markets to meet the strong demand fueled by AI, with emphasis on HBM products, resulting in a revenue mix weighted more prominently toward segments experiencing higher growth.', url: 'https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm' },
   { who: 'Micron, 10-K for fiscal 2026', text: 'Due to the higher performance and more complex manufacturing process, HBM requires a higher number of wafers and more cleanroom space to produce the same number of bits as conventional DRAM in the same technology node.', url: 'https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm' },
 ];
@@ -67,7 +77,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
 ---
 <Base title="The AI squeeze" description="Did AI's demand for memory reach gaming card prices? Micron's filings and retail prices, with what the data can't show.">
   <PageHead eyebrow="The core question" title="Is AI demand squeezing gamers?">
-    AI accelerators and gaming cards draw on the same memory makers, the same TSMC wafers and the same NVIDIA. In 2026 the squeeze that reached gamers ran through memory. This page measures that channel from primary sources, then runs a broader statistical test and says how weak it still is.
+    AI accelerators and gaming cards draw on the same memory makers, the same TSMC wafers and the same NVIDIA. The evidence points to memory as the channel through which AI demand reached gamers in 2026. This page measures that channel from primary sources, then runs a broader statistical test and says how weak it still is.
   </PageHead>
   <Held section="squeeze" />
   <Held section="memory" />
@@ -79,11 +89,12 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
         <div class="card-kicker">What the evidence shows</div>
         <p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">
           The average price Micron got for its DRAM {dramWords} in {h.dram_months} months ({h.dram_from} to {h.dram_to}){kitWords && <>, and desktop memory kits at Amazon {kitWords} between {ml('2025-09')} and {ml(h.kit_index_month)}</>}.
-          {hasPrices && h.gpu_latest_pct != null && <> Gaming card prices followed: the typical current card went from {pct(h.gpu_base_pct)} over MSRP in late 2025 to {pct(h.gpu_latest_pct)} in {ml(h.gpu_latest_month)}{h.cards_constant && <>, the same {h.cards} cards in every month</>}.</>}
-          {hasPrices && cpuChg != null && <> Desktop CPUs at the same retailer, which carry no graphics memory, {cpuChg < 0 ? `got ${-cpuChg}% cheaper` : cpuChg > 0 ? `rose ${cpuChg}%` : 'held flat'} over the same period.</>}
+          {hasPrices && h.gpu_latest_pct != null && (h.launch_pct != null && h.trough_pct != null ? <> Gaming cards launched about {pct(h.launch_pct)} over MSRP between {ml(h.launch_from)} and {ml(h.launch_to)}, as new cards often do, and fell to {pct(h.trough_pct)} by {ml(h.trough_month)}. What's unusual is the second rise: the same {h.cards} cards, {h.card_age_min}–{h.card_age_max} months after launch, climbed back to {pct(h.gpu_latest_pct)} in {ml(h.gpu_latest_month)}{h.gpu_latest_pct > h.launch_pct ? ', above where they launched' : ''}.</>
+            : <> Gaming card prices followed: the typical current card went from {pct(h.gpu_base_pct)} over MSRP in late 2025 to {pct(h.gpu_latest_pct)} in {ml(h.gpu_latest_month)}.</>)}
+          {hasPrices && cpuChg != null && <> Desktop CPUs at the same retailer, which carry no graphics memory, {cpuChg < 0 ? `got ${-cpuChg}% cheaper` : cpuChg > 0 ? `rose ${cpuChg}%` : 'held flat'} between {ml('2025-09')} and {ml(h.cpu_index_month)}.</>}
         </p>
         {hasPrices && h.vendor_gap_pp >= 10 && <p class="note" style="margin:12px 0 0">NVIDIA and AMD took different paths. In {ml(h.vendor_gap_month)}, NVIDIA's cards were {pct(h.vendor_gap_nvidia_pct)} over MSRP and AMD's {pct(h.vendor_gap_amd_pct)}; by {ml(h.gpu_latest_month)}, NVIDIA's were {pct(h.nvidia_latest_pct)} and AMD's {pct(h.amd_latest_pct)}{(h.vendor_gap_nvidia_pct - h.vendor_gap_amd_pct) * (h.nvidia_latest_pct - h.amd_latest_pct) < 0 ? ', so the order flipped' : ''}. {nAmd > 0 && nAmd < 6 ? `AMD's figure is a median of only ${nAmd} cards, so a single card moves it. ` : ''}We don't attribute the difference to any one cause.</p>}
-        <p class="note" style="margin:12px 0 0">What this can't show: that each card's rise is its memory cost passed through. Memory size and card price move together too closely across the {fit.n_cards || 'dozen'} current cards to separate them (details below). Micron's average price also mixes in HBM, which sells for far more per bit, so part of its rise is product mix{kitWords ? '; the retail kit prices are the direct measure' : ''}. The timing{cpuChg != null ? ', the CPU comparison' : ''} and the companies' own filings point to memory; they don't prove it card by card.</p>
+        <p class="note" style="margin:12px 0 0">What this can't show: that each card's rise is its memory cost passed through. Memory size and card price move together too closely across the {fit.n_cards || 'dozen'} current cards to separate them (details below). Micron's average price also mixes in HBM, which sells for far more per bit, so part of its rise is product mix{kitWords ? '; the retail kit prices are the direct measure' : ''}. The timing{cpuChg != null ? ', the CPU comparison' : ''} and the companies' own filings point to memory; they don't prove it card by card. The comparison that would settle whether this rise is unusual, earlier generations (RTX 40, RTX 30) at the same age, isn't built yet.</p>
       </div>
 
       <div class="cols-2">
@@ -96,7 +107,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
         </div>
         <div class="panel">
           {hasPrices ? (
-            <Chart cad="price_premium" sources={['keepa']} kind="lines" title="Gaming card prices vs MSRP" subtitle={`RTX 50 and RX 9000 cards (not the 5090), median of each card's lowest daily price${h.cards_constant ? `, same ${h.cards} cards throughout` : ''}`}
+            <Chart cad="price_premium" sources={['keepa']} kind="lines" title="Gaming card prices vs MSRP" subtitle={`RTX 50 and RX 9000 cards (not the 5090), median of each card's lowest daily price${h.basket_full_from ? `; all ${h.cards} cards from ${ml(h.basket_full_from)}, fewer before as they launched` : ''}`}
               data={gpLong} legend={[['NVIDIA', '--seg-gaming', true], ['AMD', '--seg-dc', true]]}
               options={{ x: 'month', y: 'v', z: 'vendor', series: [['NVIDIA', '--seg-gaming'], ['AMD', '--seg-dc']], endLabels: false, zero: true, yFormat: 'pct', periodLabel: 'month',
                 table: [['month', 'Month', 'month'], ['vendor', 'Vendor', 'text'], ['v', 'Premium over MSRP', 'pct']] }}
@@ -111,10 +122,10 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
         <div class="panel">
           <Chart cad="retail_controls" sources={['keepa']} kind="lines" title="Memory vs a product with no graphics memory, same retailer" subtitle={`Desktop DDR5/DDR4 kits and desktop CPUs, median of each product's price index (${ml('2025-09')} = 100)`}
             data={ctrlLong} legend={[['Memory kits', '--seg-dc', true], ['CPUs', '--ink-3', true]]}
-            options={{ x: 'month', y: 'v', z: 'group', series: [['Memory kits', '--seg-dc'], ['CPUs', '--ink-3']], yFormat: 'num', periodLabel: 'month', ruleY: 100,
+            options={{ x: 'month', y: 'v', z: 'group', series: [['Memory kits', '--seg-dc'], ['CPUs', '--ink-3']], yFormat: 'num', periodLabel: 'month', ruleY: 100, eras: true,
               table: [['month', 'Month', 'month'], ['group', 'Products', 'text'], ['v', 'Index', 'num']] }}
             height={240}><Keepa slot="source" /></Chart>
-          <p class="note">Memory kits rose months before card prices did. That ordering fits memory costs reaching cards with a delay, but it is one episode, so we don't put a number on the lag. CPUs sell through the same retailer and channel and show no surge, so the retailer and the channel don't explain the card rise. They don't test tariffs, because graphics cards and CPUs are classified and taxed differently; the tariff evidence is in the table of other drivers below.</p>
+          <p class="note">Memory kits rose months before card prices did{h.kit_index_peak != null ? `: they peaked at ${Math.round(h.kit_index_peak)} in ${ml(h.kit_index_peak_month)} and stood at ${Math.round(h.kit_index_latest)} in ${ml(h.kit_index_month)}, while most of the card rise came in the second half of 2026` : ''}. That ordering fits memory costs reaching cards with a delay, but it is one episode, so we don't put a number on the lag. CPUs sell through the same retailer and channel and show no surge, so the retailer and the channel don't explain the card rise. They don't test tariffs, because graphics cards and CPUs are classified and taxed differently; the tariff evidence is in the table of other drivers below.</p>
         </div>
       )}
 
@@ -178,10 +189,10 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
     </div>
   </Section>
 
-  {has && (sq.quarterly || []).length > 0 && (
+  {has && sqChanges.length > 0 && (
     <Section title="Putting them together">
       <div class="panel">
-        <Chart cad="squeeze" sources={['keepa', 'edgar_segments', 'edgar_companyfacts']} kind="scatter" title="Data-center share vs gaming price premium" subtitle="One dot per quarter. Data-center share is only reported quarterly, so prices are averaged to the quarter" data={sq.quarterly || []} options={{ x: 'dc_share_pct', y: 'premium_pct', xLabel: 'NVIDIA revenue from data centers (%)', yLabel: 'Median GPU price vs MSRP (%)' }} source="SEC EDGAR; prices: "><Keepa slot="source" /></Chart>
+        <Chart cad="squeeze" sources={['keepa', 'edgar_segments', 'edgar_companyfacts']} kind="scatter" title="Change in data-center share vs change in gaming price premium" subtitle="One dot per quarter-over-quarter change, the same changes the test uses. Prices are averaged to the quarter" data={sqChanges} options={{ x: 'd_dc', y: 'd_prem', xLabel: 'Change in NVIDIA data-center share (pts)', yLabel: 'Change in premium vs MSRP (pts)' }} source="SEC EDGAR; prices: "><Keepa slot="source" /></Chart>
       </div>
     </Section>
   )}

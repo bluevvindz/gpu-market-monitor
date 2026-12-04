@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { u } from '../lib/url.js';
+---
+<Base title="Contact" description="How to reach the person behind GPU Market Monitor.">
+  <PageHead eyebrow="Contact" title="Get in touch">Questions about the data, a number that doesn't match its source, or a role you think fits: email is the fastest way to reach me.</PageHead>
+  <div class="prose">
+  <p style="font-size:1.25em"><a href="mailto:contact@secondorderdata.com">contact@secondorderdata.com</a></p>
+  <p>Reporting a correction? Name the page and the figure, and I'll check it against the filing or survey it came from. Everything behind the site is in the <a href={u('/methodology')}>methodology</a> and the <a href="https://github.com/bluevvindz/gpu-market-monitor">source code</a>.</p>
+  </div>
+</Base>

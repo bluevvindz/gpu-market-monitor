@@ -59,6 +59,7 @@ jobs:
               m = json.loads(cl["meta"])
               print(f"[{cl['published'][:10]}] {m['outlets']} outlets, {m['countries']} countries: {cl['title'][:110]}")
           print("\n--- event studies")
+          print(events.CAVEAT)
           import glob
           from gmm.core import table_root
           pr = pd.concat([pd.read_parquet(f) for f in glob.glob(str(table_root("prices_daily") / "*.parquet"))])

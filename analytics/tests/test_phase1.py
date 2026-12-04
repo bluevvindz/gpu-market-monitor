@@ -17,13 +17,31 @@ def test_range_position_and_listing_quality():
         "range_position": ["mid", "high", "low", "low", "high", "high", "mid"]})
     q = prices.listing_quality(cur).set_index("gpu_model")
     assert "gone" not in q.index                                   # no price for over 90 days: not tracked
-    assert q["quality"].to_dict() == {"ok": "ok", "old-gen junk": "suspect", "stale": "stale", "half price": "suspect",
+    assert q["quality"].to_dict() == {"ok": "ok", "old-gen junk": "superseded", "stale": "stale", "half price": "suspect",
                                       "current flagship": "ok", "thin current": "suspect"}
     # a current card well above MSRP is the squeeze itself: kept, and marked so the page can say why
     assert bool(q.loc["current flagship", "far_above_msrp"]) and q.loc["current flagship", "range_position"] == "high"
     assert "superseded generation" in q.loc["old-gen junk", "quality_reason"]
     assert "only 2 sellers" in q.loc["thin current", "quality_reason"] and "31 days" in q.loc["stale", "quality_reason"]
     assert pd.isna(q.loc["old-gen junk", "range_position"])
+
+
+def test_superseded_frozen_and_jumped_listings_are_left_out():
+    import pandas as pd
+    cur = pd.DataFrame({
+        "gpu_model": ["old gen at a fair price", "placeholder", "fixed but Amazon sells it", "third-party jump", "Amazon jump", "normal"],
+        "price_date": ["2026-12-02"] * 6, "pct_vs_msrp": [8.0, 80.0, 0.0, 280.0, 120.0, 30.0],
+        "in_production": [False, True, True, True, True, True],
+        "listings_in_stock": [6, 4, 5, 6, 6, 6], "amazon_listings": [1, 0, 1, 0, 1, 0],
+        "price_usd": [860.0, 999.0, 549.0, 959.0, 1100.0, 650.0],
+        "low_90d": [800.0, 999.0, 549.0, 360.0, 500.0, 600.0], "high_90d": [900.0, 999.0, 549.0, 959.0, 1100.0, 700.0],
+        "days_90d": [90, 90, 90, 90, 90, 90]})
+    q = prices.listing_quality(cur).set_index("gpu_model")
+    assert q["quality"].to_dict() == {"old gen at a fair price": "superseded", "placeholder": "suspect", "fixed but Amazon sells it": "ok",
+                                      "third-party jump": "suspect", "Amazon jump": "ok", "normal": "ok"}
+    assert "has not moved in 90 days" in q.loc["placeholder", "quality_reason"]
+    assert "$360" in q.loc["third-party jump", "quality_reason"]
+    assert bool(q.loc["Amazon jump", "far_above_msrp"])
 
 
 def test_sample_run_writes_site_files(tmp_path, monkeypatch):
@@ -35,7 +53,7 @@ def test_sample_run_writes_site_files(tmp_path, monkeypatch):
     assert meta["sample"] is True
     cur = json.loads((out / "prices_current.json").read_text())
     assert cur and {"gpu_model", "range_position", "quality", "pct_vs_msrp"} <= cur[0].keys()
-    assert all(c["quality"] in {"ok", "suspect", "stale"} and (c["range_position"] in {"low", "mid", "high"}) == (c["quality"] == "ok") for c in cur)
+    assert all(c["quality"] in {"ok", "suspect", "stale", "superseded"} and (c["range_position"] in {"low", "mid", "high"}) == (c["quality"] == "ok") for c in cur)
     import pandas as pd
     bt = pd.read_csv(out / "downloads" / "forecast_backtest.csv")
     assert {"series", "model", "calendar_quarter", "quarters_ahead", "forecast", "actual", "abs_pct_error"} <= set(bt.columns)

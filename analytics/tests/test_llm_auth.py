@@ -587,3 +587,18 @@ def test_yearly_share_change_across_the_relabel_is_like_for_like_only():
     assert any("like for like" in p for p in briefing.framing_problems(unlabelled, facts))
     good = {"title": "t", "bullets": ["AMD held {{an_cards_amd}}, down {{an_cards_amd_yoy}} on the year, like for like."], "body_md": ""}
     assert not [p for p in briefing.framing_problems(good, facts) if "like" in p or "comparable" in p]
+
+
+def test_card_rise_is_framed_from_launch_not_only_from_the_low():
+    h = dict(gpu_latest_pct=69.0, gpu_latest_month="2026-11", gpu_base_pct=3.0, cards=11, launch_pct=43.0, launch_from="2025-03",
+             launch_to="2025-08", trough_pct=3.0, trough_month="2025-11", card_age_min=15, card_age_max=20)
+    facts = briefing.memory_facts(h)
+    ids = set(facts["fact_id"])
+    assert {"an_mem_gpu_launch", "an_mem_gpu_trough", "an_mem_gpu_age_min", "an_mem_gpu_age_max"} <= ids
+    assert "March 2025 to August 2025" in facts.set_index("fact_id").loc["an_mem_gpu_launch", "entity"]
+    low_only = {"title": "t", "bullets": ["Across {{an_mem_gpu_cards}} cards the median was {{an_mem_gpu_latest}} over MSRP, against {{an_mem_gpu_base}} in late 2025."], "body_md": ""}
+    assert any("launch premium" in p for p in briefing.framing_problems(low_only, facts))
+    full = {"title": "t", "bullets": ["The {{an_mem_gpu_cards}} cards launched at a median of {{an_mem_gpu_launch}} over MSRP, fell to {{an_mem_gpu_base}} in late 2025 and were at {{an_mem_gpu_latest}} in November."], "body_md": ""}
+    assert not any("launch premium" in p for p in briefing.framing_problems(full, facts))
+    # Without the launch figure (older data), the old framing is still allowed.
+    assert not any("launch premium" in p for p in briefing.framing_problems(low_only, briefing.memory_facts({k: v for k, v in h.items() if k != "launch_pct"})))

@@ -153,6 +153,12 @@ def cmd_run(args) -> int:
     report["releases_reparsed"] = reparse_stored()
     try:
         report["load"] = ld.load()
+        from gmm import completeness
+        report["completeness"] = completeness.check(report["load"])
+        if report["completeness"]:
+            for p in report["completeness"]:
+                log.error("completeness: %s", p["detail"])
+            raise RuntimeError("raw data incomplete: " + "; ".join(p["table"] for p in report["completeness"]))
         report["dbt"] = tr.build()
     except Exception as e:
         report["dbt"] = {"ok": False, "errors": [{"node": "load/transform", "message": str(e)[:1000]}]}

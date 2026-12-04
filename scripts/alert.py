@@ -30,7 +30,13 @@ def gh(method: str, path: str, **kw):
 
 def describe(report: dict) -> tuple[str, str, str]:
     problems = []
-    if report.get("gate") == "blocked":
+    incomplete = report.get("completeness") or []
+    if incomplete:
+        problems.append("**Publish gate blocked: raw data shrank.** Nothing was published; the site and the public "
+                        "data keep their last good versions (gmm/completeness.py). If the shrink is intended, set "
+                        "GMM_ACCEPT_DROPS=<table> for one run:")
+        problems += [f"  - {p['detail']}" for p in incomplete[:15]]
+    elif report.get("gate") == "blocked":
         errs = report.get("dbt", {}).get("errors", [])
         problems.append("**Publish gate blocked** (dbt errors); the site keeps the last good data.")
         problems += [f"  - `{e.get('node')}`: {str(e.get('message'))[:300]}" for e in errs[:10]]
@@ -58,6 +64,7 @@ def describe(report: dict) -> tuple[str, str, str]:
     names = sorted(set(report.get("failed_sources", []) + [s["source"] for s in report.get("stale", [])]))
     names += [f"held: {h}" for h in ver.get("held", [])] + (["check warnings"] if ver.get("warnings") else [])
     names += [f"claim: {c['id']}" for c in claims.get("failed", [])]
+    names += [f"incomplete: {p['table']}" for p in incomplete]
     title = f"Data pipeline {report.get('status')}: " + ", ".join(names or ["publish gate blocked"])
     return title[:200], "\n".join(problems), signature
 

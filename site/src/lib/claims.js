@@ -174,16 +174,6 @@ export const CLAIMS = [
       return { ok: l.price_share != null && l.price_share >= 0.5 && (l.bits_high_pct ?? l.volume_high_pct ?? 0) < (l.price_low_pct ?? 0), detail: `fiscal ${l.fiscal_year}: price share of growth ${r2(l.price_share)}, price up ${l.price_low_pct}–${l.price_high_pct}%, bits up ${l.bits_low_pct ?? l.volume_low_pct}–${l.bits_high_pct ?? l.volume_high_pct}% (price share must be at least 0.5 and bits must grow less than price)` };
     },
   },
-  {
-    id: 'bottleneck.margin-with-few-buyers', page: 'bottleneck.astro',
-    quote: 'That NVIDIA keeps its margins while selling to so few suggests the scarce side has been the supply, not the buyers.',
-    shown: (ctx) => (ctx.bottleneck.customers || []).length > 0,
-    check: (ctx) => {
-      const y = (ctx.bottleneck.customers || []).filter((r) => r.kind === 'year').sort((a, b) => String(a.period_end).localeCompare(String(b.period_end))).at(-1);
-      const nv = ctx.bottleneck.margin_summary?.latest?.NVDA;
-      return { ok: y != null && y.customers_10pct >= 1 && y.combined_pct >= 20 && nv >= 50, detail: `latest fiscal year ${y?.fiscal_label}: ${y?.customers_10pct} customers at 10%+, ${r1(y?.combined_pct)}% together; NVIDIA operating margin ${r1(nv)}% (needs 20%+ from 10% customers and a margin of 50%+)` };
-    },
-  },
 
   // ---------------- share ----------------
   {

@@ -36,6 +36,8 @@ CENSUS = {"name": "U.S. Census Bureau, international trade (imports by HS code)"
           "url": "https://www.census.gov/foreign-trade/data/index.html"}
 MICRON = {"name": "Micron Technology 10-Q / 10-K filings (SEC EDGAR)",
           "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000723125&type=10-Q"}
+NVDA10Q = {"name": "NVIDIA 10-Q / 10-K filings, XBRL (SEC EDGAR)",
+           "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001045810&type=10-Q"}
 KEEPA = {"name": "Keepa (Amazon price history)", "url": "https://keepa.com", "attribution": "Price data: Keepa"}
 
 DATASETS: list[dict[str, Any]] = [
@@ -93,6 +95,12 @@ DATASETS: list[dict[str, Any]] = [
      "notes": ["fiscal_quarter 0 = full fiscal year. Micron's fiscal year ends around the start of September.",
                "basis: qoq = vs the prior quarter, yoy = vs the same quarter a year earlier, fy = full year vs prior year.",
                "asp_low/asp_high translate Micron's wording (e.g. 'mid-60% range' = 64-66). Ranges are Micron's precision, not ours."]},
+    {"name": "nvda_major_customers", "table": "fct_nvda_customer_concentration", "order": "period_end, period_kind, share_pct desc",
+     "source": NVDA10Q, "date_col": "period_end", "optional": True,
+     "description": ("NVIDIA's direct customers at 10% or more of total revenue, per quarter and fiscal year, as tagged in "
+                     "its 10-Q/10-K XBRL, with the filing link. Unnamed; letters are reassigned every period."),
+     "notes": ["A period with no customer row (share_pct empty) means the filing tagged no direct customer at 10% or more.",
+               "Each period comes from the filing that first reported it; later filings' comparatives are used only for periods no own filing covers."]},
     {"name": "corporate_events", "table": "fct_corporate_events", "order": "filed, ticker, accn, item_code",
      "source": SEC8K_ALL, "date_col": "filed", "optional": True,
      "description": ("Dated corporate events: every Form 8-K item the tracked companies filed (e.g. 5.02 officer "

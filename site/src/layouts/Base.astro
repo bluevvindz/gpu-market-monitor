@@ -10,7 +10,7 @@ const primary = [
   ['/squeeze', 'The squeeze'], ['/earnings', 'Earnings'], ['/share', 'Market share'],
   ['/guidance', 'Guidance'], ['/briefings', 'Briefings'],
 ];
-const secondary = [...(news?.visible ? [['/news', 'News']] : []), ['/prices', 'Prices'], ['/methodology', 'Methodology'], ['/about', 'About']];
+const secondary = [['/bottleneck', 'The bottleneck'], ...(news?.visible ? [['/news', 'News']] : []), ['/prices', 'Prices'], ['/methodology', 'Methodology'], ['/about', 'About']];
 const refreshed = meta.refreshed_at
   ? new Date(meta.refreshed_at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC', hour12: false }) + ' UTC'
   : 'never';

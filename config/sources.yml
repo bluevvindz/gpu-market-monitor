@@ -70,6 +70,16 @@ corporate_events:
   critical: false
   since: "2019-01-01"
 
+nvda_customers:
+  # NVIDIA's direct customers at 10%+ of revenue, from each 10-Q/10-K XBRL instance.
+  # Unnamed and re-lettered every period; the site compares counts and combined share only.
+  enabled: true
+  cadence_hours: 12
+  stale_after_hours: 2880   # quarterly filer: alert after ~4 months without a new filing
+  critical: false
+  since_year: 2018
+  max_filings_per_run: 40
+
 earnings_releases:
   # 8-K Item 2.02 Exhibit 99.1 press releases, quoted by the AI briefing.
   enabled: true

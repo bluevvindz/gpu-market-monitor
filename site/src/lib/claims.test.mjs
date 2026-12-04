@@ -32,7 +32,9 @@ const good = () => ({
     card_fit: { separable: false, same_chip_pairs: [{ extra_gb: 8, extra_rise_usd: 120 }, { extra_gb: 8, extra_rise_usd: 20 }] },
   },
   share: [{ month: '2026-11-01', vendor: 'Intel', share_pct: 5.8, discrete_share_of_identified_pct: 1.1 }],
+  segments: [{ ticker: 'INTC', calendar_quarter: '2026-07-01', segment: 'client', revenue: 8 }, { ticker: 'INTC', calendar_quarter: '2026-07-01', segment: 'other', revenue: 7 }],
   quarterly: [
+    { ticker: 'INTC', calendar_quarter: '2026-07-01', revenue: 10 },
     { ticker: 'MU', calendar_quarter: '2026-07-01', capex_ttm: 20, revenue_ttm: 80 },
     { ticker: 'NVDA', calendar_quarter: '2026-07-01', capex_ttm: 7, revenue_ttm: 300 },
   ],
@@ -68,6 +70,10 @@ test('a claim fails when the data turns against it', () => {
   assert.equal(status(g, 'bottleneck.growth-through-price'), 'fail');
   const h = good(); h.capture = h.capture.map((r, i) => ({ ...r, capex: 20 * 1.1 ** i }));
   assert.equal(status(h, 'earnings.capex-not-predictor'), 'fail');
+  const m = good(); m.memory.gpu_premium = m.memory.gpu_premium.map((r) => ({ ...r, nvidia_pct: 5 }));
+  assert.equal(status(m, 'squeeze.kits-before-cards'), 'fail', 'cards never rose: the ordering claim fails closed');
+  const n = good(); n.quarterly[0].revenue = 13;
+  assert.equal(status(n, 'earnings.intel-other-internal'), 'fail');
   const k = good(); k.memory.card_fit.same_chip_pairs[1].extra_rise_usd = 110;
   assert.equal(status(k, 'squeeze.pairs-disagree'), 'fail');
 });

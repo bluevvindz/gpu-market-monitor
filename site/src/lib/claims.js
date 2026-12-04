@@ -37,6 +37,7 @@ export function context(over = {}) {
     memory: load('memory_squeeze', null),
     share: discreteShare(),
     quarterly: loadPublic('company_quarterly'),
+    segments: load('segment_revenue', []),
     ...over,
   };
   return ctx;
@@ -63,6 +64,17 @@ function guidanceVsModel(ctx) {
 function guidanceBeatsModels(ctx) {
   const { both, better } = guidanceVsModel(ctx);
   return { ok: both.length > 0 && better.length === both.length, detail: `guidance more accurate for ${better.length} of ${both.length} series compared (must be all)` };
+}
+
+// Intel's latest quarter: segment sum vs reported total, and its "Other" segment.
+function intelOther(ctx) {
+  const seg = (ctx.segments || []).filter((r) => r.ticker === 'INTC');
+  const q = seg.map((r) => String(r.calendar_quarter)).sort().at(-1);
+  const rows = seg.filter((r) => String(r.calendar_quarter) === q);
+  const total = ctx.quarterly.find((r) => r.ticker === 'INTC' && String(r.calendar_quarter) === q)?.revenue;
+  if (!q || !total) return null;
+  const sum = rows.reduce((a, r) => a + (r.revenue || 0), 0);
+  return { q: q.slice(0, 7), sum, total, excess: sum - total, other: rows.find((r) => r.segment === 'other')?.revenue };
 }
 
 const mem = (ctx) => ctx.memory?.headline || {};
@@ -105,6 +117,18 @@ export const CLAIMS = [
       const c = ctx.capture.slice(-10).map((r) => r.ratio);
       const lo = Math.min(...c), hi = Math.max(...c);
       return { ok: c.length >= 6 && hi / lo <= 1.5, detail: `NVIDIA data-center revenue per $1 of capex, last ${c.length} quarters: ${r2(lo)} to ${r2(hi)} (high/low must be at most 1.5)` };
+    },
+  },
+
+  {
+    id: 'earnings.intel-other-internal', page: 'earnings.astro',
+    quote: "read Other's growth as internal transfers, not outside demand",
+    // The page shows this only when Intel's segments exceed its reported total by more than 2%.
+    shown: (ctx) => { const x = intelOther(ctx); return !!x && x.excess > 0.02 * x.total; },
+    check: (ctx) => {
+      const x = intelOther(ctx);
+      const share = x.other ? x.excess / x.other : null;
+      return { ok: share != null && share >= 0.5, detail: `Intel ${x.q}: segments sum to $${r1(x.sum / 1e9)}B vs reported $${r1(x.total / 1e9)}B; the $${r1(x.excess / 1e9)}B of internal sales is ${r1(share * 100)}% of Other's $${r1(x.other / 1e9)}B (must be 50%+)` };
     },
   },
 
@@ -221,7 +245,7 @@ export const CLAIMS = [
       const base = gp[0]?.nvidia_pct;
       const card = gp.find((r) => r.nvidia_pct >= base + 10)?.month;
       const gap = kit && card ? (new Date(card) - new Date(kit)) / 2.63e9 : null;
-      return { ok: kit != null && (card == null || gap >= 1.5), detail: `memory kits first 20%+ up: ${kit ?? 'never'}; NVIDIA card premium first 10 points up: ${card ?? 'not yet'} (kits must lead by about 2 months or more)` };
+      return { ok: kit != null && card != null && gap >= 1.5, detail: `memory kits first 20%+ up: ${kit ?? 'never'}; NVIDIA card premium first 10 points up: ${card ?? 'never'}; lead ${r1(gap)} months (both must have risen, kits leading by 1.5 months or more)` };
     },
   },
   {

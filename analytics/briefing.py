@@ -37,8 +37,8 @@ ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|S&P 500|\b(?:8|1
 DRAFTER_VERSION = 19          # bump when the prompt or checker changes: held months are then redrafted at once
 # "draft": briefings are written, checked and saved for review but not shown on the site.
 # "auto": they publish on their own once the fact checker and the sceptic pass both clear them.
-MODE = os.getenv("GMM_BRIEFING_MODE", "draft")
-MONTHLY_BUDGET_USD = float(os.getenv("GMM_BRIEFING_MONTHLY_BUDGET_USD", "5"))  # model calls stop for the month past this
+MODE = os.getenv("GMM_BRIEFING_MODE") or "draft"
+MONTHLY_BUDGET_USD = float(os.getenv("GMM_BRIEFING_MONTHLY_BUDGET_USD") or "5")  # model calls stop for the month past this
 MAX_AI_ATTEMPTS = 3          # per month; after that the template version publishes
 RETRY_AFTER_HOURS = 20       # the pipeline runs every 3 hours; don't pay for a redraft each time
 

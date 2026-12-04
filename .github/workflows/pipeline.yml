@@ -52,6 +52,9 @@ jobs:
       ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
       ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
       ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+      # Repository variables the owner sets. Unset means the defaults: a $5 monthly ceiling, drafts held for review.
+      GMM_BRIEFING_MONTHLY_BUDGET_USD: ${{ vars.GMM_BRIEFING_MONTHLY_BUDGET_USD || '5' }}
+      GMM_BRIEFING_MODE: ${{ vars.GMM_BRIEFING_MODE || 'draft' }}
       GMM_WAREHOUSE: ${{ github.workspace }}/warehouse/gmm.duckdb
       # Licensed data (Keepa) lives here, never on the public data branch.
       GMM_PRIVATE_DIR: ${{ github.workspace }}/data_private

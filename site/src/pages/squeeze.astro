@@ -77,7 +77,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
 ---
 <Base title="The AI squeeze" description="Did AI's demand for memory reach gaming card prices? Micron's filings and retail prices, with what the data can't show.">
   <PageHead eyebrow="The core question" title="Is AI demand squeezing gamers?">
-    AI accelerators and gaming cards draw on the same memory makers, the same TSMC wafers and the same NVIDIA. The evidence points to memory as the channel through which AI demand reached gamers in 2026. This page measures that channel from primary sources, then runs a broader statistical test and says how weak it still is.
+    AI accelerators and gaming cards draw on the same memory makers and TSMC wafers, and NVIDIA designs both. The evidence points to memory as the channel through which AI demand reached gamers in 2026. This page measures that channel from primary sources, then runs a broader statistical test and says how weak it still is.
   </PageHead>
   <Held section="squeeze" />
   <Held section="memory" />
@@ -163,7 +163,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
   )}
 
   <Section title="The two sides of the test">
-    <Fragment slot="intro">Demand pressure on one side, gamers' prices on the other. We regress one on the other and only call it when the evidence is strong.</Fragment>
+    <Fragment slot="intro">We regress gamers' card prices on NVIDIA's data-center share, and only call a result when the evidence is strong.</Fragment>
     <div class="cols-2">
       <div class="panel">
         <Chart cad="revenue" sources={['edgar_companyfacts', 'edgar_segments']} kind="lines" title="Demand: data-center share of NVIDIA revenue" subtitle="Quarterly, from SEC filings"

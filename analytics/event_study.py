@@ -140,7 +140,7 @@ def verdict(name: str, res: dict, conf: list[dict], robust: dict | None = None, 
     rarity = ("did not occur in any comparable window" if share == 0 else
               f"occurred in {share * 100:.0f}% of comparable windows") + " in the prior year"
     gap = f"{abs(w['car']) * 100:.1f} percentage points {'better' if w['car'] > 0 else 'worse'}"
-    head = (f"Over {WINDOW_LABEL[window]}, {name[0].upper() + name[1:]} returned {pct(w['raw'])} while {BENCH_NAME[res['bench']]} returned "
+    head = (f"Over {WINDOW_LABEL[window]}, {name} returned {pct(w['raw'])} while {BENCH_NAME[res['bench']]} returned "
             f"{pct(w['bench_raw'])}. Allowing for how the two usually move together, {name} did {gap} than expected.")
     if w["unusual"]:
         pt = "p < 0.001" if w["p_t"] < 0.001 else f"p = {w['p_t']:.3f}"
@@ -166,5 +166,4 @@ def verdict(name: str, res: dict, conf: list[dict], robust: dict | None = None, 
                  f"as in the year the model was fitted on (largest daily move {pct(res['bench_max_move'])}), "
                  "so this compares the event with calmer times.")
         status += "_volatile"
-    body += " This measures timing and size; it does not establish cause."
     return {"status": status, "text": head + body}

@@ -25,11 +25,11 @@ const gen = news?.generated_at;
           <li class="news-item">
             <div class="news-when"><time datetime={i.date}>{fmtDay(i.date)}</time><span class="news-src">{i.publisher}</span></div>
             <div class="news-body">
-              <a class="news-head" href={i.url} rel="noopener nofollow" target="_blank">{i.headline}</a>
+              <a class="news-head" data-verbatim href={i.url} rel="noopener nofollow" target="_blank">{i.headline}</a>
               {i.summary && <p class="news-sum">{i.summary}</p>}
               {earlier.length > 0 && (
                 <ul class="news-earlier" aria-label="Earlier in this story">
-                  {earlier.map((e) => <li><span class="news-earlier-when">{fmtDay(e.date)}</span> <a href={e.url} rel="noopener nofollow" target="_blank">{e.headline}</a></li>)}
+                  {earlier.map((e) => <li><span class="news-earlier-when">{fmtDay(e.date)}</span> <a data-verbatim href={e.url} rel="noopener nofollow" target="_blank">{e.headline}</a></li>)}
                 </ul>
               )}
               <div class="news-tags">

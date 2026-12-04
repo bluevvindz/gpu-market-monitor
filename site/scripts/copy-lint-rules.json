@@ -1,0 +1,30 @@
+{
+  "_comment": "Copy lint rules, shared by site/scripts/copy-lint.mjs (built pages) and analytics/news.py (news summaries). Patterns are case-insensitive and must work in both JavaScript and Python regex.",
+  "rules": [
+    {
+      "id": "em-dash",
+      "why": "Em dashes read as machine-written here. Use a full stop, comma, colon or brackets.",
+      "pattern": "—"
+    },
+    {
+      "id": "banned-word",
+      "why": "Stock AI vocabulary. Say the specific thing.",
+      "pattern": "\\b(delve[sd]?|delving|landscape|tapestry|testament|pivotal|realm|crucial(?:ly)?|notably|seamless(?:ly)?|game[- ]changer|ever[- ]evolving|unlock(?:s|ed|ing)?|harness(?:es|ed|ing)?|leverag(?:e|es|ed|ing)|underscor(?:e|es|ed|ing)|showcas(?:e|es|ed|ing)|vibrant|multifaceted|paramount|holistic|embark(?:s|ed|ing)?|furthermore|moreover|nuanced|intricate|boasts?|elevat(?:e|es|ed|ing)|navigat(?:e|es|ing) the|deep dive|dive into)\\b"
+    },
+    {
+      "id": "throat-clearing",
+      "why": "Throat-clearing opener. Start with the point.",
+      "pattern": "\\b(in today's|in an era of|in the world of|it(?:'s| is) worth noting|it(?:'s| is) important to (?:note|remember)|needless to say|at its core|in essence|in conclusion|let's take a look|when it comes to)\\b"
+    },
+    {
+      "id": "not-x-but-y",
+      "why": "\"It's not X, it's Y\" framing. State what it is.",
+      "pattern": "\\b(?:it|this|that)(?:'s| is) not (?:just |only |merely )?[^.;:!?]{1,60}[,;] (?:it|this|that)(?:'s| is)\\b|\\bisn't (?:just |only |merely )?[^.;:!?]{1,60}\\. (?:It|This|That)(?:'s| is)\\b|\\bnot just [^.;:!?]{1,60}, but\\b"
+    },
+    {
+      "id": "hedge-stack",
+      "why": "Stacked hedges. Pick one, or state the uncertainty with a number.",
+      "pattern": "\\b(?:may|might|could) (?:potentially|possibly|perhaps|arguably)\\b|\\b(?:potentially|possibly) (?:may|might|could)\\b"
+    }
+  ]
+}

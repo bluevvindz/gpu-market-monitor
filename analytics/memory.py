@@ -30,6 +30,7 @@ FQ_MONTHS = {1: ("Sep", -1, "Nov", -1), 2: ("Dec", -1, "Feb", 0), 3: ("Mar", 0, 
 CURRENT_GEN = ("RTX 50", "RX 9000")
 AI_CHANNEL = ("NVIDIA GeForce RTX 5090",)
 BASE_MONTHS = ("2025-09-01", "2025-11-30")  # card premiums before the surge reached retail
+LAUNCH_MONTHS = 2  # a card's launch premium: the average of its first two full months on sale
 MIN_DAYS = 20  # a month with fewer priced days is shown as partial and left out of comparisons
 
 
@@ -170,6 +171,16 @@ def gpu_premium(prices: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
         series[f"{v.lower()}_cards"] = series["month"].map(per_vendor[v]) if v in per_vendor else 0
     series["partial"] = series["month"].map(cur.groupby("month")["days"].median() < MIN_DAYS)
     series = _round(series[series["month"] >= "2025-03-01"])
+    # Launch context: each card's premium over its first LAUNCH_MONTHS full months on sale, and its age now.
+    full = cur[cur["days"] >= MIN_DAYS].sort_values("month")
+    first = full.groupby(["gpu_model", "variant"])["month"].min().rename("first_month")
+    early = full.merge(first.reset_index(), on=["gpu_model", "variant"])
+    early = early[early["month"] < early["first_month"] + pd.DateOffset(months=LAUNCH_MONTHS)]
+    series.attrs["launch"] = {
+        "premium": early.groupby(["gpu_model", "variant"])["premium_pct"].mean(),
+        "vendor": early.groupby(["gpu_model", "variant"])["vendor"].first(),
+        "first_month": first,
+    }
 
     ai = g[g["gpu_model"].isin(AI_CHANNEL) & (g["month"] >= "2025-03-01")][
         ["month", "gpu_model", "variant", "msrp_usd", "price", "premium_pct", "over_msrp_usd", "days"]]
@@ -242,6 +253,30 @@ def headline(dram: pd.DataFrame, gpu: pd.DataFrame, ctrl: pd.DataFrame | None = 
         since = g[g["month"] >= BASE_MONTHS[0]]
         h["cards_constant"] = bool(len(since) and since["cards"].nunique() == 1)
         h["cards"] = int(since["cards"].iloc[-1]) if len(since) else None
+        # The first month the basket had all of today's cards: before it, fewer cards were on sale.
+        n_last = int(last["cards"])
+        full_from = g[g["cards"] == n_last]["month"]
+        tail = g[g["month"] >= full_from.min()] if len(full_from) else g.iloc[0:0]
+        if len(tail) and (tail["cards"] == n_last).all():
+            h["basket_full_from"] = pd.Timestamp(tail["month"].min()).strftime("%Y-%m")
+        # Launch premium and the trough: new cards usually launch above MSRP, so the late-2025 base is a low point.
+        launch = gpu.attrs.get("launch")
+        if launch is not None and len(launch["premium"]):
+            h["launch_pct"] = round(float(launch["premium"].median()), 0)
+            h["launch_cards"] = int(len(launch["premium"]))
+            for v in ("NVIDIA", "AMD"):
+                lv = launch["premium"][launch["vendor"] == v]
+                if len(lv):
+                    h[f"launch_{v.lower()}_pct"] = round(float(lv.median()), 0)
+            fm = launch["first_month"]
+            h["launch_from"], h["launch_to"] = (pd.Timestamp(fm.min()).strftime("%Y-%m"), pd.Timestamp(fm.max()).strftime("%Y-%m"))
+            age = ((pd.Timestamp(last["month"]).to_period("M") - fm.dt.to_period("M")).apply(lambda d: d.n))
+            h["card_age_months"] = int(round(float(age.median())))
+            h["card_age_min"], h["card_age_max"] = int(age.min()), int(age.max())
+        if h.get("basket_full_from"):
+            win = g[g["month"] >= h["basket_full_from"]]
+            tr = win.sort_values("all_pct").iloc[0]
+            h.update(trough_pct=round(float(tr["all_pct"]), 0), trough_month=pd.Timestamp(tr["month"]).strftime("%Y-%m"))
         # The two vendors' paths: the recent month where they differed most (the page must not say "alike" blindly).
         recent = g.tail(6).dropna(subset=["nvidia_pct", "amd_pct"])
         if len(recent):
@@ -254,6 +289,10 @@ def headline(dram: pd.DataFrame, gpu: pd.DataFrame, ctrl: pd.DataFrame | None = 
             if col in c.columns and c[col].notna().any():
                 r = c.dropna(subset=[col]).iloc[-1]
                 h.update({f"{key}_index_latest": round(float(r[col]), 0), f"{key}_index_month": pd.Timestamp(r["month"]).strftime("%Y-%m")})
+                since = c[(c["month"] >= "2025-09-01")].dropna(subset=[col])
+                if len(since):
+                    pk = since.sort_values(col).iloc[-1]
+                    h.update({f"{key}_index_peak": round(float(pk[col]), 0), f"{key}_index_peak_month": pd.Timestamp(pk["month"]).strftime("%Y-%m")})
     return h
 
 

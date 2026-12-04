@@ -4,7 +4,7 @@ An unattended pipeline that tracks the PC and AI chip market (NVIDIA, AMD,
 Intel) and the hyperscaler spending that drives it. It runs every 3 hours on
 GitHub Actions, so nothing depends on a PC being switched on. It ingests public
 sources, models them with dbt, tests them, and publishes a static, versioned
-data API that the website, the forecasts and the AI briefing all read.
+data API that the website, the analytics and the AI briefing all read.
 
 ```
  SEC EDGAR companyfacts ─┐
@@ -54,9 +54,8 @@ data API that the website, the forecasts and the AI briefing all read.
 | `company_quarterly` | Revenue, margins, R&D, capex, inventory, YoY / QoQ / TTM, fiscal and calendar labels |
 | `segment_revenue_quarterly` | Revenue by segment and market platform, mapped to stable names |
 | `geographic_revenue_quarterly` | Revenue by reported geography |
-| `hyperscaler_capex_quarterly` | MSFT, GOOGL, AMZN and META capex plus TOTAL, YoY, TTM (the forecast driver) |
+| `hyperscaler_capex_quarterly` | MSFT, GOOGL, AMZN and META capex plus TOTAL, YoY, TTM |
 | `price_indexes_monthly` | CPI computers / IT and PPI semiconductors, with YoY and real YoY |
-| `stock_prices_daily` | Daily closes for the 7 companies plus SOXX and SPY |
 | `game_player_counts_daily` | Concurrent players for 12 top Steam games |
 | `gpu_prices_daily` | Amazon GPU prices (only when Keepa is on) |
 | `facts.json`, `headline.json`, `status.json` | Citable facts, home-page numbers, data health |

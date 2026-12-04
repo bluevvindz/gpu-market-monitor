@@ -31,11 +31,9 @@ jobs:
         run: |
           python -m gmm ingest --only news,news_search --force
           python -c "import json,os;print(json.dumps(json.load(open(os.environ['GMM_DATA_DIR']+'/state.json'))['sources'].get('news_search'), indent=1))" || true
-      - name: Prices from the data branch (for the event studies)
-        run: |
-          git fetch --depth=1 origin data
-          mkdir -p "$GMM_DATA_DIR"
-          git archive FETCH_HEAD raw/prices_daily | tar -x -C "$GMM_DATA_DIR"
+      # Stock prices are private (Yahoo / Stooq terms): fetched here, never read from the data branch.
+      - name: Prices for the event studies
+        run: python -m gmm ingest --only prices --force
       - name: Screen and print
         run: |
           python - <<'EOF'
@@ -62,7 +60,8 @@ jobs:
               print(f"[{cl['published'][:10]}] {m['outlets']} outlets, {m['countries']} countries: {cl['title'][:110]}")
           print("\n--- event studies")
           import glob
-          pr = pd.concat([pd.read_parquet(f) for f in glob.glob(os.environ["GMM_DATA_DIR"] + "/raw/prices_daily/*.parquet")])
+          from gmm.core import table_root
+          pr = pd.concat([pd.read_parquet(f) for f in glob.glob(str(table_root("prices_daily") / "*.parquet"))])
           print(events.run(pr.rename(columns={"date": "trade_date"})))
           for path in (export.OUT / "events.json", export.STATE / "events_review.json"):
               for e in json.load(open(path))["events"]:

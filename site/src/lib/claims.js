@@ -174,16 +174,6 @@ export const CLAIMS = [
       return { ok: l.price_share != null && l.price_share >= 0.5 && (l.bits_high_pct ?? l.volume_high_pct ?? 0) < (l.price_low_pct ?? 0), detail: `fiscal ${l.fiscal_year}: price share of growth ${r2(l.price_share)}, price up ${l.price_low_pct}–${l.price_high_pct}%, bits up ${l.bits_low_pct ?? l.volume_low_pct}–${l.bits_high_pct ?? l.volume_high_pct}% (price share must be at least 0.5 and bits must grow less than price)` };
     },
   },
-  {
-    id: 'bottleneck.margin-with-few-buyers', page: 'bottleneck.astro',
-    quote: 'That NVIDIA keeps its margins while selling to so few suggests the scarce side has been the supply, not the buyers.',
-    shown: (ctx) => (ctx.bottleneck.customers || []).length > 0,
-    check: (ctx) => {
-      const y = (ctx.bottleneck.customers || []).filter((r) => r.kind === 'year').sort((a, b) => String(a.period_end).localeCompare(String(b.period_end))).at(-1);
-      const nv = ctx.bottleneck.margin_summary?.latest?.NVDA;
-      return { ok: y != null && y.customers_10pct >= 1 && y.combined_pct >= 20 && nv >= 50, detail: `latest fiscal year ${y?.fiscal_label}: ${y?.customers_10pct} customers at 10%+, ${r1(y?.combined_pct)}% together; NVIDIA operating margin ${r1(nv)}% (needs 20%+ from 10% customers and a margin of 50%+)` };
-    },
-  },
 
   // ---------------- share ----------------
   {
@@ -212,7 +202,7 @@ export const CLAIMS = [
   },
   {
     id: 'squeeze.through-memory', page: 'squeeze.astro',
-    quote: 'In 2026 the squeeze that reached gamers ran through memory.',
+    quote: 'The evidence points to memory as the channel through which AI demand reached gamers in 2026.',
     shown: memShown,
     check: (ctx) => {
       const h = mem(ctx);
@@ -228,6 +218,12 @@ export const CLAIMS = [
     check: (ctx) => { const h = mem(ctx); return { ok: h.gpu_latest_pct - h.gpu_base_pct >= 5, detail: `typical card premium over MSRP: ${r1(h.gpu_base_pct)}% late 2025, ${r1(h.gpu_latest_pct)}% latest (must rise 5 points+)` }; },
   },
   {
+    id: 'squeeze.second-rise', page: 'squeeze.astro',
+    quote: "What's unusual is the second rise",
+    shown: (ctx) => pricesShown(ctx) && mem(ctx).launch_pct != null && mem(ctx).trough_pct != null,
+    check: (ctx) => { const h = mem(ctx); return { ok: h.gpu_latest_pct - h.trough_pct >= 5 && h.trough_pct < h.launch_pct, detail: `launch ${r1(h.launch_pct)}%, trough ${r1(h.trough_pct)}%, latest ${r1(h.gpu_latest_pct)}% (latest must be 5 points+ above the trough, trough below launch)` }; },
+  },
+  {
     id: 'squeeze.cpus-no-surge', page: 'squeeze.astro',
     quote: 'CPUs sell through the same retailer and channel and show no surge',
     shown: (ctx) => (ctx.memory?.retail_controls || []).some((r) => !r.partial && r.cpu_index != null),
@@ -239,7 +235,7 @@ export const CLAIMS = [
   },
   {
     id: 'squeeze.kits-before-cards', page: 'squeeze.astro',
-    quote: 'Memory kits rose months before card prices did.',
+    quote: 'Memory kits rose months before card prices did',
     shown: (ctx) => (ctx.memory?.retail_controls || []).some((r) => !r.partial && r.memory_index != null),
     check: (ctx) => {
       const ctrl = (ctx.memory.retail_controls || []).filter((r) => !r.partial && r.memory_index != null && String(r.month) >= EPISODE);

@@ -69,7 +69,7 @@ const briefing = loadBriefings()[0];
 const bStatus = meta.briefing?.status;
 const status = [
   squeeze.series?.length
-    ? { ic: 'ok', t: 'AI squeeze test', d: `Running on ${squeeze.stats?.n_months ?? squeeze.series.length} months of price and revenue data.`, href: '/squeeze' }
+    ? { ic: 'ok', t: 'AI squeeze test', d: squeeze.stats?.n != null ? `Running on ${squeeze.stats.n} quarter-over-quarter changes in price and revenue data.` : 'Running on quarterly price and revenue data.', href: '/squeeze' }
     : { ic: 'pending', t: 'AI squeeze test', d: 'Needs retail GPU prices. The price feed is being connected; the test needs 12 quarters (three years) of overlap.', href: '/squeeze' },
   briefing
     ? { ic: 'ok', t: 'Monthly briefing', d: briefing.title, href: '/briefings' }
@@ -89,6 +89,7 @@ const status = [
         <div class="big">{Math.round(nowQ.share)}<span>%</span></div>
         <p>of NVIDIA's revenue came from <strong>data centers</strong> in the quarter ended {nvdaQEnd(nowQ.q)}. With that mix, NVIDIA has every reason to favor data centers when supply is tight.{restGrowth != null && restGrowth > 0 ? ` That alone doesn't mean gamers are losing out: its other businesses (gaming, workstation, auto) still bring in ${Math.round(restGrowth)}% more a quarter than at their crypto-boom peak in ${roughQ(restPeak.q)}.` : ''}</p>
         <p class="fine"><Cadence c={cadenceFor('revenue', { asOf: nowQ.q, who: 'Hero stat' })} /></p>
+        {nvdaRel && <p class="fine">NVIDIA has since reported a newer quarter ({usdB(nvdaRel.revenue_usd)} revenue, released {new Date(nvdaRel.report_date + 'T00:00:00Z').toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}). The data-center split comes with its quarterly SEC filing, and this figure updates when that is filed.</p>}
       </div>
     )}
   </section>

@@ -173,7 +173,7 @@ def test_event_study_finds_a_planted_jump_and_flags_confounders():
 
     from analytics import event_study as es
     rng = np.random.default_rng(0)
-    days = pd.bdate_range("2025-01-01", periods=320)
+    days = pd.bdate_range("2025-01-01", periods=400)
     m = rng.normal(0, 0.01, len(days))
     s = 1.2 * m + rng.normal(0, 0.01, len(days))
     i0 = 300
@@ -222,3 +222,31 @@ def test_results_date_notices_are_not_events():
     assert not SCHEDULING.search("AMD Reports Third Quarter 2026 Financial Results")
     assert not SCHEDULING.search("NVIDIA Announces Financial Results for Third Quarter Fiscal 2027")
     assert not SCHEDULING.search("Addressing Remote Access to Advanced Semiconductors")
+
+
+def test_results_date_notice_is_not_a_news_item():
+    from analytics.news import publishable
+    c = {"source": "ir", "title": "Micron Technology to Report Fiscal First Quarter Results on December 17, 2026"}
+    assert not publishable(c, {"relevance": 3})
+    assert publishable({"source": "ir", "title": "Micron Reports Results for the First Quarter"}, {"relevance": 3})
+
+
+def test_verdict_flags_a_benchmark_far_rougher_than_the_fitting_year():
+
+    import numpy as np
+    import pandas as pd
+
+    from analytics import event_study as es
+    rng = np.random.default_rng(1)
+    days = pd.bdate_range("2025-01-01", periods=400)
+    bench = rng.normal(0, 0.01, len(days))
+    bench[380:391] = rng.normal(0, 0.06, 11)          # a stormy fortnight around the event
+    stock = 0.5 * bench + rng.normal(0, 0.01, len(days))
+    ret = pd.DataFrame({"NVDA": stock, "SOXX": bench}, index=days)
+    res = es.study(ret, "NVDA", days[381].date())
+    assert res["bench_vol_ratio"] >= es.CALM_RATIO
+    v = es.verdict("NVIDIA", res, [])
+    assert "calmer times" in v["text"] and v["status"].endswith("_volatile")
+    assert es.PRIMARY == "m1p1"
+    calm = es.study(ret, "NVDA", days[300].date())
+    assert "calmer times" not in es.verdict("NVIDIA", calm, [])["text"]

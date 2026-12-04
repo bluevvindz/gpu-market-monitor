@@ -13,6 +13,7 @@ import json
 import os
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -33,7 +34,7 @@ CAUSAL = re.compile(r"\b(because|due to|driven by|thanks to|as a result|shows? u
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 # Years, quarter labels and calendar dates ("November 30") are not market numbers.
 ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|S&P 500|\b(?:8|10|6|20)-[KQF]\b|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
-DRAFTER_VERSION = 18          # bump when the prompt or checker changes: held months are then redrafted at once
+DRAFTER_VERSION = 19          # bump when the prompt or checker changes: held months are then redrafted at once
 # "draft": briefings are written, checked and saved for review but not shown on the site.
 # "auto": they publish on their own once the fact checker and the sceptic pass both clear them.
 MODE = os.getenv("GMM_BRIEFING_MODE", "draft")
@@ -219,8 +220,9 @@ Hard rules:
 - FACTS whose id starts with an_ret_ are each stock's total return over the briefing's calendar month. Use them for the markets paragraph and name the month ("in November"); never write "in the month to" a date, and never use a return over any other window for the month's move.
 - FACTS whose id starts with an_rel_ compare a stock's month with the chip index. Use one to say how much of a move was shared with the sector ("fell {{a}}, {{an_rel_x}} more than the chip index"), nothing more.
 - TSMC's monthly revenue (an_tsmc_*) is a monthly figure about TSMC. It has not been shown to predict NVIDIA's or AMD's results: report it on its own and draw no line from it to them.
-- FACTS whose id starts with an_mem_ are the memory squeeze measures and open the first paragraph even though Micron reports quarterly: name Micron's fiscal quarters with {{an_mem_dram_from}} and {{an_mem_dram_to}}. The memory figure and the card figure cover different periods: Micron's ends with its latest reported quarter, months before the card figure's month. Wherever the two appear together, in a bullet as well as the body, give each its own period in words (Micron's two quarters; for cards, September to November of the base year against the latest month) and say that the Micron series here ends with that quarter, so the months since have no memory price figure beside them (say "price figure": Micron has reported later revenue, not a later price change). Never call the two periods the same, similar, comparable or overlapping. If FACTS has an_mem_gpu_launch, the card story has three points and you give all three wherever you give the latest figure against the late-2025 one, in a bullet as well as the body: the cards launched at a median of {{an_mem_gpu_launch}} over MSRP, as new cards often do; the premium fell to its late-2025 level; and the same cards, {{an_mem_gpu_age_min}} to {{an_mem_gpu_age_max}} months after launch if those facts exist, have climbed back to the latest figure. Never present the late-2025 figure as the normal level or the rise from it as the whole story; say whether the latest figure is above or below the launch premium only as the two numbers show. The card figures (an_mem_gpu_*) are medians across a fixed basket of cards, not averages: write "the median card was {{id}} over MSRP" or "a median premium of {{id}}", never "averaged" or "on average". If FACTS has an_mem_gpu_cards, give the size of the basket the first time you give the median, in the bullets and in the body; if it has an_mem_gpu_nvidia_cards and an_mem_gpu_amd_cards, give those beside the vendor medians. Describe Micron's comparison as running through its {{an_mem_dram_to}} quarter, the latest quarter Micron's filings give a quarter-over-quarter price change for. If FACTS has an_squeeze_corr, give it one sentence in this paragraph in the fact's own description, whichever way it points; a negative or near-zero value does not support the squeeze reading, and the paragraph must say so. Use the description's own verdict ("no detectable link"); do not call the test conclusive or inconclusive in other words. It must not be left out. Put the measures side by side (Micron's DRAM price, memory kits, gaming cards, and desktop CPUs as the comparison that did not rise) and say the pattern is consistent with memory costs reaching card prices, not proof of it. State these limits in plain words in that paragraph: Micron's average includes high-bandwidth memory for AI servers, so part of its rise is product mix; and the CPU comparison rules out the retailer and the sales channel, not tariffs. If the retail measures are absent, report Micron's figure alone and say the retail comparison is not available.
+- FACTS whose id starts with an_mem_ are the memory squeeze measures and open the first paragraph even though Micron reports quarterly: name Micron's fiscal quarters with {{an_mem_dram_from}} and {{an_mem_dram_to}}. The memory figure and the card figure cover different periods: Micron's ends with its latest reported quarter, months before the card figure's month. Wherever the two appear together, in a bullet as well as the body, give each its own period in words (Micron's two quarters; for cards, September to November of the base year against the latest month) and say that the Micron series here ends with that quarter, so the months since have no memory price figure beside them (say "price figure": Micron has reported later revenue, not a later price change). Never call the two periods the same, similar, comparable or overlapping. If FACTS has an_mem_gpu_launch, the card story has three points and you give all three wherever you give the latest figure against the late-2025 one, in a bullet as well as the body: the cards launched at a median of {{an_mem_gpu_launch}} over MSRP (say nothing about whether that is usual for new cards: FACTS does not show it); the premium fell to its late-2025 level; and the same cards, {{an_mem_gpu_age_min}} to {{an_mem_gpu_age_max}} months after launch if those facts exist, have climbed back to the latest figure. Never present the late-2025 figure as the normal level or the rise from it as the whole story; say whether the latest figure is above or below the launch premium only as the two numbers show. The card figures (an_mem_gpu_*) are medians across a fixed basket of cards, not averages: write "the median card was {{id}} over MSRP" or "a median premium of {{id}}", never "averaged" or "on average". If FACTS has an_mem_gpu_cards, give the size of the basket the first time you give the median, in the bullets and in the body; if it has an_mem_gpu_nvidia_cards and an_mem_gpu_amd_cards, give those beside the vendor medians. Describe Micron's comparison as running through its {{an_mem_dram_to}} quarter, the latest quarter Micron's filings give a quarter-over-quarter price change for. If FACTS has an_squeeze_corr, give it one sentence in this paragraph in the fact's own description, whichever way it points; a negative or near-zero value does not support the squeeze reading, and the paragraph must say so. Use the description's own verdict ("no detectable link"); do not call the test conclusive or inconclusive in other words. It must not be left out. Put the measures side by side (Micron's DRAM price, memory kits, gaming cards, and desktop CPUs as the comparison that did not rise) and say the pattern is consistent with memory costs reaching card prices, not proof of it. State these limits in plain words in that paragraph: Micron's average includes high-bandwidth memory for AI servers, so part of its rise is product mix; and desktop CPUs sold through the same retailer did not rise, which makes a general retailer or sales-channel effect less likely but does not exclude one, and says nothing about tariffs. Never write that the CPU comparison "rules out" anything. If the retail measures are absent, report Micron's figure alone and say the retail comparison is not available.
 - Call companies by name (NVIDIA, AMD, Intel), not by ticker.
+- Plain wording. No em dashes: use a full stop, a comma, a colon or brackets. None of the stock words that read as machine-written (landscape, pivotal, crucial, notably, underscores, showcases, navigate, unlock, furthermore, moreover, nuanced, deep dive, testament). No throat-clearing openers ("it is worth noting", "when it comes to", "at its core"). No "it's not X, it's Y" or "not just X, but Y" constructions: say what it is. One hedge at a time, never "could potentially". A checker rejects these.
 - An an_event_item_ fact gives the SEC's wording for an 8-K item. Use it at most once, as its own sentence after the filings it explains.
 - Only make claims the FACTS and ANOMALIES support. If something is uncertain or inconclusive, say so.
 - Years, quarter labels like Q3 and calendar dates like November 30 are allowed as plain text. No other digits.
@@ -641,6 +643,26 @@ def framing_problems(draft: dict, facts: pd.DataFrame) -> list[str]:
     return list(dict.fromkeys(out))
 
 
+# The site's copy lint (site/scripts/copy-lint.mjs) fails a deploy on wording that reads as machine-written.
+# The same rules gate the briefing, so a draft that would block the site is revised or held here instead.
+COPY_LINT = [{**r, "re": re.compile(r["pattern"], re.I)} for r in json.loads(
+    (Path(__file__).resolve().parents[1] / "site" / "scripts" / "copy-lint-rules.json").read_text(encoding="utf-8"))["rules"]]
+VERBATIM_PREFIXES = ("an_news_", "an_event_item_")   # approved sentences and the SEC's own item wording: quoted, not ours to lint
+
+
+def copy_problems(draft: dict, facts: pd.DataFrame) -> list[str]:
+    """The briefing's own wording against the shared copy rules. Quoted facts are left out, as the site lint
+    leaves out anything marked data-verbatim."""
+    ours = lambda m: " " if m.group(1).startswith(VERBATIM_PREFIXES) else "0"   # a figure stands in as a digit  # noqa: E731
+    out = []
+    for t in [draft.get("title", ""), *draft.get("bullets", []), draft.get("body_md", "")]:
+        text = re.sub(r"\s+", " ", PLACEHOLDER.sub(ours, t).replace("\u2018", "'").replace("\u2019", "'"))
+        for rule in COPY_LINT:
+            for m in rule["re"].finditer(text):
+                out.append(f"wording reads as machine-written ({rule['id']}: {m.group(0)!r}). {rule['why']}")
+    return list(dict.fromkeys(out))
+
+
 def check(draft: dict, facts: pd.DataFrame) -> CheckResult:
     ids = set(facts["fact_id"])
     problems, cited = [], 0
@@ -671,6 +693,7 @@ def check(draft: dict, facts: pd.DataFrame) -> CheckResult:
             near = bare[max(0, stray.start() - 40):stray.start() + 20].strip()
             problems.append(f"number typed outside a placeholder, near: {near!r}")
     problems += framing_problems(draft, facts)
+    problems += copy_problems(draft, facts)
     return CheckResult(ok=not problems, numbers_verified=cited, problems=problems)
 
 
@@ -681,13 +704,23 @@ def render(draft: dict, facts: pd.DataFrame) -> dict:
         mark = lambda ph: ph.replace("{{", "{{abs:", 1)
         t = DIRECTION.sub(lambda m: m.group(0)[:m.group(0).rindex("{{")] + mark(m.group(0)[m.group(0).rindex("{{"):]), t)
         t = DOWN_AFTER.sub(lambda m: m.group(1) if "abs:" in m.group(1) else mark(m.group(1)), t)
-        return re.sub(r"\{\{\s*(abs:)?\s*([A-Za-z0-9_.\-]+)\s*\}\}",
-                      lambda m: format_fact(lookup[m.group(2)], absolute=bool(m.group(1))), t)
+        def one(m):
+            text = format_fact(lookup[m.group(2)], absolute=bool(m.group(1)))
+            if m.group(2).startswith(VERBATIM_PREFIXES):
+                verbatim.append(text)
+                return "\x02" + text + "\x03"
+            return text
+        return re.sub(r"\{\{\s*(abs:)?\s*([A-Za-z0-9_.\-]+)\s*\}\}", one, t)
 
-    body = fill(draft["body_md"])
-    paras = [p.strip() for p in body.split("\n\n") if p.strip()]
+    verbatim: list[str] = []   # quoted text, marked data-verbatim in the page so the site's copy lint skips it
+    plain = lambda t: t.replace("\x02", "").replace("\x03", "")   # noqa: E731
+    marked = fill(draft["body_md"])
+    body = plain(marked)
+    paras = [p.strip() for p in marked.split("\n\n") if p.strip()]
     html = "".join("<p>" + _md_inline(p).replace("\n", "<br>") + "</p>" for p in paras)
-    return {"title": fill(draft["title"]), "bullets": [fill(b) for b in draft["bullets"]], "body_md": body, "body_html": html,
+    html = html.replace("\x02", "<span data-verbatim>").replace("\x03", "</span>")
+    return {"title": plain(fill(draft["title"])), "bullets": [plain(fill(b)) for b in draft["bullets"]], "body_md": body, "body_html": html,
+            "verbatim": sorted(set(verbatim)),
             "cited_fact_ids": sorted(set(PLACEHOLDER.findall(" ".join([draft["title"], *draft["bullets"], draft["body_md"]]))))}
 
 

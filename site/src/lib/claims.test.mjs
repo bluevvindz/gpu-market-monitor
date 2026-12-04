@@ -24,7 +24,7 @@ const good = () => ({
     customers: [{ kind: 'year', period_end: '2026-01-25', fiscal_label: 'FY2026', customers_10pct: 2, combined_pct: 36 }],
   },
   memory: {
-    headline: { dram_multiple: 3.1, gpu_base_pct: 5, gpu_latest_pct: 40, vendor_gap_pp: 18 },
+    headline: { dram_multiple: 3.1, gpu_base_pct: 5, gpu_latest_pct: 40, vendor_gap_pp: 18, launch_pct: 43, trough_pct: 3 },
     dram_index: [{ month: '2025-07-01', index: 100 }],
     gpu_premium: [{ month: '2024-01-01', nvidia_pct: -20 }, { month: '2025-09-01', nvidia_pct: 5 }, { month: '2025-12-01', nvidia_pct: 8 }, { month: '2026-03-01', nvidia_pct: 30 }],
     retail_controls: [{ month: '2019-07-01', memory_index: 150, cpu_index: 160 }, { month: '2025-09-01', memory_index: 100, cpu_index: 100 }, { month: '2025-11-01', memory_index: 160, cpu_index: 98 }],
@@ -84,6 +84,8 @@ test('a claim fails when the data turns against it', () => {
   assert.equal(status(r2, 'methodology.regime-split'), 'fail', 'a narrow pass is not "comfortably"');
   const k = good(); k.memory.card_fit.same_chip_pairs[1].extra_rise_usd = 110;
   assert.equal(status(k, 'squeeze.pairs-disagree'), 'fail');
+  const sr = good(); sr.memory.headline.gpu_latest_pct = 5;
+  assert.equal(status(sr, 'squeeze.second-rise'), 'fail', 'no second rise without a rise from the trough');
 });
 
 test('a sentence the page hides is not tested', () => {

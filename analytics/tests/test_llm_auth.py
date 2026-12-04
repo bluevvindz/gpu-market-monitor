@@ -602,3 +602,22 @@ def test_card_rise_is_framed_from_launch_not_only_from_the_low():
     assert not any("launch premium" in p for p in briefing.framing_problems(full, facts))
     # Without the launch figure (older data), the old framing is still allowed.
     assert not any("launch premium" in p for p in briefing.framing_problems(low_only, briefing.memory_facts({k: v for k, v in h.items() if k != "launch_pct"})))
+
+
+def test_markets_use_the_calendar_month_not_the_trailing_thirty_days():
+    days = pd.bdate_range("2026-10-26", "2026-12-03")
+    px = {"NVDA": lambda d: 100.0 if d < pd.Timestamp("2026-11-01") else 80.0 if d < pd.Timestamp("2026-12-01") else 60.0,
+          "SOXX": lambda d: 200.0 if d < pd.Timestamp("2026-11-01") else 180.0}
+    stock = pd.DataFrame([dict(ticker=t, trade_date=d, adj_close=f(d)) for t, f in px.items() for d in days])
+    m = briefing.month_return_facts(stock, "2026-11").set_index("fact_id")
+    assert round(m.loc["an_ret_nvda", "value"], 4) == -0.2 and round(m.loc["an_ret_soxx", "value"], 4) == -0.1   # December's fall is not in it
+    assert briefing.month_return_facts(stock[stock["trade_date"] < "2026-12-01"], "2026-11").empty                # month not yet closed
+    facts = pd.concat([m.reset_index(), pd.DataFrame([
+        dict(fact_id="return_1m.nvda.2026-12-03", metric="total_return_1m", entity="NVDA", period="2026-12-03", value=-0.4, unit="ratio"),
+        dict(fact_id="return_1m.soxx.2026-12-03", metric="total_return_1m", entity="SOXX", period="2026-12-03", value=-0.1, unit="ratio")])], ignore_index=True)
+    rel = briefing.relative_return_facts(facts).set_index("fact_id")
+    assert round(rel.loc["an_rel_nvda_vs_soxx_1m", "value"], 1) == -10.0
+    sent = [f["fact_id"] for f in briefing.facts_for_model(facts)]
+    assert "an_ret_nvda" in sent and not any(i.startswith("return_1m.") for i in sent)
+    bad = {"title": "t", "bullets": ["NVIDIA fell {{return_1m.nvda.2026-12-03}}."], "body_md": ""}
+    assert any("trailing-30-day" in p for p in briefing.framing_problems(bad, facts))

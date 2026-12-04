@@ -12,7 +12,7 @@
 //   shown  (ctx) => is the sentence on the page with this data? Hidden sentences aren't tested.
 //   check  (ctx) => { ok, detail }: does the data still support it? detail is the evidence.
 import { load } from './data.js';
-import { nvdaDcSplit, captureRatio, discreteShare, loadPublic } from './view.js';
+import { nvdaDcSplit, captureRatio, discreteShare, loadPublic, regimeGate } from './view.js';
 
 const r1 = (v) => (v == null || Number.isNaN(v) ? 'n/a' : Math.round(v * 10) / 10);
 const r2 = (v) => (v == null || Number.isNaN(v) ? 'n/a' : Math.round(v * 100) / 100);
@@ -38,6 +38,7 @@ export function context(over = {}) {
     share: discreteShare(),
     quarterly: loadPublic('company_quarterly'),
     segments: load('segment_revenue', []),
+    regime: regimeGate(),
     ...over,
   };
   return ctx;
@@ -99,7 +100,7 @@ export const CLAIMS = [
   },
   {
     id: 'home.guidance-beats-models', page: 'index.astro',
-    quote: "on our backtests the companies' guidance beat every model we built",
+    quote: "on our backtests the companies' guidance was more accurate than our best model-picking procedure",
     shown: () => true,
     check: guidanceBeatsModels,
   },
@@ -137,7 +138,7 @@ export const CLAIMS = [
   // ---------------- guidance ----------------
   {
     id: 'guidance.beats-models', page: 'guidance.astro',
-    quote: "on our backtests, the companies' guidance has been more accurate than any model we could build from filings",
+    quote: "on our backtests, the companies' guidance has been more accurate than our best model-picking procedure",
     shown: () => true,
     check: guidanceBeatsModels,
   },
@@ -282,6 +283,17 @@ export const CLAIMS = [
     check: (ctx) => {
       const c = (ctx.ladder?.summary || []).filter((s) => s.beats_naive);
       return { ok: c.length === 1 && c[0].gate_margin_pts != null && c[0].gate_margin_pts < 1, detail: `series clearing the 10% bar: ${c.map((s) => `${s.series} by ${r2(s.gate_margin_pts)} pts`).join(', ') || 'none'} (must be exactly one, by under 1 point)` };
+    },
+  },
+  {
+    id: 'methodology.regime-split', page: 'methodology.astro',
+    quote: 'scored without the pandemic quarters (Q2 2020 to Q1 2022) it fails, and without the crypto cycles as well it passes comfortably',
+    shown: () => true,
+    check: (ctx) => {
+      const g = (ctx.regime || []).filter((r) => r.all?.clears);
+      const x = g.length === 1 ? g[0] : null;
+      const ok = !!x && x.no_pandemic?.clears === false && x.no_pandemic_crypto?.clears === true && x.no_pandemic_crypto.gain >= 15;
+      return { ok, detail: x ? `${x.series}: all ${r1(x.all.gain)}%, without pandemic ${r1(x.no_pandemic?.gain)}%, without pandemic and crypto ${r1(x.no_pandemic_crypto?.gain)}% (needs exactly one passing series that fails without the pandemic and gains 15%+ without both)` : `series passing on all quarters: ${g.map((r) => r.series).join(', ') || 'none'} (must be exactly one)` };
     },
   },
   {

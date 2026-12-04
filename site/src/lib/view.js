@@ -302,6 +302,35 @@ export function guidanceByEra(rows) {
   }
   return out;
 }
+// Company guidance vs our backtest procedure's next-quarter forecast, on the same quarters, by era.
+// Guidance error is |midpoint - actual| / actual (ape_pct); ours is the procedure's 1-quarter-ahead
+// abs_pct_error. Returns [{series, all: {n, guide, ours}, ordinary|crypto|pandemic|ai: {...} | null}].
+export function guidanceVsModelByEra() {
+  const read = (f) => {
+    const file = path.join(PUB, 'analytics', 'downloads', f);
+    if (!fs.existsSync(file)) return [];
+    const [head, ...lines] = fs.readFileSync(file, 'utf8').trim().split('\n');
+    const cols = head.split(',');
+    return lines.map((l) => Object.fromEntries(l.split(',').map((v, i) => [cols[i], v])));
+  };
+  const guide = new Map(read('guidance_vs_actual.csv').filter((r) => r.ape_pct !== '' && r.series)
+    .map((r) => [`${r.series}|${r.calendar_quarter.slice(0, 10)}`, +r.ape_pct]));
+  const ours = read('forecast_backtest.csv').filter((r) => r.model === 'procedure' && r.quarters_ahead === '1')
+    .map((r) => ({ series: r.series, q: r.calendar_quarter.slice(0, 10), ours: +r.abs_pct_error }))
+    .filter((r) => guide.has(`${r.series}|${r.q}`));
+  const agg = (rs) => (rs.length === 0 ? null : {
+    n: rs.length,
+    from: rs.map((r) => r.q).sort()[0],
+    guide: rs.reduce((s, r) => s + guide.get(`${r.series}|${r.q}`), 0) / rs.length,
+    ours: rs.reduce((s, r) => s + r.ours, 0) / rs.length,
+  });
+  return [...new Set(ours.map((r) => r.series))].sort().map((series) => {
+    const rs = ours.filter((r) => r.series === series);
+    const res = { series, all: agg(rs) };
+    for (const e of GUIDE_ERAS) res[e.key] = agg(rs.filter((r) => guideEra(r.q) === e.key));
+    return res;
+  });
+}
 export function guidanceCsvRows(ticker) {
   const file = path.join(PUB, 'analytics', 'downloads', 'guidance_vs_actual.csv');
   if (!fs.existsSync(file)) return [];

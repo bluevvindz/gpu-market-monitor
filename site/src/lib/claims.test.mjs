@@ -31,6 +31,10 @@ const good = () => ({
     cards: [{ card: 'x' }],
     card_fit: { separable: false, same_chip_pairs: [{ extra_gb: 8, extra_rise_usd: 120 }, { extra_gb: 8, extra_rise_usd: 20 }] },
   },
+  regime: [
+    { series: 'AMD total', all: { gain: -10, clears: false }, no_pandemic: { gain: -11, clears: false }, no_pandemic_crypto: { gain: 2, clears: false } },
+    { series: 'NVDA total', all: { gain: 10.4, clears: true }, no_pandemic: { gain: 7.9, clears: false }, no_pandemic_crypto: { gain: 21, clears: true } },
+  ],
   share: [{ month: '2026-11-01', vendor: 'Intel', share_pct: 5.8, discrete_share_of_identified_pct: 1.1 }],
   segments: [{ ticker: 'INTC', calendar_quarter: '2026-07-01', segment: 'client', revenue: 8 }, { ticker: 'INTC', calendar_quarter: '2026-07-01', segment: 'other', revenue: 7 }],
   quarterly: [
@@ -74,6 +78,10 @@ test('a claim fails when the data turns against it', () => {
   assert.equal(status(m, 'squeeze.kits-before-cards'), 'fail', 'cards never rose: the ordering claim fails closed');
   const n = good(); n.quarterly[0].revenue = 13;
   assert.equal(status(n, 'earnings.intel-other-internal'), 'fail');
+  const r = good(); r.regime[1].no_pandemic = { gain: 12, clears: true };
+  assert.equal(status(r, 'methodology.regime-split'), 'fail', 'passes without the pandemic too: "it fails" is false');
+  const r2 = good(); r2.regime[1].no_pandemic_crypto = { gain: 11, clears: true };
+  assert.equal(status(r2, 'methodology.regime-split'), 'fail', 'a narrow pass is not "comfortably"');
   const k = good(); k.memory.card_fit.same_chip_pairs[1].extra_rise_usd = 110;
   assert.equal(status(k, 'squeeze.pairs-disagree'), 'fail');
 });

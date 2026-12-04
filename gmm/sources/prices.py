@@ -7,12 +7,11 @@ provider served it, so a silent provider switch is visible downstream.
 from __future__ import annotations
 
 import io
-import shutil
 import time
 
 import pandas as pd
 
-from gmm.core import Http, SourceError, SourceResult, data_dir, raw_dir, read_csv_config, upsert_parquet, utcnow
+from gmm.core import Http, SourceError, SourceResult, raw_dir, read_csv_config, upsert_parquet, utcnow
 
 YAHOO = ("https://query1.finance.yahoo.com/v8/finance/chart/{t}"
          "?period1={p1}&period2={p2}&interval=1d&events=div%2Csplit&includeAdjustedClose=true")
@@ -50,10 +49,6 @@ def run(cfg: dict, http: Http) -> SourceResult:
     p1, p2 = int(start.timestamp()), int(time.time()) + 86400
     fetched_at = utcnow().isoformat()
     out = raw_dir("prices_daily")
-    # Before Dec 2026 this table sat on the public data branch; never leave that copy behind.
-    legacy = data_dir() / "raw" / "prices_daily"
-    if legacy.resolve() != out.resolve():
-        shutil.rmtree(legacy, ignore_errors=True)
     providers, total, latest, errors = {}, 0, None, []
     for row in read_csv_config("price_tickers.csv"):
         t = row["ticker"]

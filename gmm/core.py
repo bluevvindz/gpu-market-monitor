@@ -38,6 +38,22 @@ def data_dir() -> Path:
 PRIVATE_TABLES = {"keepa_prices", "news_candidates", "news_articles", "prices_daily"}
 
 
+def move_private_tables() -> None:
+    """A table that became private keeps its history: its old copy under the public data dir
+    moves to the private dir (when that has none yet) and never stays on the public side."""
+    import shutil
+    for table in PRIVATE_TABLES:
+        legacy, new = data_dir() / "raw" / table, private_dir() / "raw" / table
+        if not legacy.is_dir() or legacy.resolve() == new.resolve():
+            continue
+        if any(new.glob("*")):
+            shutil.rmtree(legacy)
+        else:
+            new.parent.mkdir(parents=True, exist_ok=True)
+            shutil.rmtree(new, ignore_errors=True)
+            shutil.move(str(legacy), str(new))
+
+
 def private_dir() -> Path:
     return Path(os.environ.get("GMM_PRIVATE_DIR", data_dir().parent / "data_private")).resolve()
 

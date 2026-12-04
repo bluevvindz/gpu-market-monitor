@@ -5,7 +5,7 @@ name: pipeline
 on:
   schedule:
     # GitHub's cron is best-effort and fired once in its first ~40 slots here, so
-    # heartbeat.yml is the main trigger (chains a dispatch 3h after each run). This
+    # heartbeat.yml is the main trigger (each run dispatches it; it dispatches the next run 3h later). This
     # cron stays as a backup; heartbeat skips a dispatch when a run started recently.
     - cron: "41 */3 * * *"
   workflow_dispatch:
@@ -120,8 +120,22 @@ jobs:
         if: always() && github.ref == 'refs/heads/main'
         run: python -m gmm.licensing data/public
 
+      # Every fixed sentence on the site whose truth depends on the data is guarded
+      # (site/src/lib/claims.js). If this run's data no longer supports one, nothing is
+      # published: the data branch and the site keep their last good versions, and the
+      # alert step opens an issue naming the sentence. Branch dry runs report it too.
+      - name: Claim guards
+        id: claims
+        if: always() && steps.run.outcome == 'success'
+        continue-on-error: true
+        run: |
+          rm -rf "$RUNNER_TEMP/claims" && mkdir -p "$RUNNER_TEMP/claims"
+          cp -r data/public "$RUNNER_TEMP/claims/public"
+          if [ -d data_private/site_display ]; then cp -r data_private/site_display/. "$RUNNER_TEMP/claims/public/"; fi
+          cd site && GMM_DATA_DIR="$RUNNER_TEMP/claims" node scripts/check-claims.mjs "$RUNNER_TEMP/claims_report.json"
+
       - name: Commit data snapshot
-        if: always() && github.ref == 'refs/heads/main'
+        if: always() && github.ref == 'refs/heads/main' && steps.claims.outcome != 'failure'
         run: |
           cd data
           tail -n 2000 run_log.jsonl > run_log.tmp 2>/dev/null || true
@@ -156,7 +170,7 @@ jobs:
       # copy. Actions caches can't be downloaded by the public, unlike artifacts. The "private-"
       # prefix puts it under the Keepa purge above.
       - name: Save site display files
-        if: always() && github.ref == 'refs/heads/main' && hashFiles('data_private/site_display/**') != ''
+        if: always() && github.ref == 'refs/heads/main' && hashFiles('data_private/site_display/**') != '' && steps.claims.outcome != 'failure'
         uses: actions/cache/save@v4
         with:
           path: data_private/site_display
@@ -186,6 +200,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          CLAIMS_REPORT: ${{ runner.temp }}/claims_report.json
         run: python scripts/alert.py
 
       - name: Upload run report
@@ -202,9 +217,19 @@ jobs:
       - name: Ping Healthchecks (result)
         if: always() && env.HEALTHCHECKS_PING_URL != '' && github.ref == 'refs/heads/main'
         run: |
-          if [ "${{ steps.run.outcome }}" = "success" ]; then curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL" || true
+          if [ "${{ steps.run.outcome }}" = "success" ] && [ "${{ steps.claims.outcome }}" != "failure" ]; then curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL" || true
           else curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL/fail" || true; fi
 
+      # Hand off explicitly: runs started by GITHUB_TOKEN (every heartbeat run) emit no
+      # workflow_run event, so site.yml and heartbeat.yml wouldn't hear this run finish.
+      - name: Rebuild the site and schedule the next run
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/site.yml/dispatches" -f ref=main || echo "::warning::site dispatch failed"
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/heartbeat.yml/dispatches" -f ref=main || echo "::warning::heartbeat dispatch failed"
+
       - name: Fail the job when the run failed (triggers GitHub's own email)
-        if: steps.run.outcome != 'success'
+        if: steps.run.outcome != 'success' || steps.claims.outcome == 'failure'
         run: exit 1

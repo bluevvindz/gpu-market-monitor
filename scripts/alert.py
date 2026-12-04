@@ -47,11 +47,17 @@ def describe(report: dict) -> tuple[str, str, str]:
         problems += [f"  - {d}" for d in ver.get("failed", [])[:10]]
         if ver.get("error"):
             problems.append(f"  - verifier error: {ver['error']}")
+    claims = report.get("claims") or {}
+    if claims.get("failed"):
+        problems.append("- **Claim guards failed: nothing was published.** The site and the data branch keep their last "
+                        "good versions until the wording is updated or the data supports it again (site/src/lib/claims.js):")
+        problems += [f"  - `{c['id']}` ({c['page']}): \"{c['quote']}\". {c.get('detail', '')}" for c in claims["failed"][:15]]
     for w in ver.get("warnings", [])[:10]:
         problems.append(f"- Check warning: {w}")
     signature = "|".join(sorted(p.split(":")[0] for p in problems))
     names = sorted(set(report.get("failed_sources", []) + [s["source"] for s in report.get("stale", [])]))
     names += [f"held: {h}" for h in ver.get("held", [])] + (["check warnings"] if ver.get("warnings") else [])
+    names += [f"claim: {c['id']}" for c in claims.get("failed", [])]
     title = f"Data pipeline {report.get('status')}: " + ", ".join(names or ["publish gate blocked"])
     return title[:200], "\n".join(problems), signature
 
@@ -106,6 +112,13 @@ def main() -> int:
                   "dbt": {"errors": [{"node": "pipeline", "message": "run crashed before writing run_report.json"}]}}
     else:
         report = json.loads(path.read_text())
+    # Claim guards run after the pipeline wrote its report; a failed guard means nothing was published.
+    claims_path = Path(os.environ.get("CLAIMS_REPORT", ""))
+    if os.environ.get("CLAIMS_REPORT") and claims_path.is_file():
+        claims = json.loads(claims_path.read_text())
+        if claims.get("failed"):
+            report["claims"] = claims
+            report["status"] = "failed"
     catalog_gap_issue(repo, report, run_url)
     gh("POST", f"/repos/{repo}/labels", json={"name": LABEL, "color": "d73a4a"})  # 422 if it exists: fine
     open_issues = gh("GET", f"/repos/{repo}/issues", params={"labels": LABEL, "state": "open"}).json()

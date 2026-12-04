@@ -4,7 +4,7 @@ import { load, meta } from '../lib/data.js';
 import PageHead from '../components/PageHead.astro';
 import { downloads } from '../lib/view.js';
 const dl = downloads();
-const label = { edgar_companyfacts: 'SEC EDGAR · company facts', edgar_segments: 'SEC EDGAR · segments', steam_survey: 'Steam Hardware Survey', steam_players: 'Steam player counts', bls: 'BLS price indexes', prices: 'Stock prices', keepa: 'Keepa retail prices' };
+const label = { edgar_companyfacts: 'SEC EDGAR · company facts', edgar_segments: 'SEC EDGAR · segments', steam_survey: 'Steam Hardware Survey', steam_players: 'Steam player counts', bls: 'BLS price indexes', prices: 'Stock prices', keepa: 'Keepa retail prices', steam_survey_backfill: 'Steam survey · archived months', tsmc_revenue: 'TSMC monthly revenue', earnings_releases: 'Company earnings releases', corporate_events: 'SEC 8-K filings', micron_dram: 'Micron DRAM prices', nvda_customers: 'NVIDIA customer concentration', census_trade: 'US Census imports', news: 'News feeds', news_search: 'News search' };
 const when = (s) => s ? new Date(s).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' }) + ' UTC' : '—';
 
 const status = load('source_status', []);

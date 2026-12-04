@@ -31,7 +31,7 @@ events:
   - id: nvda-ceo-resigns-2026-11
     date: 2026-11-12
     tickers: [NVDA]
-    label: "CEO resigns amid board investigation, Nov 12"
+    label: "NVIDIA announces CEO transition, Nov 12"   # NVIDIA's own words (Kevin, Dec 4 2026)
     query: '"Jensen Huang"'
     approved: true
     briefing:

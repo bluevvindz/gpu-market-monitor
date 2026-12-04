@@ -56,3 +56,20 @@ export function eventPath(study, last = 10) {
 }
 
 export const fmtPct = (x) => `${x >= 0 ? '+' : '−'}${Math.abs(x * 100).toFixed(1)}%`;
+
+// Group items that are one story, so a later turn (a reinstatement) is never shown without the
+// item it reverses. Two items belong together when, within STORY_DAYS, their summaries name the
+// same person or organisation (a run of two capitalised words, e.g. "Jensen Huang"). Summaries
+// are sentence case, so headline Title Case doesn't create false matches.
+const STORY_DAYS = 21;
+const names = (i) => new Set([...(i.summary || '').matchAll(/\b([A-Z][a-z]+ [A-Z][a-z]+)\b/g)].map((m) => m[1]));
+export function stories(items) {
+  const groups = [];
+  for (const it of items) {   // items arrive newest first
+    const n = names(it);
+    const g = n.size && groups.find((gr) => gr.items.some((o) => [...names(o)].some((x) => n.has(x)) &&
+      Math.abs(Date.parse(o.date) - Date.parse(it.date)) <= STORY_DAYS * 864e5));
+    if (g) g.items.push(it); else groups.push({ items: [it] });
+  }
+  return groups.map((g) => ({ lead: g.items[0], earlier: g.items.slice(1) }));
+}

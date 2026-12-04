@@ -56,7 +56,6 @@ data API that the website, the analytics and the AI briefing all read.
 | `geographic_revenue_quarterly` | Revenue by reported geography |
 | `hyperscaler_capex_quarterly` | MSFT, GOOGL, AMZN and META capex plus TOTAL, YoY, TTM |
 | `price_indexes_monthly` | CPI computers / IT and PPI semiconductors, with YoY and real YoY |
-| `stock_prices_daily` | Daily closes for the 7 companies plus SOXX and SPY |
 | `game_player_counts_daily` | Concurrent players for 12 top Steam games |
 | `gpu_prices_daily` | Amazon GPU prices (only when Keepa is on) |
 | `facts.json`, `headline.json`, `status.json` | Citable facts, home-page numbers, data health |

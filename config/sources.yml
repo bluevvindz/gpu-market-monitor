@@ -46,8 +46,10 @@ steam_survey_backfill:
   max_snapshots_per_run: 30
 
 steam_players:
-  enabled: true
-  cadence_hours: 20        # once a day: news screening costs Claude tokens
+  # Off since 2026-12-04: no page or analysis used it (hostile review 4, item 13), and every
+  # source must earn its place. Turning it back on republishes game_player_counts_daily.
+  enabled: false
+  cadence_hours: 20
   stale_after_hours: 24
   critical: false
 

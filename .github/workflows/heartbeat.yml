@@ -1,0 +1,60 @@
+name: heartbeat
+
+# Keeps the pipeline running every 3 hours without relying on GitHub's cron, which
+# fired once in its first ~40 slots on this repo (Dec 2-4, 2026). Self-contained: no
+# personal token, no outside service. GITHUB_TOKEN may start workflow_dispatch runs.
+#
+# Chain: each finished pipeline run starts this workflow, which waits until 3 hours
+# after that run started and dispatches the next one. A newer pipeline run cancels the
+# older wait (concurrency below), so only one chain is ever alive.
+# Watchdog: the hourly schedule restarts the chain if it ever breaks (no pipeline run
+# started in the last 3h15m). The cron in pipeline.yml stays as a third trigger; a run
+# is skipped when another started less than 2h50m ago.
+on:
+  workflow_run:
+    workflows: [pipeline]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write   # dispatch pipeline.yml
+
+concurrency:
+  group: heartbeat-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  next:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      INTERVAL: 10800   # 3h between runs
+    steps:
+      - name: Wait for the next slot (chain only)
+        if: github.event_name == 'workflow_run'
+        env:
+          STARTED: ${{ github.event.workflow_run.run_started_at }}
+        run: |
+          due=$(( $(date -d "$STARTED" +%s) + INTERVAL ))
+          wait=$(( due - $(date +%s) ))
+          echo "previous pipeline run started $STARTED; next due $(date -u -d @$due +%FT%TZ)"
+          if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
+
+      - name: Dispatch the pipeline unless a recent run exists
+        run: |
+          last=$(gh api "repos/$REPO/actions/workflows/pipeline.yml/runs?branch=main&per_page=1" \
+                   --jq '.workflow_runs[0].created_at // empty')
+          age=$(( $(date +%s) - $(date -d "${last:-1970-01-01T00:00:00Z}" +%s) ))
+          echo "latest pipeline run on main: ${last:-none} (${age}s ago)"
+          if [ "${{ github.event_name }}" = "schedule" ]; then limit=$(( INTERVAL + 900 )); else limit=$(( INTERVAL - 600 )); fi
+          if [ "$age" -lt "$limit" ]; then
+            echo "a run started ${age}s ago (< ${limit}s); nothing to do"
+            exit 0
+          fi
+          gh api -X POST "repos/$REPO/actions/workflows/pipeline.yml/dispatches" -f ref=main
+          echo "dispatched pipeline.yml on main"

@@ -4,8 +4,9 @@ name: pipeline
 # config/sources.yml, so most runs only sample Steam player counts and exit.
 on:
   schedule:
-    # No scheduled run fired at any 17-past slot since the repo was created (Dec 2, 01:13 UTC).
-    # Editing the cron line makes GitHub register the schedule again; minute 41 also avoids busy slots.
+    # GitHub's cron is best-effort and fired once in its first ~40 slots here, so
+    # heartbeat.yml is the main trigger (chains a dispatch 3h after each run). This
+    # cron stays as a backup; heartbeat skips a dispatch when a run started recently.
     - cron: "41 */3 * * *"
   workflow_dispatch:
     inputs:
@@ -172,7 +173,7 @@ jobs:
           # Re-enable only a workflow GitHub has actually paused. Calling enable on an active
           # workflow re-registers it on every run, and no scheduled run fired on 2026-12-02
           # while this ran unconditionally.
-          for wf in pipeline.yml; do
+          for wf in pipeline.yml heartbeat.yml; do
             state=$(gh api "repos/${{ github.repository }}/actions/workflows/$wf" --jq .state || echo unknown)
             echo "$wf: $state"
             if [ "$state" = "disabled_inactivity" ]; then

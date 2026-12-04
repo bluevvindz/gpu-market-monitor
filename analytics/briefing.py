@@ -33,7 +33,7 @@ CAUSAL = re.compile(r"\b(because|due to|driven by|thanks to|as a result|shows? u
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 # Years, quarter labels and calendar dates ("November 30") are not market numbers.
 ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|S&P 500|\b(?:8|10|6|20)-[KQF]\b|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
-DRAFTER_VERSION = 17          # bump when the prompt or checker changes: held months are then redrafted at once
+DRAFTER_VERSION = 18          # bump when the prompt or checker changes: held months are then redrafted at once
 # "draft": briefings are written, checked and saved for review but not shown on the site.
 # "auto": they publish on their own once the fact checker and the sceptic pass both clear them.
 MODE = os.getenv("GMM_BRIEFING_MODE", "draft")
@@ -216,6 +216,7 @@ Hard rules:
 - If you quote any consumer price index component (computers and peripherals, software), quote in the same sentence or the next the information technology commodities index for that month and the latest semiconductor producer price index, whichever way they point. Never quote only the component that rose most.
 - FACTS whose id starts with an_news_ are approved, sourced sentences about a company event. Include each once in the filings and events paragraph, written as "On <the fact's date>, {{id}}." and followed by its source in brackets, for example "(company release)". The placeholder is the whole sentence: add nothing to it, do not paraphrase it, do not name or describe any person in your own words, and never say or imply it caused a price move. An an_news_ event is news of the month, not a footnote: give the events one bullet of their own among the first three, made only of their dates and placeholders ("On <date>, {{id}}; on <date>, {{id}}."), and name the event in the title in neutral words that name no person (for example "a chief executive change at NVIDIA"). That bullet and the title clause carry no share price and no result. When an an_news_ fact and an an_event_ filing share a date, give the an_news_ sentence and mention the filing only as "disclosed in an 8-K the same day".
 - FACTS whose id starts with an_event_ are company filings with the SEC. Report each in the filings and events paragraph as "<Company> filed {{id}}." The placeholder already contains the form, the date and the item, so do not add "filed" or a date after it. Never put one in a sentence, bullet or paragraph that also reports a share-price move, never say or imply the filing caused a move, never name or describe any person, and add nothing about the event that the fact does not say.
+- FACTS whose id starts with an_ret_ are each stock's total return over the briefing's calendar month. Use them for the markets paragraph and name the month ("in November"); never write "in the month to" a date, and never use a return over any other window for the month's move.
 - FACTS whose id starts with an_rel_ compare a stock's month with the chip index. Use one to say how much of a move was shared with the sector ("fell {{a}}, {{an_rel_x}} more than the chip index"), nothing more.
 - TSMC's monthly revenue (an_tsmc_*) is a monthly figure about TSMC. It has not been shown to predict NVIDIA's or AMD's results: report it on its own and draw no line from it to them.
 - FACTS whose id starts with an_mem_ are the memory squeeze measures and open the first paragraph even though Micron reports quarterly: name Micron's fiscal quarters with {{an_mem_dram_from}} and {{an_mem_dram_to}}. The memory figure and the card figure cover different periods: Micron's ends with its latest reported quarter, months before the card figure's month. Wherever the two appear together, in a bullet as well as the body, give each its own period in words (Micron's two quarters; for cards, September to November of the base year against the latest month) and say that the Micron series here ends with that quarter, so the months since have no memory price figure beside them (say "price figure": Micron has reported later revenue, not a later price change). Never call the two periods the same, similar, comparable or overlapping. If FACTS has an_mem_gpu_launch, the card story has three points and you give all three wherever you give the latest figure against the late-2025 one, in a bullet as well as the body: the cards launched at a median of {{an_mem_gpu_launch}} over MSRP, as new cards often do; the premium fell to its late-2025 level; and the same cards, {{an_mem_gpu_age_min}} to {{an_mem_gpu_age_max}} months after launch if those facts exist, have climbed back to the latest figure. Never present the late-2025 figure as the normal level or the rise from it as the whole story; say whether the latest figure is above or below the launch premium only as the two numbers show. The card figures (an_mem_gpu_*) are medians across a fixed basket of cards, not averages: write "the median card was {{id}} over MSRP" or "a median premium of {{id}}", never "averaged" or "on average". If FACTS has an_mem_gpu_cards, give the size of the basket the first time you give the median, in the bullets and in the body; if it has an_mem_gpu_nvidia_cards and an_mem_gpu_amd_cards, give those beside the vendor medians. Describe Micron's comparison as running through its {{an_mem_dram_to}} quarter, the latest quarter Micron's filings give a quarter-over-quarter price change for. If FACTS has an_squeeze_corr, give it one sentence in this paragraph in the fact's own description, whichever way it points; a negative or near-zero value does not support the squeeze reading, and the paragraph must say so. Use the description's own verdict ("no detectable link"); do not call the test conclusive or inconclusive in other words. It must not be left out. Put the measures side by side (Micron's DRAM price, memory kits, gaming cards, and desktop CPUs as the comparison that did not rise) and say the pattern is consistent with memory costs reaching card prices, not proof of it. State these limits in plain words in that paragraph: Micron's average includes high-bandwidth memory for AI servers, so part of its rise is product mix; and the CPU comparison rules out the retailer and the sales channel, not tariffs. If the retail measures are absent, report Micron's figure alone and say the retail comparison is not available.
@@ -358,11 +359,38 @@ def watch_facts(month: str, expected_results: dict[str, str] | None = None) -> p
     return pd.DataFrame(rows)
 
 
+CALENDAR_RETURN = "total_return_calendar_month"
+ROLLING_RETURN = r"^return_1m\."   # the pipeline's trailing-30-day return: it moves every day and is not "the month"
+
+
+def month_return_facts(stock: pd.DataFrame | None, month: str) -> pd.DataFrame:
+    """Each stock's total return over the briefing's calendar month: the last adjusted close in the
+    month against the last one before it. Nothing is returned until a later trading day exists,
+    so a month still in progress is never reported as a whole month."""
+    need = {"ticker", "trade_date", "adj_close"}
+    if stock is None or not len(stock) or not need <= set(stock.columns):
+        return pd.DataFrame()
+    s = stock.assign(trade_date=pd.to_datetime(stock["trade_date"])).dropna(subset=["adj_close"]).sort_values("trade_date")
+    start = pd.Timestamp(month + "-01")
+    end = start + pd.DateOffset(months=1)
+    rows = []
+    for t, d in s.groupby("ticker"):
+        before, inside, after = d[d["trade_date"] < start], d[(d["trade_date"] >= start) & (d["trade_date"] < end)], d[d["trade_date"] >= end]
+        if before.empty or inside.empty or after.empty or not before["adj_close"].iloc[-1]:
+            continue
+        rows.append(_fact(f"an_ret_{str(t).lower()}", CALENDAR_RETURN, t, month,
+                          float(inside["adj_close"].iloc[-1] / before["adj_close"].iloc[-1] - 1), "ratio", "prices"))
+    return pd.DataFrame(rows)
+
+
 def relative_return_facts(facts: pd.DataFrame, benchmark: str = "SOXX") -> pd.DataFrame:
-    """Each chip stock's one-month return minus the chip index's, in percentage points."""
+    """Each chip stock's return minus the chip index's, in percentage points: over the briefing's
+    calendar month when those returns exist, otherwise over the trailing month."""
     if "metric" not in facts.columns:
         return pd.DataFrame()
-    r = facts[facts["metric"] == "total_return_1m"]
+    r = facts[facts["metric"] == CALENDAR_RETURN]
+    if r.empty:
+        r = facts[facts["metric"] == "total_return_1m"]
     r = r[r["period"] == r["period"].max()] if len(r) else r
     base = r[r["entity"] == benchmark]
     if base.empty:
@@ -402,6 +430,10 @@ def facts_for_model(facts: pd.DataFrame) -> list[dict]:
     own = f["fact_id"].astype(str).str.startswith("an_")
     if (~own).any():  # the pipeline already supplies Steam shares; don't send a second, differently-based series
         f = f[~(own & f["fact_id"].astype(str).str.startswith("an_share_"))]
+        own = f["fact_id"].astype(str).str.startswith("an_")
+    if (f["metric"] == CALENDAR_RETURN).any():
+        # The briefing covers a calendar month: the trailing-30-day returns are not sent beside it.
+        f = f[~f["fact_id"].astype(str).str.match(ROLLING_RETURN)]
         own = f["fact_id"].astype(str).str.startswith("an_")
     if f["metric"].astype(str).str.endswith("_like_for_like").any():
         # A yearly change that spans Valve's relabel is not comparable: only the like-for-like one is sent.
@@ -579,6 +611,9 @@ def framing_problems(draft: dict, facts: pd.DataFrame) -> list[str]:
     lead = set(PLACEHOLDER.findall(" ".join(draft.get("bullets", []))))
     if news and not any(i in lead for i in news):
         out.append("FACTS has approved company events (an_news_) but no bullet carries one: give them their own bullet")
+    if "metric" in facts.columns and (facts["metric"] == CALENDAR_RETURN).any():
+        for f in sorted(c for c in cited if re.match(ROLLING_RETURN, c)):
+            out.append(f"{f} is a trailing-30-day return, not the briefing month's: use the calendar-month return (an_ret_<ticker>)")
     if "metric" in facts.columns and facts["metric"].astype(str).str.endswith("_like_for_like").any():
         for f in sorted(c for c in cited if re.match(NOT_COMPARABLE_YOY, c)):
             out.append(f"{f} is a yearly Steam share change across Valve's May 2026 relabel, which is not comparable: "

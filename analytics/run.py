@@ -388,7 +388,8 @@ def approved_news(month: str) -> list[dict]:
 def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue: dict | None = None,
                  press: pd.DataFrame | None = None, reported: set[str] | None = None,
                  tsmc: pd.DataFrame | None = None, events: pd.DataFrame | None = None,
-                 expected_results: dict[str, str] | None = None, news: list[dict] | None = None) -> dict:
+                 expected_results: dict[str, str] | None = None, news: list[dict] | None = None,
+                 stock: pd.DataFrame | None = None) -> dict:
     month = str(pd.to_datetime(share["month"]).max().date())[:7]
     retracted = [] if sample else retract_outdated_briefings()
     if overdue:
@@ -406,6 +407,9 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
         cols = ["fact_id", "metric", "entity", "period", "value", "unit", "source"]
         pf = pf[pf["value"].notna()]
         facts = pd.concat([pf[[c for c in cols if c in pf.columns]], facts], ignore_index=True)
+    month_returns = briefing.month_return_facts(stock, month)   # the calendar month, not the trailing 30 days
+    if len(month_returns):
+        facts = pd.concat([facts, month_returns], ignore_index=True)
     extra = [briefing.relative_return_facts(facts), briefing.watch_facts(month, expected_results)]
     if tsmc is not None and len(tsmc):
         extra.append(briefing.tsmc_facts(tsmc))
@@ -912,7 +916,8 @@ def main(argv=None) -> int:
                                         reported_since(co_ext, share) if co_ext is not None else None,
                                         tsmc=wh.read("fct_tsmc_revenue_monthly") if wh.has("fct_tsmc_revenue_monthly") else None,
                                         events=wh.read("fct_corporate_events") if wh.has("fct_corporate_events") else None,
-                                        expected_results=expected_results(co_ext) if co_ext is not None else None)
+                                        expected_results=expected_results(co_ext) if co_ext is not None else None,
+                                        stock=wh.read("fct_stock_daily") if wh.has("fct_stock_daily") else None)
         return meta["briefing"]["status"]
 
     meta["sections"].update(held)

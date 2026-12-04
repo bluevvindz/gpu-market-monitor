@@ -6,7 +6,7 @@ import PageHead from '../components/PageHead.astro';
 import Section from '../components/Section.astro';
 import Coming from '../components/Coming.astro';
 import { load } from '../lib/data.js';
-import { qLabel, prettySeries, regimeGate, REGIMES, GUIDE_ERAS, guidanceByEra, guideEra, guidanceVsModelByEra } from '../lib/view.js';
+import { qLabel, prettySeries, regimeGate, REGIMES, GUIDE_ERAS, guidanceByEra, guideEra, guidanceVsModelByEra, loadPublic } from '../lib/view.js';
 import { ERAS } from '../lib/eras.js';
 
 // What each company said its next quarter would bring, against what it then reported.
@@ -21,6 +21,13 @@ const tickers = [...new Set(guidance.map((r) => r.ticker))].sort((a, b) => (ORDE
 const usdG = (v) => (v == null ? '—' : `$${(v / 1e9).toFixed(Math.abs(v) < 1e11 ? 1 : 0)}B`);
 const signed = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
 
+// Fiscal quarters with 14 weeks (52/53-week calendars), from the filed period dates.
+const longQ = new Map();
+for (const r of loadPublic('company_quarterly')) {
+  if (!r.period_start || !r.period_end) continue;
+  const days = (Date.parse(String(r.period_end).slice(0, 10)) - Date.parse(String(r.period_start).slice(0, 10))) / 864e5 + 1;
+  if (days >= 95) longQ.set(`${r.ticker}|${String(r.calendar_quarter).slice(0, 10)}`, Math.round(days / 7));
+}
 const companies = tickers.map((t) => {
   const rows = guidance.filter((r) => r.ticker === t).sort((a, b) => String(a.calendar_quarter).localeCompare(String(b.calendar_quarter)));
   const done = rows.filter((r) => r.actual != null);
@@ -30,7 +37,8 @@ const companies = tickers.map((t) => {
   const misses = done.filter((r) => r.guide_high > r.guide_low && r.actual < r.guide_low).map((r) => ({ q: r.calendar_quarter, era: guideEra(r.calendar_quarter), vs: (r.actual / r.guide_mid - 1) * 100 }));
   const chart = done.map((r) => ({ calendar_quarter: r.calendar_quarter, surprise: (r.actual / r.guide_mid - 1) * 100,
     guide_low: r.guide_low, guide_high: r.guide_high, actual: r.actual, era: GUIDE_ERAS.find((g) => g.key === guideEra(r.calendar_quarter)).label }));
-  return { t, name: NAMES[t] || t, rows, done, next, n: done.length, eras, misses, chart };
+  const long = done.filter((r) => longQ.has(`${t}|${String(r.calendar_quarter).slice(0, 10)}`)).map((r) => r.calendar_quarter);
+  return { t, name: NAMES[t] || t, rows, done, next, n: done.length, eras, misses, chart, long };
 }).filter((c) => c.n > 0 || c.next);
 
 // Why there is no model forecast: the gate each series had to clear, and guidance on the same quarters.
@@ -80,6 +88,7 @@ function eraNote(c) {
     const byEra = GUIDE_ERAS.map((g) => [g, c.misses.filter((m) => m.era === g.key)]).filter(([, m]) => m.length);
     parts.push(`Misses below the range: ${byEra.map(([g, m]) => `${m.length} in ${g.short} (${m.map((x) => `${qLabel(x.q)}, ${signed(x.vs)}`).join('; ')})`).join(', ')}.`);
   }
+  if (c.long.length) parts.push(`${c.long.length === 1 ? 'One quarter' : `${['', '', 'Two', 'Three', 'Four', 'Five'][c.long.length] || c.long.length} quarters`} had 14 weeks instead of 13 (${c.long.map(qLabel).join(', ')}). The guide covered the same 14 weeks, so the result isn't flattered against the range, but revenue in ${c.long.length === 1 ? 'that quarter' : 'those quarters'} runs about 8% above a 13-week pace.`);
   return parts.join(' ');
 }
 ---

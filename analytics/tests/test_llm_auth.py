@@ -662,3 +662,14 @@ def test_the_drafter_prompt_and_template_pass_the_copy_lint():
     from analytics import briefing
     assert "rules out the retailer" not in briefing.SYSTEM and "as new cards often do" not in briefing.SYSTEM
     assert "No em dashes" in briefing.SYSTEM
+
+
+def test_fell_to_a_level_is_not_a_direction_claim():
+    import pandas as pd
+    from analytics import briefing
+    facts = pd.DataFrame([briefing._fact("an_mem_gpu_base", "premium", "basket", "2025-11", 3.0, "pct", "keepa"),
+                          briefing._fact("an_ret_nvda", briefing.CALENDAR_RETURN, "NVDA", "2026-11", 8.0, "pct", "prices")])
+    level = {"title": "November", "bullets": ["The premium fell to {{an_mem_gpu_base}}."], "body_md": "**A.** It fell back to {{an_mem_gpu_base}}."}
+    assert briefing.check(level, facts).ok
+    wrong = {**level, "body_md": "**A.** NVIDIA fell {{an_ret_nvda}}."}
+    assert any("direction word" in p for p in briefing.check(wrong, facts).problems)

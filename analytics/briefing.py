@@ -26,7 +26,8 @@ from analytics.prices import STALE_DAYS as PRICE_STALE_DAYS, SUSPECT_ABOVE_MSRP_
 PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}")
 UP_WORDS = {"up", "rose", "gained", "grew", "increased", "climbed", "gain", "rise", "increase"}
 DOWN_WORDS = {"down", "fell", "lost", "dropped", "declined", "slipped", "shrank", "drop", "decline", "fall", "loss", "decrease", "slide"}
-DIRECTION = re.compile(r"\b(" + "|".join(sorted(UP_WORDS | DOWN_WORDS)) + r")\b(?:\s+\w+){0,2}?\s+\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}", re.I)
+# "fell to {{x}}" names a level, not a change: the word says nothing about the sign of x, so it is not matched.
+DIRECTION = re.compile(r"\b(" + "|".join(sorted(UP_WORDS | DOWN_WORDS)) + r")\b(?:\s+(?!(?:to|from|at)\b)\w+){0,2}?\s+\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}", re.I)
 # "a {{x}} decline": the direction word can also follow the number.
 DOWN_AFTER = re.compile(r"(\{\{\s*[A-Za-z0-9_.\-]+\s*\}\})(?=(?:\s+\w+)?\s+(?:decline|drop|fall|loss|decrease|slide)\b)", re.I)
 # The briefing reports what moved, not why: none of its sources can establish a cause.
@@ -34,7 +35,7 @@ CAUSAL = re.compile(r"\b(because|due to|driven by|thanks to|as a result|shows? u
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 # Years, quarter labels and calendar dates ("November 30") are not market numbers.
 ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|S&P 500|\b(?:8|10|6|20)-[KQF]\b|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
-DRAFTER_VERSION = 19          # bump when the prompt or checker changes: held months are then redrafted at once
+DRAFTER_VERSION = 20          # bump when the prompt or checker changes: held months are then redrafted at once
 # "draft": briefings are written, checked and saved for review but not shown on the site.
 # "auto": they publish on their own once the fact checker and the sceptic pass both clear them.
 MODE = os.getenv("GMM_BRIEFING_MODE") or "draft"

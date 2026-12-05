@@ -16,7 +16,7 @@ import json
 import os
 import traceback
 
-from . import bottleneck, briefing, events, export, forecast, llm_auth, memory, news, prices, squeeze
+from . import bottleneck, briefing, events, export, forecast, llm_auth, memory, news, prices, recap, squeeze
 from .db import Warehouse
 
 PRICES_TABLE = "fct_gpu_model_prices_daily"
@@ -931,6 +931,24 @@ def main(argv=None) -> int:
                                         expected_results=expected_results(co_ext) if co_ext is not None else None,
                                         stock=wh.read("fct_stock_daily") if wh.has("fct_stock_daily") else None)
         return meta["briefing"]["status"]
+
+    # The home page's "What changed" note (analytics/recap.py): monthly and after earnings, same gates as
+    # the briefing, same spend ceiling. On any failure the last good note stays up.
+    @section("recap")
+    def _():
+        if held:
+            return "held: waiting on verification of " + ", ".join(sorted(held))
+        if overdue:
+            return "held: newer results are out for " + ", ".join(sorted(overdue)) + " than the data holds"
+        fp = export.OUT / "facts.json"
+        if not fp.exists():
+            return "held: no fact table this run"
+        rows = json.loads(fp.read_text())
+        facts = pd.DataFrame(rows["data"] if isinstance(rows, dict) else rows)
+        month = str(pd.to_datetime(share["month"]).max().date())[:7]
+        meta["recap"] = recap.run(facts, month, 0.0 if args.sample else briefing_spend_this_month(),
+                                  record_briefing_spend, sample=args.sample)
+        return meta["recap"]["status"]
 
     meta["sections"].update(held)
 

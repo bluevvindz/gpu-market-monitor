@@ -1,0 +1,19 @@
+---
+// The monthly "What changed" recap (analytics/recap.py): written by a model from the site's own figures,
+// published only after the same checks as the briefing. It reports moves only and never changes a conclusion.
+// If a month's recap fails its checks, the last good one stays up with its own date.
+import { load } from '../lib/data.js';
+const recap = load('recap', null);
+const bullets = Array.isArray(recap?.bullets) ? recap.bullets.filter((b) => typeof b === 'string' && b.trim()) : [];
+const at = recap?.published_at && !Number.isNaN(Date.parse(recap.published_at)) ? new Date(recap.published_at) : null;
+const day = at ? at.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : null;
+const why = recap?.trigger === 'earnings' ? 'after a new earnings release' : 'for the latest month of data';
+---
+{bullets.length > 0 && day && (
+  <section class="panel what-changed" aria-labelledby="what-changed-h" style="margin-bottom:24px">
+    <div class="card-kicker">What changed</div>
+    <h2 id="what-changed-h" class="what-changed-h">Since the last update</h2>
+    <ul class="key">{bullets.map((b) => <li>{b}</li>)}</ul>
+    <p class="fine">Written {day} {why} by an AI model from this site's own figures. Every number was checked against the data and a separate AI review read the text before it went up. It reports what moved; the conclusions on each page come from fixed rules, not from this note.</p>
+  </section>
+)}

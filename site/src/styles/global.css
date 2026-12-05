@@ -304,3 +304,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; }
 /* Data / analysis dates under the header (Base.astro) */
 .stamps { font-size: var(--f-xs, 12px); color: var(--ink-3); padding-top: 8px; padding-bottom: 0; }
 .verdict-note { color: var(--ink-3); }
+.what-changed .what-changed-h { font-size: var(--f-lg, 20px); margin: 0 0 var(--s3); }
+.what-changed ul.key { padding: 0; list-style: none; display: grid; gap: var(--s3); margin: 0 0 var(--s4); }
+.what-changed ul.key li { padding-left: var(--s5); position: relative; }
+.what-changed ul.key li::before { content: ''; position: absolute; left: 0; top: .62em; width: 10px; height: 2px; background: var(--accent); }

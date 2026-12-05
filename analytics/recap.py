@@ -260,7 +260,7 @@ def run(facts: pd.DataFrame, month: str, spent_usd: float, record_spend, sample:
             try:
                 c = critique({"title": r["title"], "bullets": r["bullets"], "body_md": ""}, facts, month)
             except Exception as e:  # noqa: BLE001
-                c = {"verdict": "unavailable", "issues": [], "_usage": {}, "_error": f"{type(e).__name__}"}
+                c = {"verdict": "unavailable", "issues": [], "_usage": getattr(e, "usage", None) or {}, "_error": f"{type(e).__name__}"}
             usage["skeptic"] = c.pop("_usage", {})
             blockers = [f"sceptic: {i.get('problem', '')} ({i.get('quote', '')})" for i in c.get("issues", []) if i.get("severity") == "blocker"]
             if c.get("verdict") == "unavailable":
@@ -272,7 +272,9 @@ def run(facts: pd.DataFrame, month: str, spent_usd: float, record_spend, sample:
                        "cited_fact_ids": r["cited_fact_ids"],   # ids only: the values appear only as the page's text (Keepa terms)
                        "checks": {"numbers_filled_from_data": len(r["cited_fact_ids"]), "skeptic": c.get("verdict")}}
     except Exception as e:  # malformed output or an API error is a failed attempt, never a crash
-        problems = problems or [f"draft failed: {type(e).__name__}: {e}"]
+        if getattr(e, "usage", None):   # briefing.BilledFailure: the call was billed, so it counts against the ceiling
+            usage[f"failed_{len(usage)}"] = e.usage
+        problems = problems or [f"draft failed: {type(e).__name__}"]
     usage = {k: v for k, v in usage.items() if v}
     if usage:
         total = {k: round(sum(float(p.get(k, 0) or 0) for p in usage.values()), 4) for k in ("input_tokens", "output_tokens", "cost_usd")}

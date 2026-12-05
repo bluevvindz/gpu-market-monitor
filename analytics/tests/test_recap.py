@@ -196,3 +196,14 @@ def test_ten_q_after_a_release_is_not_a_second_trigger(env):
     recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=good, critique=ok_critique)
     tenq = facts(()).pipe(lambda f: pd.concat([f, pd.DataFrame([briefing._fact("an_rev_nvda_dc_yoy", "segment_revenue_yoy", "NVDA Data Center", "2026-07-01", 60.0, "pct", "sec")])]))
     assert recap.run(tenq, "2026-11", 0.0, env["record"], now=NOW, ask=good, critique=ok_critique)["status"] == "up to date"
+
+
+def test_billed_failure_is_recorded(env):
+    class Billed(Exception):
+        def __init__(self):
+            super().__init__("cut off")
+            self.usage = {"input_tokens": 10, "output_tokens": 5, "cost_usd": 0.02}
+    def ask(system, payload):
+        raise Billed()
+    out = recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=ask, critique=ok_critique)
+    assert out["status"].startswith("held") and env["spend"] and env["spend"][0][2]["cost_usd"] == 0.02

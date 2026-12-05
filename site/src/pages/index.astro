@@ -12,9 +12,15 @@ import EarningsCalendar from '../components/EarningsCalendar.astro';
 import { news, events } from '../lib/news.js';
 import { load, loadBriefings, meta } from '../lib/data.js';
 import { metric } from '../lib/guard.js';
+import { verdict } from '../lib/verdicts.js';
+import VerdictNote from '../components/VerdictNote.astro';
 import { nvdaDcSplit, loadPublic, qLabel, usdB, surveyAnomalies, captureRatio, nvdaQEnd, roughQ, discreteShare, guidanceByEra, guidanceCsvRows, lflVs, newerRelease } from '../lib/view.js';
 
 // --- the headline: NVIDIA's revenue mix ---
+// The conclusions on this page are verdicts (lib/verdicts.js): approved readings picked by the data, or no conclusion.
+const mix = verdict('nvidia.mix');
+const capexLink = verdict('capex.link');
+const vsModels = verdict('guidance.models');
 const split = nvdaDcSplit();
 const nowQ = split.at(-1);
 const firstQ = split[0];
@@ -87,7 +93,8 @@ const status = [
     {nowQ && (
       <div class="hero-stat">
         <div class="big">{Math.round(nowQ.share)}<span>%</span></div>
-        <p>of NVIDIA's revenue came from <strong>data centers</strong> in the quarter ended {nvdaQEnd(nowQ.q)}. With that mix, NVIDIA has every reason to favor data centers when supply is tight.{restGrowth != null && restGrowth > 0 ? ` That alone doesn't mean gamers are losing out: its other businesses (gaming, workstation, auto) still bring in ${Math.round(restGrowth)}% more a quarter than at their crypto-boom peak in ${roughQ(restPeak.q)}.` : ''}</p>
+        <p>of NVIDIA's revenue came from <strong>data centers</strong> in the quarter ended {nvdaQEnd(nowQ.q)}.{mix.key === 'majority' ? ' With that mix, NVIDIA has every reason to favor data centers when supply is tight.' : mix.key === 'minority' ? ' With data centers now under half of its revenue, NVIDIA has less reason to favor them when supply is tight than it had.' : ''}{mix.key === 'majority' && restGrowth != null && restGrowth > 0 ? ` That alone doesn't mean gamers are losing out: its other businesses (gaming, workstation, auto) still bring in ${Math.round(restGrowth)}% more a quarter than at their crypto-boom peak in ${roughQ(restPeak.q)}.` : ''}</p>
+        <VerdictNote v={mix} />
         <p class="fine"><Cadence c={cadenceFor('revenue', { asOf: nowQ.q, who: 'Hero stat' })} /></p>
         {nvdaRel && <p class="fine">NVIDIA has since reported a newer quarter ({usdB(nvdaRel.revenue_usd)} revenue, released {new Date(nvdaRel.report_date + 'T00:00:00Z').toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}). The data-center split comes with its quarterly SEC filing, and this figure updates when that is filed.</p>}
       </div>
@@ -145,7 +152,7 @@ const status = [
   )}
 
   <Section title="AI spending, and what gamers run" more="Follow the money" moreHref={u('/earnings')}>
-    <Fragment slot="intro">{capLo != null ? `For the last ${cap.length} quarters, NVIDIA's data-center revenue has run at $${capLo.toFixed(2)} to $${capHi.toFixed(2)} for every dollar these four companies spent on capital projects. Their quarter-to-quarter growth rates don't line up, so capex is context for the level, not a short-term predictor. ` : ''}Capex here includes land, buildings and power, excludes finance leases, and leaves out Oracle, the newer AI clouds and government buyers.</Fragment>
+    <Fragment slot="intro">{capLo != null ? `For the last ${cap.length} quarters, NVIDIA's data-center revenue has run at $${capLo.toFixed(2)} to $${capHi.toFixed(2)} for every dollar these four companies spent on capital projects. ${capexLink.key === 'unlinked' ? "Their quarter-to-quarter growth rates don't line up, so capex is context for the level, not a short-term predictor. " : capexLink.key === 'linked-lately' ? 'Their quarter-to-quarter growth rates have moved together lately, but over too few quarters to rely on, so capex stays context for the level. ' : ''}` : ''}Capex here includes land, buildings and power, excludes finance leases, and leaves out Oracle, the newer AI clouds and government buyers.<VerdictNote v={capexLink} inline /></Fragment>
     <div class="cols-2">
       <div class="panel">
         <Chart cad="capex" sources={['edgar_companyfacts', 'edgar_segments']}
@@ -180,7 +187,7 @@ const status = [
 
   {guide && (
     <Section title="Company guidance, checked" more="Guidance vs results for six companies" moreHref={u('/guidance')}>
-      <Fragment slot="intro">{guide.ai.ranged > 0 && guide.ai.above === guide.ai.ranged ? `Since 2023 NVIDIA has finished above the top of its own guided revenue range in all ${guide.ai.ranged} quarters, ${Math.abs(guide.ai.avg).toFixed(0)}% ${guide.ai.avg >= 0 ? 'above' : 'below'} the midpoint on average.` : `Since 2023 NVIDIA has finished above the top of its own guided revenue range in ${guide.ai.above} of ${guide.ai.ranged} quarters.`}{guide.ordinary.ranged > 0 ? ` In ordinary quarters before that, it did so ${guide.ordinary.above} times in ${guide.ordinary.ranged}, and landed inside the range ${guide.ordinary.inside} times.` : ''} We track every guided range since 2010 against what was reported for NVIDIA, AMD, Intel, Micron, Amazon and Meta, era by era. We don't publish a revenue forecast of our own, because on our backtests the companies' guidance was more accurate than our best model-picking procedure.</Fragment>
+      <Fragment slot="intro">{guide.ai.ranged > 0 && guide.ai.above === guide.ai.ranged ? `Since 2023 NVIDIA has finished above the top of its own guided revenue range in all ${guide.ai.ranged} quarters, ${Math.abs(guide.ai.avg).toFixed(0)}% ${guide.ai.avg >= 0 ? 'above' : 'below'} the midpoint on average.` : `Since 2023 NVIDIA has finished above the top of its own guided revenue range in ${guide.ai.above} of ${guide.ai.ranged} quarters.`}{guide.ordinary.ranged > 0 ? ` In ordinary quarters before that, it did so ${guide.ordinary.above} times in ${guide.ordinary.ranged}, and landed inside the range ${guide.ordinary.inside} times.` : ''} We track every guided range since 2010 against what was reported for NVIDIA, AMD, Intel, Micron, Amazon and Meta, era by era. We don't publish a revenue forecast of our own{vsModels.key === 'all' ? ", because on our backtests the companies' guidance was more accurate than our best model-picking procedure" : vsModels.key === 'most' ? ", because on our backtests the companies' guidance was more accurate than our best model-picking procedure for most of the companies we can compare" : ''}.<VerdictNote v={vsModels} inline /></Fragment>
     </Section>
   )}
 

@@ -8,6 +8,10 @@ import Coming from '../components/Coming.astro';
 import { load } from '../lib/data.js';
 import { qLabel, prettySeries, regimeGate, REGIMES, GUIDE_ERAS, guidanceByEra, guideEra, guidanceVsModelByEra, loadPublic } from '../lib/view.js';
 import { ERAS } from '../lib/eras.js';
+import { verdict } from '../lib/verdicts.js';
+import VerdictNote from '../components/VerdictNote.astro';
+// Whether guidance beat our models is a verdict (lib/verdicts.js).
+const vsModels = verdict('guidance.models');
 
 // What each company said its next quarter would bring, against what it then reported.
 // No model forecast of ours is shown anywhere: the backtest at the bottom is the reason.
@@ -145,7 +149,7 @@ function eraNote(c) {
 ---
 <Base title="Guidance vs results" description="What NVIDIA, AMD, Intel, Micron, Amazon and Meta guided for each quarter, what they then reported, and the current guided ranges.">
   <PageHead eyebrow="Company guidance" title="What they guided, and what happened">
-    Each quarter these companies tell investors what revenue to expect next quarter. Here is every guided range we can source against what was then reported, and the range for the quarter in progress. We don't publish a revenue forecast of our own: on our backtests, the companies' guidance has been more accurate than our best model-picking procedure, run the way it would have been at the time.
+    Each quarter these companies tell investors what revenue to expect next quarter. Here is every guided range we can source against what was then reported, and the range for the quarter in progress. We don't publish a revenue forecast of our own{vsModels.key === 'all' ? ": on our backtests, the companies' guidance has been more accurate than our best model-picking procedure, run the way it would have been at the time" : vsModels.key === 'most' ? ": on our backtests, the companies' guidance has been more accurate than our best model-picking procedure for most of the companies we can compare, run the way it would have been at the time" : ''}.<VerdictNote v={vsModels} inline />
   </PageHead>
   <Held section="forecasts" />
 

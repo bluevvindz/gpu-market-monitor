@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -110,6 +111,45 @@ def catalog_gap_issue(repo: str, report: dict, run_url: str) -> None:
         gh("PATCH", f"/repos/{repo}/issues/{issue['number']}", json={"body": body + sig})
 
 
+VERDICT_LABEL = "verdict-log"
+
+
+def verdict_issue(repo: str, run_url: str) -> None:
+    """One standing issue that logs the site's conclusions changing (site/src/lib/verdicts.js).
+
+    A change of reading, or a verdict that no approved wording fits, adds a comment (GitHub emails the
+    owner). These never block publishing: the page switches wording or shows the numbers alone."""
+    path = Path(os.environ.get("VERDICTS_REPORT", ""))
+    if not os.environ.get("VERDICTS_REPORT") or not path.is_file():
+        return
+    rep = json.loads(path.read_text())
+    changes, none = rep.get("changes") or [], rep.get("none") or []
+    gh("POST", f"/repos/{repo}/labels", json={"name": VERDICT_LABEL, "color": "0e8a16"})
+    found = gh("GET", f"/repos/{repo}/issues", params={"labels": VERDICT_LABEL, "state": "open"}).json()
+    issue = found[0] if isinstance(found, list) and found else None
+    sig = f"<!-- none:{'|'.join(sorted(n['id'] for n in none))} -->"
+    if not issue:
+        if not changes and not none:
+            return
+        issue = gh("POST", f"/repos/{repo}/issues", json={
+            "title": "Site conclusions: changes and gaps",
+            "body": ("A log of the site's headline conclusions changing with the data (site/src/lib/verdicts.js). "
+                     "Nothing here blocks publishing. Each change went live only after the new reading held on a "
+                     "later month or quarter of data or for 14 days, and the page says when it changed. A verdict that no "
+                     "approved wording fits shows its numbers without a conclusion until a wording is added.\n\n<!-- none: -->"),
+            "labels": [VERDICT_LABEL]}).json()
+    lines = [f"- **{c['what']}** changed from \"{c['from']}\" to \"{c['to']}\". " + (f"Evidence: {c['detail']}" if c.get('detail') else "") for c in changes]
+    if sig not in (issue.get("body") or ""):
+        lines += [f"- **{n['what']}**: no approved wording fits, so the page shows the numbers only." + (f" Evidence: {n['detail']}" if n.get('detail') else "") for n in none]
+        if not none:
+            lines.append("- Every verdict has a fitting wording again.")
+        body = re.sub(r"<!-- none:.*? -->", "", issue.get("body") or "") + sig
+        gh("PATCH", f"/repos/{repo}/issues/{issue['number']}", json={"body": body})
+    if lines:
+        gh("POST", f"/repos/{repo}/issues/{issue['number']}/comments", json={"body": "\n".join(lines) + f"\n\nRun: {run_url}"})
+        webhook("GPU Market Monitor conclusions:\n" + "\n".join(lines)[:1500])
+
+
 def main() -> int:
     repo = os.environ["GITHUB_REPOSITORY"]
     run_url = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{repo}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
@@ -127,6 +167,13 @@ def main() -> int:
             report["claims"] = claims
             report["status"] = "failed"
     catalog_gap_issue(repo, report, run_url)
+    # Only when this run's state reached the data branch: otherwise the next run logs the same change again.
+    marker = os.environ.get("PUBLISHED_MARKER")
+    if marker and Path(marker).is_file():
+        try:
+            verdict_issue(repo, run_url)
+        except Exception as e:  # never let the log stop the failure alert below
+            print(f"verdict log failed: {e}", file=sys.stderr)
     gh("POST", f"/repos/{repo}/labels", json={"name": LABEL, "color": "d73a4a"})  # 422 if it exists: fine
     open_issues = gh("GET", f"/repos/{repo}/issues", params={"labels": LABEL, "state": "open"}).json()
     open_issue = open_issues[0] if isinstance(open_issues, list) and open_issues else None

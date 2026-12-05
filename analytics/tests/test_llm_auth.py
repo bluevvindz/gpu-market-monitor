@@ -691,3 +691,35 @@ def test_briefing_quotes_no_single_card_price():
     assert briefing.framing_problems(d, f) == []
     moves = [dict(kind="price_move", entity="Card A", fact_ids=[]), dict(kind="share_shift", entity="AMD", fact_ids=[])]
     assert [a["kind"] for a in briefing.public_anomalies(moves)] == ["share_shift"]
+
+
+def test_a_billed_call_that_fails_still_reports_its_cost(monkeypatch):
+    """A cut-off or non-JSON answer was still paid for: its usage must reach the spend ledger."""
+    from analytics import run as arun
+
+    def client(stop, text):
+        class Msg:
+            stop_reason = stop
+            usage = type("U", (), {"input_tokens": 1000, "output_tokens": 500})()
+            content = [type("B", (), {"type": "text", "text": text})()]
+
+        class Client:
+            def __init__(self, mode):
+                self.messages = self
+
+            def create(self, **kw):
+                return Msg()
+        return Client
+
+    monkeypatch.setattr(llm_auth, "available", lambda: ["api_key"])
+    for stop, text in (("max_tokens", "{}"), ("end_turn", "not json")):
+        monkeypatch.setattr(llm_auth, "client", client(stop, text))
+        with pytest.raises(briefing.BilledFailure) as e:
+            briefing._ask_claude("s", {})
+        assert e.value.usage["output_tokens"] == 500
+        status, passes = {}, {}
+        arun._add_failed_call(status, passes, "draft_failed", e.value)
+        assert passes["draft_failed"]["input_tokens"] == 1000 and status["usage"]["output_tokens"] == 500
+    status, passes = {}, {}
+    arun._add_failed_call(status, passes, "draft_failed", RuntimeError("network"))   # nothing billed, nothing logged
+    assert passes == {} and status == {}

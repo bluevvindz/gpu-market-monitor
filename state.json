@@ -1,0 +1,351 @@
+{
+  "sources": {
+    "bls": {
+      "consecutive_failures": 0,
+      "detail": {
+        "api": "v2",
+        "series_without_new_data": [],
+        "stored_rows": 1306
+      },
+      "last_attempt_at": "2026-12-05T03:02:23+00:00",
+      "last_data_date": "2026-10-01",
+      "last_error": null,
+      "last_success_at": "2026-12-05T03:02:23+00:00",
+      "rows": 106,
+      "status": "ok"
+    },
+    "census_trade": {
+      "consecutive_failures": 0,
+      "detail": {
+        "errors": [],
+        "top_origins_bn": {
+          "847150:2023:MEXICO": 25.0,
+          "847150:2023:NETHERLANDS": 0.76,
+          "847150:2023:TAIWAN": 7.59,
+          "847150:2024:MEXICO": 41.6,
+          "847150:2024:TAIWAN": 15.96,
+          "847150:2024:THAILAND": 0.58,
+          "847150:2025:MEXICO": 80.51,
+          "847150:2025:TAIWAN": 68.71,
+          "847150:2025:THAILAND": 7.8,
+          "847150:2026:MEXICO": 119.99,
+          "847150:2026:TAIWAN": 88.34,
+          "847150:2026:THAILAND": 20.5,
+          "8471804000:2023:CHINA": 0.02,
+          "8471804000:2023:HUNGARY": 0.05,
+          "8471804000:2023:TAIWAN": 0.96,
+          "8471804000:2024:MEXICO": 2.48,
+          "8471804000:2024:TAIWAN": 5.03,
+          "8471804000:2024:VIETNAM": 0.11,
+          "8471804000:2025:MALAYSIA": 0.08,
+          "8471804000:2025:MEXICO": 1.37,
+          "8471804000:2025:TAIWAN": 10.13,
+          "8471804000:2026:MEXICO": 0.29,
+          "8471804000:2026:TAIWAN": 10.8,
+          "8471804000:2026:THAILAND": 0.1,
+          "847180:2023:MALAYSIA": 0.31,
+          "847180:2023:TAIWAN": 2.73,
+          "847180:2023:VIETNAM": 0.59,
+          "847180:2024:MEXICO": 2.68,
+          "847180:2024:TAIWAN": 6.64,
+          "847180:2024:VIETNAM": 0.65,
+          "847180:2025:MEXICO": 1.63,
+          "847180:2025:TAIWAN": 12.87,
+          "847180:2025:VIETNAM": 0.74,
+          "847180:2026:MEXICO": 0.46,
+          "847180:2026:TAIWAN": 15.95,
+          "847180:2026:VIETNAM": 0.58,
+          "8473301180:2023:CHINA": 4.12,
+          "8473301180:2023:TAIWAN": 10.9,
+          "8473301180:2023:THAILAND": 0.68,
+          "8473301180:2024:CHINA": 3.81,
+          "8473301180:2024:TAIWAN": 21.44,
+          "8473301180:2024:VIETNAM": 1.23,
+          "8473301180:2025:MEXICO": 2.69,
+          "8473301180:2025:TAIWAN": 41.41,
+          "8473301180:2025:VIETNAM": 4.12,
+          "8473301180:2026:TAIWAN": 28.74,
+          "8473301180:2026:THAILAND": 1.44,
+          "8473301180:2026:VIETNAM": 6.02
+        },
+        "world_bn_by_year": {
+          "847150:2019": 31.27,
+          "847150:2020": 31.92,
+          "847150:2021": 32.58,
+          "847150:2022": 42.01,
+          "847150:2023": 36.96,
+          "847150:2024": 61.81,
+          "847150:2025": 163.69,
+          "847150:2026": 243.4,
+          "8471804000:2019": 0.13,
+          "8471804000:2020": 0.52,
+          "8471804000:2021": 0.39,
+          "8471804000:2022": 0.6,
+          "8471804000:2023": 1.09,
+          "8471804000:2024": 7.77,
+          "8471804000:2025": 11.81,
+          "8471804000:2026": 11.35,
+          "847180:2019": 2.76,
+          "847180:2020": 3.0,
+          "847180:2021": 3.08,
+          "847180:2022": 5.31,
+          "847180:2023": 4.9,
+          "847180:2024": 11.29,
+          "847180:2025": 16.67,
+          "847180:2026": 18.02,
+          "8473301180:2019": 5.18,
+          "8473301180:2020": 6.68,
+          "8473301180:2021": 8.48,
+          "8473301180:2022": 10.73,
+          "8473301180:2023": 17.28,
+          "8473301180:2024": 29.16,
+          "8473301180:2025": 52.29,
+          "8473301180:2026": 39.6
+        }
+      },
+      "last_attempt_at": "2026-12-03T09:27:31+00:00",
+      "last_data_date": "2026-09-01",
+      "last_error": null,
+      "last_success_at": "2026-12-03T09:27:55+00:00",
+      "rows": 30366,
+      "status": "ok"
+    },
+    "corporate_events": {
+      "consecutive_failures": 0,
+      "detail": {
+        "by_ticker": {
+          "AMD": 105,
+          "AMZN": 63,
+          "GOOGL": 43,
+          "INTC": 126,
+          "META": 27,
+          "MSFT": 61,
+          "MU": 106,
+          "NVDA": 63
+        }
+      },
+      "last_attempt_at": "2026-12-05T07:26:16+00:00",
+      "last_data_date": "2026-12-04",
+      "last_error": null,
+      "last_success_at": "2026-12-05T07:26:17+00:00",
+      "rows": 594,
+      "status": "ok"
+    },
+    "earnings_releases": {
+      "consecutive_failures": 0,
+      "detail": {
+        "backlog": 0,
+        "errors": []
+      },
+      "last_attempt_at": "2026-12-05T07:26:13+00:00",
+      "last_data_date": "2010-10-07",
+      "last_error": null,
+      "last_success_at": "2026-12-05T07:26:16+00:00",
+      "rows": 0,
+      "status": "ok"
+    },
+    "edgar_companyfacts": {
+      "consecutive_failures": 0,
+      "detail": {
+        "rows_by_ticker": {
+          "AMD": 1979,
+          "AMZN": 1995,
+          "GOOGL": 1056,
+          "INTC": 1877,
+          "META": 1290,
+          "MSFT": 2243,
+          "MU": 2073,
+          "NVDA": 2124
+        }
+      },
+      "last_attempt_at": "2026-12-05T03:02:20+00:00",
+      "last_data_date": "2026-09-30",
+      "last_error": null,
+      "last_success_at": "2026-12-05T03:02:21+00:00",
+      "rows": 14637,
+      "status": "ok"
+    },
+    "edgar_segments": {
+      "consecutive_failures": 0,
+      "detail": {
+        "backlog": 0,
+        "errors": [],
+        "filings_parsed": 0,
+        "no_instance": []
+      },
+      "last_attempt_at": "2026-12-05T10:26:17+00:00",
+      "last_data_date": "2019-04-28",
+      "last_error": null,
+      "last_success_at": "2026-12-05T10:26:20+00:00",
+      "rows": 0,
+      "status": "ok"
+    },
+    "keepa": {
+      "consecutive_failures": 0,
+      "detail": {
+        "fetched": 175,
+        "listings": 175,
+        "searches": 0,
+        "tokens_left": 675,
+        "tokens_used": 525
+      },
+      "last_attempt_at": "2026-12-05T03:02:25+00:00",
+      "last_data_date": "2026-12-05",
+      "last_error": null,
+      "last_success_at": "2026-12-05T03:02:30+00:00",
+      "rows": 221138,
+      "status": "ok"
+    },
+    "micron_dram": {
+      "consecutive_failures": 0,
+      "detail": {
+        "backlog": 0,
+        "errors": [],
+        "filings": 0
+      },
+      "last_attempt_at": "2026-12-05T07:26:17+00:00",
+      "last_data_date": "2026-10-09",
+      "last_error": null,
+      "last_success_at": "2026-12-05T07:26:17+00:00",
+      "rows": 0,
+      "status": "ok"
+    },
+    "news": {
+      "consecutive_failures": 0,
+      "detail": {
+        "announced_dates": 2,
+        "errors": [],
+        "fedreg": "ok (0 new)",
+        "ir": {
+          "AMD": "ok (10 items)",
+          "INTC": "ok (12 items)",
+          "MU": "ok (10 items)",
+          "NVDA": "ok (20 items)"
+        },
+        "sec": "ok (1 new)"
+      },
+      "last_attempt_at": "2026-12-05T03:02:30+00:00",
+      "last_data_date": "2026-12-04",
+      "last_error": null,
+      "last_success_at": "2026-12-05T03:02:34+00:00",
+      "rows": 1,
+      "status": "ok"
+    },
+    "news_search": {
+      "consecutive_failures": 0,
+      "detail": {
+        "errors": [
+          "capex: failed: RuntimeError: GDELT returned non-JSON: 'Your search contained a keyword that was too short.\\n'",
+          "gpu: failed: RuntimeError: GDELT rate-limited after backoff",
+          "tariffs: failed: RuntimeError: GDELT rate-limited after backoff",
+          "spread \"Jensen Huang\": RuntimeError: GDELT time budget used up"
+        ],
+        "gdelt_requests": 11,
+        "pageviews": "ok (960)",
+        "topics": {
+          "capex": "failed: RuntimeError: GDELT returned non-JSON: 'Your search contained a keyword that was too short.\\n'",
+          "export_controls": "ok (158)",
+          "gpu": "failed: RuntimeError: GDELT rate-limited after backoff",
+          "leadership": "ok (250)",
+          "memory": "ok (13)",
+          "tariffs": "failed: RuntimeError: GDELT rate-limited after backoff"
+        }
+      },
+      "last_attempt_at": "2026-12-05T10:26:21+00:00",
+      "last_data_date": "2026-12-05",
+      "last_error": null,
+      "last_success_at": "2026-12-05T10:33:41+00:00",
+      "rows": 1264,
+      "status": "ok"
+    },
+    "nvda_customers": {
+      "consecutive_failures": 0,
+      "detail": {
+        "backlog": 0,
+        "errors": [],
+        "filings": 0
+      },
+      "last_attempt_at": "2026-12-05T07:26:17+00:00",
+      "last_data_date": "2026-08-26",
+      "last_error": null,
+      "last_success_at": "2026-12-05T07:26:17+00:00",
+      "rows": 0,
+      "status": "ok"
+    },
+    "prices": {
+      "consecutive_failures": 0,
+      "detail": {
+        "errors": [],
+        "providers": {
+          "AMD": "yahoo",
+          "AMZN": "yahoo",
+          "GOOGL": "yahoo",
+          "INTC": "yahoo",
+          "META": "yahoo",
+          "MSFT": "yahoo",
+          "MU": "yahoo",
+          "NVDA": "yahoo",
+          "SOXX": "yahoo",
+          "SPY": "yahoo"
+        }
+      },
+      "last_attempt_at": "2026-12-05T03:02:21+00:00",
+      "last_data_date": "2026-12-04",
+      "last_error": null,
+      "last_success_at": "2026-12-05T03:02:23+00:00",
+      "rows": 41971,
+      "status": "ok"
+    },
+    "steam_players": {
+      "consecutive_failures": 0,
+      "detail": {
+        "errors": []
+      },
+      "last_attempt_at": "2026-12-04T06:57:52+00:00",
+      "last_data_date": "2026-12-04",
+      "last_error": null,
+      "last_success_at": "2026-12-04T06:57:53+00:00",
+      "rows": 12,
+      "status": "ok"
+    },
+    "steam_survey": {
+      "consecutive_failures": 0,
+      "detail": {},
+      "last_attempt_at": "2026-12-05T03:02:23+00:00",
+      "last_data_date": "2026-11-01",
+      "last_error": null,
+      "last_success_at": "2026-12-05T03:02:24+00:00",
+      "rows": 1537,
+      "status": "ok"
+    },
+    "steam_survey_backfill": {
+      "consecutive_failures": 0,
+      "detail": {
+        "months_done": 411,
+        "remaining": 0,
+        "skipped": [],
+        "snapshots_parsed": 0
+      },
+      "last_attempt_at": "2026-12-05T12:33:50+00:00",
+      "last_error": null,
+      "last_success_at": "2026-12-05T12:33:50+00:00",
+      "rows": 0,
+      "status": "ok"
+    },
+    "tsmc_revenue": {
+      "consecutive_failures": 0,
+      "detail": {
+        "backlog": 0,
+        "errors": [],
+        "opened": 0,
+        "reports": 0
+      },
+      "last_attempt_at": "2026-12-05T07:26:13+00:00",
+      "last_data_date": "2023-02-01",
+      "last_error": null,
+      "last_success_at": "2026-12-05T07:26:13+00:00",
+      "rows": 0,
+      "status": "ok"
+    }
+  }
+}

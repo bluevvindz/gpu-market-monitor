@@ -1,0 +1,44 @@
+{
+ "version": 2,
+ "verdicts": {
+  "squeeze.answer": {
+   "shown": "yes-high",
+   "since": "2026-12-05T10:35:02.349Z",
+   "fp": "566887f340fc",
+   "history": []
+  },
+  "nvidia.mix": {
+   "shown": "majority",
+   "since": "2026-12-05T10:35:02.349Z",
+   "fp": "870368d1c7c3",
+   "history": []
+  },
+  "capex.link": {
+   "shown": "unlinked",
+   "since": "2026-12-05T10:35:02.349Z",
+   "fp": "dff1998fc3ec",
+   "history": []
+  },
+  "guidance.models": {
+   "shown": "all",
+   "since": "2026-12-05T10:35:02.349Z",
+   "fp": "43a70e59e852",
+   "history": []
+  },
+  "capture.steady": {
+   "shown": "steady",
+   "since": "2026-12-05T10:35:02.349Z",
+   "fp": "204a67ffcd8d",
+   "history": []
+  },
+  "dcshare.flat": {
+   "shown": "flat",
+   "since": "2026-12-05T10:35:02.349Z",
+   "fp": "c3e848c9ed78",
+   "history": []
+  }
+ },
+ "data_fp": "a95d79d82285",
+ "data_changed_at": "2026-12-05T10:35:02.349Z",
+ "analysis_changed_at": "2026-12-05T10:35:02.349Z"
+}

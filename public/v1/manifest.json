@@ -1,0 +1,265 @@
+{
+ "schema_version": "1.0",
+ "generated_at": "2026-12-05T12:34:00+00:00",
+ "datasets": [
+  {
+   "name": "gpu_vendor_share_monthly",
+   "rows": 483,
+   "last_data_date": "2026-11-01",
+   "files": [
+    "gpu_vendor_share_monthly.json",
+    "gpu_vendor_share_monthly.csv",
+    "gpu_vendor_share_monthly.parquet"
+   ],
+   "description": "GPU vendor share among Steam survey respondents.",
+   "source": {
+    "name": "Steam Hardware & Software Survey (Valve)",
+    "url": "https://store.steampowered.com/hwsurvey"
+   }
+  },
+  {
+   "name": "gpu_model_share_monthly",
+   "rows": 15253,
+   "last_data_date": "2026-11-01",
+   "files": [
+    "gpu_model_share_monthly.json",
+    "gpu_model_share_monthly.csv",
+    "gpu_model_share_monthly.parquet"
+   ],
+   "description": "Share of Steam users by GPU model.",
+   "source": {
+    "name": "Steam Hardware & Software Survey (Valve)",
+    "url": "https://store.steampowered.com/hwsurvey"
+   }
+  },
+  {
+   "name": "cpu_vendor_share_monthly",
+   "rows": 393,
+   "last_data_date": "2026-11-01",
+   "files": [
+    "cpu_vendor_share_monthly.json",
+    "cpu_vendor_share_monthly.csv",
+    "cpu_vendor_share_monthly.parquet"
+   ],
+   "description": "CPU vendor share among Steam users (Windows).",
+   "source": {
+    "name": "Steam Hardware & Software Survey (Valve)",
+    "url": "https://store.steampowered.com/hwsurvey"
+   }
+  },
+  {
+   "name": "company_quarterly",
+   "rows": 547,
+   "last_data_date": "2026-09-30",
+   "files": [
+    "company_quarterly.json",
+    "company_quarterly.csv",
+    "company_quarterly.parquet"
+   ],
+   "description": "Quarterly financials for NVIDIA, AMD, Intel and the four largest hyperscalers.",
+   "source": {
+    "name": "SEC EDGAR (XBRL financial data)",
+    "url": "https://www.sec.gov/edgar/sec-api-documentation"
+   }
+  },
+  {
+   "name": "segment_revenue_quarterly",
+   "rows": 2570,
+   "last_data_date": "2026-09-30",
+   "files": [
+    "segment_revenue_quarterly.json",
+    "segment_revenue_quarterly.csv",
+    "segment_revenue_quarterly.parquet"
+   ],
+   "description": "Revenue by segment / market platform (e.g. Data Center, Gaming, AWS).",
+   "source": {
+    "name": "SEC EDGAR (XBRL financial data)",
+    "url": "https://www.sec.gov/edgar/sec-api-documentation"
+   }
+  },
+  {
+   "name": "geographic_revenue_quarterly",
+   "rows": 647,
+   "last_data_date": "2026-09-30",
+   "files": [
+    "geographic_revenue_quarterly.json",
+    "geographic_revenue_quarterly.csv",
+    "geographic_revenue_quarterly.parquet"
+   ],
+   "description": "Revenue by reported geography.",
+   "source": {
+    "name": "SEC EDGAR (XBRL financial data)",
+    "url": "https://www.sec.gov/edgar/sec-api-documentation"
+   }
+  },
+  {
+   "name": "hyperscaler_capex_quarterly",
+   "rows": 302,
+   "last_data_date": "2026-07-01",
+   "files": [
+    "hyperscaler_capex_quarterly.json",
+    "hyperscaler_capex_quarterly.csv",
+    "hyperscaler_capex_quarterly.parquet"
+   ],
+   "description": "Capital expenditure (payments for property & equipment) of Microsoft, Alphabet, Amazon and Meta.",
+   "source": {
+    "name": "SEC EDGAR (XBRL financial data)",
+    "url": "https://www.sec.gov/edgar/sec-api-documentation"
+   }
+  },
+  {
+   "name": "price_indexes_monthly",
+   "rows": 1306,
+   "last_data_date": "2026-10-01",
+   "files": [
+    "price_indexes_monthly.json",
+    "price_indexes_monthly.csv",
+    "price_indexes_monthly.parquet"
+   ],
+   "description": "CPI computer price indexes and PPI for semiconductors.",
+   "source": {
+    "name": "U.S. Bureau of Labor Statistics",
+    "url": "https://www.bls.gov/developers/"
+   }
+  },
+  {
+   "name": "tsmc_revenue_monthly",
+   "rows": 155,
+   "last_data_date": "2026-10-01",
+   "files": [
+    "tsmc_revenue_monthly.json",
+    "tsmc_revenue_monthly.csv",
+    "tsmc_revenue_monthly.parquet"
+   ],
+   "description": "TSMC consolidated net revenue by month (NT$ million): the foundry behind most GPUs and AI accelerators.",
+   "source": {
+    "name": "TSMC monthly revenue reports (SEC Form 6-K)",
+    "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001046179&type=6-K"
+   }
+  },
+  {
+   "name": "earnings_releases",
+   "rows": 536,
+   "last_data_date": "2026-11-17",
+   "files": [
+    "earnings_releases.json",
+    "earnings_releases.csv",
+    "earnings_releases.parquet"
+   ],
+   "description": "Earnings press releases of the tracked companies: SEC link, quarter end, headline revenue and next-quarter guidance parsed from the release (basis press_release), checked against the 10-Q once filed.",
+   "source": {
+    "name": "Company earnings press releases (SEC Form 8-K, Exhibit 99.1)",
+    "url": "https://www.sec.gov/edgar"
+   }
+  },
+  {
+   "name": "micron_dram_asp",
+   "rows": 25,
+   "last_data_date": "2026-10-09",
+   "files": [
+    "micron_dram_asp.json",
+    "micron_dram_asp.csv",
+    "micron_dram_asp.parquet"
+   ],
+   "description": "Micron's DRAM average-selling-price change as stated in its own 10-Q/10-K, parsed to a low/high range, with the sentence and filing URL.",
+   "source": {
+    "name": "Micron Technology 10-Q / 10-K filings (SEC EDGAR)",
+    "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000723125&type=10-Q"
+   }
+  },
+  {
+   "name": "nvda_major_customers",
+   "rows": 52,
+   "last_data_date": "2026-07-26",
+   "files": [
+    "nvda_major_customers.json",
+    "nvda_major_customers.csv",
+    "nvda_major_customers.parquet"
+   ],
+   "description": "NVIDIA's direct customers at 10% or more of total revenue, per quarter and fiscal year, as tagged in its 10-Q/10-K XBRL, with the filing link. Unnamed; letters are reassigned every period.",
+   "source": {
+    "name": "NVIDIA 10-Q / 10-K filings, XBRL (SEC EDGAR)",
+    "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001045810&type=10-Q"
+   }
+  },
+  {
+   "name": "corporate_events",
+   "rows": 806,
+   "last_data_date": "2026-12-04",
+   "files": [
+    "corporate_events.json",
+    "corporate_events.csv",
+    "corporate_events.parquet"
+   ],
+   "description": "Dated corporate events: every Form 8-K item the tracked companies filed (e.g. 5.02 officer changes, 1.01 material agreements), with the SEC link. Item code and date only.",
+   "source": {
+    "name": "SEC EDGAR filing index (Form 8-K item codes)",
+    "url": "https://www.sec.gov/edgar"
+   }
+  },
+  {
+   "name": "steam_language_monthly",
+   "rows": 2204,
+   "last_data_date": "2026-11-01",
+   "files": [
+    "steam_language_monthly.json",
+    "steam_language_monthly.csv",
+    "steam_language_monthly.parquet"
+   ],
+   "description": "Steam survey respondents by client language, monthly (share and month-over-month change).",
+   "source": {
+    "name": "Steam Hardware & Software Survey (Valve)",
+    "url": "https://store.steampowered.com/hwsurvey"
+   }
+  },
+  {
+   "name": "us_imports_monthly",
+   "rows": 30366,
+   "last_data_date": "2026-09-01",
+   "files": [
+    "us_imports_monthly.json",
+    "us_imports_monthly.csv",
+    "us_imports_monthly.parquet"
+   ],
+   "description": "U.S. imports of graphics-card and server customs codes by country of origin.",
+   "source": {
+    "name": "U.S. Census Bureau, international trade (imports by HS code)",
+    "url": "https://www.census.gov/foreign-trade/data/index.html"
+   }
+  },
+  {
+   "name": "companies",
+   "rows": 8,
+   "last_data_date": null,
+   "files": [
+    "companies.json",
+    "companies.csv",
+    "companies.parquet"
+   ],
+   "description": "Companies tracked.",
+   "source": {
+    "name": "SEC EDGAR (XBRL financial data)",
+    "url": "https://www.sec.gov/edgar/sec-api-documentation"
+   }
+  },
+  {
+   "name": "source_status",
+   "rows": 15,
+   "last_data_date": null,
+   "files": [
+    "source_status.json",
+    "source_status.csv",
+    "source_status.parquet"
+   ],
+   "description": "Health of each data source for the site's data-status badge.",
+   "source": null
+  }
+ ],
+ "extras": [
+  "facts.json",
+  "headline.json",
+  "status.json",
+  "verification.json",
+  "locked_figures.json"
+ ]
+}

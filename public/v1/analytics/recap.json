@@ -1,0 +1,26 @@
+{
+ "bullets": [
+  "NVIDIA reported revenue of $115.8 billion for the quarter ended October 25, 2026, up 103.2% on a year earlier.",
+  "NVIDIA's own guidance for the following quarter is revenue of $126.1 billion to $133.9 billion.",
+  "AMD's Client and Gaming revenue for Q3 2026 fell 8.1% on a year earlier, and its Data Center revenue rose 96.9%.",
+  "Intel's share of graphics cards in the November 2026 Steam survey was up 0.5 percentage points points on a year earlier, measured like for like."
+ ],
+ "trigger": "monthly",
+ "trigger_key": "v3|month:2026-11",
+ "month": "2026-11",
+ "published_at": "2026-12-05T10:34+00:00",
+ "drafted_by": "claude-opus-5-5",
+ "cited_fact_ids": [
+  "an_cards_intel_yoy",
+  "an_release_nvda_guide_high",
+  "an_release_nvda_guide_low",
+  "an_release_nvda_revenue",
+  "an_release_nvda_revenue_yoy",
+  "an_rev_amd_client_gaming_yoy",
+  "an_rev_amd_data_center_yoy"
+ ],
+ "checks": {
+  "numbers_filled_from_data": 7,
+  "skeptic": "pass"
+ }
+}

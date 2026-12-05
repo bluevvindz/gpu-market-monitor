@@ -506,6 +506,7 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
                 result = briefing.check(draft, facts)
         except Exception as e:  # malformed model output counts as a failed check
             draft, result = {}, briefing.CheckResult(ok=False, problems=[f"draft failed: {e}"])
+            _add_failed_call(status, passes, "correction_failed" if "draft" in passes else "draft_failed", e)
         status.update(drafted_by=briefing.MODEL if use_llm else "template", problems=result.problems)
         blockers = []
         if result.ok:
@@ -524,6 +525,7 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
                         status.setdefault("usage", {})[k] = round(status.get("usage", {}).get(k, 0) + v, 4)
                 except Exception as e:
                     critique = {"verdict": "unavailable", "issues": [], "summary": f"skeptic pass failed: {e}"}
+                    _add_failed_call(status, passes, "skeptic_failed", e)
                 doc["checks"]["skeptic"] = critique
                 status["skeptic"] = critique["verdict"]
                 blockers = [f"skeptic: {i.get('problem', '')} ({i.get('quote', '')})"
@@ -563,6 +565,16 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
         status["spend_this_month_usd"] = briefing_spend_this_month()
         status["monthly_ceiling_usd"] = briefing.MONTHLY_BUDGET_USD
     return status
+
+
+def _add_failed_call(status: dict, passes: dict, name: str, error: Exception) -> None:
+    """A call that was billed and then failed still counts toward the month's spend."""
+    usage = getattr(error, "usage", None)
+    if not usage:
+        return
+    passes[name] = dict(usage)
+    for k, v in usage.items():
+        status.setdefault("usage", {})[k] = round(status.get("usage", {}).get(k, 0) + v, 4)
 
 
 SPEND_LOG = "briefing_spend.jsonl"

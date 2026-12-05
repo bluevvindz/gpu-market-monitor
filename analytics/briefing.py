@@ -198,7 +198,7 @@ Shape:
   2. Company results and filings that are new this month.
   2b. Filings and events: only if FACTS has ids starting an_event_ or an_news_. Each one with its date, in its own sentence, in date order. End the paragraph with one sentence saying the data cannot show whether any of them moved a share price. This paragraph never mentions a share price, a return or the chip index.
   3. Markets: each chip stock's month, set against the chip index. Returns only: no filing, event or news item in this paragraph.
-  4. Street prices: one or two sentences from the counts only: how many cards the site tracks ({{an_price_tracked_count}}) and how many listings were left out as suspect or stale ({{an_price_unquoted_count}}), if those facts exist, and that each card's current price is on the site's prices page. Name no card and quote no card's price here.
+  4. Street prices: one or two sentences from the counts only: how many cards the site tracks ({{an_price_tracked_count}}) and how many of those cards were left out as suspect or stale ({{an_price_unquoted_count}}; call them cards, not listings), if those facts exist, and that each card's current price is on the site's prices page. Name no card and quote no card's price here.
   5. What to watch next month: only the dated items in FACTS whose id starts with an_watch_, one line each.
 - Say where each figure comes from in passing (Valve's Steam survey, the company's earnings release, SEC filings, TSMC's monthly report), once per source.
 - About 300 words in the body.
@@ -487,6 +487,15 @@ def draft_with_claude(facts: pd.DataFrame, anomalies: list[dict], month: str,
     return {**out, "_auth": auth, "_usage": usage}
 
 
+class BilledFailure(RuntimeError):
+    """A model call that was billed but gave nothing usable (cut off, or not JSON). Carries what it cost,
+    so the run can still add it to the spend ledger."""
+
+    def __init__(self, message: str, usage: dict):
+        super().__init__(message)
+        self.usage = usage
+
+
 def _ask_claude(system: str, payload: dict) -> tuple[dict, str, dict]:
     """One JSON-in, JSON-out call. Tries keyless sign-in first, then the API key."""
     from . import llm_auth
@@ -504,11 +513,15 @@ def _ask_claude(system: str, payload: dict) -> tuple[dict, str, dict]:
                 print(f"briefing auth: {mode} failed ({type(e).__name__}: {e}); trying {modes[i + 1]}")
                 continue
             raise
+        usage = usage_cost(msg.usage)
         if msg.stop_reason != "end_turn":
-            raise RuntimeError(f"model stopped early: {msg.stop_reason}")
+            raise BilledFailure(f"model stopped early: {msg.stop_reason}", usage)
         text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
         text = re.sub(r"^```(?:json)?|```$", "", text, flags=re.M).strip()
-        return json.loads(text), mode, usage_cost(msg.usage)
+        try:
+            return json.loads(text), mode, usage
+        except ValueError as e:
+            raise BilledFailure(f"model did not return JSON ({e})", usage) from e
     raise RuntimeError(f"no Claude credentials configured ({last})")
 
 

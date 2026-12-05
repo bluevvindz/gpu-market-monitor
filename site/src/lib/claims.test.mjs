@@ -35,6 +35,9 @@ const good = () => ({
     { series: 'AMD total', all: { gain: -10, clears: false }, no_pandemic: { gain: -11, clears: false }, no_pandemic_crypto: { gain: 2, clears: false } },
     { series: 'NVDA total', all: { gain: 10.4, clears: true }, no_pandemic: { gain: 7.9, clears: false }, no_pandemic_crypto: { gain: 21, clears: true } },
   ],
+  squeezeTest: { conclusive: false, slope_pp_per_pp: 0.4, p_value: 0.011 },
+  language: [['2025-01-01', 24], ['2025-02-01', 50], ['2025-03-01', 25], ['2026-01-01', 23], ['2026-02-01', 54], ['2026-04-01', 23], ['2026-11-01', 22]]
+    .map(([month, share_pct]) => ({ month, language: 'Simplified Chinese', share_pct, is_simplified_chinese: true })),
   share: [{ month: '2026-11-01', vendor: 'Intel', share_pct: 5.8, discrete_share_of_identified_pct: 1.1 }],
   segments: [{ ticker: 'INTC', calendar_quarter: '2026-07-01', segment: 'client', revenue: 8 }, { ticker: 'INTC', calendar_quarter: '2026-07-01', segment: 'other', revenue: 7 }],
   quarterly: [
@@ -86,6 +89,16 @@ test('a claim fails when the data turns against it', () => {
   assert.equal(status(k, 'squeeze.pairs-disagree'), 'fail');
   const sr = good(); sr.memory.headline.gpu_latest_pct = 5;
   assert.equal(status(sr, 'squeeze.second-rise'), 'fail', 'no second rise without a rise from the trough');
+  const sa = good(); sa.memory.retail_controls[2].cpu_index = 130;
+  assert.equal(status(sa, 'squeeze.short-answer-yes'), 'fail', 'CPUs surging too: memory is no longer the likeliest reason');
+  const sb = good(); sb.memory.headline.gpu_latest_pct = 8;
+  assert.equal(status(sb, 'squeeze.short-answer-yes'), 'not shown', 'the page shows the "not clearly" branch instead');
+  const sc = good(); sc.squeezeTest = { conclusive: true, slope_pp_per_pp: 0.4 };
+  assert.equal(status(sc, 'squeeze.short-answer-no-dc-link'), 'not shown');
+  const ls = good(); ls.language[2].share_pct = 49; ls.language[3].share_pct = 48;
+  assert.equal(status(ls, 'share.language-spikes-reverse'), 'fail', 'a jump that lasts is a real shift, not sampling');
+  const lp = good(); lp.language.push({ month: '2026-12-01', language: 'Simplified Chinese', share_pct: 52, is_simplified_chinese: true });
+  assert.equal(status(lp, 'share.language-spikes-reverse'), 'pass', 'a jump in the latest month is pending, not a failure');
 });
 
 test('a sentence the page hides is not tested', () => {

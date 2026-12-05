@@ -33,6 +33,9 @@ const listMonths = (ms) => ms.length <= 2 ? ms.join(' and ') : `${ms.slice(0, -1
 const spikeLo = doneSpikes.length ? Math.round(Math.min(...doneSpikes.map((x) => x.share))) : null;
 const spikeHi = doneSpikes.length ? Math.round(Math.max(...doneSpikes.map((x) => x.share))) : null;
 // How many of the language jumps the share chart above also circles (vendor shares jumped with them).
+// China's two big 2021 gaming moves, against the language share in the month each took effect.
+const REG_MONTHS = ['2021-09-01', '2021-12-01'];
+const regsNormal = zhMedian != null && REG_MONTHS.every((m) => { const r = zh.find((q) => q.month === m); return r && Math.abs(r.share_pct - zhMedian) < 5; });
 const circled = doneSpikes.filter((x) => anomalies.includes(x.month)).length;
 const langIntro = [
   'Valve surveys a new sample of Steam users each month, and some months that sample tilts heavily toward users whose Steam is set to Simplified Chinese.',
@@ -40,6 +43,7 @@ const langIntro = [
     ? `Simplified Chinese is usually about ${Math.round(zhMedian)}% of respondents. In ${doneSpikes.length} months since ${doneSpikes[0].month.slice(0, 4)} (${listMonths(doneSpikes.map((x) => monthLabel(x.month)))}) it jumped to ${spikeLo}–${spikeHi}%, and each time it was back near normal by the next survey we have.`
     : '',
   "Real gamers don't change language or leave a country and return within a month or two, so these jumps are a change in who Valve sampled, not in who plays.",
+  regsNormal ? "They don't line up with China's gaming rules either: the September 2021 limits on minors' play and the December 2021 block of Steam's community pages came in months when the share was normal. A VPN wouldn't show here at all, because it changes where a connection seems to come from, not the language Steam is set to." : '',
   'Valve doesn\'t publish why they happen; the one time it explained one, in 2018, it said PCs in internet cafés were being counted more than once.',
   `Gaming PCs in China run a different mix of graphics cards, so when the sample tilts, vendor and model shares move with it.${circled > 0 ? ` The share chart above circles ${circled === doneSpikes.length ? `all ${circled}` : `${circled} of these ${doneSpikes.length}`} months, where vendor shares jumped too, and leaves them out.` : ''}`,
   zhNow ? `In ${monthLabel(zhNow.month)}, ${zhNow.share_pct.toFixed(1)}% of respondents used Simplified Chinese${nowSpike ? ', a jump like the ones above; the next survey will show whether it falls back' : zhMedian != null && Math.abs(zhNow.share_pct - zhMedian) < 5 ? ', a normal month' : ''}.` : '',

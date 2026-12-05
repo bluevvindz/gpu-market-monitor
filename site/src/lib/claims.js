@@ -301,6 +301,17 @@ export const CLAIMS = [
     },
   },
 
+  {
+    id: 'share.language-not-regulation', page: 'share.astro',
+    quote: "They don't line up with China's gaming rules either",
+    shown: (ctx) => (ctx.language || []).length > 0,
+    check: (ctx) => {
+      const { zh, median } = languageSpikes(ctx.language);
+      const at = ['2021-09-01', '2021-12-01'].map((m) => [m, zh.find((r) => r.month === m)?.share]);
+      return { ok: median != null && at.every(([, v]) => v != null && Math.abs(v - median) < 5), detail: `Simplified Chinese share ${at.map(([m, v]) => `${m.slice(0, 7)} ${r1(v)}%`).join(', ')} vs median ${r1(median)}% (each must be within 5 points)` };
+    },
+  },
+
   // ---------------- methodology ----------------
   {
     id: 'methodology.guidance-beats-models', page: 'methodology.astro',

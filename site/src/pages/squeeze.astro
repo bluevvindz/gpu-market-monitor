@@ -70,6 +70,10 @@ const COMPANY_QUOTES = [
   { who: 'Micron, 10-K for fiscal 2025', text: 'During 2025, we shifted a portion of our DRAM supply to the data center and hyperscale cloud markets to meet the strong demand fueled by AI, with emphasis on HBM products, resulting in a revenue mix weighted more prominently toward segments experiencing higher growth.', url: 'https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm' },
   { who: 'Micron, 10-K for fiscal 2026', text: 'Due to the higher performance and more complex manufacturing process, HBM requires a higher number of wafers and more cleanroom space to produce the same number of bits as conventional DRAM in the same technology node.', url: 'https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm' },
 ];
+// The short answer at the top. Only says "yes" while the same cards sit well above their late-2025 low
+// and memory prices are up; otherwise it says the latest prices don't show it (guard: squeeze.short-answer).
+const squeezed = hasPrices && h.gpu_latest_pct != null && h.trough_pct != null && h.gpu_latest_pct - h.trough_pct >= 10 && String(h.trough_month) >= '2025-09' && String(h.trough_month) <= '2025-12' && (x >= 1.5 || h.kit_index_latest >= 150);
+const memUp = kitWords ? `desktop memory kits ${kitWords}` : dramWords ? `the average price Micron got for DRAM ${dramWords}` : null;
 const split = nvdaDcSplit();
 const recent = split.slice(-9);
 const flatLo = recent.length ? Math.min(...recent.map((r) => r.share)) : null;
@@ -81,6 +85,18 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
   </PageHead>
   <Held section="squeeze" />
   <Held section="memory" />
+
+  {hasPrices && h.gpu_latest_pct != null && (
+    <div class="panel" id="answer">
+      <div class="card-kicker">Short answer</div>
+      {squeezed ? (
+        <p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">Yes, since late 2025, and memory prices are the leading explanation. The same gaming cards that had settled to {pct(h.trough_pct)} over MSRP by {ml(h.trough_month)} were {pct(h.gpu_latest_pct)} over in {ml(h.gpu_latest_month)}{h.launch_pct != null && h.gpu_latest_pct > h.launch_pct ? `, more than the ${pct(h.launch_pct)} they launched at` : ''}{memUp ? `, while ${memUp}` : ''}.</p>
+      ) : (
+        <p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">Not clearly, on the latest prices: the same gaming cards were {pct(h.gpu_latest_pct)} over MSRP in {ml(h.gpu_latest_month)}{h.trough_pct != null ? `, against a low of ${pct(h.trough_pct)} in ${ml(h.trough_month)}` : ''}.</p>
+      )}
+      {squeezed && <p style="margin:12px 0 0">The evidence below (memory prices, a product with no graphics memory sold by the same retailer, and the companies' own filings) is consistent with AI's demand for memory raising card prices. It doesn't rule out tariffs, and the comparison with earlier generations at the same age isn't built yet.{!s.conclusive && s.slope_pp_per_pp != null ? " The other route people suspect, NVIDIA shifting toward data centers and away from gamers, shows no link that holds up in our test further down." : ''}</p>}
+    </div>
+  )}
 
   {hasMem && (
     <Section title="The memory squeeze" id="memory">

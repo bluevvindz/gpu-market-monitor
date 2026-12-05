@@ -42,6 +42,24 @@ export function surveyAnomalies() {
   return [...new Set(loadPublic('gpu_vendor_share_monthly').filter((r) => r.is_survey_anomaly).map((r) => String(r.month).slice(0, 10)))].sort();
 }
 
+// Steam survey language mix: months when Simplified Chinese jumped far above its usual share, and whether
+// each fell back by the next month on file. A real change in who plays would last; these come and go.
+// spikeOver: points above the median share that count as a spike. backWithin: months to look ahead.
+export function languageSpikes(rows = loadPublic('steam_language_monthly'), { spikeOver = 15, backWithin = 3 } = {}) {
+  const zh = rows.filter((r) => r.is_simplified_chinese === true || r.is_simplified_chinese === 'True' || r.language === 'Simplified Chinese')
+    .map((r) => ({ month: String(r.month).slice(0, 10), share: +r.share_pct })).sort((a, b) => a.month.localeCompare(b.month));
+  if (!zh.length) return { zh, median: null, spikes: [] };
+  const s = zh.map((r) => r.share).sort((a, b) => a - b);
+  const median = s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+  const ym = (m) => +m.slice(0, 4) * 12 + +m.slice(5, 7);
+  const spikes = zh.map((r, i) => ({ ...r, i })).filter((r) => r.share >= median + spikeOver).map((r) => {
+    const next = zh.slice(r.i + 1).find((q) => ym(q.month) - ym(r.month) <= backWithin && q.share < median + spikeOver);
+    const later = zh.slice(r.i + 1).some((q) => ym(q.month) - ym(r.month) <= backWithin);
+    return { month: r.month, share: r.share, back: next ? { month: next.month, share: next.share } : null, pending: !later && r.i === zh.length - 1 };
+  });
+  return { zh, median, spikes };
+}
+
 // Pipeline source health (public/v1/status.json). is_stale may arrive as a string.
 function readStatus() {
   const file = path.join(PUB, 'status.json');

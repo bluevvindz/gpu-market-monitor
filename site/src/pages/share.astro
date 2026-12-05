@@ -6,7 +6,7 @@ import Tile from '../components/Tile.astro';
 import PageHead from '../components/PageHead.astro';
 import Section from '../components/Section.astro';
 import { load, monthLabel } from '../lib/data.js';
-import { surveyAnomalies, discreteShare, generationAdoption, loadPublic, lflVs, relabelNote } from '../lib/view.js';
+import { surveyAnomalies, discreteShare, generationAdoption, loadPublic, lflVs, relabelNote, languageSpikes } from '../lib/view.js';
 import Cadence from '../components/Cadence.astro';
 import { cadenceFor } from '../lib/cadence.js';
 import { metric } from '../lib/guard.js';
@@ -18,17 +18,46 @@ const share = discreteShare();
 const models = load('share_models', []);
 const lastMonth = share.at(-1)?.month;
 const latest = share.filter((r) => r.month === lastMonth).sort((a, b) => b.discrete_share_of_identified_pct - a.discrete_share_of_identified_pct);
-// Who Valve sampled: survey language mix. Simplified Chinese share swings with Valve's sampling and
-// drags vendor and model shares with it, so read it before reading a one-month move.
+// Who Valve sampled: survey language mix. Some months the sample tilts heavily toward Simplified Chinese
+// users and then tilts back, dragging vendor and model shares with it. Read it before reading a one-month move.
 const lang = loadPublic('steam_language_monthly').map((r) => ({ ...r, month: String(r.month).slice(0, 10) }));
 const zh = lang.filter((r) => r.is_simplified_chinese || r.language === 'Simplified Chinese').sort((a, b) => a.month.localeCompare(b.month));
 const en = lang.filter((r) => r.language === 'English').sort((a, b) => a.month.localeCompare(b.month));
 const langSeries = [...zh.map((r) => ({ month: r.month, lang: 'Simplified Chinese', v: r.share_pct })), ...en.map((r) => ({ month: r.month, lang: 'English', v: r.share_pct }))];
 const zhNow = zh.at(-1);
-// How often flagged survey glitches coincided with a big jump in Chinese-language share (only once there is enough history).
-const zhJump = new Map(zh.filter((r) => r.change_pp != null).map((r) => [r.month, r.change_pp]));
-const glitchWithJump = anomalies.filter((m) => Math.abs(zhJump.get(m) ?? 0) >= 3).length;
-const glitchKnown = anomalies.filter((m) => zhJump.has(m)).length;
+const { median: zhMedian, spikes } = languageSpikes(lang);
+const doneSpikes = spikes.filter((x) => !x.pending);
+const nowSpike = spikes.find((x) => x.pending && x.month === zhNow?.month);
+const listMonths = (ms) => ms.length <= 2 ? ms.join(' and ') : `${ms.slice(0, -1).join(', ')} and ${ms.at(-1)}`;
+// How many of the language jumps the share chart above also circles (vendor shares jumped with them).
+// China's two big 2021 gaming moves, against the language share in the month each took effect.
+const REG_MONTHS = ['2021-09-01', '2021-12-01', '2022-01-01'];
+// Months that hold China's Spring Festival holiday (2025's ran Jan 28 to Feb 4, so both count), plus every October (Golden Week).
+const SPRING_FESTIVAL = ['2018-02', '2019-02', '2020-01', '2021-02', '2022-02', '2023-01', '2024-02', '2025-01', '2025-02', '2026-02', '2027-02', '2028-01'];
+const isHoliday = (m) => SPRING_FESTIVAL.includes(m.slice(0, 7)) || m.slice(5, 7) === '10';
+// The 2018 jump belongs to the internet-café over-count Valve fixed that spring, so it is told separately.
+const recentSpikes = doneSpikes.filter((x) => x.month >= '2019-01-01');
+const holidaySpikes = recentSpikes.filter((x) => isHoliday(x.month)).length;
+// Holiday months on file since 2019, and how many of them show no jump.
+const holidayMonths = zh.filter((r) => r.month >= '2019-01-01' && isHoliday(r.month));
+const holidayQuiet = holidayMonths.filter((r) => !recentSpikes.some((x) => x.month === r.month)).length;
+const yr24 = zh.filter((r) => r.month.startsWith('2024'));
+const hi24 = yr24.length >= 6 ? [Math.round(Math.min(...yr24.map((r) => r.share_pct))), Math.round(Math.max(...yr24.map((r) => r.share_pct)))] : null;
+const circled = recentSpikes.filter((x) => anomalies.includes(x.month)).length;
+const rLo = recentSpikes.length ? Math.round(Math.min(...recentSpikes.map((x) => x.share))) : null;
+const rHi = recentSpikes.length ? Math.round(Math.max(...recentSpikes.map((x) => x.share))) : null;
+const langIntro = [
+  'Valve surveys a new sample of Steam users each month, and some months that sample tilts heavily toward users whose Steam is set to Simplified Chinese.',
+  zhMedian != null && recentSpikes.length >= 2 && recentSpikes.every((x) => x.back)
+    ? `Simplified Chinese is usually about ${Math.round(zhMedian)}% of respondents${hi24 && hi24[1] - zhMedian >= 5 ? `, though it ran higher through most of 2024, peaking at ${hi24[1]}%` : ''}. Since 2019 it has jumped to ${rLo}–${rHi}% in ${recentSpikes.length} months (${listMonths(recentSpikes.map((x) => monthLabel(x.month)))}), and each time it was back near normal by the next survey we have.`
+      + (holidaySpikes > 0 ? ` ${holidaySpikes === recentSpikes.length ? 'All' : holidaySpikes === 1 ? 'One' : ['Two', 'Three', 'Four', 'Five'][holidaySpikes - 2] ?? holidaySpikes} of those fell in Chinese holiday months (Spring Festival or the October Golden Week), when more players in China are online.` : '')
+    : '',
+  `But going from about a quarter of respondents to about half means the ratio of Chinese-language respondents to everyone else roughly tripled${holidayMonths.length >= 5 ? `, and most holiday months show no jump at all (${holidayQuiet} of ${holidayMonths.length} on file since 2019)` : ''}, so most of each jump is most likely a change in who Valve sampled, not in who plays.`,
+  "Valve doesn't publish why these happen. The one time it explained a run of inflated Chinese numbers, in 2018, it said PCs in internet cafés were being counted more than once, and fixed it.",
+  "They don't line up with China's gaming rules either: the September 2021 limits on minors' play and the December 2021 outage of Steam's global store in China came in months when the share was normal. A VPN doesn't change the language Steam is set to, so it can't by itself make this share jump.",
+  `Gaming PCs in China run a different mix of graphics cards, so when the sample tilts, vendor and model shares move with it.${circled > 0 ? ` The share chart above circles ${circled === recentSpikes.length ? `all ${circled} of these` : `${circled} of these ${recentSpikes.length}`} months, where vendor shares jumped too, and leaves them out.` : ''}`,
+  zhNow ? `In ${monthLabel(zhNow.month)}, ${zhNow.share_pct.toFixed(1)}% of respondents used Simplified Chinese${nowSpike ? ', a jump like the ones above; the next survey will show whether it falls back' : zhMedian != null && Math.abs(zhNow.share_pct - zhMedian) < 5 ? ', a normal month' : ''}.` : '',
+].filter(Boolean).join(' ');
 const maxModel = Math.max(...models.map((m) => m.share_pct), 1);
 const pp = (v) => `${v > 0 ? '+' : ''}${v.toFixed(2)} pp`;
 
@@ -90,8 +119,8 @@ const adoptionLine = r50 && r40same
   )}
 
   {zh.length > 0 && (
-    <Section title="Who the survey sampled this month">
-      <Fragment slot="intro">Valve's survey is a sample, and its language mix moves. When it picks up more Simplified Chinese-language users, the GPU mix can shift with them, so a one-month move in vendor share can be a sampling change rather than a market one. {zhNow ? `In ${monthLabel(zhNow.month)}, ${zhNow.share_pct.toFixed(1)}% of respondents used Simplified Chinese${zhNow.change_pp != null ? ` (${zhNow.change_pp > 0 ? '+' : ''}${zhNow.change_pp.toFixed(1)} points on the month)` : ''}.` : ''} {glitchKnown >= 3 ? `${glitchWithJump} of the ${glitchKnown} flagged glitch months we can check came with a swing of 3 points or more in Chinese-language share.` : ''}</Fragment>
+    <Section title="Why some months jump: who the survey sampled">
+      <Fragment slot="intro">{langIntro}</Fragment>
       {zh.length >= 3 ? (
         <div class="panel">
           <Chart cad="share" sources={['steam_survey']} kind="lines" title="Survey language mix" subtitle="Share of Steam survey respondents by language"

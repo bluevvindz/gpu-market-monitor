@@ -12,7 +12,7 @@
 //   shown  (ctx) => is the sentence on the page with this data? Hidden sentences aren't tested.
 //   check  (ctx) => { ok, detail }: does the data still support it? detail is the evidence.
 import { load } from './data.js';
-import { nvdaDcSplit, captureRatio, discreteShare, loadPublic, regimeGate } from './view.js';
+import { nvdaDcSplit, captureRatio, discreteShare, loadPublic, regimeGate, languageSpikes } from './view.js';
 
 const r1 = (v) => (v == null || Number.isNaN(v) ? 'n/a' : Math.round(v * 10) / 10);
 const r2 = (v) => (v == null || Number.isNaN(v) ? 'n/a' : Math.round(v * 100) / 100);
@@ -36,6 +36,8 @@ export function context(over = {}) {
     bottleneck: load('bottleneck', {}),
     memory: load('memory_squeeze', null),
     share: discreteShare(),
+    language: loadPublic('steam_language_monthly'),
+    squeezeTest: load('squeeze', { stats: {} })?.stats || {},
     quarterly: loadPublic('company_quarterly'),
     segments: load('segment_revenue', []),
     regime: regimeGate(),
@@ -191,6 +193,28 @@ export const CLAIMS = [
 
   // ---------------- squeeze ----------------
   {
+    // The short answer at the top of the page. The page only shows the "yes" branch when the cards sit 10+
+    // points above their low and memory is up 1.5x+; this also requires the CPU control to stay flat,
+    // since the "likeliest reason" is memory only while a product without graphics memory hasn't surged.
+    id: 'squeeze.short-answer-yes', page: 'squeeze.astro',
+    quote: 'Yes, since late 2025, and memory prices are the leading explanation.',
+    shown: (ctx) => { const h = mem(ctx); return pricesShown(ctx) && h.gpu_latest_pct != null && h.trough_pct != null && h.gpu_latest_pct - h.trough_pct >= 10 && String(h.trough_month) >= '2025-09' && String(h.trough_month) <= '2025-12' && (h.dram_multiple >= 1.5 || h.kit_index_latest >= 150); },
+    check: (ctx) => {
+      const h = mem(ctx);
+      const c = (ctx.memory.retail_controls || []).filter((r) => !r.partial && r.cpu_index != null && String(r.month) >= EPISODE).map((r) => r.cpu_index);
+      const cpuHi = c.length ? Math.max(...c) : null;
+      const lateLow = String(h.trough_month) >= '2025-09' && String(h.trough_month) <= '2025-12';
+      const ok = h.gpu_latest_pct - h.trough_pct >= 10 && lateLow && (h.dram_multiple >= 1.5 || h.kit_index_latest >= 150) && (cpuHi == null || cpuHi <= 115);
+      return { ok, detail: `low ${r1(h.trough_pct)}% in ${h.trough_month} (must be Sep–Dec 2025), card premium ${r1(h.trough_pct)}% low to ${r1(h.gpu_latest_pct)}% latest (must be 10 points+ up); DRAM multiple ${r2(h.dram_multiple)}, kit index ${r1(h.kit_index_latest)} (one must be 1.5x+); CPU index high ${r1(cpuHi)} (must stay at 115 or below)` };
+    },
+  },
+  {
+    id: 'squeeze.short-answer-no-dc-link', page: 'squeeze.astro',
+    quote: 'shows no link that holds up in our test further down',
+    shown: (ctx) => { const st = ctx.squeezeTest || {}; const h = mem(ctx); return pricesShown(ctx) && h.gpu_latest_pct - h.trough_pct >= 10 && String(h.trough_month) >= '2025-09' && String(h.trough_month) <= '2025-12' && (h.dram_multiple >= 1.5 || h.kit_index_latest >= 150) && !st.conclusive && st.slope_pp_per_pp != null; },
+    check: (ctx) => { const st = ctx.squeezeTest || {}; return { ok: !st.conclusive && (st.p_value_ols >= 0.05 || st.p_value_without_it >= 0.05 || st.p_value >= 0.05), detail: `broader test conclusive = ${st.conclusive}; p = ${st.p_value} (Newey-West), ${st.p_value_ols} (OLS), ${st.p_value_without_it} leaving out the most influential quarter (must not be conclusive, and one of them must be 0.05 or more)` }; },
+  },
+  {
     id: 'squeeze.dc-share-flat', page: 'squeeze.astro',
     quote: 'The demand measure has stopped moving.',
     shown: () => true,
@@ -262,6 +286,30 @@ export const CLAIMS = [
       const per = p.map((x) => x.extra_rise_usd / x.extra_gb);
       const lo = Math.min(...per), hi = Math.max(...per);
       return { ok: p.length === 2 && (lo <= 0 || hi / lo >= 2), detail: `extra rise per extra GB: ${per.map((v) => `$${r1(v)}`).join(' vs ')} (exactly two pairs, differing in sign or by 2x+)` };
+    },
+  },
+
+  // ---------------- share: survey language mix ----------------
+  {
+    id: 'share.language-spikes-reverse', page: 'share.astro',
+    quote: 'so most of each jump is most likely a change in who Valve sampled, not in who plays.',
+    shown: (ctx) => (ctx.language || []).length > 0,
+    check: (ctx) => {
+      const { median, spikes } = languageSpikes(ctx.language);
+      const done = spikes.filter((x) => !x.pending && x.month >= '2019-01-01');
+      const stuck = done.filter((x) => !x.back || Math.abs(x.back.share - median) >= 5);
+      return { ok: done.length >= 2 && stuck.length === 0 && median >= 20 && median <= 30 && done.every((x) => x.share >= 45), detail: `Simplified Chinese median ${r1(median)}%; spikes 15+ points above it: ${done.map((x) => `${x.month.slice(0, 7)} ${r1(x.share)}% -> ${x.back ? `${x.back.month.slice(0, 7)} ${r1(x.back.share)}%` : 'did not fall back within 3 months'}`).join('; ') || 'none'} (median must be 20–30%; need 2+ spikes since 2019, each 45%+ and back within 5 points of the median within 3 months)` };
+    },
+  },
+
+  {
+    id: 'share.language-not-regulation', page: 'share.astro',
+    quote: "They don't line up with China's gaming rules either",
+    shown: (ctx) => (ctx.language || []).length > 0,
+    check: (ctx) => {
+      const { zh, median } = languageSpikes(ctx.language);
+      const at = ['2021-09-01', '2021-12-01', '2022-01-01'].map((m) => [m, zh.find((r) => r.month === m)?.share]);
+      return { ok: median != null && at.every(([, v]) => v != null && Math.abs(v - median) < 5), detail: `Simplified Chinese share ${at.map(([m, v]) => `${m.slice(0, 7)} ${r1(v)}%`).join(', ')} vs median ${r1(median)}% (each must be within 5 points)` };
     },
   },
 

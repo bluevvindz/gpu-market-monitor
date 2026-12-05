@@ -1,6 +1,6 @@
 // The data every guarded sentence and every verdict reads, loaded once. Pass overrides in tests.
 import { load } from './data.js';
-import { nvdaDcSplit, captureRatio, discreteShare, loadPublic, regimeGate, languageSpikes } from './view.js';
+import { nvdaDcSplit, captureRatio, discreteShare, loadPublic, regimeGate, languageSpikes, guidanceVsModelByEra } from './view.js';
 
 export const r1 = (v) => (v == null || Number.isNaN(v) ? 'n/a' : Math.round(v * 10) / 10);
 export const r2 = (v) => (v == null || Number.isNaN(v) ? 'n/a' : Math.round(v * 100) / 100);
@@ -28,6 +28,7 @@ export function context(over = {}) {
     quarterly: loadPublic('company_quarterly'),
     segments: load('segment_revenue', []),
     regime: regimeGate(),
+    guideEras: guidanceVsModelByEra(),
     verdictState: load('verdicts', null),
     ...over,
   };

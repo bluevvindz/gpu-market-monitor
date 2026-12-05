@@ -167,7 +167,12 @@ def main() -> int:
             report["claims"] = claims
             report["status"] = "failed"
     catalog_gap_issue(repo, report, run_url)
-    verdict_issue(repo, run_url)
+    # Only when this run published: a change logged from an unpublished run would be logged again next run.
+    if not (report.get("claims") or {}).get("failed"):
+        try:
+            verdict_issue(repo, run_url)
+        except Exception as e:  # never let the log stop the failure alert below
+            print(f"verdict log failed: {e}", file=sys.stderr)
     gh("POST", f"/repos/{repo}/labels", json={"name": LABEL, "color": "d73a4a"})  # 422 if it exists: fine
     open_issues = gh("GET", f"/repos/{repo}/issues", params={"labels": LABEL, "state": "open"}).json()
     open_issue = open_issues[0] if isinstance(open_issues, list) and open_issues else None

@@ -13,8 +13,10 @@ const CASES = {
     'yes-high': () => good(),
     'yes-easing': () => prem(good(), [['2025-09', 6], ['2025-12', 3], ['2026-05', 60], ['2026-06', 50]]),
     unclear: () => { const c = good(); c.memory.retail_controls[2].cpu_index = 130; return c; },
-    'no-longer': () => prem(good(), [['2025-09', 6], ['2025-12', 3], ['2026-05', 40], ['2026-06', 8]]),
+    'back-near-low': () => prem(good(), [['2025-09', 6], ['2025-12', 3], ['2026-05', 40], ['2026-06', 6]]),
     none: () => prem(good(), [['2025-09', 6], ['2025-12', 3], ['2026-05', 8]]),
+    // Between "yes" (10+ up) and "back near the low" (under 5): no conclusion, so a price near a line can't flip it.
+    gap: () => prem(good(), [['2025-09', 6], ['2025-12', 3], ['2026-05', 40], ['2026-06', 10]]),
   },
   'nvidia.mix': {
     majority: () => good(),
@@ -28,6 +30,8 @@ const CASES = {
     all: () => good(),
     most: () => { const c = good(); c.ladder.summary.push({ series: 'INTC total', guidance_same_quarters_mape_pct: 9, h1_same_quarters_mape_pct: 6 }); return c; },
     none: () => { const c = good(); c.ladder.summary.forEach((s) => { s.guidance_same_quarters_mape_pct = 30; }); return c; },
+    // Pooled numbers favor guidance but one era (4+ quarters) doesn't: "most", not "every company".
+    eraLoss: () => { const c = good(); c.guideEras[0].ai = { n: 12, guide: 12, ours: 11 }; return c; },
   },
   'capture.steady': {
     steady: () => good(),
@@ -43,9 +47,10 @@ test('every variant can be reached, and its guard passes when shown', () => {
   for (const [id, cases] of Object.entries(CASES)) {
     const keys = [...VERDICTS[id].variants.map((v) => v.key)];
     for (const k of keys) assert.ok(cases[k], `${id}: no test case for variant ${k}`);
-    for (const [key, make] of Object.entries(cases)) {
+    for (const [name, make] of Object.entries(cases)) {
+      const key = { gap: 'none', eraLoss: 'most' }[name] ?? name;
       const ctx = make();
-      assert.equal(verdict(id, ctx, null).key, key, `${id} on the ${key} snapshot`);
+      assert.equal(verdict(id, ctx, null).key, key, `${id} on the ${name} snapshot`);
       const mine = evaluate(ctx).filter((r) => r.id.startsWith(`${id}.`));
       assert.deepEqual(mine.filter((r) => r.status === 'fail').map((r) => r.id), [], `${id} ${key}: no variant guard fails`);
       if (key !== 'none') assert.ok(mine.some((r) => r.id.startsWith(`${id}.${key}@`) && r.status === 'pass'), `${id} ${key}: its wording is shown and passes`);
@@ -70,6 +75,28 @@ test('first run adopts the current reading', () => {
   assert.deepEqual(report.changes, []);
 });
 
+test('missing inputs never pick a reading', () => {
+  const a = good(); a.split.at(-1).share = null;
+  assert.equal(rawPick('nvidia.mix', a).key, null, 'a null latest share states nothing, not "under half"');
+  const b = good(); b.split = [{ q: '2026-04-01', share: null }];
+  assert.equal(rawPick('nvidia.mix', b).key, null);
+  const c = good(); c.memory.retail_controls = c.memory.retail_controls.map((r) => ({ ...r, cpu_index: null }));
+  assert.equal(rawPick('squeeze.answer', c).key, 'none', 'no CPU control on file: no yes and no unclear');
+  const d = good(); d.memory.headline.dram_multiple = null;
+  assert.equal(rawPick('squeeze.answer', d).key, 'none', 'no memory prices on file is not "memory no longer up"');
+  const e = good(); e.memory.headline.launch_pct = null;
+  assert.equal(rawPick('squeeze.answer', e).key, null, 'the low is never quoted without the launch premium');
+  const g = good(); g.capture[g.capture.length - 1].ratio = null;
+  assert.equal(rawPick('capture.steady', g).facts.lo > 0, true);
+});
+
+test('capex rule needs 12 back-to-back quarters outside the pandemic and crypto eras', () => {
+  const c = good(); c.capture = c.capture.filter((_, i) => i !== 6);
+  assert.equal(rawPick('capex.link', c).key, 'none', 'a gap in the quarters');
+  const p = good(); p.capture = p.capture.map((r, i) => ({ ...r, q: `20${20 + Math.floor(i / 4)}-${String((i % 4) * 3 + 1).padStart(2, '0')}-01` }));
+  assert.equal(rawPick('capex.link', p).key, 'none', 'pandemic quarters in the window');
+});
+
 test('a new reading goes live only after it holds on a second, different snapshot', () => {
   const s1 = step(null, good(), at(1)).state;
   const minority = CASES['nvidia.mix'].minority();
@@ -83,8 +110,11 @@ test('a new reading goes live only after it holds on a second, different snapsho
   // The same snapshot again (a run with no new data) doesn't confirm it.
   const r3 = step(r2.state, minority, at(3));
   assert.equal(r3.state.verdicts['nvidia.mix'].shown, 'majority');
-  // A different snapshot with the same reading does.
-  const minority2 = CASES['nvidia.mix'].minority(); minority2.split.at(-1).share = 44;
+  // A revision of the same quarter doesn't either.
+  const rev = CASES['nvidia.mix'].minority(); rev.split.at(-1).share = 44;
+  assert.equal(step(r3.state, rev, at(3)).state.verdicts['nvidia.mix'].shown, 'majority');
+  // A later quarter with the same reading does.
+  const minority2 = CASES['nvidia.mix'].minority(); minority2.split.push({ ...minority2.split.at(-1), q: '2026-04-01', share: 44 });
   const r4 = step(r3.state, minority2, at(4));
   assert.equal(r4.state.verdicts['nvidia.mix'].shown, 'minority');
   assert.equal(r4.report.changes[0].to, 'Data centers are no longer the majority');
@@ -130,12 +160,22 @@ test('a verdict that had no reading adopts its first one at once', () => {
   assert.deepEqual(s2.report.changes, []);
 });
 
-test('a state from older rules is reset, not counted as a change', () => {
+test('a rules change keeps the stored reading, so a different one still has to confirm', () => {
   const s1 = step(null, good(), at(1)).state;
-  const r = step({ ...s1, version: VERDICT_VERSION - 1 }, CASES['nvidia.mix'].minority(), at(2));
-  assert.equal(r.state.verdicts['nvidia.mix'].shown, 'minority');
-  assert.deepEqual(r.report.changes, []);
-  assert.equal(verdict('nvidia.mix', good(), { ...s1, version: VERDICT_VERSION - 1 }).key, 'majority', 'old state is ignored on the page');
+  const old = { ...s1, version: VERDICT_VERSION - 1 };
+  const r = step(old, CASES['nvidia.mix'].minority(), at(2));
+  assert.equal(r.state.version, VERDICT_VERSION);
+  assert.equal(r.state.verdicts['nvidia.mix'].shown, 'majority');
+  assert.equal(r.report.pending[0]?.id, 'nvidia.mix');
+  const gone = { ...s1, verdicts: { ...s1.verdicts, 'squeeze.answer': { ...s1.verdicts['squeeze.answer'], shown: 'retired-key' } } };
+  assert.equal(step(gone, good(), at(2)).state.verdicts['squeeze.answer'].shown, 'yes-high', 'a removed wording is replaced at once');
+  assert.equal(verdict('squeeze.answer', good(), gone).key, 'yes-high');
+});
+
+test('a malformed stored candidate does not crash the step', () => {
+  const s1 = step(null, good(), at(1)).state;
+  s1.verdicts['nvidia.mix'] = { ...s1.verdicts['nvidia.mix'], candidate: 'minority', candidate_since: at(1) };
+  assert.doesNotThrow(() => step(s1, CASES['nvidia.mix'].minority(), at(2)));
 });
 
 test('dates: data date moves only when the data does', () => {

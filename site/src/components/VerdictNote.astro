@@ -4,7 +4,7 @@
 const { v, inline = false } = Astro.props;
 const day = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const text = v?.change ? `Our read changed on ${day(v.change.at)}: it was "${v.change.from}", now "${v.change.to}".`
-  : v?.pending ? `The latest data points to a different read ("${v.pending.to}"). Until the next update confirms it, this shows the numbers without a conclusion.`
+  : v?.pending ? 'Our read is being re-checked on new data, so this shows the numbers without a conclusion for now.'
   : null;
 ---
 {text && (inline ? <span class="note verdict-note"> {text}</span> : <p class="note verdict-note" style="margin:12px 0 0">{text}</p>)}

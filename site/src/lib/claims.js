@@ -36,7 +36,7 @@ const pricesShown = (ctx) => memShown(ctx) && (ctx.memory?.gpu_premium || []).so
 // The squeeze page's supporting sentences follow its short answer (verdicts.js): memory is named as the
 // explanation only while the answer is a "yes".
 const squeezeYes = (ctx) => String(verdict('squeeze.answer', ctx).key).startsWith('yes');
-const yesHolds = (ctx) => { const f = squeezeFacts(ctx); return { ok: f.up >= 10 && f.memUp && f.cpuFlat, detail: `${f.detail} (needs cards 10+ points above the late-2025 low, memory up 1.5x+, CPUs at 115 or below)` }; };
+const yesHolds = (ctx) => { const f = squeezeFacts(ctx); return { ok: f.memKnown && f.cpuKnown && f.up >= 10 && f.memUp && f.cpuFlat, detail: `${f.detail} (needs cards 10+ points above the late-2025 low, memory up 1.5x+, CPUs at 115 or below)` }; };
 
 export const CLAIMS = [
   // Home, earnings and guidance headline sentences are verdicts now (verdicts.js), added below.
@@ -123,7 +123,7 @@ export const CLAIMS = [
     id: 'squeeze.cards-followed', page: 'squeeze.astro',
     quote: 'Gaming card prices followed',
     // The page says "followed" only after a 5-point rise; otherwise it states the two levels.
-    shown: (ctx) => { const h = mem(ctx); return pricesShown(ctx) && h.gpu_latest_pct != null && h.launch_pct == null && h.gpu_latest_pct - h.gpu_base_pct >= 5; },
+    shown: (ctx) => { const h = mem(ctx); return pricesShown(ctx) && h.gpu_latest_pct != null && !(h.launch_pct != null && h.trough_pct != null) && h.gpu_latest_pct - h.gpu_base_pct >= 5; },
     check: (ctx) => { const h = mem(ctx); return { ok: h.gpu_latest_pct - h.gpu_base_pct >= 5, detail: `typical card premium over MSRP: ${r1(h.gpu_base_pct)}% late 2025, ${r1(h.gpu_latest_pct)}% latest (must rise 5 points+)` }; },
   },
   {
@@ -147,7 +147,7 @@ export const CLAIMS = [
   {
     id: 'squeeze.cpus-rose-too', page: 'squeeze.astro',
     quote: 'CPUs sold through the same retailer rose too',
-    shown: (ctx) => (ctx.memory?.retail_controls || []).some((r) => !r.partial && r.cpu_index != null) && !squeezeFacts(ctx).cpuFlat,
+    shown: (ctx) => (ctx.memory?.retail_controls || []).some((r) => !r.partial && r.cpu_index != null) && squeezeFacts(ctx).cpuKnown && !squeezeFacts(ctx).cpuFlat,
     check: (ctx) => { const f = squeezeFacts(ctx); return { ok: f.cpuHi > 115, detail: `desktop CPU index high since Sep 2025: ${r1(f.cpuHi)} (must be above 115)` }; },
   },
   {

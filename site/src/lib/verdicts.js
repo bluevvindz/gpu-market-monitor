@@ -18,8 +18,9 @@ import crypto from 'node:crypto';
 import { load } from './data.js';
 import { context, corr, r1, r2 } from './ctx.js';
 
-// Bump when a variant's rule or meaning changes: the stored state is then reset without counting as a change.
-export const VERDICT_VERSION = 1;
+// Bump when a variant's rule or meaning changes (recorded in the state). A stored reading whose key still
+// exists is kept, so a different reading still needs confirming; a removed key is replaced at once.
+export const VERDICT_VERSION = 2;
 const CONFIRM_DAYS = 14;
 const NOTE_DAYS = 120;
 
@@ -27,6 +28,9 @@ const NOTE_DAYS = 120;
 export const multWords = (x) => (x == null ? null : x >= 1.8 && x < 2.3 ? 'roughly doubled' : x >= 2.8 && x < 3.4 ? 'roughly tripled' : x >= 3.4 && x < 3.8 ? 'more than tripled' : x >= 3.8 && x < 4.4 ? 'roughly quadrupled' : `rose about ${x.toFixed(1)}x`);
 
 // ---- facts each verdict is decided on ----
+// Each returns { applies, ...numbers, period, detail }. period is the latest month or quarter the reading
+// rests on: a change of reading confirms only on a later period (or after 14 days), not on a re-run.
+const fin = (x) => typeof x === 'number' && Number.isFinite(x);
 
 // Gaming card premium over MSRP (same basket the squeeze page charts), the late-2025 low, the high since,
 // the CPU control and memory prices.
@@ -41,47 +45,63 @@ export function squeezeFacts(ctx) {
   const since = low ? gp.filter((r) => r.month >= low.month) : [];
   const peak = since.length ? since.reduce((a, b) => (b.v > a.v ? b : a)) : null;
   const last = gp.at(-1) || null;
-  const cpu = (m.retail_controls || []).filter((r) => !r.partial && r.cpu_index != null && String(r.month) >= '2025-09');
-  const cpuHi = cpu.length ? Math.max(...cpu.map((r) => r.cpu_index)) : null;
+  const cpu = (m.retail_controls || []).filter((r) => !r.partial && fin(r.cpu_index) && String(r.month) >= '2025-09');
+  const cpuTop = cpu.length ? cpu.reduce((a, b) => (b.cpu_index > a.cpu_index ? b : a)) : null;
+  const cpuHi = cpuTop ? cpuTop.cpu_index : null;
+  // Missing inputs never count as "no": a rule needs both the memory prices and the CPU control on file.
+  const memKnown = fin(h.dram_multiple) || fin(h.kit_index_latest);
   const memUp = h.dram_multiple >= 1.5 || h.kit_index_latest >= 150;
   const up = last && low ? last.v - low.v : null;
   const offPeak = last && peak ? peak.v - last.v : null;
   return {
-    applies: !!(last && low), low, peak, last, cpuHi, cpuFlat: cpuHi == null || cpuHi <= 115, memUp, up, offPeak,
-    dram: h.dram_multiple, kit: h.kit_index_latest,
+    // The answer always quotes the launch premium next to the low (Kevin, PR 87), so it needs it on file.
+    applies: !!(last && low && fin(h.launch_pct)), low, peak, last, cpuHi, cpuHiMonth: cpuTop ? String(cpuTop.month).slice(0, 7) : null,
+    cpuKnown: cpuHi != null, cpuFlat: cpuHi != null && cpuHi <= 115, memKnown, memUp, up, offPeak,
+    dram: h.dram_multiple, kit: h.kit_index_latest, period: last?.month ?? null,
     detail: `card premium: late-2025 low ${r1(low?.v)}% (${low?.month ?? 'none'}), high since ${r1(peak?.v)}% (${peak?.month ?? 'none'}), latest ${r1(last?.v)}% (${last?.month ?? 'none'}); DRAM multiple ${r2(h.dram_multiple)}, kit index ${r1(h.kit_index_latest)}; CPU index high since Sep 2025 ${r1(cpuHi)}`,
   };
 }
 
 function mixFacts(ctx) {
   const l = (ctx.split || []).at(-1);
-  return { applies: !!l, share: l?.share, q: l?.q, detail: `data-center share of NVIDIA revenue, ${l?.q ?? 'no quarter'}: ${r1(l?.share)}%` };
+  return { applies: !!l && fin(l.share), share: l?.share, q: l?.q, period: l?.q ?? null, detail: `data-center share of NVIDIA revenue, ${l?.q ?? 'no quarter'}: ${r1(l?.share)}%` };
 }
 
+// Regimes rule: the window must be 12 back-to-back quarters with none in the pandemic shortage or a crypto
+// boom, or the rule doesn't hold and the page states no conclusion.
+const SPECIAL = [['2017-01-01', '2018-12-31'], ['2020-04-01', '2022-03-31'], ['2021-01-01', '2022-09-30']];
 function capexFacts(ctx) {
-  const c = ctx.capture || [];
-  const g = c.slice(1).map((r, i) => [r.dc / c[i].dc - 1, r.capex / c[i].capex - 1]).slice(-12);
-  const rho = corr(g);
-  return { applies: c.length > 0, rho, n: g.length, detail: `correlation of quarterly growth, NVIDIA data-center revenue vs four-company capex, last ${g.length} quarters: ${r2(rho)}` };
+  const c = (ctx.capture || []).filter((r) => fin(r.dc) && fin(r.capex) && r.dc > 0 && r.capex > 0);
+  const pairs = c.slice(1).map((r, i) => ({ q: String(r.q).slice(0, 10), gap: (new Date(r.q) - new Date(c[i].q)) / 864e5, x: [r.dc / c[i].dc - 1, r.capex / c[i].capex - 1] })).slice(-12);
+  const clean = pairs.every((p) => p.gap > 80 && p.gap < 100 && !SPECIAL.some(([a, b]) => p.q >= a && p.q <= b));
+  const rho = corr(pairs.map((p) => p.x));
+  return { applies: c.length > 0, rho, n: pairs.length, clean, period: pairs.at(-1)?.q ?? null, detail: `correlation of quarterly growth, NVIDIA data-center revenue vs four-company capex, last ${pairs.length} quarters${clean ? '' : ' (not 12 back-to-back ordinary quarters)'}: ${r2(rho)}` };
 }
 
 function guidanceFacts(ctx) {
   const s = ctx.ladder?.summary || [];
   const both = s.filter((x) => x.guidance_same_quarters_mape_pct != null && x.h1_same_quarters_mape_pct != null);
   const better = both.filter((x) => x.guidance_same_quarters_mape_pct < x.h1_same_quarters_mape_pct);
-  return { applies: true, n: both.length, better: better.length, detail: `guidance more accurate than our next-quarter model for ${better.length} of ${both.length} series compared` };
+  // Regimes rule: "every company" also has to hold era by era (ordinary, crypto, pandemic, AI), not just pooled.
+  const eras = (ctx.guideEras || []).flatMap((s) => ['ordinary', 'crypto', 'pandemic', 'ai'].map((e) => ({ series: s.series, e, x: s[e] }))).filter((r) => r.x && r.x.n >= 4);
+  const eraLosses = eras.filter((r) => !(r.x.guide < r.x.ours));
+  const eraOk = eras.length > 0 && eraLosses.length === 0;
+  return { applies: true, n: both.length, better: better.length, eraOk, period: both.length ? both.map((x) => `${x.series}:${x.n_guidance_same_quarters ?? ''}`).join('|') : null,
+    detail: `guidance more accurate than our next-quarter model for ${better.length} of ${both.length} series compared; by era: ${eras.length ? `${eras.length - eraLosses.length} of ${eras.length} series-eras favor guidance${eraLosses.length ? ` (not: ${eraLosses.map((r) => `${r.series} ${r.e}`).join(', ')})` : ''}` : 'no era data'}` };
 }
 
 function captureFacts(ctx) {
-  const c = (ctx.capture || []).slice(-10).map((r) => r.ratio);
+  const rows = (ctx.capture || []).filter((r) => fin(r.ratio) && r.ratio > 0).slice(-10);
+  const c = rows.map((r) => r.ratio);
   const lo = c.length ? Math.min(...c) : null, hi = c.length ? Math.max(...c) : null;
-  return { applies: c.length > 0, n: c.length, lo, hi, detail: `NVIDIA data-center revenue per $1 of capex, last ${c.length} quarters: ${r2(lo)} to ${r2(hi)} (high/low ${r2(hi / lo)})` };
+  return { applies: c.length > 0, n: c.length, lo, hi, period: rows.at(-1)?.q ?? null, detail: `NVIDIA data-center revenue per $1 of capex, last ${c.length} quarters: ${r2(lo)} to ${r2(hi)} (high/low ${r2(hi / lo)})` };
 }
 
 function dcShareFacts(ctx) {
-  const s = (ctx.split || []).slice(-9).map((r) => r.share);
+  const rows = (ctx.split || []).filter((r) => fin(r.share)).slice(-9);
+  const s = rows.map((r) => r.share);
   const lo = s.length ? Math.min(...s) : null, hi = s.length ? Math.max(...s) : null;
-  return { applies: s.length > 0, n: s.length, lo, hi, detail: `data-center share of NVIDIA revenue, last ${s.length} quarters: ${r1(lo)}% to ${r1(hi)}%` };
+  return { applies: s.length > 0, n: s.length, lo, hi, period: rows.at(-1)?.q ?? null, detail: `data-center share of NVIDIA revenue, last ${s.length} quarters: ${r1(lo)}% to ${r1(hi)}%` };
 }
 
 // ---- the verdicts ----
@@ -92,19 +112,20 @@ export const VERDICTS = {
     facts: squeezeFacts,
     variants: [
       { key: 'yes-high', label: 'Yes, card prices near their high', rule: 'cards 10+ points above their late-2025 low and within 5 of the high since; memory up 1.5x+; CPU control at 115 or below',
-        when: (f) => f.up >= 10 && f.memUp && f.cpuFlat && f.offPeak < 5 },
+        when: (f) => f.memKnown && f.cpuKnown && f.up >= 10 && f.memUp && f.cpuFlat && f.offPeak < 5 },
       { key: 'yes-easing', label: 'Yes, but easing', rule: 'cards 10+ points above their late-2025 low but 5+ below the high since; memory up 1.5x+; CPU control at 115 or below',
-        when: (f) => f.up >= 10 && f.memUp && f.cpuFlat && f.offPeak >= 5 },
+        when: (f) => f.memKnown && f.cpuKnown && f.up >= 10 && f.memUp && f.cpuFlat && f.offPeak >= 5 },
       { key: 'unclear', label: 'Prices are up, but the cause is less clear', rule: 'cards 10+ points above their late-2025 low, but CPUs surged too or memory is no longer up 1.5x',
-        when: (f) => f.up >= 10 && (!f.memUp || !f.cpuFlat) },
-      { key: 'no-longer', label: 'Not anymore', rule: 'cards rose 10+ points above their late-2025 low, and are now back within 10 points of it',
-        when: (f) => f.up < 10 && f.peak.v - f.low.v >= 10 },
+        when: (f) => f.memKnown && f.cpuKnown && f.up >= 10 && (!f.memUp || !f.cpuFlat) },
+      // A gap between "yes" (10+ points up) and this (under 5) so a price near one line doesn't flip the answer.
+      { key: 'back-near-low', label: 'Card prices are back near their late-2025 low', rule: 'cards rose 10+ points above their late-2025 low, and are now less than 5 points above it',
+        when: (f) => f.up < 5 && f.peak.v - f.low.v >= 10 },
     ],
     quotes: [
       ['squeeze.astro', 'yes-high', 'Yes, since late 2025, and memory prices are the leading explanation.'],
       ['squeeze.astro', 'yes-easing', 'Yes, since late 2025, though card prices are easing, and memory prices are the leading explanation.'],
       ['squeeze.astro', 'unclear', 'Card prices are up since late 2025, but the cause is less clear now.'],
-      ['squeeze.astro', 'no-longer', 'Not anymore.'],
+      ['squeeze.astro', 'back-near-low', 'Card prices are back near their late-2025 low.'],
     ],
   },
   'nvidia.mix': {
@@ -123,8 +144,8 @@ export const VERDICTS = {
     what: "Do Big Tech capex and NVIDIA's data-center revenue grow together quarter to quarter?",
     facts: capexFacts,
     variants: [
-      { key: 'unlinked', label: "Their growth rates don't line up", rule: 'correlation of quarterly growth below 0.5, 8+ quarters', when: (f) => f.n >= 8 && f.rho != null && f.rho < 0.5 },
-      { key: 'linked-lately', label: 'Their growth rates have moved together lately', rule: 'correlation of quarterly growth 0.5+, 8+ quarters', when: (f) => f.n >= 8 && f.rho != null && f.rho >= 0.5 },
+      { key: 'unlinked', label: "Their growth rates don't line up", rule: 'correlation of quarterly growth below 0.5 over 12 back-to-back quarters outside the pandemic and crypto eras', when: (f) => f.n >= 12 && f.clean && f.rho != null && f.rho < 0.5 },
+      { key: 'linked-lately', label: 'Their growth rates have moved together lately', rule: 'correlation of quarterly growth 0.5+ over 12 back-to-back quarters outside the pandemic and crypto eras', when: (f) => f.n >= 12 && f.clean && f.rho != null && f.rho >= 0.5 },
     ],
     quotes: [
       ['index.astro', 'unlinked', "Their quarter-to-quarter growth rates don't line up, so capex is context for the level, not a short-term predictor."],
@@ -137,8 +158,8 @@ export const VERDICTS = {
     what: "Is the companies' own guidance more accurate than our best forecasting procedure?",
     facts: guidanceFacts,
     variants: [
-      { key: 'all', label: 'Guidance beat our models for every company', rule: 'guidance more accurate for every series compared', when: (f) => f.n > 0 && f.better === f.n },
-      { key: 'most', label: 'Guidance beat our models for most companies', rule: 'guidance more accurate for more than half the series compared, not all', when: (f) => f.n > 0 && f.better < f.n && f.better > f.n / 2 },
+      { key: 'all', label: 'Guidance beat our models for every company', rule: 'guidance more accurate for every series compared, overall and in every era with 4+ quarters', when: (f) => f.n > 0 && f.better === f.n && f.eraOk },
+      { key: 'most', label: 'Guidance beat our models for most companies', rule: 'guidance more accurate for more than half the series compared, and not every series in every era', when: (f) => f.n > 0 && f.better > f.n / 2 && !(f.better === f.n && f.eraOk) },
     ],
     quotes: [
       ['index.astro', 'all', "on our backtests the companies' guidance was more accurate than our best model-picking procedure"],
@@ -197,7 +218,9 @@ const label = (id, key) => (key === 'none' ? 'no verdict' : VERDICTS[id].variant
 // { key: variant key | 'none' | null, facts, pending: {to, since} | null, change: {at, from, to} | null }
 export function verdict(id, ctx = context(), state = ctx.verdictState ?? load('verdicts', null)) {
   const { key: raw, facts } = rawPick(id, ctx);
-  const s = state && state.version === VERDICT_VERSION ? state.verdicts?.[id] : null;
+  const keys = ['none', ...VERDICTS[id].variants.map((x) => x.key)];
+  const s0 = state?.verdicts?.[id];
+  const s = s0 && keys.includes(s0.shown) ? s0 : null;
   let key = raw, pending = null;
   if (s && raw && raw !== s.shown) {
     key = 'none';
@@ -217,7 +240,6 @@ export function dataFingerprint(ctx, manifest) {
 // One pipeline step: the new state from the previous one and this run's data.
 // report: changes that went live, verdicts with no fitting variant, and readings waiting to confirm.
 export function step(prev, ctx, now = new Date().toISOString(), manifest = null) {
-  const ok = prev && prev.version === VERDICT_VERSION;
   const next = { version: VERDICT_VERSION, verdicts: {}, data_fp: dataFingerprint(ctx, manifest),
     data_changed_at: prev?.data_changed_at ?? now, analysis_changed_at: prev?.analysis_changed_at ?? now };
   if (prev && next.data_fp !== prev.data_fp) next.data_changed_at = now;
@@ -225,7 +247,10 @@ export function step(prev, ctx, now = new Date().toISOString(), manifest = null)
   for (const id of Object.keys(VERDICTS)) {
     const { key: raw, facts } = rawPick(id, ctx);
     const fp = sha(facts.detail);
-    const p = ok ? prev.verdicts?.[id] : null;
+    const period = facts.period ?? null;
+    // A stored reading survives a rules change (VERDICT_VERSION) while its key still exists, so a new
+    // reading still has to confirm.
+    const p = prev?.verdicts?.[id] ?? null;
     const keys = ['none', ...VERDICTS[id].variants.map((x) => x.key)];
     let s;
     if (!p || !keys.includes(p.shown) || (p.shown === 'none' && raw && raw !== 'none')) {
@@ -236,16 +261,17 @@ export function step(prev, ctx, now = new Date().toISOString(), manifest = null)
       s = { ...p, fp, history: [...(p.history || [])] };
       if (p.fp !== fp) next.analysis_changed_at = now;
       if (raw === p.shown || raw == null || raw === 'none') {
-        delete s.candidate; delete s.candidate_since; delete s.candidate_fps;
+        delete s.candidate; delete s.candidate_since; delete s.candidate_periods;
       } else {
-        if (p.candidate !== raw) Object.assign(s, { candidate: raw, candidate_since: now, candidate_fps: [fp] });
-        else if (!p.candidate_fps.includes(fp)) s.candidate_fps = [...p.candidate_fps, fp];
+        // Confirmation needs the reading on a later period (a new month or quarter of data), or 14 days.
+        if (p.candidate !== raw) Object.assign(s, { candidate: raw, candidate_since: now, candidate_periods: [period] });
+        else if (!(p.candidate_periods || []).includes(period)) s.candidate_periods = [...(p.candidate_periods || []), period];
         const days = (new Date(now) - new Date(s.candidate_since)) / 864e5;
-        if (s.candidate_fps.length >= 2 || days >= CONFIRM_DAYS) {
+        if (s.candidate_periods.length >= 2 || days >= CONFIRM_DAYS) {
           s.history.push({ at: now, from: p.shown, to: raw });
           report.changes.push({ id, what: VERDICTS[id].what, from: label(id, p.shown), to: label(id, raw), detail: facts.detail });
           Object.assign(s, { shown: raw, since: now });
-          delete s.candidate; delete s.candidate_since; delete s.candidate_fps;
+          delete s.candidate; delete s.candidate_since; delete s.candidate_periods;
           next.analysis_changed_at = now;
         } else {
           report.pending.push({ id, what: VERDICTS[id].what, from: label(id, p.shown), to: label(id, raw), since: s.candidate_since, detail: facts.detail });

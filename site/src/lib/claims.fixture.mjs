@@ -29,6 +29,10 @@ export const good = () => ({
     { series: 'AMD total', all: { gain: -10, clears: false }, no_pandemic: { gain: -11, clears: false }, no_pandemic_crypto: { gain: 2, clears: false } },
     { series: 'NVDA total', all: { gain: 10.4, clears: true }, no_pandemic: { gain: 7.9, clears: false }, no_pandemic_crypto: { gain: 21, clears: true } },
   ],
+  guideEras: [
+    { series: 'NVDA total', all: { n: 40, guide: 3, ours: 9 }, ordinary: { n: 20, guide: 3, ours: 8 }, crypto: { n: 6, guide: 4, ours: 12 }, pandemic: { n: 7, guide: 3, ours: 10 }, ai: { n: 12, guide: 5, ours: 11 } },
+    { series: 'AMD total', all: { n: 30, guide: 3, ours: 7 }, ordinary: { n: 20, guide: 3, ours: 6 }, crypto: null, pandemic: { n: 2, guide: 9, ours: 3 }, ai: { n: 12, guide: 2, ours: 8 } },
+  ],
   squeezeTest: { conclusive: false, slope_pp_per_pp: 0.4, p_value: 0.011, p_value_ols: 0.097, p_value_without_it: 0.185 },
   language: [['2021-09-01', 24.6], ['2021-12-01', 24.9], ['2022-01-01', 24.1], ['2025-01-01', 24], ['2025-02-01', 50], ['2025-03-01', 25], ['2026-01-01', 23], ['2026-02-01', 54], ['2026-04-01', 23], ['2026-11-01', 22]]
     .map(([month, share_pct]) => ({ month, language: 'Simplified Chinese', share_pct, is_simplified_chinese: true })),

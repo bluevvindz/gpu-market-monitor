@@ -12,6 +12,7 @@ def facts(releases=("NVDA|2026-10-26",)):
     rows = [
         briefing._fact("an_cards_nvidia", "discrete_share", "NVIDIA", "2026-11-01", 72.4, "pct", "Steam"),
         briefing._fact("an_cards_nvidia_mom", "discrete_share_mom_pp", "NVIDIA", "2026-11-01", 0.6, "pp", "Steam"),
+        briefing._fact("an_cards_amd_mom", "discrete_share_mom_pp", "AMD", "2026-11-01", -0.1, "pp", "Steam"),
         briefing._fact("an_mem_gpu_latest", "gpu_premium_median", "cards", "2026-11", 69.0, "pct", "Keepa"),
         briefing._fact("an_price_rtx_5080", "street_price", "RTX 5080", "2026-11-30", 1979.0, "usd", "Keepa"),
         briefing._fact("an_ret_nvda", "total_return_calendar_month", "NVIDIA", "2026-11", -4.2, "pct", "Stooq"),
@@ -27,6 +28,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setattr(export, "PUBLIC", tmp_path / "public")
     monkeypatch.setattr(export, "OUT", tmp_path / "public" / "analytics")
     monkeypatch.setattr(export, "STATE", tmp_path / "state")
+    monkeypatch.setenv("GMM_PRIVATE_DIR", str(tmp_path / "private"))
     monkeypatch.setattr(llm_auth, "available", lambda: ["api_key"])
     spend = []
     return {"spend": spend, "record": lambda *a: spend.append(a)}
@@ -90,7 +92,7 @@ def test_failed_checks_keep_the_last_recap(env):
 
 def test_sceptic_blocker_holds(env):
     ask = asker(["NVIDIA's share of the cards Steam names was {{an_cards_nvidia}} in November."])
-    block = lambda d, f, m: {"verdict": "revise", "issues": [{"quote": "x", "problem": "overclaims", "severity": "blocker"}], "summary": "", "_usage": {}}
+    block = lambda d, f, m: {"verdict": "revise", "issues": [{"quote": "x", "problem": "overclaims", "severity": "blocker"}], "summary": "", "_usage": {}}  # noqa: E731
     out = recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=ask, critique=block)
     assert out["status"].startswith("held") and not (export.OUT / "recap.json").exists()
 
@@ -101,3 +103,56 @@ def test_budget_and_sign_in(env, monkeypatch):
     monkeypatch.setattr(llm_auth, "available", lambda: [])
     assert "sign-in" in recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=ask, critique=ok_critique)["status"]
     assert ask.calls == []
+
+
+def test_recap_state_is_private_and_public_problems_carry_no_values(env, tmp_path):
+    bad = asker(["NVIDIA's share rose to {{an_cards_nvidia}}, and it will likely keep climbing."])
+    out = recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=bad, critique=ok_critique)
+    assert out["status"].startswith("held")
+    assert not (export.STATE / recap.STATE_NAME).exists()
+    assert (tmp_path / "private" / "analytics" / recap.STATE_NAME).exists()
+    assert not any(ch.isdigit() for p in out["problems"] for ch in p)
+
+
+@pytest.mark.parametrize("bullet, expect", [
+    ("NVIDIA's share of the cards Steam names was {{an_cards_nvidia}} and will likely keep climbing into 2027.", "forward-looking"),
+    ("Card prices at {{an_mem_gpu_latest}} in November suggest the AI build-out is reaching gamers.", "verdict language"),
+    ("NVIDIA's share moved {{an_cards_nvidia_mom}} in November, a sign of AI demand.", "verdict language"),
+    ("NVIDIA's share of the cards Steam names rose to {{an_cards_nvidia}} in November.", "no change fact"),
+    ("AMD's share of the cards Steam names moved {{an_cards_amd_mom}} in November.", "sampling noise"),
+    ("x" * 250 + " {{an_cards_nvidia}}", "characters"),
+])
+def test_recap_gates(bullet, expect):
+    assert any(expect in p for p in recap.recap_problems({"bullets": [bullet]}, recap.recap_facts(facts())))
+
+
+def test_malformed_bullets_and_guidance():
+    f = recap.recap_facts(facts())
+    assert recap.recap_problems({"bullets": "abc"}, f) == ["bullets must be a list of non-empty strings"]
+    g = pd.concat([f, pd.DataFrame([briefing._fact("an_release_nvda_q_guide_mid", "next_quarter_revenue_guidance_midpoint", "NVDA", "2026-10-26", 6.5e10, "usd", "8-K")])])
+    ok = "NVIDIA expects revenue of about {{an_release_nvda_q_guide_mid}} next quarter, its own guidance."
+    assert not any("forward-looking" in p for p in recap.recap_problems({"bullets": [ok]}, g))
+
+
+def test_exhausted_month_does_not_block_a_new_release(env):
+    bad = asker(["Card prices rose 69% because of the AI squeeze."])
+    for h in (0, 21, 42):
+        recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW + pd.Timedelta(hours=h), ask=bad, critique=ok_critique)
+    good = asker(["NVIDIA's share of the cards Steam names was {{an_cards_nvidia}} in November."])
+    out = recap.run(facts(("NVDA|2026-10-26", "AMD|2026-09-27")), "2026-11", 0.0, env["record"], now=NOW + pd.Timedelta(hours=70), ask=good, critique=ok_critique)
+    assert out["trigger"] == "earnings" and out["status"] == "published"
+
+
+def test_corrupt_previous_recap_is_ignored(env):
+    export.OUT.mkdir(parents=True, exist_ok=True)
+    (export.OUT / "recap.json").write_text("{not json")
+    good = asker(["NVIDIA's share of the cards Steam names was {{an_cards_nvidia}} in November."])
+    assert recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=good, critique=ok_critique)["status"] == "published"
+
+
+def test_sceptic_error_is_labelled(env):
+    good = asker(["NVIDIA's share of the cards Steam names was {{an_cards_nvidia}} in November."])
+    def boom(*a):
+        raise RuntimeError("api down")
+    out = recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=good, critique=boom)
+    assert any("sceptic unavailable" in p for p in out["problems"])

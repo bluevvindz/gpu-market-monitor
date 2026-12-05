@@ -33,6 +33,8 @@ const EPISODE = '2025-09';
 const mem = (ctx) => ctx.memory?.headline || {};
 const memShown = (ctx) => (ctx.memory?.dram_index || []).length > 0;
 const pricesShown = (ctx) => memShown(ctx) && (ctx.memory?.gpu_premium || []).some((r) => !r.partial);
+// The squeeze page's own test for card prices (hasPrices), independent of Micron's series.
+const cardPrices = (ctx) => (ctx.memory?.gpu_premium || []).some((r) => !r.partial);
 // The squeeze page's supporting sentences follow its short answer (verdicts.js): memory is named as the
 // explanation only while the answer is a "yes".
 const squeezeYes = (ctx) => String(verdict('squeeze.answer', ctx).key).startsWith('yes');
@@ -104,19 +106,19 @@ export const CLAIMS = [
   {
     id: 'squeeze.short-answer-no-dc-link', page: 'squeeze.astro',
     quote: 'shows no link that holds up in our test further down',
-    shown: (ctx) => { const st = ctx.squeezeTest || {}; return pricesShown(ctx) && squeezeYes(ctx) && !st.conclusive && st.slope_pp_per_pp != null; },
+    shown: (ctx) => { const st = ctx.squeezeTest || {}; return squeezeYes(ctx) && !st.conclusive && st.slope_pp_per_pp != null; },
     check: (ctx) => { const st = ctx.squeezeTest || {}; return { ok: !st.conclusive && (st.p_value_ols >= 0.05 || st.p_value_without_it >= 0.05 || st.p_value >= 0.05), detail: `broader test conclusive = ${st.conclusive}; p = ${st.p_value} (Newey-West), ${st.p_value_ols} (OLS), ${st.p_value_without_it} leaving out the most influential quarter (must not be conclusive, and one of them must be 0.05 or more)` }; },
   },
   {
     id: 'squeeze.through-memory', page: 'squeeze.astro',
     quote: 'The evidence points to memory as the channel through which AI demand reached gamers in 2026.',
     // With prices on the page it follows the short answer; without them it rests on Micron's prices alone.
-    shown: (ctx) => memShown(ctx) && (!pricesShown(ctx) || squeezeYes(ctx)),
+    shown: (ctx) => (cardPrices(ctx) && squeezeYes(ctx)) || (!cardPrices(ctx) && memShown(ctx)),
+    // With card prices on the page it says what the short answer's "yes" rule says; without them, Micron's prices alone.
     check: (ctx) => {
+      if (cardPrices(ctx)) return yesHolds(ctx);
       const h = mem(ctx);
-      const prices = pricesShown(ctx);
-      const rose = !prices || (h.gpu_latest_pct != null && h.gpu_base_pct != null && h.gpu_latest_pct - h.gpu_base_pct >= 5);
-      return { ok: h.dram_multiple >= 1.5 && rose, detail: `Micron DRAM price multiple ${r2(h.dram_multiple)} (must be 1.5x+); card premium ${r1(h.gpu_base_pct)}% to ${r1(h.gpu_latest_pct)}% (must rise 5 points+)` };
+      return { ok: h.dram_multiple >= 1.5, detail: `Micron DRAM price multiple ${r2(h.dram_multiple)} (must be 1.5x+; no card prices on the page)` };
     },
   },
   {
@@ -153,7 +155,7 @@ export const CLAIMS = [
   {
     id: 'squeeze.channel-memory', page: 'squeeze.astro',
     quote: 'The AI-to-gamer channel in 2026 ran through memory, which this regression',
-    shown: (ctx) => pricesShown(ctx) && squeezeYes(ctx),
+    shown: squeezeYes,
     check: yesHolds,
   },
   {
@@ -216,7 +218,7 @@ export const CLAIMS = [
   {
     id: 'methodology.strongest-channel', page: 'methodology.astro',
     quote: 'The strongest channel in 2026, the memory shortage',
-    shown: (ctx) => pricesShown(ctx) && squeezeYes(ctx),
+    shown: squeezeYes,
     check: yesHolds,
   },
   {

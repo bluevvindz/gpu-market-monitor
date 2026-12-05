@@ -6,7 +6,7 @@
 // Rules, in order of safety:
 // - Variants are tried in order and the first whose rule holds is the reading ("raw" pick).
 // - No variant holds: the page shows the numbers with no conclusion ('none') and an alert opens.
-// - A change of reading only goes live once it has held on two different data snapshots, or for
+// - A change of reading only goes live once it has held on a later month or quarter of data, or for
 //   14 days. Until then the page shows the numbers with no conclusion and says the read is being
 //   re-checked; it never shows a reading the current data doesn't support.
 // - Every change is shown on the page ("Our read changed on <date>") and logged in an issue.
@@ -113,6 +113,8 @@ function dcShareFacts(ctx) {
 export const VERDICTS = {
   'squeeze.answer': {
     what: 'Is AI demand squeezing gamers? (squeeze page short answer)',
+    // Built from Keepa prices: the public change log names the reading, not the numbers.
+    licensed: true,
     facts: squeezeFacts,
     variants: [
       { key: 'yes-high', label: 'Yes, card prices near their high', rule: 'cards 10+ points above their late-2025 low and within 5 of the high since; memory up 1.5x+; CPU control at 115 or below',
@@ -122,8 +124,8 @@ export const VERDICTS = {
       { key: 'unclear', label: 'Prices are up, but the cause is less clear', rule: 'cards 10+ points above their late-2025 low, but CPUs surged too or memory is no longer up 1.5x',
         when: (f) => f.memKnown && f.cpuKnown && f.up >= 10 && (!f.memUp || !f.cpuFlat) },
       // A gap between "yes" (10+ points up) and this (under 5) so a price near one line doesn't flip the answer.
-      { key: 'back-near-low', label: 'Card prices are back near their late-2025 low', rule: 'cards rose 10+ points above their late-2025 low, and are now less than 5 points above it',
-        when: (f) => f.up < 5 && f.peak.v - f.low.v >= 10 },
+      { key: 'back-near-low', label: 'Card prices are back near their late-2025 low', rule: 'cards rose 10+ points above their late-2025 low, and are now within 5 points of it, either side',
+        when: (f) => Math.abs(f.up) < 5 && f.peak.v - f.low.v >= 10 },
     ],
     quotes: [
       ['squeeze.astro', 'yes-high', 'Yes, since late 2025, and memory prices are the leading explanation.'],
@@ -163,7 +165,7 @@ export const VERDICTS = {
     facts: guidanceFacts,
     variants: [
       { key: 'all', label: 'Guidance beat our models for every company', rule: 'guidance more accurate for every series compared, overall and in every era with 4+ quarters', when: (f) => f.n > 0 && f.better === f.n && f.eraOk },
-      { key: 'most', label: 'Guidance beat our models for most companies', rule: 'guidance more accurate for more than half the series compared, and not every series in every era', when: (f) => f.n > 0 && f.better > f.n / 2 && !(f.better === f.n && f.eraOk) },
+      { key: 'most', label: 'Guidance beat our models for most companies', rule: 'guidance more accurate for more than half the series compared, not all', when: (f) => f.n > 0 && f.better > f.n / 2 && f.better < f.n },
     ],
     quotes: [
       ['index.astro', 'all', "on our backtests the companies' guidance was more accurate than our best model-picking procedure"],
@@ -202,6 +204,16 @@ export const VERDICTS = {
   },
 };
 
+// A stored verdict as written by step(), with any malformed field reset rather than trusted.
+function clean(s) {
+  if (!s || typeof s !== 'object') return null;
+  const out = { ...s, history: Array.isArray(s.history) ? s.history.filter((h) => h && typeof h.at === 'string') : [] };
+  if (s.candidate != null && !(Array.isArray(s.candidate_periods) && !Number.isNaN(Date.parse(s.candidate_since)))) {
+    delete out.candidate; delete out.candidate_since; delete out.candidate_periods;
+  }
+  return out;
+}
+
 const sha = (s) => crypto.createHash('sha1').update(s).digest('hex').slice(0, 12);
 
 // The reading the data supports right now: first variant whose rule holds, else 'none'.
@@ -223,7 +235,7 @@ const label = (id, key) => (key === 'none' ? 'no verdict' : VERDICTS[id].variant
 export function verdict(id, ctx = context(), state = ctx.verdictState ?? load('verdicts', null)) {
   const { key: raw, facts } = rawPick(id, ctx);
   const keys = ['none', ...VERDICTS[id].variants.map((x) => x.key)];
-  const s0 = state?.verdicts?.[id];
+  const s0 = clean(state?.verdicts?.[id]);
   const s = s0 && keys.includes(s0.shown) ? s0 : null;
   let key = raw, pending = null;
   if (s && raw && raw !== s.shown) {
@@ -254,12 +266,12 @@ export function step(prev, ctx, now = new Date().toISOString(), manifest = null)
     const period = facts.period ?? null;
     // A stored reading survives a rules change (VERDICT_VERSION) while its key still exists, so a new
     // reading still has to confirm.
-    const p = prev?.verdicts?.[id] ?? null;
+    const p = clean(prev?.verdicts?.[id]);
     const keys = ['none', ...VERDICTS[id].variants.map((x) => x.key)];
     let s;
     if (!p || !keys.includes(p.shown) || (p.shown === 'none' && raw && raw !== 'none')) {
       // First reading (or the first time this verdict has one): adopt it, nothing to compare with.
-      s = { shown: raw ?? 'none', since: now, fp, history: prev?.verdicts?.[id]?.history ?? [] };
+      s = { shown: raw ?? 'none', since: now, fp, history: p?.history ?? [] };
       if (p?.fp !== fp) next.analysis_changed_at = now;
     } else {
       s = { ...p, fp, history: [...(p.history || [])] };
@@ -273,17 +285,17 @@ export function step(prev, ctx, now = new Date().toISOString(), manifest = null)
         const days = (new Date(now) - new Date(s.candidate_since)) / 864e5;
         if (s.candidate_periods.length >= 2 || days >= CONFIRM_DAYS) {
           s.history.push({ at: now, from: p.shown, to: raw });
-          report.changes.push({ id, what: VERDICTS[id].what, from: label(id, p.shown), to: label(id, raw), detail: facts.detail });
+          report.changes.push({ id, what: VERDICTS[id].what, from: label(id, p.shown), to: label(id, raw), detail: VERDICTS[id].licensed ? '' : facts.detail });
           Object.assign(s, { shown: raw, since: now });
           delete s.candidate; delete s.candidate_since; delete s.candidate_periods;
           next.analysis_changed_at = now;
         } else {
-          report.pending.push({ id, what: VERDICTS[id].what, from: label(id, p.shown), to: label(id, raw), since: s.candidate_since, detail: facts.detail });
+          report.pending.push({ id, what: VERDICTS[id].what, from: label(id, p.shown), to: label(id, raw), since: s.candidate_since, detail: VERDICTS[id].licensed ? '' : facts.detail });
         }
       }
     }
     s.history = s.history.slice(-20);
-    if (raw === 'none') report.none.push({ id, what: VERDICTS[id].what, detail: facts.detail });
+    if (raw === 'none') report.none.push({ id, what: VERDICTS[id].what, detail: VERDICTS[id].licensed ? '' : facts.detail });
     next.verdicts[id] = s;
   }
   return { state: next, report };

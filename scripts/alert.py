@@ -135,12 +135,12 @@ def verdict_issue(repo: str, run_url: str) -> None:
             "title": "Site conclusions: changes and gaps",
             "body": ("A log of the site's headline conclusions changing with the data (site/src/lib/verdicts.js). "
                      "Nothing here blocks publishing. Each change went live only after the new reading held on a "
-                     "second data update or for 14 days, and the page says when it changed. A verdict that no "
+                     "later month or quarter of data or for 14 days, and the page says when it changed. A verdict that no "
                      "approved wording fits shows its numbers without a conclusion until a wording is added.\n\n<!-- none: -->"),
             "labels": [VERDICT_LABEL]}).json()
-    lines = [f"- **{c['what']}** changed from \"{c['from']}\" to \"{c['to']}\". Evidence: {c['detail']}" for c in changes]
+    lines = [f"- **{c['what']}** changed from \"{c['from']}\" to \"{c['to']}\". " + (f"Evidence: {c['detail']}" if c.get('detail') else "") for c in changes]
     if sig not in (issue.get("body") or ""):
-        lines += [f"- **{n['what']}**: no approved wording fits, so the page shows the numbers only. Evidence: {n['detail']}" for n in none]
+        lines += [f"- **{n['what']}**: no approved wording fits, so the page shows the numbers only." + (f" Evidence: {n['detail']}" if n.get('detail') else "") for n in none]
         if not none:
             lines.append("- Every verdict has a fitting wording again.")
         body = re.sub(r"<!-- none:.*? -->", "", issue.get("body") or "") + sig
@@ -167,8 +167,9 @@ def main() -> int:
             report["claims"] = claims
             report["status"] = "failed"
     catalog_gap_issue(repo, report, run_url)
-    # Only when this run published: a change logged from an unpublished run would be logged again next run.
-    if not (report.get("claims") or {}).get("failed"):
+    # Only when this run's state reached the data branch: otherwise the next run logs the same change again.
+    marker = os.environ.get("PUBLISHED_MARKER")
+    if marker and Path(marker).is_file():
         try:
             verdict_issue(repo, run_url)
         except Exception as e:  # never let the log stop the failure alert below

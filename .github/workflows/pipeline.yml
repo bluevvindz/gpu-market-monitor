@@ -129,8 +129,8 @@ jobs:
         run: python -m gmm.licensing data/public
 
       # Headline conclusions are verdicts (site/src/lib/verdicts.js): each picks the approved wording
-      # this run's data supports. A change goes live only once it holds on a second snapshot or for
-      # 14 days; meanwhile the page shows the numbers without a conclusion. Writes
+      # this run's data supports. A change goes live only once it holds on a later month or quarter of
+      # data or for 14 days; meanwhile the page shows the numbers without a conclusion. Writes
       # public/v1/analytics/verdicts.json, which the claim guards below and the site read. If this
       # step fails, the last state on the data branch stays in use.
       - name: Verdicts
@@ -168,8 +168,9 @@ jobs:
           # Squash to a single commit: raw snapshots and run_log.jsonl are the
           # audit trail, so git history isn't needed and the repo stays small.
           git checkout -q --orphan data-squash
-          git commit -q -m "data snapshot $(date -u +%Y-%m-%dT%H:%MZ) run ${{ github.run_id }}" || exit 0
-          for i in 1 2 3 4; do git push -f origin HEAD:refs/heads/data && break || sleep $((i*5)); done
+          # $RUNNER_TEMP/published tells the alert step this run's state (verdicts.json included) is live.
+          git commit -q -m "data snapshot $(date -u +%Y-%m-%dT%H:%MZ) run ${{ github.run_id }}" || { touch "$RUNNER_TEMP/published"; exit 0; }
+          for i in 1 2 3 4; do git push -f origin HEAD:refs/heads/data && touch "$RUNNER_TEMP/published" && break || sleep $((i*5)); done
 
       # Keepa T&C s.18(8): after the purge, delete every cached copy as well.
       - name: Delete private caches after a Keepa purge
@@ -225,6 +226,7 @@ jobs:
           ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
           CLAIMS_REPORT: ${{ runner.temp }}/claims_report.json
           VERDICTS_REPORT: ${{ runner.temp }}/verdicts_report.json
+          PUBLISHED_MARKER: ${{ runner.temp }}/published
         run: python scripts/alert.py
 
       - name: Upload run report

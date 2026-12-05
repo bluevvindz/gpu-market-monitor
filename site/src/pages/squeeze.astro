@@ -80,9 +80,10 @@ const pctM = (r) => (r ? `${pct(r.v)} over MSRP in ${ml(r.month)}` : '');
 const dcShare = pickVerdict('dcshare.flat');
 const memUp = kitWords ? `desktop memory kits ${kitWords}` : dramWords ? `the average price Micron got for DRAM ${dramWords}` : null;
 const split = nvdaDcSplit();
-const recent = split.slice(-9);
-const flatLo = recent.length ? Math.min(...recent.map((r) => r.share)) : null;
-const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
+// The range quoted next to the data-center verdict is the verdict's own (nulls skipped).
+const recent = { length: dcShare.facts.n };
+const flatLo = dcShare.facts.lo;
+const flatHi = dcShare.facts.hi;
 ---
 <Base title="The AI squeeze" description="Did AI's demand for memory reach gaming card prices? Micron's filings and retail prices, with what the data can't show.">
   <PageHead eyebrow="The core question" title="Is AI demand squeezing gamers?">
@@ -101,7 +102,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
       ) : answer.key === 'unclear' ? (
         <p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">Card prices are up since late 2025, but the cause is less clear now. The same gaming cards launched about {pct(h.launch_pct)} over MSRP, had settled to {pct(af.low.v)} by {ml(af.low.month)} and were {pct(af.last.v)} over in {ml(af.last.month)}, but {!af.cpuFlat ? `desktop CPUs at the same retailer, which carry no graphics memory, rose as well (index ${Math.round(af.cpuHi)} in ${ml(af.cpuHiMonth)}, September 2025 = 100)` : 'memory prices are no longer up by half or more'}.</p>
       ) : answer.key === 'back-near-low' ? (
-        <p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">Card prices are back near their late-2025 low. The same gaming cards launched about {pct(h.launch_pct)} over MSRP, settled to {pct(af.low.v)} by {ml(af.low.month)}, reached {pctM(af.peak)} and were {pct(af.last.v)} in {ml(af.last.month)}.</p>
+        <p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">Card prices are back near their late-2025 low. The same gaming cards launched about {pct(h.launch_pct)} over MSRP, settled to {pct(af.low.v)} by {ml(af.low.month)}, reached {pctM(af.peak)} and were {af.last.v < 0 ? `${pct(-af.last.v)} under` : `${pct(af.last.v)} over`} MSRP in {ml(af.last.month)}.</p>
       ) : (
         <p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">The same gaming cards launched about {pct(h.launch_pct)} over MSRP, settled to {pct(af.low.v)} by {ml(af.low.month)} and were {pct(af.last.v)} over in {ml(af.last.month)}.</p>
       )}
@@ -160,7 +161,7 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
             options={{ x: 'month', y: 'v', z: 'group', series: [['Memory kits', '--seg-dc'], ['CPUs', '--ink-3']], yFormat: 'num', periodLabel: 'month', ruleY: 100, eras: true,
               table: [['month', 'Month', 'month'], ['group', 'Products', 'text'], ['v', 'Index', 'num']] }}
             height={240}><Keepa slot="source" /></Chart>
-          <p class="note">Memory kits rose months before card prices did{h.kit_index_peak != null ? `: they peaked at ${Math.round(h.kit_index_peak)} in ${ml(h.kit_index_peak_month)} and stood at ${Math.round(h.kit_index_latest)} in ${ml(h.kit_index_month)}, while most of the card rise came in the second half of 2026` : ''}. That ordering fits memory costs reaching cards with a delay, but it is one episode, so we don't put a number on the lag. {af.cpuFlat ? "CPUs sell through the same retailer and channel and show no surge, so the retailer and the channel don't explain the card rise." : `CPUs sold through the same retailer rose too (index high of ${Math.round(af.cpuHi)}), so the retailer or the channel may explain part of the card rise.`} They don't test tariffs, because graphics cards and CPUs are classified and taxed differently; the tariff evidence is in the table of other drivers below.</p>
+          <p class="note">Memory kits rose months before card prices did{h.kit_index_peak != null ? `: they peaked at ${Math.round(h.kit_index_peak)} in ${ml(h.kit_index_peak_month)} and stood at ${Math.round(h.kit_index_latest)} in ${ml(h.kit_index_month)}, while most of the card rise came in the second half of 2026` : ''}. That ordering fits memory costs reaching cards with a delay, but it is one episode, so we don't put a number on the lag. {af.cpuFlat ? "CPUs sell through the same retailer and channel and show no surge, so the retailer and the channel don't explain the card rise." : af.cpuKnown ? `CPUs sold through the same retailer rose too (index ${Math.round(af.cpuHi)} in ${ml(af.cpuHiMonth)}), so the retailer or the channel may explain part of the card rise.` : ''} They don't test tariffs, because graphics cards and CPUs are classified and taxed differently; the tariff evidence is in the table of other drivers below.</p>
         </div>
       )}
 

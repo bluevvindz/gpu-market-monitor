@@ -30,7 +30,7 @@ const CASES = {
     all: () => good(),
     most: () => { const c = good(); c.ladder.summary.push({ series: 'INTC total', guidance_same_quarters_mape_pct: 9, h1_same_quarters_mape_pct: 6 }); return c; },
     none: () => { const c = good(); c.ladder.summary.forEach((s) => { s.guidance_same_quarters_mape_pct = 30; }); return c; },
-    // Pooled numbers favor guidance but one era (4+ quarters) doesn't: "most", not "every company".
+    // Pooled numbers favor guidance for every company but one era (4+ quarters) doesn't: no conclusion.
     eraLoss: () => { const c = good(); c.guideEras[0].ai = { n: 12, guide: 12, ours: 11 }; return c; },
   },
   'capture.steady': {
@@ -48,7 +48,7 @@ test('every variant can be reached, and its guard passes when shown', () => {
     const keys = [...VERDICTS[id].variants.map((v) => v.key)];
     for (const k of keys) assert.ok(cases[k], `${id}: no test case for variant ${k}`);
     for (const [name, make] of Object.entries(cases)) {
-      const key = { gap: 'none', eraLoss: 'most' }[name] ?? name;
+      const key = { gap: 'none', eraLoss: 'none' }[name] ?? name;
       const ctx = make();
       assert.equal(verdict(id, ctx, null).key, key, `${id} on the ${name} snapshot`);
       const mine = evaluate(ctx).filter((r) => r.id.startsWith(`${id}.`));
@@ -205,4 +205,27 @@ test('the late-2025 low counts only months with the full basket, as the page hea
   c.memory.headline.basket_full_from = '2025-11';
   const f = rawPick('squeeze.answer', c).facts;
   assert.deepEqual(f.low, { month: '2025-11', v: 3 });
+});
+
+test('second review: edge cases', () => {
+  // Far below the late-2025 low is not "back near" it.
+  assert.equal(rawPick('squeeze.answer', prem(good(), [['2025-09', 6], ['2025-12', 3], ['2026-05', 40], ['2026-06', -15]])).key, 'none');
+  // Every company overall but not every era: no conclusion, not "most".
+  const g = good(); g.guideEras[0].ai = { n: 12, guide: 12, ours: 11 };
+  assert.equal(rawPick('guidance.models', g).key, 'none');
+  // Malformed state never crashes the page or the step.
+  const s1 = step(null, good(), at(1)).state;
+  s1.verdicts['nvidia.mix'].history = {};
+  s1.verdicts['capex.link'] = { ...s1.verdicts['capex.link'], candidate: 'linked-lately', candidate_periods: 'x', candidate_since: 'never' };
+  assert.doesNotThrow(() => verdict('nvidia.mix', good(), s1));
+  assert.doesNotThrow(() => step(s1, good(), at(2)));
+  // The squeeze change log carries no Keepa-derived numbers.
+  const r = step(s1, CASES['squeeze.answer'].unclear(), at(2)).report;
+  assert.ok(r.pending.find((x) => x.id === 'squeeze.answer') && r.pending.every((x) => x.id !== 'squeeze.answer' || x.detail === ''));
+});
+
+test('the memory-channel sentence follows the "yes" rule when card prices are shown', () => {
+  const c = good(); c.memory.headline.dram_multiple = 1.4; c.memory.headline.kit_index_latest = 380;
+  assert.equal(verdict('squeeze.answer', c, null).key, 'yes-high');
+  assert.equal(evaluate(c).find((r) => r.id === 'squeeze.through-memory').status, 'pass');
 });

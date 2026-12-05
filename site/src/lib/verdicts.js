@@ -320,3 +320,10 @@ export function verdictClaims() {
 export function stamps(state = load('verdicts', null), meta = load('meta', {})) {
   return { data: state?.data_changed_at ?? meta?.refreshed_at ?? null, analysis: state?.analysis_changed_at ?? meta?.refreshed_at ?? null };
 }
+
+// With the "What changed" recap: "Analysis updated" is the later of the verdicts' last re-check and the last published "What changed" recap.
+export function stampsWithRecap(state = load('verdicts', null), meta = load('meta', {}), recap = load('recap', null)) {
+  const analysis = [state?.analysis_changed_at ?? meta?.refreshed_at, recap?.published_at]
+    .filter((d) => d && !Number.isNaN(Date.parse(d))).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1) ?? null;
+  return { data: state?.data_changed_at ?? meta?.refreshed_at ?? null, analysis };
+}

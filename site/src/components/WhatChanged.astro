@@ -1,0 +1,21 @@
+---
+// The monthly "What changed" recap (analytics/recap.py): written by a model from the site's own figures,
+// published only after the same checks as the briefing. It reports moves only and never changes a conclusion.
+// If a month's recap fails its checks, the last good one stays up, labelled with its own month and date.
+import { load } from '../lib/data.js';
+const recap = load('recap', null);
+const bullets = Array.isArray(recap?.bullets) ? recap.bullets.filter((b) => typeof b === 'string' && b.trim()) : [];
+const at = recap?.published_at && !Number.isNaN(Date.parse(recap.published_at)) ? new Date(recap.published_at) : null;
+const day = at ? at.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : null;
+const month = /^\d{4}-\d{2}$/.test(recap?.month ?? '')
+  ? new Date(recap.month + '-01T00:00:00Z').toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : null;
+const why = recap?.trigger === 'earnings' ? 'after a new earnings release' : month ? `for ${month} data` : 'for the latest data';
+---
+{bullets.length > 0 && day && (
+  <section class="panel what-changed" aria-labelledby="what-changed-h" style="margin-bottom:24px">
+    <div class="card-kicker">What changed</div>
+    <h2 id="what-changed-h" class="what-changed-h">{month && recap?.trigger !== 'earnings' ? `In the ${month} data` : 'In the latest data'}</h2>
+    <ul class="key">{bullets.map((b) => <li>{b}</li>)}</ul>
+    <p class="fine">Written {day} {why} by an AI model. Every number is filled in from this site's data, up and down words are checked against it, and a second AI pass looked for overclaiming before it went up. It reports what moved; the conclusions on each page come from fixed rules, not from this note.</p>
+  </section>
+)}

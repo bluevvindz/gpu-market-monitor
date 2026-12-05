@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { VERDICTS, VERDICT_VERSION, verdict, rawPick, step, multWords } from './verdicts.js';
 import { evaluate } from './claims.js';
 import { good } from './claims.fixture.mjs';
+import { stampsWithRecap as stamps } from './verdicts.js';
 
 const at = (d) => `2027-01-${String(d).padStart(2, '0')}T00:00:00.000Z`;
 const prem = (c, rows) => { c.memory.gpu_premium = rows.map(([month, all_pct]) => ({ month: `${month}-01`, nvidia_pct: all_pct, all_pct })); return c; };
@@ -228,4 +229,13 @@ test('the memory-channel sentence follows the "yes" rule when card prices are sh
   const c = good(); c.memory.headline.dram_multiple = 1.4; c.memory.headline.kit_index_latest = 380;
   assert.equal(verdict('squeeze.answer', c, null).key, 'yes-high');
   assert.equal(evaluate(c).find((r) => r.id === 'squeeze.through-memory').status, 'pass');
+});
+
+test('"Analysis updated" is the later of the verdict re-check and the recap, and ignores bad dates', () => {
+  const st = { data_changed_at: '2026-12-01T00:00:00Z', analysis_changed_at: '2026-12-01T00:00:00Z' };
+  assert.equal(stamps(st, {}, { published_at: '2026-12-05T03:00' }).analysis, '2026-12-05T03:00');
+  assert.equal(stamps(st, {}, { published_at: '2026-11-01T03:00' }).analysis, '2026-12-01T00:00:00Z');
+  assert.equal(stamps(st, {}, { published_at: 'garbage' }).analysis, '2026-12-01T00:00:00Z');
+  assert.equal(stamps(st, {}, null).analysis, '2026-12-01T00:00:00Z');
+  assert.equal(stamps(null, { refreshed_at: '2026-12-02T00:00:00Z' }, null).data, '2026-12-02T00:00:00Z');
 });

@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VERDICTS, VERDICT_VERSION, verdict, rawPick, step, multWords, stamps } from './verdicts.js';
+import { VERDICTS, VERDICT_VERSION, verdict, rawPick, step, multWords } from './verdicts.js';
 import { evaluate } from './claims.js';
 import { good } from './claims.fixture.mjs';
+import { stampsWithRecap as stamps } from './verdicts.js';
 
 const at = (d) => `2027-01-${String(d).padStart(2, '0')}T00:00:00.000Z`;
 const prem = (c, rows) => { c.memory.gpu_premium = rows.map(([month, all_pct]) => ({ month: `${month}-01`, nvidia_pct: all_pct, all_pct })); return c; };

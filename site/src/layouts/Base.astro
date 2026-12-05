@@ -3,6 +3,7 @@ import '@fontsource-variable/inter';
 import '../styles/global.css';
 import { meta, loadBriefings } from '../lib/data.js';
 import { stamps } from '../lib/verdicts.js';
+import { stampsWithRecap } from '../lib/verdicts.js';
 import { u, stripBase } from '../lib/url.js';
 const { title, description = 'Tracking whether AI demand is squeezing PC gamers, from SEC filings, Steam\'s hardware survey and retail prices. Company guidance is checked against what was reported.' } = Astro.props;
 const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
@@ -19,6 +20,7 @@ const refreshed = meta.refreshed_at
 // "Data updated": the last run that brought new data. "Analysis updated": the last time a conclusion was
 // re-checked on new data or changed (lib/verdicts.js). Numbers refresh as data lands.
 const st = stamps();
+Object.assign(st, stampsWithRecap());   // the "What changed" recap also moves "Analysis updated"
 const stampDay = (iso) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : null);
 const dataDay = stampDay(st.data), analysisDay = stampDay(st.analysis);
 const ogCard = { '/bottleneck': 'bottleneck', '/squeeze': 'squeeze', '/guidance': 'guidance' }[path] ?? 'home';

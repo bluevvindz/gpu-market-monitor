@@ -82,7 +82,8 @@ EXCLUDE = ("an_price_", "an_fc_", "an_ret_", "an_rel_", "an_watch_", "an_news_",
 def recap_facts(facts: pd.DataFrame) -> pd.DataFrame:
     ids = facts["fact_id"].astype(str)
     metric = facts["metric"].astype(str) if "metric" in facts.columns else pd.Series("", index=facts.index)
-    return facts[~ids.str.startswith(EXCLUDE) & ~metric.str.contains("return", case=False)]
+    return facts[~ids.str.startswith(EXCLUDE) & ~metric.str.contains("return", case=False)
+                 & ~metric.isin(briefing.CARD_PRICE_METRICS)]   # single-card prices never reach the note
 
 
 def _state_path() -> Path:

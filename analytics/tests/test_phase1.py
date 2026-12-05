@@ -125,7 +125,8 @@ def test_memory_facts_follow_the_page_headline_and_drop_retail_when_absent():
     assert set(sec_only["source"]) == {"micron_10q"} and briefing.memory_facts(None).empty
 
 
-def test_checker_allows_tracked_card_names_but_not_invented_ones():
+def test_checker_allows_tracked_card_names_but_not_invented_ones(monkeypatch):
+    monkeypatch.setattr('analytics.briefing.QUOTE_CARD_PRICES', True)   # the rules for quoting a card, kept for when prices can be quoted
     import pandas as pd
     from analytics import briefing
     f = pd.DataFrame([briefing._fact("an_price_nvidia_geforce_rtx_4080_16gb", "gpu_price", "NVIDIA GeForce RTX 4080 16GB", "2026-12-02", 1499.0, "usd", "keepa"),

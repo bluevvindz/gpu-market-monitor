@@ -35,10 +35,15 @@ CAUSAL = re.compile(r"\b(because|due to|driven by|thanks to|as a result|shows? u
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 # Years, quarter labels and calendar dates ("November 30") are not market numbers.
 ALLOWED_NUMBERS = re.compile(rf"\b(?:19|20)\d{{2}}\b|\bQ[1-4]\b|S&P 500|\b(?:8|10|6|20)-[KQF]\b|\b(?:{MONTHS}) \d{{1,2}}(?:st|nd|rd|th)?\b")
-DRAFTER_VERSION = 20          # bump when the prompt or checker changes: held months are then redrafted at once
+DRAFTER_VERSION = 21          # bump when the prompt or checker changes: held months are then redrafted at once
 # "draft": briefings are written, checked and saved for review but not shown on the site.
 # "auto": they publish on their own once the fact checker and the sceptic pass both clear them.
 MODE = os.getenv("GMM_BRIEFING_MODE") or "draft"
+# A single card's Keepa price is display material for the prices page (gmm/licensing.py). Briefing drafts, held
+# drafts and published briefings are files on the public data branch, so the briefing quotes no single card:
+# basket and vendor medians only. Turning this on needs those files moved to the private dir first.
+QUOTE_CARD_PRICES = False
+CARD_PRICE_METRICS = {"gpu_price", "gpu_price_vs_msrp", "gpu_price_30d_change"}
 MONTHLY_BUDGET_USD = float(os.getenv("GMM_BRIEFING_MONTHLY_BUDGET_USD") or "5")  # model calls stop for the month past this
 MAX_AI_ATTEMPTS = 3          # per month; after that the template version publishes
 RETRY_AFTER_HOURS = 20       # the pipeline runs every 3 hours; don't pay for a redraft each time
@@ -193,7 +198,7 @@ Shape:
   2. Company results and filings that are new this month.
   2b. Filings and events: only if FACTS has ids starting an_event_ or an_news_. Each one with its date, in its own sentence, in date order. End the paragraph with one sentence saying the data cannot show whether any of them moved a share price. This paragraph never mentions a share price, a return or the chip index.
   3. Markets: each chip stock's month, set against the chip index. Returns only: no filing, event or news item in this paragraph.
-  4. Street prices: at most three named cards with price against MSRP. No long lists.
+  4. Street prices: one or two sentences from the counts only: how many cards the site tracks ({{an_price_tracked_count}}) and how many of those cards were left out as suspect or stale ({{an_price_unquoted_count}}; call them cards, not listings), if those facts exist, and that each card's current price is on the site's prices page. Name no card and quote no card's price here.
   5. What to watch next month: only the dated items in FACTS whose id starts with an_watch_, one line each.
 - Say where each figure comes from in passing (Valve's Steam survey, the company's earnings release, SEC filings, TSMC's monthly report), once per source.
 - About 300 words in the body.
@@ -206,13 +211,9 @@ Hard rules:
 - Report what moved, never why. No causal links between facts (no "because", "due to", "driven by", "as a result", "that demand shows up at"). Two facts can sit side by side; do not say one explains the other.
 - The site runs on a monthly cadence. Each fact carries "cadence" (monthly, daily or quarterly). Lead the title, the first bullets and the opening paragraph with this month's monthly and daily signals. A quarterly fact belongs in the briefing only when its "new_this_month" is true (the company reported during or after the briefing month); otherwise leave it out, or give it one clause of background that names its quarter. Never describe a quarterly figure as a monthly move, and never spread it across months.
 - FACTS whose id starts with an_release_ come from a company's earnings press release and are its most recent results, newer than the segment figures. If one was filed in or after the briefing month, lead with it: reported revenue, growth, and the company's own guidance for the next quarter. Say plainly that segment detail for that quarter is not in the data yet.
-- Every card with a price in FACTS has passed the listing check (leftover listings of superseded cards and thinly sold listings are already left out), so a current card far above MSRP may be named. Name cards that span the range, not only the highest: include at least one near or below the median premium.
-- Quote street prices as of the date in the price facts' "period", and say that date. Describe a price with its figure only: no "just", "only", "merely", "bargain" or "cheap", and nothing that reads as advice to buy.
 - The first time you give a growth figure for a company, say what it is against ("on a year earlier").
 - In the title, do not put a company's results and its share-price move in the same clause.
 - Wherever the earlier squeeze correlation appears, give its sample as "{{an_squeeze_changes}} quarter-over-quarter changes", never as a number of months. If it goes in a bullet, say there what it correlates; never "points the other way" without saying against what.
-- Never compare one card's street price or premium with the basket median: they are different lists on different dates.
-- When you quote a price, a price change or an extreme ("largest gain", "most expensive"), name the card. A figure with no product attached is no use to a reader.
 - Steam shares: FACTS whose id starts with an_cards_ are each vendor's share of the graphics cards the survey names, the measure the site's share page leads with. Use them for the Gamers paragraph: the level, the month's change and the year's change. Say once that it is the share of graphics cards the survey names. If the yearly fact's metric ends in like_for_like, call the yearly change "like for like" and say once why: Valve began listing some cards under new names in May 2026, so the yearly change counts only cards listed under the same name at both ends. You may also give a vendor's share of all Steam GPUs with its monthly change, but never a yearly change for it.
 - A monthly Steam share move smaller than 0.2 percentage points is survey noise: call it "little changed" and do not use a direction word for it.
 - If you quote any consumer price index component (computers and peripherals, software), quote in the same sentence or the next the information technology commodities index for that month and the latest semiconductor producer price index, whichever way they point. Never quote only the component that rose most.
@@ -222,6 +223,7 @@ Hard rules:
 - FACTS whose id starts with an_rel_ compare a stock's month with the chip index. Use one to say how much of a move was shared with the sector ("fell {{a}}, {{an_rel_x}} more than the chip index"), nothing more.
 - TSMC's monthly revenue (an_tsmc_*) is a monthly figure about TSMC. It has not been shown to predict NVIDIA's or AMD's results: report it on its own and draw no line from it to them.
 - FACTS whose id starts with an_mem_ are the memory squeeze measures and open the first paragraph even though Micron reports quarterly: name Micron's fiscal quarters with {{an_mem_dram_from}} and {{an_mem_dram_to}}. The memory figure and the card figure cover different periods: Micron's ends with its latest reported quarter, months before the card figure's month. Wherever the two appear together, in a bullet as well as the body, give each its own period in words (Micron's two quarters; for cards, September to November of the base year against the latest month) and say that the Micron series here ends with that quarter, so the months since have no memory price figure beside them (say "price figure": Micron has reported later revenue, not a later price change). Never call the two periods the same, similar, comparable or overlapping. If FACTS has an_mem_gpu_launch, the card story has three points and you give all three wherever you give the latest figure against the late-2025 one, in a bullet as well as the body: the cards launched at a median of {{an_mem_gpu_launch}} over MSRP (say nothing about whether that is usual for new cards: FACTS does not show it); the premium fell to its late-2025 level; and the same cards, {{an_mem_gpu_age_min}} to {{an_mem_gpu_age_max}} months after launch if those facts exist, have climbed back to the latest figure. Never present the late-2025 figure as the normal level or the rise from it as the whole story; say whether the latest figure is above or below the launch premium only as the two numbers show. The card figures (an_mem_gpu_*) are medians across a fixed basket of cards, not averages: write "the median card was {{id}} over MSRP" or "a median premium of {{id}}", never "averaged" or "on average". If FACTS has an_mem_gpu_cards, give the size of the basket the first time you give the median, in the bullets and in the body; if it has an_mem_gpu_nvidia_cards and an_mem_gpu_amd_cards, give those beside the vendor medians. Describe Micron's comparison as running through its {{an_mem_dram_to}} quarter, the latest quarter Micron's filings give a quarter-over-quarter price change for. If FACTS has an_squeeze_corr, give it one sentence in this paragraph in the fact's own description, whichever way it points; a negative or near-zero value does not support the squeeze reading, and the paragraph must say so. Use the description's own verdict ("no detectable link"); do not call the test conclusive or inconclusive in other words. It must not be left out. Put the measures side by side (Micron's DRAM price, memory kits, gaming cards, and desktop CPUs as the comparison that did not rise) and say the pattern is consistent with memory costs reaching card prices, not proof of it. State these limits in plain words in that paragraph: Micron's average includes high-bandwidth memory for AI servers, so part of its rise is product mix; and desktop CPUs sold through the same retailer did not rise, which makes a general retailer or sales-channel effect less likely but does not exclude one, and says nothing about tariffs. Never write that the CPU comparison "rules out" anything. If the retail measures are absent, report Micron's figure alone and say the retail comparison is not available.
+- Never quote a single card's price, premium or price change, and never name a card as the cheapest, dearest or biggest mover: FACTS has none on purpose. Card prices appear only as the basket and vendor medians (an_mem_gpu_*).
 - Call companies by name (NVIDIA, AMD, Intel), not by ticker.
 - Plain wording. No em dashes: use a full stop, a comma, a colon or brackets. None of the stock words that read as machine-written (landscape, pivotal, crucial, notably, underscores, showcases, navigate, unlock, furthermore, moreover, nuanced, deep dive, testament). No throat-clearing openers ("it is worth noting", "when it comes to", "at its core"). No "it's not X, it's Y" or "not just X, but Y" constructions: say what it is. One hedge at a time, never "could potentially". A checker rejects these.
 - An an_event_item_ fact gives the SEC's wording for an 8-K item. Use it at most once, as its own sentence after the filings it explains.
@@ -442,6 +444,9 @@ def facts_for_model(facts: pd.DataFrame) -> list[dict]:
         # A yearly change that spans Valve's relabel is not comparable: only the like-for-like one is sent.
         f = f[~f["fact_id"].astype(str).str.match(NOT_COMPARABLE_YOY)]
         own = f["fact_id"].astype(str).str.startswith("an_")
+    if not QUOTE_CARD_PRICES:
+        f = f[~f["metric"].isin(CARD_PRICE_METRICS)]
+        own = f["fact_id"].astype(str).str.startswith("an_")
     hist = f[~own].sort_values("period").groupby(["metric", "entity"], as_index=False).tail(1)
     cols = [c for c in ("fact_id", "metric", "entity", "period", "value", "unit", "cadence", "new_this_month") if c in f.columns]
     out = pd.concat([hist, f[own]], ignore_index=True)[cols]
@@ -457,6 +462,11 @@ def usage_cost(usage) -> dict:
     return out
 
 
+def public_anomalies(anomalies: list[dict]) -> list[dict]:
+    """A single card's price move names the card and its move: not sent to the drafter or saved with the briefing."""
+    return anomalies if QUOTE_CARD_PRICES else [a for a in anomalies if a.get("kind") != "price_move"]
+
+
 def draft_with_claude(facts: pd.DataFrame, anomalies: list[dict], month: str,
                       previous: dict | None = None, problems: list[str] | None = None) -> dict:
     """Draft with Claude. Tries keyless sign-in first, then the API key. Adds `_auth` and `_usage`.
@@ -465,7 +475,7 @@ def draft_with_claude(facts: pd.DataFrame, anomalies: list[dict], month: str,
     """
     from . import llm_auth
 
-    payload = {"month": month, "FACTS": facts_for_model(facts), "ANOMALIES": anomalies}
+    payload = {"month": month, "FACTS": facts_for_model(facts), "ANOMALIES": public_anomalies(anomalies)}
     if previous and problems:
         payload["REJECTED_DRAFT"] = previous
         payload["CHECKER_PROBLEMS"] = problems
@@ -475,6 +485,15 @@ def draft_with_claude(facts: pd.DataFrame, anomalies: list[dict], month: str,
                            "claim out of the briefing.")
     out, auth, usage = _ask_claude(SYSTEM, payload)
     return {**out, "_auth": auth, "_usage": usage}
+
+
+class BilledFailure(RuntimeError):
+    """A model call that was billed but gave nothing usable (cut off, or not JSON). Carries what it cost,
+    so the run can still add it to the spend ledger."""
+
+    def __init__(self, message: str, usage: dict):
+        super().__init__(message)
+        self.usage = usage
 
 
 def _ask_claude(system: str, payload: dict) -> tuple[dict, str, dict]:
@@ -494,11 +513,15 @@ def _ask_claude(system: str, payload: dict) -> tuple[dict, str, dict]:
                 print(f"briefing auth: {mode} failed ({type(e).__name__}: {e}); trying {modes[i + 1]}")
                 continue
             raise
+        usage = usage_cost(msg.usage)
         if msg.stop_reason != "end_turn":
-            raise RuntimeError(f"model stopped early: {msg.stop_reason}")
+            raise BilledFailure(f"model stopped early: {msg.stop_reason}", usage)
         text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
         text = re.sub(r"^```(?:json)?|```$", "", text, flags=re.M).strip()
-        return json.loads(text), mode, usage_cost(msg.usage)
+        try:
+            return json.loads(text), mode, usage
+        except ValueError as e:
+            raise BilledFailure(f"model did not return JSON ({e})", usage) from e
     raise RuntimeError(f"no Claude credentials configured ({last})")
 
 
@@ -548,6 +571,7 @@ def draft_template(facts: pd.DataFrame, anomalies: list[dict], month: str) -> di
         bullets.append(" ".join(f"On {pd.Timestamp(r.period):%B} {pd.Timestamp(r.period).day}, {{{{{r.fact_id}}}}}." for r in news.itertuples()))
     if "an_price_unquoted_count" in ids:
         bullets.append("Of {{an_price_tracked_count}} tracked GPUs, {{an_price_unquoted_count}} listings were left out as suspect or stale.")
+    anomalies = public_anomalies(anomalies)
     body = "Flagged this month: " + ("; ".join(f"{a['kind'].replace('_', ' ')} in {a['entity']}" for a in anomalies) if anomalies else "nothing unusual.")
     return {"title": f"GPU market briefing, {pd.Timestamp(month):%B %Y}", "bullets": bullets, "body_md": body}
 
@@ -610,6 +634,9 @@ def framing_problems(draft: dict, facts: pd.DataFrame) -> list[str]:
             if "an_price_" in sent and re.search(r"\b(?:just|only|merely|bargain|cheap|steal)\b", sent, re.I):
                 out.append("a street price is described with a judgement word (just, only, cheap): give the figure alone")
     cited = set(PLACEHOLDER.findall(" ".join(units)))
+    if not QUOTE_CARD_PRICES:
+        for f in sorted(c for c in cited if metric.get(c) in CARD_PRICE_METRICS):
+            out.append(f"{f} is a single card's price: the briefing quotes basket and vendor medians only, and points to the prices page")
     news = sorted(i for i in ids if i.startswith("an_news_"))
     lead = set(PLACEHOLDER.findall(" ".join(draft.get("bullets", []))))
     if news and not any(i in lead for i in news):

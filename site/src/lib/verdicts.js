@@ -33,7 +33,9 @@ export const multWords = (x) => (x == null ? null : x >= 1.8 && x < 2.3 ? 'rough
 export function squeezeFacts(ctx) {
   const m = ctx.memory || {};
   const h = m.headline || {};
-  const gp = (m.gpu_premium || []).filter((r) => !r.partial && r.all_pct != null).map((r) => ({ month: String(r.month).slice(0, 7), v: +r.all_pct }));
+  // Only months with the full basket of today's cards, as the page's headline uses (analytics/memory.py).
+  const from = h.basket_full_from ? String(h.basket_full_from).slice(0, 7) : '';
+  const gp = (m.gpu_premium || []).filter((r) => !r.partial && r.all_pct != null && String(r.month).slice(0, 7) >= from).map((r) => ({ month: String(r.month).slice(0, 7), v: +r.all_pct }));
   const late = gp.filter((r) => r.month >= '2025-09' && r.month <= '2025-12');
   const low = late.length ? late.reduce((a, b) => (b.v < a.v ? b : a)) : null;
   const since = low ? gp.filter((r) => r.month >= low.month) : [];

@@ -159,3 +159,10 @@ test('multiple words', () => {
   assert.equal(multWords(2.0), 'roughly doubled');
   assert.equal(multWords(1.6), 'rose about 1.6x');
 });
+
+test('the late-2025 low counts only months with the full basket, as the page headline does', () => {
+  const c = prem(good(), [['2025-10', 1], ['2025-11', 3], ['2026-03', 40]]);
+  c.memory.headline.basket_full_from = '2025-11';
+  const f = rawPick('squeeze.answer', c).facts;
+  assert.deepEqual(f.low, { month: '2025-11', v: 3 });
+});

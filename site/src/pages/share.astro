@@ -27,25 +27,32 @@ const langSeries = [...zh.map((r) => ({ month: r.month, lang: 'Simplified Chines
 const zhNow = zh.at(-1);
 const { median: zhMedian, spikes } = languageSpikes(lang);
 const doneSpikes = spikes.filter((x) => !x.pending);
-const allBack = doneSpikes.length > 0 && doneSpikes.every((x) => x.back);
 const nowSpike = spikes.find((x) => x.pending && x.month === zhNow?.month);
 const listMonths = (ms) => ms.length <= 2 ? ms.join(' and ') : `${ms.slice(0, -1).join(', ')} and ${ms.at(-1)}`;
-const spikeLo = doneSpikes.length ? Math.round(Math.min(...doneSpikes.map((x) => x.share))) : null;
-const spikeHi = doneSpikes.length ? Math.round(Math.max(...doneSpikes.map((x) => x.share))) : null;
 // How many of the language jumps the share chart above also circles (vendor shares jumped with them).
 // China's two big 2021 gaming moves, against the language share in the month each took effect.
 const REG_MONTHS = ['2021-09-01', '2021-12-01'];
-const regsNormal = zhMedian != null && REG_MONTHS.every((m) => { const r = zh.find((q) => q.month === m); return r && Math.abs(r.share_pct - zhMedian) < 5; });
-const circled = doneSpikes.filter((x) => anomalies.includes(x.month)).length;
+// Months that hold most of China's Spring Festival holiday, plus every October (Golden Week).
+const SPRING_FESTIVAL = ['2018-02', '2019-02', '2020-01', '2021-02', '2022-02', '2023-01', '2024-02', '2025-02', '2026-02', '2027-02', '2028-01'];
+const isHoliday = (m) => SPRING_FESTIVAL.includes(m.slice(0, 7)) || m.slice(5, 7) === '10';
+// The 2018 jump belongs to the internet-café over-count Valve fixed that spring, so it is told separately.
+const recentSpikes = doneSpikes.filter((x) => x.month >= '2019-01-01');
+const holidaySpikes = recentSpikes.filter((x) => isHoliday(x.month)).length;
+const yr24 = zh.filter((r) => r.month.startsWith('2024'));
+const hi24 = yr24.length >= 6 ? [Math.round(Math.min(...yr24.map((r) => r.share_pct))), Math.round(Math.max(...yr24.map((r) => r.share_pct)))] : null;
+const circled = recentSpikes.filter((x) => anomalies.includes(x.month)).length;
+const rLo = recentSpikes.length ? Math.round(Math.min(...recentSpikes.map((x) => x.share))) : null;
+const rHi = recentSpikes.length ? Math.round(Math.max(...recentSpikes.map((x) => x.share))) : null;
 const langIntro = [
   'Valve surveys a new sample of Steam users each month, and some months that sample tilts heavily toward users whose Steam is set to Simplified Chinese.',
-  zhMedian != null && doneSpikes.length >= 2 && allBack
-    ? `Simplified Chinese is usually about ${Math.round(zhMedian)}% of respondents. In ${doneSpikes.length} months since ${doneSpikes[0].month.slice(0, 4)} (${listMonths(doneSpikes.map((x) => monthLabel(x.month)))}) it jumped to ${spikeLo}–${spikeHi}%, and each time it was back near normal by the next survey we have.`
+  zhMedian != null && recentSpikes.length >= 2 && recentSpikes.every((x) => x.back)
+    ? `Simplified Chinese is usually about ${Math.round(zhMedian)}% of respondents${hi24 && hi24[1] - zhMedian >= 5 ? `, though it ran higher through most of 2024, peaking at ${hi24[1]}%` : ''}. In ${recentSpikes.length} months since ${recentSpikes[0].month.slice(0, 4)} (${listMonths(recentSpikes.map((x) => monthLabel(x.month)))}) it jumped to ${rLo}–${rHi}%, and each time it was back near normal by the next survey we have.`
+      + (holidaySpikes > 0 ? ` ${holidaySpikes === recentSpikes.length ? 'All' : holidaySpikes === 1 ? 'One' : ['Two', 'Three', 'Four', 'Five'][holidaySpikes - 2] ?? holidaySpikes} of those fell in Chinese holiday months (Spring Festival or the October Golden Week), when more players in China are online.` : '')
     : '',
-  "Real gamers don't change language or leave a country and return within a month or two, so these jumps are a change in who Valve sampled, not in who plays.",
-  regsNormal ? "They don't line up with China's gaming rules either: the September 2021 limits on minors' play and the December 2021 block of Steam's community pages came in months when the share was normal. A VPN wouldn't show here at all, because it changes where a connection seems to come from, not the language Steam is set to." : '',
-  'Valve doesn\'t publish why they happen; the one time it explained one, in 2018, it said PCs in internet cafés were being counted more than once.',
-  `Gaming PCs in China run a different mix of graphics cards, so when the sample tilts, vendor and model shares move with it.${circled > 0 ? ` The share chart above circles ${circled === doneSpikes.length ? `all ${circled}` : `${circled} of these ${doneSpikes.length}`} months, where vendor shares jumped too, and leaves them out.` : ''}`,
+  "But going from about a quarter of respondents to about half means the ratio of Chinese-language respondents to everyone else roughly tripled, and holidays don't do that and undo it a month later, so most of each jump is most likely a change in who Valve sampled, not in who plays.",
+  "Valve doesn't publish why these happen. The one time it explained a run of inflated Chinese numbers, in 2018, it said PCs in internet cafés were being counted more than once, and fixed it.",
+  "They don't line up with China's gaming rules either: the September 2021 limits on minors' play and the December 2021 outage of Steam's global store in China came in months when the share was normal. A VPN doesn't change the language Steam is set to, so it can't by itself make this share jump.",
+  `Gaming PCs in China run a different mix of graphics cards, so when the sample tilts, vendor and model shares move with it.${circled > 0 ? ` The share chart above circles ${circled === recentSpikes.length ? `all ${circled} of these` : `${circled} of these ${recentSpikes.length}`} months, where vendor shares jumped too, and leaves them out.` : ''}`,
   zhNow ? `In ${monthLabel(zhNow.month)}, ${zhNow.share_pct.toFixed(1)}% of respondents used Simplified Chinese${nowSpike ? ', a jump like the ones above; the next survey will show whether it falls back' : zhMedian != null && Math.abs(zhNow.share_pct - zhMedian) < 5 ? ', a normal month' : ''}.` : '',
 ].filter(Boolean).join(' ');
 const maxModel = Math.max(...models.map((m) => m.share_pct), 1);

@@ -72,7 +72,7 @@ const COMPANY_QUOTES = [
 ];
 // The short answer at the top. Only says "yes" while the same cards sit well above their late-2025 low
 // and memory prices are up; otherwise it says the latest prices don't show it (guard: squeeze.short-answer).
-const squeezed = hasPrices && h.gpu_latest_pct != null && h.trough_pct != null && h.gpu_latest_pct - h.trough_pct >= 10 && (x >= 1.5 || h.kit_index_latest >= 150);
+const squeezed = hasPrices && h.gpu_latest_pct != null && h.trough_pct != null && h.gpu_latest_pct - h.trough_pct >= 10 && String(h.trough_month) >= '2025-09' && String(h.trough_month) <= '2025-12' && (x >= 1.5 || h.kit_index_latest >= 150);
 const memUp = kitWords ? `desktop memory kits ${kitWords}` : dramWords ? `the average price Micron got for DRAM ${dramWords}` : null;
 const split = nvdaDcSplit();
 const recent = split.slice(-9);
@@ -90,11 +90,11 @@ const flatHi = recent.length ? Math.max(...recent.map((r) => r.share)) : null;
     <div class="panel" id="answer">
       <div class="card-kicker">Short answer</div>
       {squeezed ? (
-        <p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">Yes, since late 2025, with memory prices as the likeliest reason. The same gaming cards that had settled to {pct(h.trough_pct)} over MSRP by {ml(h.trough_month)} were {pct(h.gpu_latest_pct)} over in {ml(h.gpu_latest_month)}{h.launch_pct != null && h.gpu_latest_pct > h.launch_pct ? `, more than the ${pct(h.launch_pct)} they launched at` : ''}{memUp ? `, while ${memUp}` : ''}.</p>
+        <p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">Yes, since late 2025, and memory prices are the leading explanation. The same gaming cards that had settled to {pct(h.trough_pct)} over MSRP by {ml(h.trough_month)} were {pct(h.gpu_latest_pct)} over in {ml(h.gpu_latest_month)}{h.launch_pct != null && h.gpu_latest_pct > h.launch_pct ? `, more than the ${pct(h.launch_pct)} they launched at` : ''}{memUp ? `, while ${memUp}` : ''}.</p>
       ) : (
         <p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">Not clearly, on the latest prices: the same gaming cards were {pct(h.gpu_latest_pct)} over MSRP in {ml(h.gpu_latest_month)}{h.trough_pct != null ? `, against a low of ${pct(h.trough_pct)} in ${ml(h.trough_month)}` : ''}.</p>
       )}
-      {squeezed && <p style="margin:12px 0 0">The evidence below (memory prices, a product with no graphics memory sold by the same retailer, and the companies' own filings) points to AI's demand for memory as the cause. It is strong evidence, not proof card by card.{!s.conclusive && s.slope_pp_per_pp != null ? " The other route people suspect, NVIDIA shifting toward data centers and away from gamers, shows no detectable link to card prices in our test further down." : ''}</p>}
+      {squeezed && <p style="margin:12px 0 0">The evidence below (memory prices, a product with no graphics memory sold by the same retailer, and the companies' own filings) is consistent with AI's demand for memory raising card prices. It doesn't rule out tariffs, and the comparison with earlier generations at the same age isn't built yet.{!s.conclusive && s.slope_pp_per_pp != null ? " The other route people suspect, NVIDIA shifting toward data centers and away from gamers, shows no link that holds up in our test further down." : ''}</p>}
     </div>
   )}
 

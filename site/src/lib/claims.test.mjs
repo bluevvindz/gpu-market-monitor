@@ -24,7 +24,7 @@ const good = () => ({
     customers: [{ kind: 'year', period_end: '2026-01-25', fiscal_label: 'FY2026', customers_10pct: 2, combined_pct: 36 }],
   },
   memory: {
-    headline: { dram_multiple: 3.1, gpu_base_pct: 5, gpu_latest_pct: 40, vendor_gap_pp: 18, launch_pct: 43, trough_pct: 3 },
+    headline: { dram_multiple: 3.1, gpu_base_pct: 5, gpu_latest_pct: 40, vendor_gap_pp: 18, launch_pct: 43, trough_pct: 3, trough_month: '2025-11' },
     dram_index: [{ month: '2025-07-01', index: 100 }],
     gpu_premium: [{ month: '2024-01-01', nvidia_pct: -20 }, { month: '2025-09-01', nvidia_pct: 5 }, { month: '2025-12-01', nvidia_pct: 8 }, { month: '2026-03-01', nvidia_pct: 30 }],
     retail_controls: [{ month: '2019-07-01', memory_index: 150, cpu_index: 160 }, { month: '2025-09-01', memory_index: 100, cpu_index: 100 }, { month: '2025-11-01', memory_index: 160, cpu_index: 98 }],
@@ -35,7 +35,7 @@ const good = () => ({
     { series: 'AMD total', all: { gain: -10, clears: false }, no_pandemic: { gain: -11, clears: false }, no_pandemic_crypto: { gain: 2, clears: false } },
     { series: 'NVDA total', all: { gain: 10.4, clears: true }, no_pandemic: { gain: 7.9, clears: false }, no_pandemic_crypto: { gain: 21, clears: true } },
   ],
-  squeezeTest: { conclusive: false, slope_pp_per_pp: 0.4, p_value: 0.011 },
+  squeezeTest: { conclusive: false, slope_pp_per_pp: 0.4, p_value: 0.011, p_value_ols: 0.097, p_value_without_it: 0.185 },
   language: [['2021-09-01', 24.6], ['2021-12-01', 24.9], ['2025-01-01', 24], ['2025-02-01', 50], ['2025-03-01', 25], ['2026-01-01', 23], ['2026-02-01', 54], ['2026-04-01', 23], ['2026-11-01', 22]]
     .map(([month, share_pct]) => ({ month, language: 'Simplified Chinese', share_pct, is_simplified_chinese: true })),
   share: [{ month: '2026-11-01', vendor: 'Intel', share_pct: 5.8, discrete_share_of_identified_pct: 1.1 }],
@@ -93,6 +93,10 @@ test('a claim fails when the data turns against it', () => {
   assert.equal(status(sa, 'squeeze.short-answer-yes'), 'fail', 'CPUs surging too: memory is no longer the likeliest reason');
   const sb = good(); sb.memory.headline.gpu_latest_pct = 8;
   assert.equal(status(sb, 'squeeze.short-answer-yes'), 'not shown', 'the page shows the "not clearly" branch instead');
+  const st = good(); st.memory.headline.trough_month = '2026-05';
+  assert.equal(status(st, 'squeeze.short-answer-yes'), 'fail', '"since late 2025" needs the low in late 2025');
+  const sd = good(); sd.squeezeTest = { conclusive: false, slope_pp_per_pp: 0.4, p_value: 0.01, p_value_ols: 0.01, p_value_without_it: 0.02 };
+  assert.equal(status(sd, 'squeeze.short-answer-no-dc-link'), 'fail', 'every p under 0.05: the link would hold up');
   const sc = good(); sc.squeezeTest = { conclusive: true, slope_pp_per_pp: 0.4 };
   assert.equal(status(sc, 'squeeze.short-answer-no-dc-link'), 'not shown');
   const ls = good(); ls.language[4].share_pct = 49; ls.language[5].share_pct = 48;

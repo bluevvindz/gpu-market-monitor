@@ -528,7 +528,8 @@ def _framing_facts():
     return pd.DataFrame([{**r, "entity": "x", "period": "2026-11", "source": "t"} for r in rows])
 
 
-def test_framing_checks_catch_what_the_skeptic_flagged():
+def test_framing_checks_catch_what_the_skeptic_flagged(monkeypatch):
+    monkeypatch.setattr('analytics.briefing.QUOTE_CARD_PRICES', True)   # the rules for quoting a card, kept for when prices can be quoted
     from analytics import briefing
     f = _framing_facts()
     bad = {"title": "t", "bullets": ["Cards averaged {{an_mem_gpu_latest}} over MSRP; DRAM reached {{an_mem_dram_multiple}} over the same broad window."],
@@ -556,7 +557,8 @@ def test_watch_facts_use_company_names():
     assert w.loc[w.fact_id == "an_watch_results_intc", "value"].iloc[0].startswith("Intel's next quarterly results")
 
 
-def test_events_need_a_bullet_and_prices_no_judgement_words():
+def test_events_need_a_bullet_and_prices_no_judgement_words(monkeypatch):
+    monkeypatch.setattr('analytics.briefing.QUOTE_CARD_PRICES', True)   # the rules for quoting a card, kept for when prices can be quoted
     from analytics import briefing
     f = pd.concat([_framing_facts(), pd.DataFrame([dict(fact_id="an_news_nvda_20261112", metric="company_event", value="the board announced a change",
                                                          unit="label", entity="NVDA", period="2026-11-12", source="NVIDIA")])], ignore_index=True)
@@ -673,3 +675,19 @@ def test_fell_to_a_level_is_not_a_direction_claim():
     assert briefing.check(level, facts).ok
     wrong = {**level, "body_md": "**A.** NVIDIA fell {{an_ret_nvda}}."}
     assert any("direction word" in p for p in briefing.check(wrong, facts).problems)
+
+
+def test_briefing_quotes_no_single_card_price():
+    """Drafts and briefings are files on the public data branch: a single card's Keepa price stays out of them."""
+    from analytics import briefing
+    f = pd.concat([_framing_facts(), pd.DataFrame([
+        dict(fact_id="an_price_tracked_count", metric="gpus_tracked", value=30, unit="count", entity="all", period="2026-12-04", source="keepa"),
+        dict(fact_id="an_news_x", metric="company_event", value="v", unit="label", entity="NVDA", period="2026-11-12", source="s")])], ignore_index=True)
+    sent = {r["fact_id"] for r in briefing.facts_for_model(f)}
+    assert not any(i.startswith("an_price_card_") for i in sent) and "an_price_tracked_count" in sent
+    d = {"title": "t", "bullets": ["On November 12, {{an_news_x}}."], "body_md": "**Street prices.** Card A was {{an_price_card_a_vs_msrp}} over MSRP."}
+    assert any("single card's price" in p for p in briefing.framing_problems(d, f))
+    d["body_md"] = "**Street prices.** The site tracks {{an_price_tracked_count}} cards."
+    assert briefing.framing_problems(d, f) == []
+    moves = [dict(kind="price_move", entity="Card A", fact_ids=[]), dict(kind="share_shift", entity="AMD", fact_ids=[])]
+    assert [a["kind"] for a in briefing.public_anomalies(moves)] == ["share_shift"]

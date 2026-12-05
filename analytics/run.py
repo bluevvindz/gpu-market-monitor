@@ -509,7 +509,7 @@ def run_briefing(share, seg, prices_current, sq_stats, fc, sample: bool, overdue
         status.update(drafted_by=briefing.MODEL if use_llm else "template", problems=result.problems)
         blockers = []
         if result.ok:
-            doc = {"month": month, **briefing.render(draft, facts), "anomalies": anomalies,
+            doc = {"month": month, **briefing.render(draft, facts), "anomalies": briefing.public_anomalies(anomalies),
                    "event_sources": [{"fact_id": r["fact_id"], "date": str(r["period"]), "source": r["source"], "url": r.get("url")}
                                      for r in facts[facts["fact_id"].astype(str).str.startswith("an_news_")].to_dict(orient="records")],
                    "drafted_by": status["drafted_by"], "sample": sample, "drafter_version": briefing.DRAFTER_VERSION,

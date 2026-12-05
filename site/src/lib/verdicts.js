@@ -41,7 +41,11 @@ export function squeezeFacts(ctx) {
   const from = h.basket_full_from ? String(h.basket_full_from).slice(0, 7) : '';
   const gp = (m.gpu_premium || []).filter((r) => !r.partial && r.all_pct != null && String(r.month).slice(0, 7) >= from).map((r) => ({ month: String(r.month).slice(0, 7), v: +r.all_pct }));
   const late = gp.filter((r) => r.month >= '2025-09' && r.month <= '2025-12');
-  const low = late.length ? late.reduce((a, b) => (b.v < a.v ? b : a)) : null;
+  // The page headline's own trough when it falls in late 2025 (analytics/memory.py), so the answer quotes the
+  // same month and level as the rest of the page; otherwise the lowest late-2025 month in the series.
+  const tm = h.trough_month ? String(h.trough_month).slice(0, 7) : null;
+  const low = tm && tm >= '2025-09' && tm <= '2025-12' && fin(h.trough_pct) ? { month: tm, v: h.trough_pct }
+    : late.length ? late.reduce((a, b) => (b.v < a.v ? b : a)) : null;
   const since = low ? gp.filter((r) => r.month >= low.month) : [];
   const peak = since.length ? since.reduce((a, b) => (b.v > a.v ? b : a)) : null;
   const last = gp.at(-1) || null;

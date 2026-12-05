@@ -128,6 +128,21 @@ jobs:
         if: always() && github.ref == 'refs/heads/main'
         run: python -m gmm.licensing data/public
 
+      # Headline conclusions are verdicts (site/src/lib/verdicts.js): each picks the approved wording
+      # this run's data supports. A change goes live only once it holds on a second snapshot or for
+      # 14 days; meanwhile the page shows the numbers without a conclusion. Writes
+      # public/v1/analytics/verdicts.json, which the claim guards below and the site read. If this
+      # step fails, the last state on the data branch stays in use.
+      - name: Verdicts
+        id: verdicts
+        if: always() && steps.run.outcome == 'success'
+        continue-on-error: true
+        run: |
+          rm -rf "$RUNNER_TEMP/verdicts" && mkdir -p "$RUNNER_TEMP/verdicts"
+          cp -r data/public "$RUNNER_TEMP/verdicts/public"
+          if [ -d data_private/site_display ]; then cp -r data_private/site_display/. "$RUNNER_TEMP/verdicts/public/"; fi
+          cd site && GMM_DATA_DIR="$RUNNER_TEMP/verdicts" node scripts/update-verdicts.mjs "$GITHUB_WORKSPACE/data/public/v1/analytics/verdicts.json" "$RUNNER_TEMP/verdicts_report.json"
+
       # Every fixed sentence on the site whose truth depends on the data is guarded
       # (site/src/lib/claims.js). If this run's data no longer supports one, nothing is
       # published: the data branch and the site keep their last good versions, and the
@@ -209,6 +224,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
           CLAIMS_REPORT: ${{ runner.temp }}/claims_report.json
+          VERDICTS_REPORT: ${{ runner.temp }}/verdicts_report.json
         run: python scripts/alert.py
 
       - name: Upload run report

@@ -300,3 +300,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; }
 .cad-badge { display: inline-block; font-weight: 600; font-size: 11px; letter-spacing: .02em; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--rule-strong); color: var(--ink-2); }
 .cad-monthly { border-color: var(--accent); color: var(--accent); }
 .cad-daily, .cad-weekly { border-style: dashed; }
+
+/* Data / analysis dates under the header (Base.astro) */
+.stamps { font-size: var(--f-xs, 12px); color: var(--ink-3); padding-top: 8px; padding-bottom: 0; }
+.verdict-note { color: var(--ink-3); }

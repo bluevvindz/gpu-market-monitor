@@ -14,7 +14,7 @@ const why = recap?.trigger === 'earnings' ? 'after a new earnings release' : mon
 {bullets.length > 0 && day && (
   <section class="panel what-changed" aria-labelledby="what-changed-h" style="margin-bottom:24px">
     <div class="card-kicker">What changed</div>
-    <h2 id="what-changed-h" class="what-changed-h">{month ? `In the ${month} data` : 'In the latest data'}</h2>
+    <h2 id="what-changed-h" class="what-changed-h">{month && recap?.trigger !== 'earnings' ? `In the ${month} data` : 'In the latest data'}</h2>
     <ul class="key">{bullets.map((b) => <li>{b}</li>)}</ul>
     <p class="fine">Written {day} {why} by an AI model. Every number is filled in from this site's data, up and down words are checked against it, and a second AI pass looked for overclaiming before it went up. It reports what moved; the conclusions on each page come from fixed rules, not from this note.</p>
   </section>

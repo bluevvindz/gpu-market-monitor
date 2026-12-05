@@ -20,7 +20,7 @@ from gmm.core import private_dir
 
 from . import briefing, export, llm_auth
 
-PROMPT_VERSION = 2        # part of the attempt key: a prompt change gets fresh attempts
+PROMPT_VERSION = 3        # part of the attempt key: a prompt change gets fresh attempts
 STATE_NAME = "recap_state.json"
 MAX_CHARS = 240           # one plain sentence per bullet
 MAX_ATTEMPTS = 3          # per trigger; after that the old recap stays until the next trigger
@@ -31,17 +31,27 @@ MAX_BULLETS = 4
 VERDICT_WORDS = re.compile(r"\b(squeez\w*|explanation|explains?|proves?|proof|confirms?|evidence (?:shows|points)|"
                            r"leading cause|the reason|we (?:think|believe|expect)|suggest\w*|signs? of|signals?|"
                            r"reflect\w*|indicat\w*|points? to|amid|reach\w* (?:PC )?gamers|AI build-?out|"
-                           r"consistent with|in line with|evidence)\b", re.I)
+                           r"consistent with|in line with|evidence|shows?|showing|means?|tied to|linked to|AI demand|spill\w*|"
+                           r"driv\w*|fuel\w*|thanks to|on the back of)\b", re.I)
 # The site publishes no forecasts. The only forward-looking figure allowed is a company's own guidance,
 # placed by its an_release_*_guide_* placeholder in the same sentence.
-FORECAST_WORDS = re.compile(r"\b(will|would|could|likely|unlikely|expect\w*|on track|poised|set to|outlook|"
-                            r"going forward|ahead|next (?:month|year)|coming (?:months?|quarters?)|forecast\w*|"
-                            r"predict\w*|project\w*|should)\b", re.I)
-GUIDANCE_WORDS = re.compile(r"\b(guid\w*|expect\w*|outlook|next quarter|forecast\w*|project\w*)\b", re.I)
+FORECAST_WORDS = re.compile(r"\b(will|would|could|may|might|going to|likely|unlikely|expect\w*|on track|poised|"
+                            r"set to|outlook|going forward|next (?:month|quarter|year)|coming (?:months?|quarters?)|"
+                            r"upcoming|plans? to|forecast\w*|predict\w*|project\w*|should|guid\w*)\b", re.I)
+# Words a company's own guidance may use; only these are waived, and only beside a guidance placeholder.
+GUIDANCE_WORDS = re.compile(r"^(?:guid\w*|expect\w*|outlook|next quarter|forecast\w*|project\w*)$", re.I)
+SINCE_LAST = re.compile(r"\b(?:since|than|from|compared with|versus|vs\.?)\s+(?:in\s+)?(?:our|the|this)?\s*"
+                        r"(?:last|previous|prior|earlier)\s+(?:note|update|recap|edition|version)\b", re.I)
+MOVE_WORDS = briefing.UP_WORDS | briefing.DOWN_WORDS | {
+    "jumped", "jump", "higher", "lower", "climbing", "rising", "falling", "gains", "surged", "surge", "slid", "eased",
+    "easing", "rebounded", "recovered", "widened", "narrowed", "grow", "growing", "shrinking", "dipped", "dip", "soared",
+    "tumbled", "plunged", "increased", "decreased", "added", "shed"}
+UP_MOVES = briefing.UP_WORDS | {"jumped", "jump", "higher", "climbing", "rising", "gains", "surged", "surge", "rebounded",
+                                "recovered", "widened", "grow", "growing", "soared", "added"}
+MOVE = re.compile(r"\b(" + "|".join(sorted(MOVE_WORDS)) + r")\b", re.I)
+MONTHS = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+          "November", "December", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"}
 GUIDE_FACT = re.compile(r"\{\{\s*an_release_\w+_guide_(?:low|high|mid)\s*\}\}")
-# "rose to {{x}}" claims a change that the level x cannot show: it needs a change fact of the same sign.
-LEVEL_MOVE = re.compile(r"\b(" + "|".join(sorted(briefing.UP_WORDS | briefing.DOWN_WORDS)) +
-                        r")\b\s+(?:\w+\s+){0,2}?(?:to|at|from)\s+\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}", re.I)
 CHANGE_FACT = re.compile(r"_(?:mom|yoy|qoq|change)$")
 NOISE_PP = 0.2
 
@@ -53,7 +63,8 @@ Hard rules:
 - Never type a number, percentage, price or amount. Wherever a number belongs write {{fact_id}} using an id from FACTS. Years, quarter labels like Q3 and dates like November 30 are allowed as text.
 - Before a direction word (up, down, rose, fell) next to a placeholder, check the sign of that fact's value.
 - Report what moved, never why. No causal links ("because", "due to", "driven by", "as a result"). No words about squeezes, explanations, proof, evidence, signs, signals or what a figure suggests or reflects.
-- Nothing about the future (will, likely, expect, outlook) except a company's own guidance, given with its an_release_ guidance fact.
+- Nothing about the future (will, may, likely, expect, outlook, next quarter) except a company's own guidance, given with its an_release_ guidance fact, in a bullet with no other forward-looking words.
+- A word of movement (rose, fell, higher, jumped, eased) needs a change fact (id ending _mom, _yoy or _qoq) of the same sign in the same bullet. Never compare with the last note.
 - Name companies (NVIDIA, AMD, Intel, Micron), not tickers. Name the period each figure covers.
 - A Steam share move under 0.2 percentage points is noise: leave it out.
 - Plain short words. No em dashes. No hype, filler or advice. Nothing a reader could act on as investment advice.
@@ -87,32 +98,42 @@ def load_state() -> dict:
         return {}
 
 
-def release_keys(facts: pd.DataFrame) -> list[str]:
+def release_keys(facts: pd.DataFrame, seen: list[str] | tuple = ()) -> list[str]:
     """One key per company and quarter of reported results: a press release (an_release_*_filed) or,
     for a company whose release is not ingested, the latest quarter in its filed segment revenue (an_rev_*)."""
     ids = facts["fact_id"].astype(str)
     keys = {f"{r.entity}|{str(r.period)[:10]}" for r in facts[ids.str.match(r"^an_release_.*_filed$")].itertuples()}
     rev = facts[ids.str.startswith("an_rev_")]
+    rel = {}
+    for k in keys | {k for k in seen if "|q:" not in k}:   # a release seen before still covers its 10-Q
+        t, d = k.split("|")
+        rel.setdefault(t, []).append(pd.Timestamp(d))
     for ticker, g in rev.groupby(rev["entity"].astype(str).str.split().str[0]):
-        keys.add(f"{ticker}|q:{str(g['period'].astype(str).max())[:10]}")
+        q = pd.Timestamp(str(g["period"].astype(str).max())[:10])
+        # A press release for the same quarter (fiscal ends up to a few months after the calendar quarter start)
+        # already triggered: the 10-Q that follows it is not a second earnings event.
+        if any(pd.Timedelta(0) <= d - q <= pd.Timedelta(days=150) for d in rel.get(ticker, [])):
+            continue
+        keys.add(f"{ticker}|q:{q.date()}")
     return sorted(keys)
 
 
 def _exhausted(state: dict, key: str) -> bool:
-    att = state.get("attempt", {})
-    return att.get("key") == key and att.get("n", 0) >= MAX_ATTEMPTS
+    return state.get("attempts", {}).get(key, {}).get("n", 0) >= MAX_ATTEMPTS
 
 
 def trigger(facts: pd.DataFrame, month: str, state: dict) -> tuple[str | None, str | None]:
     """('monthly' | 'earnings' | None, key). Monthly when the survey month moves on; earnings on a new release.
-    A month whose attempts are used up does not block a new release."""
-    new = sorted(set(release_keys(facts)) - set(state.get("releases", [])))
-    monthly = f"v{PROMPT_VERSION}|month:{month}"
-    if state.get("month") != month and not (new and _exhausted(state, monthly)):
-        return "monthly", monthly
+    Attempts are counted per key, so a month whose attempts are used up does not block a new release."""
+    new = sorted(set(release_keys(facts, state.get("releases", []))) - set(state.get("releases", [])))
+    cands = []
+    if state.get("month") != month:
+        cands.append(("monthly", f"v{PROMPT_VERSION}|month:{month}"))
     if new and (state.get("releases") is not None or state.get("month") != month):
-        return "earnings", f"v{PROMPT_VERSION}|release:" + ",".join(new)
-    return None, None
+        cands.append(("earnings", f"v{PROMPT_VERSION}|release:" + ",".join(new)))
+    if not cands:
+        return None, None
+    return next((c for c in cands if not _exhausted(state, c[1])), cands[0])
 
 
 def verdict_labels() -> dict:
@@ -156,19 +177,21 @@ def recap_problems(draft: dict, facts: pd.DataFrame, people: set[str] | frozense
         for m in VERDICT_WORDS.finditer(typed):
             problems.append(f"verdict language '{m.group(0)}': the recap reports moves only")
         for m in FORECAST_WORDS.finditer(typed):
-            if not (GUIDE_FACT.search(b) and GUIDANCE_WORDS.search(typed)):
+            if not (GUIDE_FACT.search(b) and GUIDANCE_WORDS.match(m.group(0))):
                 problems.append(f"forward-looking word '{m.group(0)}': the site publishes no forecasts")
+        if SINCE_LAST.search(typed):
+            problems.append("compares with the last note: report change facts from the data instead")
         for person in sorted(people):
             if re.search(rf"\b{re.escape(person)}\b", typed):
                 problems.append(f"'{person}' typed: the recap does not report on people")
         cited = briefing.PLACEHOLDER.findall(b)
-        for word, fid in LEVEL_MOVE.findall(b):
-            sign = 1 if word.lower() in briefing.UP_WORDS else -1
+        for m in MOVE.finditer(typed):   # a word of movement needs a change fact of the same sign beside it
+            sign = 1 if m.group(1).lower() in UP_MOVES else -1
             ok = [c for c in cited if CHANGE_FACT.search(c) and c in by_id.index
                   and pd.notna(pd.to_numeric(by_id.loc[c, "value"], errors="coerce"))
                   and float(by_id.loc[c, "value"]) * sign > 0]
             if not ok:
-                problems.append(f"'{word} to/from {fid}' claims a move with no change fact of that sign in the sentence")
+                problems.append(f"'{m.group(1)}' claims a move with no change fact of that sign in the bullet")
         for c in cited:   # Steam's sampling noise: monthly share moves under 0.2 pp are not news
             if c.endswith("_mom") and c in by_id.index and str(by_id.loc[c].get("unit", "")) == "pp":
                 v = pd.to_numeric(by_id.loc[c, "value"], errors="coerce")
@@ -188,8 +211,10 @@ def run(facts: pd.DataFrame, month: str, spent_usd: float, record_spend, sample:
         now: pd.Timestamp | None = None, ask=None, critique=None) -> dict:
     """One pipeline run. ask/critique are injectable for tests."""
     now = now or pd.Timestamp.now(tz="UTC")
-    people = briefing.protected_names(facts)
+    facts_all = facts
     facts = recap_facts(facts)
+    vocab = set(re.findall(r"[A-Za-z]+", " ".join(facts[c].astype(str).str.cat(sep=" ") for c in ("entity", "metric") if c in facts.columns)))
+    people = {w for w in briefing.protected_names(facts_all) if w not in MONTHS and w not in vocab}
     state = load_state()
     kind, key = trigger(facts, month, state)
     status: dict = {"trigger": kind}
@@ -197,8 +222,8 @@ def run(facts: pd.DataFrame, month: str, spent_usd: float, record_spend, sample:
         return {**status, "status": "up to date"}
     if sample:
         return {**status, "status": "skipped on sample data"}
-    att = state.get("attempt", {})
-    if att.get("key") == key:
+    att = state.get("attempts", {}).get(key, {})
+    if att:
         if att.get("n", 0) >= MAX_ATTEMPTS:
             return {**status, "status": f"held: {MAX_ATTEMPTS} attempts failed, last recap stays", "problems": att.get("public", [])}
         if now - pd.Timestamp(att["at"]) < pd.Timedelta(hours=RETRY_AFTER_HOURS):
@@ -256,12 +281,17 @@ def run(facts: pd.DataFrame, month: str, spent_usd: float, record_spend, sample:
     _state_path().parent.mkdir(parents=True, exist_ok=True)
     if doc:
         export.write("recap", doc)
-        new_state = {"month": month, "releases": release_keys(facts), "published_at": doc["published_at"]}
+        seen = state.get("releases", [])
+        new_state = {"month": month, "releases": sorted(set(seen) | set(release_keys(facts, seen)))[-200:],
+                     "published_at": doc["published_at"]}
         _state_path().write_text(json.dumps(new_state, indent=1))
         return {**status, "status": "published", "bullets": len(doc["bullets"])}
-    n = att.get("n", 0) + 1 if att.get("key") == key else 1
-    public = list(dict.fromkeys(redact(x) for x in problems))   # meta.json and the log are public
-    _state_path().write_text(json.dumps({**state, "attempt": {"key": key, "n": n, "at": now.isoformat(timespec="minutes"),
-                                                             "problems": problems, "public": public}}, indent=1, default=str))
+    n = att.get("n", 0) + 1
+    # meta.json and the log are public: the sceptic's free text never goes there, checker messages are redacted.
+    public = list(dict.fromkeys("sceptic blocker" if x.startswith("sceptic:") else redact(x) for x in problems))
+    attempts = {k: v for k, v in state.get("attempts", {}).items() if k.startswith(f"v{PROMPT_VERSION}|")}
+    attempts[key] = {"n": n, "at": now.isoformat(timespec="minutes"), "problems": problems, "public": public}
+    _state_path().write_text(json.dumps({**{k: v for k, v in state.items() if k != "attempt"}, "attempts": attempts},
+                                        indent=1, default=str))
     print(f"::warning title=Recap held::{'; '.join(public)[:500]}")
     return {**status, "status": "held: failed checks, last recap stays", "problems": public}

@@ -156,3 +156,43 @@ def test_sceptic_error_is_labelled(env):
         raise RuntimeError("api down")
     out = recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=good, critique=boom)
     assert any("sceptic unavailable" in p for p in out["problems"])
+
+
+@pytest.mark.parametrize("bullet, expect", [
+    ("NVIDIA's share of the cards Steam names rose {{an_cards_nvidia}} in November.", "claims a move"),
+    ("NVIDIA's share of the cards Steam names jumped to a record {{an_cards_nvidia}}.", "claims a move"),
+    ("Card prices may keep rising into 2027 from {{an_mem_gpu_latest}}.", "forward-looking"),
+    ("NVIDIA guided to {{an_release_nvda_q_guide_mid}} next quarter and card prices will likely keep rising.", "forward-looking"),
+    ("NVIDIA's share was {{an_cards_nvidia}}, higher than in the last note.", "last note"),
+    ("Card prices at {{an_mem_gpu_latest}} show AI demand spilling into consumer cards.", "verdict language"),
+])
+def test_recap_gates_round_two(bullet, expect):
+    f = pd.concat([recap.recap_facts(facts()), pd.DataFrame([briefing._fact("an_release_nvda_q_guide_mid", "next_quarter_revenue_guidance_midpoint", "NVDA", "2026-10-26", 6.5e10, "usd", "8-K")])])
+    assert any(expect in p for p in recap.recap_problems({"bullets": [bullet]}, f))
+
+
+def test_plain_factual_bullets_pass():
+    f = pd.concat([recap.recap_facts(facts()), pd.DataFrame([
+        briefing._fact("an_release_nvda_q_revenue", "reported_revenue_press_release", "NVDA", "2026-10-26", 5.7e10, "usd", "8-K"),
+        briefing._fact("an_release_nvda_q_revenue_yoy", "reported_revenue_yoy", "NVDA", "2026-10-26", 62.0, "pct", "8-K")])])
+    for b in ["NVIDIA reported revenue of {{an_release_nvda_q_revenue}} for the quarter ended October, up {{an_release_nvda_q_revenue_yoy}} on a year earlier.",
+              "NVIDIA's share of the cards Steam names rose {{an_cards_nvidia_mom}} to {{an_cards_nvidia}} in November, staying well ahead of AMD."]:
+        assert recap.recap_problems({"bullets": [b]}, f) == [], b
+
+
+def test_attempt_cap_holds_across_alternating_triggers(env):
+    bad = asker(["Card prices rose 69% because of the AI squeeze."])
+    two = facts(("NVDA|2026-10-26", "AMD|2026-09-27"))
+    calls = 0
+    for h in range(0, 400, 21):
+        before = len(bad.calls)
+        recap.run(two if h > 60 else facts(), "2026-11", 0.0, env["record"], now=NOW + pd.Timedelta(hours=h), ask=bad, critique=ok_critique)
+        calls += len(bad.calls) > before
+    assert calls <= 2 * recap.MAX_ATTEMPTS
+
+
+def test_ten_q_after_a_release_is_not_a_second_trigger(env):
+    good = asker(["NVIDIA's share of the cards Steam names was {{an_cards_nvidia}} in November."])
+    recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=good, critique=ok_critique)
+    tenq = facts(()).pipe(lambda f: pd.concat([f, pd.DataFrame([briefing._fact("an_rev_nvda_dc_yoy", "segment_revenue_yoy", "NVDA Data Center", "2026-07-01", 60.0, "pct", "sec")])]))
+    assert recap.run(tenq, "2026-11", 0.0, env["record"], now=NOW, ask=good, critique=ok_critique)["status"] == "up to date"

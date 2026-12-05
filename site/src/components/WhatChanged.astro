@@ -5,6 +5,9 @@
 import { load } from '../lib/data.js';
 const recap = load('recap', null);
 const bullets = Array.isArray(recap?.bullets) ? recap.bullets.filter((b) => typeof b === 'string' && b.trim()) : [];
+// A unit or word typed twice ("0.5 percentage points points") is shown once. The recap's checker rejects
+// this in new drafts; this keeps a note already published readable until its redraft passes.
+bullets.splice(0, bullets.length, ...bullets.map((b) => b.replace(/\b(percentage points?|points?|pp)\s+(?:points?|pp)\b/gi, '$1').replace(/\b(\w+)\s+\1\b/gi, '$1')));
 const at = recap?.published_at && !Number.isNaN(Date.parse(recap.published_at)) ? new Date(recap.published_at) : null;
 const day = at ? at.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : null;
 const month = /^\d{4}-\d{2}$/.test(recap?.month ?? '')

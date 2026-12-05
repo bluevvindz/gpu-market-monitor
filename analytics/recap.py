@@ -123,6 +123,25 @@ def _exhausted(state: dict, key: str) -> bool:
     return state.get("attempts", {}).get(key, {}).get("n", 0) >= MAX_ATTEMPTS
 
 
+# Checked on the text as the page shows it, with every placeholder filled: a unit the model typed again
+# after a placeholder that already carries it ("0.5 percentage points points"), or any doubled word.
+DOUBLED = re.compile(r"\b(\w+)\s+\1\b|percentage points?\s+(?:points?|pp)\b|%\s*(?:percent|per cent)\b|\bpp\s+points?\b", re.I)
+
+
+def rendered_problems(bullets: list[str]) -> list[str]:
+    return [f"doubled word or unit in the text as shown: '{m.group(0)}'" for b in bullets for m in DOUBLED.finditer(b)]
+
+
+def shown_bullets() -> list[str]:
+    """The note on the page now, if any."""
+    try:
+        prev = json.loads((export.OUT / "recap.json").read_text()) if (export.OUT / "recap.json").exists() else {}
+    except (OSError, ValueError):
+        return []
+    b = prev.get("bullets") if isinstance(prev, dict) else None
+    return [x for x in b if isinstance(x, str)] if isinstance(b, list) else []
+
+
 def trigger(facts: pd.DataFrame, month: str, state: dict) -> tuple[str | None, str | None]:
     """('monthly' | 'earnings' | None, key). Monthly when the survey month moves on; earnings on a new release.
     Attempts are counted per key, so a month whose attempts are used up does not block a new release."""
@@ -170,6 +189,11 @@ def recap_problems(draft: dict, facts: pd.DataFrame, people: set[str] | frozense
         return ["bullets must be a list of non-empty strings"]
     problems = [] if 1 <= len(bullets) <= MAX_BULLETS else [f"{len(bullets)} bullets (1 to {MAX_BULLETS} allowed)"]
     problems += briefing.check({"title": "", "bullets": bullets, "body_md": ""}, facts).problems
+    if not problems:
+        try:
+            problems += rendered_problems(briefing.render({"title": "", "bullets": bullets, "body_md": ""}, facts)["bullets"])
+        except Exception as e:  # noqa: BLE001
+            problems.append(f"could not render: {type(e).__name__}")
     by_id = facts.drop_duplicates("fact_id").set_index("fact_id")
     for b in bullets:
         typed = briefing.PLACEHOLDER.sub("", b)
@@ -218,6 +242,8 @@ def run(facts: pd.DataFrame, month: str, spent_usd: float, record_spend, sample:
     people = {w for w in briefing.protected_names(facts_all) if w not in MONTHS and w not in vocab}
     state = load_state()
     kind, key = trigger(facts, month, state)
+    if not kind and rendered_problems(shown_bullets()):   # the note on the page fails a check added since: redo it
+        kind, key = "monthly", f"v{PROMPT_VERSION}|repair:{month}"
     status: dict = {"trigger": kind}
     if not kind:
         return {**status, "status": "up to date"}

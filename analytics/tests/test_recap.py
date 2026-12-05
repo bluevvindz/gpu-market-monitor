@@ -207,3 +207,18 @@ def test_billed_failure_is_recorded(env):
         raise Billed()
     out = recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=ask, critique=ok_critique)
     assert out["status"].startswith("held") and env["spend"] and env["spend"][0][2]["cost_usd"] == 0.02
+
+
+def test_doubled_unit_is_rejected_and_a_shown_note_with_one_is_redone(env):
+    f = recap.recap_facts(facts())
+    assert any("doubled" in p for p in recap.recap_problems({"bullets": ["NVIDIA's share of the cards Steam names moved {{an_cards_nvidia_mom}} points in November."]}, f))
+    assert recap.rendered_problems(["Intel was up 0.5 percentage points points on a year earlier."])
+    assert recap.rendered_problems(["It was the the same."])
+    assert not recap.rendered_problems(["Intel was up 0.5 percentage points on a year earlier."])
+    good = asker(["NVIDIA's share of the cards Steam names was {{an_cards_nvidia}} in November."])
+    recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=good, critique=ok_critique)
+    doc = json.loads((export.OUT / "recap.json").read_text())
+    doc["bullets"] = ["Intel was up 0.5 percentage points points on a year earlier."]
+    (export.OUT / "recap.json").write_text(json.dumps(doc))
+    out = recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=good, critique=ok_critique)
+    assert out["status"] == "published" and "points points" not in (export.OUT / "recap.json").read_text()

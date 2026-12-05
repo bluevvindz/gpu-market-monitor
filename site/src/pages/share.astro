@@ -31,13 +31,16 @@ const nowSpike = spikes.find((x) => x.pending && x.month === zhNow?.month);
 const listMonths = (ms) => ms.length <= 2 ? ms.join(' and ') : `${ms.slice(0, -1).join(', ')} and ${ms.at(-1)}`;
 // How many of the language jumps the share chart above also circles (vendor shares jumped with them).
 // China's two big 2021 gaming moves, against the language share in the month each took effect.
-const REG_MONTHS = ['2021-09-01', '2021-12-01'];
-// Months that hold most of China's Spring Festival holiday, plus every October (Golden Week).
-const SPRING_FESTIVAL = ['2018-02', '2019-02', '2020-01', '2021-02', '2022-02', '2023-01', '2024-02', '2025-02', '2026-02', '2027-02', '2028-01'];
+const REG_MONTHS = ['2021-09-01', '2021-12-01', '2022-01-01'];
+// Months that hold China's Spring Festival holiday (2025's ran Jan 28 to Feb 4, so both count), plus every October (Golden Week).
+const SPRING_FESTIVAL = ['2018-02', '2019-02', '2020-01', '2021-02', '2022-02', '2023-01', '2024-02', '2025-01', '2025-02', '2026-02', '2027-02', '2028-01'];
 const isHoliday = (m) => SPRING_FESTIVAL.includes(m.slice(0, 7)) || m.slice(5, 7) === '10';
 // The 2018 jump belongs to the internet-café over-count Valve fixed that spring, so it is told separately.
 const recentSpikes = doneSpikes.filter((x) => x.month >= '2019-01-01');
 const holidaySpikes = recentSpikes.filter((x) => isHoliday(x.month)).length;
+// Holiday months on file since 2019, and how many of them show no jump.
+const holidayMonths = zh.filter((r) => r.month >= '2019-01-01' && isHoliday(r.month));
+const holidayQuiet = holidayMonths.filter((r) => !recentSpikes.some((x) => x.month === r.month)).length;
 const yr24 = zh.filter((r) => r.month.startsWith('2024'));
 const hi24 = yr24.length >= 6 ? [Math.round(Math.min(...yr24.map((r) => r.share_pct))), Math.round(Math.max(...yr24.map((r) => r.share_pct)))] : null;
 const circled = recentSpikes.filter((x) => anomalies.includes(x.month)).length;
@@ -46,10 +49,10 @@ const rHi = recentSpikes.length ? Math.round(Math.max(...recentSpikes.map((x) =>
 const langIntro = [
   'Valve surveys a new sample of Steam users each month, and some months that sample tilts heavily toward users whose Steam is set to Simplified Chinese.',
   zhMedian != null && recentSpikes.length >= 2 && recentSpikes.every((x) => x.back)
-    ? `Simplified Chinese is usually about ${Math.round(zhMedian)}% of respondents${hi24 && hi24[1] - zhMedian >= 5 ? `, though it ran higher through most of 2024, peaking at ${hi24[1]}%` : ''}. In ${recentSpikes.length} months since ${recentSpikes[0].month.slice(0, 4)} (${listMonths(recentSpikes.map((x) => monthLabel(x.month)))}) it jumped to ${rLo}–${rHi}%, and each time it was back near normal by the next survey we have.`
+    ? `Simplified Chinese is usually about ${Math.round(zhMedian)}% of respondents${hi24 && hi24[1] - zhMedian >= 5 ? `, though it ran higher through most of 2024, peaking at ${hi24[1]}%` : ''}. Since 2019 it has jumped to ${rLo}–${rHi}% in ${recentSpikes.length} months (${listMonths(recentSpikes.map((x) => monthLabel(x.month)))}), and each time it was back near normal by the next survey we have.`
       + (holidaySpikes > 0 ? ` ${holidaySpikes === recentSpikes.length ? 'All' : holidaySpikes === 1 ? 'One' : ['Two', 'Three', 'Four', 'Five'][holidaySpikes - 2] ?? holidaySpikes} of those fell in Chinese holiday months (Spring Festival or the October Golden Week), when more players in China are online.` : '')
     : '',
-  "But going from about a quarter of respondents to about half means the ratio of Chinese-language respondents to everyone else roughly tripled, and holidays don't do that and undo it a month later, so most of each jump is most likely a change in who Valve sampled, not in who plays.",
+  `But going from about a quarter of respondents to about half means the ratio of Chinese-language respondents to everyone else roughly tripled${holidayMonths.length >= 5 ? `, and most holiday months show no jump at all (${holidayQuiet} of ${holidayMonths.length} on file since 2019)` : ''}, so most of each jump is most likely a change in who Valve sampled, not in who plays.`,
   "Valve doesn't publish why these happen. The one time it explained a run of inflated Chinese numbers, in 2018, it said PCs in internet cafés were being counted more than once, and fixed it.",
   "They don't line up with China's gaming rules either: the September 2021 limits on minors' play and the December 2021 outage of Steam's global store in China came in months when the share was normal. A VPN doesn't change the language Steam is set to, so it can't by itself make this share jump.",
   `Gaming PCs in China run a different mix of graphics cards, so when the sample tilts, vendor and model shares move with it.${circled > 0 ? ` The share chart above circles ${circled === recentSpikes.length ? `all ${circled} of these` : `${circled} of these ${recentSpikes.length}`} months, where vendor shares jumped too, and leaves them out.` : ''}`,

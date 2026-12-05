@@ -198,7 +198,7 @@ export const CLAIMS = [
     // since the "likeliest reason" is memory only while a product without graphics memory hasn't surged.
     id: 'squeeze.short-answer-yes', page: 'squeeze.astro',
     quote: 'Yes, since late 2025, and memory prices are the leading explanation.',
-    shown: (ctx) => { const h = mem(ctx); return pricesShown(ctx) && h.gpu_latest_pct != null && h.trough_pct != null && h.gpu_latest_pct - h.trough_pct >= 10 && (h.dram_multiple >= 1.5 || h.kit_index_latest >= 150); },
+    shown: (ctx) => { const h = mem(ctx); return pricesShown(ctx) && h.gpu_latest_pct != null && h.trough_pct != null && h.gpu_latest_pct - h.trough_pct >= 10 && String(h.trough_month) >= '2025-09' && String(h.trough_month) <= '2025-12' && (h.dram_multiple >= 1.5 || h.kit_index_latest >= 150); },
     check: (ctx) => {
       const h = mem(ctx);
       const c = (ctx.memory.retail_controls || []).filter((r) => !r.partial && r.cpu_index != null && String(r.month) >= EPISODE).map((r) => r.cpu_index);
@@ -211,7 +211,7 @@ export const CLAIMS = [
   {
     id: 'squeeze.short-answer-no-dc-link', page: 'squeeze.astro',
     quote: 'shows no link that holds up in our test further down',
-    shown: (ctx) => { const st = ctx.squeezeTest || {}; const h = mem(ctx); return pricesShown(ctx) && h.gpu_latest_pct - h.trough_pct >= 10 && (h.dram_multiple >= 1.5 || h.kit_index_latest >= 150) && !st.conclusive && st.slope_pp_per_pp != null; },
+    shown: (ctx) => { const st = ctx.squeezeTest || {}; const h = mem(ctx); return pricesShown(ctx) && h.gpu_latest_pct - h.trough_pct >= 10 && String(h.trough_month) >= '2025-09' && String(h.trough_month) <= '2025-12' && (h.dram_multiple >= 1.5 || h.kit_index_latest >= 150) && !st.conclusive && st.slope_pp_per_pp != null; },
     check: (ctx) => { const st = ctx.squeezeTest || {}; return { ok: !st.conclusive && (st.p_value_ols >= 0.05 || st.p_value_without_it >= 0.05 || st.p_value >= 0.05), detail: `broader test conclusive = ${st.conclusive}; p = ${st.p_value} (Newey-West), ${st.p_value_ols} (OLS), ${st.p_value_without_it} leaving out the most influential quarter (must not be conclusive, and one of them must be 0.05 or more)` }; },
   },
   {
@@ -297,8 +297,8 @@ export const CLAIMS = [
     check: (ctx) => {
       const { median, spikes } = languageSpikes(ctx.language);
       const done = spikes.filter((x) => !x.pending && x.month >= '2019-01-01');
-      const stuck = done.filter((x) => !x.back);
-      return { ok: done.length >= 2 && stuck.length === 0, detail: `Simplified Chinese median ${r1(median)}%; spikes 15+ points above it: ${done.map((x) => `${x.month.slice(0, 7)} ${r1(x.share)}% -> ${x.back ? `${x.back.month.slice(0, 7)} ${r1(x.back.share)}%` : 'did not fall back within 3 months'}`).join('; ') || 'none'} (need 2+, every one back within 3 months)` };
+      const stuck = done.filter((x) => !x.back || Math.abs(x.back.share - median) >= 5);
+      return { ok: done.length >= 2 && stuck.length === 0 && median >= 20 && median <= 30 && done.every((x) => x.share >= 45), detail: `Simplified Chinese median ${r1(median)}%; spikes 15+ points above it: ${done.map((x) => `${x.month.slice(0, 7)} ${r1(x.share)}% -> ${x.back ? `${x.back.month.slice(0, 7)} ${r1(x.back.share)}%` : 'did not fall back within 3 months'}`).join('; ') || 'none'} (median must be 20–30%; need 2+ spikes since 2019, each 45%+ and back within 5 points of the median within 3 months)` };
     },
   },
 
@@ -308,7 +308,7 @@ export const CLAIMS = [
     shown: (ctx) => (ctx.language || []).length > 0,
     check: (ctx) => {
       const { zh, median } = languageSpikes(ctx.language);
-      const at = ['2021-09-01', '2021-12-01'].map((m) => [m, zh.find((r) => r.month === m)?.share]);
+      const at = ['2021-09-01', '2021-12-01', '2022-01-01'].map((m) => [m, zh.find((r) => r.month === m)?.share]);
       return { ok: median != null && at.every(([, v]) => v != null && Math.abs(v - median) < 5), detail: `Simplified Chinese share ${at.map(([m, v]) => `${m.slice(0, 7)} ${r1(v)}%`).join(', ')} vs median ${r1(median)}% (each must be within 5 points)` };
     },
   },

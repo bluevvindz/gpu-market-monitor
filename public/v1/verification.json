@@ -1,0 +1,753 @@
+{
+ "generated_at": "2026-12-06T15:33:33+00:00",
+ "sections": {
+  "revenue": {
+   "status": "ok",
+   "warnings": []
+  },
+  "capex": {
+   "status": "ok",
+   "warnings": []
+  },
+  "share": {
+   "status": "ok",
+   "warnings": []
+  },
+  "prices": {
+   "status": "ok",
+   "warnings": []
+  }
+ },
+ "pending_results": [
+  {
+   "ticker": "NVDA",
+   "announced": "2026-11-17",
+   "accn": "0001045810-26-000088",
+   "release_figures": {
+    "revenue": 115800000000.0,
+    "segment:Data Center": 107600000000.0
+   },
+   "note": "Results announced; quarterly figures appear once the 10-Q/10-K is filed."
+  }
+ ],
+ "counts": {
+  "pass": 90,
+  "fail": 0,
+  "warn": 0
+ },
+ "checks": [
+  {
+   "id": "golden:NVDA revenue 2026-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "NVDA revenue 2026-04: data 9.6221e+10 vs source 9.62e+10 (tolerance 5e+07)",
+   "expected": 96200000000.0,
+   "actual": 96221000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000073/q2fy27pr.htm"
+  },
+  {
+   "id": "golden:NVDA net_income 2026-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "NVDA net_income 2026-04: data 5.9688e+10 vs source 5.97e+10 (tolerance 5e+07)",
+   "expected": 59700000000.0,
+   "actual": 59688000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000073/q2fy27pr.htm"
+  },
+  {
+   "id": "golden:NVDA revenue 2025-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "NVDA revenue 2025-07: data 5.7006e+10 vs source 5.7e+10 (tolerance 5e+07)",
+   "expected": 57000000000.0,
+   "actual": 57006000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm"
+  },
+  {
+   "id": "golden:AMD revenue 2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD revenue 2026-07: data 1.3377e+10 vs source 1.3377e+10 (tolerance 500000)",
+   "expected": 13377000000.0,
+   "actual": 13377000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm"
+  },
+  {
+   "id": "golden:AMD gross_profit 2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD gross_profit 2026-07: data 7.21e+09 vs source 7.21e+09 (tolerance 500000)",
+   "expected": 7210000000.0,
+   "actual": 7210000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm"
+  },
+  {
+   "id": "golden:AMD operating_income 2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD operating_income 2026-07: data 2.832e+09 vs source 2.832e+09 (tolerance 500000)",
+   "expected": 2832000000.0,
+   "actual": 2832000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm"
+  },
+  {
+   "id": "golden:AMD net_income 2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD net_income 2026-07: data 2.428e+09 vs source 2.428e+09 (tolerance 500000)",
+   "expected": 2428000000.0,
+   "actual": 2428000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm"
+  },
+  {
+   "id": "golden:AMD revenue 2026-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD revenue 2026-04: data 1.1536e+10 vs source 1.1536e+10 (tolerance 500000)",
+   "expected": 11536000000.0,
+   "actual": 11536000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm"
+  },
+  {
+   "id": "golden:AMD revenue 2025-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD revenue 2025-07: data 9.246e+09 vs source 9.246e+09 (tolerance 500000)",
+   "expected": 9246000000.0,
+   "actual": 9246000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm"
+  },
+  {
+   "id": "golden:INTC revenue 2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC revenue 2026-07: data 1.6513e+10 vs source 1.6513e+10 (tolerance 500000)",
+   "expected": 16513000000.0,
+   "actual": 16513000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm"
+  },
+  {
+   "id": "golden:INTC net_income 2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC net_income 2026-07: data 3.32e+09 vs source 3.32e+09 (tolerance 500000)",
+   "expected": 3320000000.0,
+   "actual": 3320000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm"
+  },
+  {
+   "id": "golden:INTC revenue 2025-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC revenue 2025-07: data 1.3653e+10 vs source 1.3653e+10 (tolerance 500000)",
+   "expected": 13653000000.0,
+   "actual": 13653000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm"
+  },
+  {
+   "id": "golden:INTC revenue 2026-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC revenue 2026-04: data 1.6128e+10 vs source 1.6128e+10 (tolerance 500000)",
+   "expected": 16128000000.0,
+   "actual": 16128000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000155/q226earningsrelease.htm"
+  },
+  {
+   "id": "golden:INTC net_income 2026-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC net_income 2026-04: data -1.1033e+10 vs source -1.1e+10 (tolerance 5e+07)",
+   "expected": -11000000000.0,
+   "actual": -11033000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000155/q226earningsrelease.htm"
+  },
+  {
+   "id": "golden:NVDA Data Center revenue 2026-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "NVDA Data Center revenue 2026-04: data 8.9023e+10 vs source 8.9e+10 (tolerance 5e+07)",
+   "expected": 89000000000.0,
+   "actual": 89023000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000073/q2fy27pr.htm"
+  },
+  {
+   "id": "golden:NVDA Data Center revenue_yoy 2026-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "NVDA Data Center revenue_yoy 2026-04: data 1.16622 vs source 1.17 (tolerance 0.006)",
+   "expected": 1.17,
+   "actual": 1.166220556745182,
+   "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000073/q2fy27pr.htm"
+  },
+  {
+   "id": "golden:NVDA Edge Computing (gaming + other edge) revenue 2026-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "NVDA Edge Computing (gaming + other edge) revenue 2026-04: data 7.198e+09 vs source 7.2e+09 (tolerance 5e+07)",
+   "expected": 7200000000.0,
+   "actual": 7198000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000073/q2fy27pr.htm"
+  },
+  {
+   "id": "golden:NVDA Edge Computing (gaming + other edge) revenue_yoy 2026-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "NVDA Edge Computing (gaming + other edge) revenue_yoy 2026-04: data 0.274659 vs source 0.27 (tolerance 0.006)",
+   "expected": 0.27,
+   "actual": 0.2746591110324066,
+   "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000073/q2fy27pr.htm"
+  },
+  {
+   "id": "golden:NVDA Data Center revenue 2024-10",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "NVDA Data Center revenue 2024-10: data 3.558e+10 vs source 3.56e+10 (tolerance 5e+07)",
+   "expected": 35600000000.0,
+   "actual": 35580000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000021/q4fy25pr.htm"
+  },
+  {
+   "id": "golden:NVDA Gaming revenue 2024-10",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "NVDA Gaming revenue 2024-10: data 2.544e+09 vs source 2.5e+09 (tolerance 5e+07)",
+   "expected": 2500000000.0,
+   "actual": 2544000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000021/q4fy25pr.htm"
+  },
+  {
+   "id": "golden:AMD Data Center revenue 2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD Data Center revenue 2026-07: data 8.546e+09 vs source 8.5e+09 (tolerance 5e+07)",
+   "expected": 8500000000.0,
+   "actual": 8546000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm"
+  },
+  {
+   "id": "golden:AMD Data Center revenue_yoy 2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD Data Center revenue_yoy 2026-07: data 0.968671 vs source 0.97 (tolerance 0.006)",
+   "expected": 0.97,
+   "actual": 0.9686708131766874,
+   "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm"
+  },
+  {
+   "id": "golden:AMD Client and Gaming revenue 2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD Client and Gaming revenue 2026-07: data 3.722e+09 vs source 3.7e+09 (tolerance 5e+07)",
+   "expected": 3700000000.0,
+   "actual": 3722000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm"
+  },
+  {
+   "id": "golden:AMD Client and Gaming revenue_yoy 2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD Client and Gaming revenue_yoy 2026-07: data -0.0805336 vs source -0.08 (tolerance 0.006)",
+   "expected": -0.08,
+   "actual": -0.08053359683794467,
+   "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm"
+  },
+  {
+   "id": "golden:AMD Embedded revenue 2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD Embedded revenue 2026-07: data 1.109e+09 vs source 1.1e+09 (tolerance 5e+07)",
+   "expected": 1100000000.0,
+   "actual": 1109000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm"
+  },
+  {
+   "id": "golden:AMD Data Center revenue 2024-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD Data Center revenue 2024-04: data 2.834e+09 vs source 2.8e+09 (tolerance 5e+07)",
+   "expected": 2800000000.0,
+   "actual": 2834000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248824000121/q22024991.htm"
+  },
+  {
+   "id": "golden:AMD Gaming revenue 2024-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD Gaming revenue 2024-04: data 6.48e+08 vs source 6.48e+08 (tolerance 500000)",
+   "expected": 648000000.0,
+   "actual": 648000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248824000121/q22024991.htm"
+  },
+  {
+   "id": "golden:AMD Embedded revenue 2024-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD Embedded revenue 2024-04: data 8.61e+08 vs source 8.61e+08 (tolerance 500000)",
+   "expected": 861000000.0,
+   "actual": 861000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248824000121/q22024991.htm"
+  },
+  {
+   "id": "golden:AMD Gaming revenue 2024-10",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD Gaming revenue 2024-10: data 5.63e+08 vs source 5.63e+08 (tolerance 500000)",
+   "expected": 563000000.0,
+   "actual": 563000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000009/q42024991.htm"
+  },
+  {
+   "id": "golden:AMD Embedded revenue 2024-10",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD Embedded revenue 2024-10: data 9.23e+08 vs source 9.23e+08 (tolerance 500000)",
+   "expected": 923000000.0,
+   "actual": 923000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000009/q42024991.htm"
+  },
+  {
+   "id": "golden:INTC Client Computing revenue 2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC Client Computing revenue 2026-07: data 8.097e+09 vs source 8.097e+09 (tolerance 500000)",
+   "expected": 8097000000.0,
+   "actual": 8097000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm"
+  },
+  {
+   "id": "golden:INTC Client Computing revenue_yoy 2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC Client Computing revenue_yoy 2026-07: data -0.0513181 vs source -0.05 (tolerance 0.006)",
+   "expected": -0.05,
+   "actual": -0.05131810193321617,
+   "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm"
+  },
+  {
+   "id": "golden:INTC Data Center and AI revenue 2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC Data Center and AI revenue 2026-07: data 7.318e+09 vs source 7.318e+09 (tolerance 500000)",
+   "expected": 7318000000.0,
+   "actual": 7318000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm"
+  },
+  {
+   "id": "golden:INTC Intel Foundry revenue 2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC Intel Foundry revenue 2026-07: data 6.697e+09 vs source 6.697e+09 (tolerance 500000)",
+   "expected": 6697000000.0,
+   "actual": 6697000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm"
+  },
+  {
+   "id": "golden:INTC All other revenue 2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC All other revenue 2026-07: data 6.92e+08 vs source 6.92e+08 (tolerance 500000)",
+   "expected": 692000000.0,
+   "actual": 692000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm"
+  },
+  {
+   "id": "golden:INTC Client Computing revenue 2025-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC Client Computing revenue 2025-07: data 8.535e+09 vs source 8.535e+09 (tolerance 500000)",
+   "expected": 8535000000.0,
+   "actual": 8535000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm"
+  },
+  {
+   "id": "golden:INTC Client Computing revenue 2026-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC Client Computing revenue 2026-04: data 8.877e+09 vs source 8.877e+09 (tolerance 500000)",
+   "expected": 8877000000.0,
+   "actual": 8877000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000155/q226earningsrelease.htm"
+  },
+  {
+   "id": "golden:INTC Client Computing revenue_yoy 2026-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC Client Computing revenue_yoy 2026-04: data 0.127811 vs source 0.13 (tolerance 0.006)",
+   "expected": 0.13,
+   "actual": 0.12781095159446068,
+   "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000155/q226earningsrelease.htm"
+  },
+  {
+   "id": "golden:INTC Data Center and AI revenue 2026-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC Data Center and AI revenue 2026-04: data 6.262e+09 vs source 6.262e+09 (tolerance 500000)",
+   "expected": 6262000000.0,
+   "actual": 6262000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000155/q226earningsrelease.htm"
+  },
+  {
+   "id": "golden:INTC Client Computing revenue 2023-10",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC Client Computing revenue 2023-10: data 8.844e+09 vs source 8.844e+09 (tolerance 500000)",
+   "expected": 8844000000.0,
+   "actual": 8844000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000004/q424_earningsrelease.htm"
+  },
+  {
+   "id": "golden:INTC Client Computing revenue_yoy 2024-10",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC Client Computing revenue_yoy 2024-10: data -0.0935097 vs source -0.09 (tolerance 0.006)",
+   "expected": -0.09,
+   "actual": -0.09350972410673904,
+   "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000004/q424_earningsrelease.htm"
+  },
+  {
+   "id": "golden:INTC Data Center and AI revenue_yoy 2024-10",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC Data Center and AI revenue_yoy 2024-10: data -0.0331145 vs source -0.03 (tolerance 0.006)",
+   "expected": -0.03,
+   "actual": -0.033114473308592636,
+   "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000004/q424_earningsrelease.htm"
+  },
+  {
+   "id": "golden:INTC Client Computing revenue_yoy 2024-01",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC Client Computing revenue_yoy 2024-01: data 0.306225 vs source 0.31 (tolerance 0.006)",
+   "expected": 0.31,
+   "actual": 0.3062250736951621,
+   "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086324000074/form8-kexhibit992.htm"
+  },
+  {
+   "id": "golden:MSFT capex 2026-07",
+   "section": "capex",
+   "status": "pass",
+   "detail": "MSFT capex 2026-07: data 3.9367e+10 vs source 3.9367e+10 (tolerance 500000)",
+   "expected": 39367000000.0,
+   "actual": 39367000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436122/msft-ex99_1.htm"
+  },
+  {
+   "id": "golden:GOOGL capex 2026-07",
+   "section": "capex",
+   "status": "pass",
+   "detail": "GOOGL capex 2026-07: data 5.1355e+10 vs source 5.1355e+10 (tolerance 500000)",
+   "expected": 51355000000.0,
+   "actual": 51355000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm"
+  },
+  {
+   "id": "golden:AMZN capex 2026-07",
+   "section": "capex",
+   "status": "pass",
+   "detail": "AMZN capex 2026-07: data 7.7259e+10 vs source 7.7259e+10 (tolerance 500000)",
+   "expected": 77259000000.0,
+   "actual": 77259000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/amzn-20260930xex991.htm"
+  },
+  {
+   "id": "golden:NVIDIA share_pct 2026-11",
+   "section": "share",
+   "status": "pass",
+   "detail": "NVIDIA share_pct 2026-11: data 71.55 vs source 71.55 (tolerance 0.006)",
+   "expected": 71.55,
+   "actual": 71.55,
+   "source": "https://store.steampowered.com/hwsurvey/videocard/"
+  },
+  {
+   "id": "golden:AMD share_pct 2026-11",
+   "section": "share",
+   "status": "pass",
+   "detail": "AMD share_pct 2026-11: data 14.16 vs source 14.16 (tolerance 0.006)",
+   "expected": 14.16,
+   "actual": 14.16,
+   "source": "https://store.steampowered.com/hwsurvey/videocard/"
+  },
+  {
+   "id": "golden:Intel share_pct 2026-11",
+   "section": "share",
+   "status": "pass",
+   "detail": "Intel share_pct 2026-11: data 5.84 vs source 5.84 (tolerance 0.006)",
+   "expected": 5.84,
+   "actual": 5.84,
+   "source": "https://store.steampowered.com/hwsurvey/videocard/"
+  },
+  {
+   "id": "golden:NVIDIA share_of_identified_pct 2026-11",
+   "section": "share",
+   "status": "pass",
+   "detail": "NVIDIA share_of_identified_pct 2026-11: data 78.154 vs source 78.154 (tolerance 0.01)",
+   "expected": 78.154,
+   "actual": 78.15401419989072,
+   "source": "https://store.steampowered.com/hwsurvey/videocard/"
+  },
+  {
+   "id": "golden:CUUR0000SEEE01 index_value 2026-10",
+   "section": "prices",
+   "status": "pass",
+   "detail": "CUUR0000SEEE01 index_value 2026-10: data 38.761 vs source 38.761 (tolerance 0.0005)",
+   "expected": 38.761,
+   "actual": 38.761,
+   "source": "https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SEEE01"
+  },
+  {
+   "id": "golden:CUUR0000SEEE01 index_value 2025-11",
+   "section": "prices",
+   "status": "pass",
+   "detail": "CUUR0000SEEE01 index_value 2025-11: data 34.184 vs source 34.184 (tolerance 0.0005)",
+   "expected": 34.184,
+   "actual": 34.184,
+   "source": "https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SEEE01"
+  },
+  {
+   "id": "golden:CUUR0000SA0 index_value 2026-10",
+   "section": "prices",
+   "status": "pass",
+   "detail": "CUUR0000SA0 index_value 2026-10: data 337.511 vs source 337.511 (tolerance 0.0005)",
+   "expected": 337.511,
+   "actual": 337.511,
+   "source": "https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SA0"
+  },
+  {
+   "id": "golden:PCU334413334413 index_value 2026-10",
+   "section": "prices",
+   "status": "pass",
+   "detail": "PCU334413334413 index_value 2026-10: data 28.852 vs source 28.852 (tolerance 0.0005)",
+   "expected": 28.852,
+   "actual": 28.852,
+   "source": "https://api.bls.gov/publicAPI/v1/timeseries/data/PCU334413334413"
+  },
+  {
+   "id": "golden:AMZN revenue 2011-01",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMZN revenue 2011-01: data 9.857e+09 vs source 9.857e+09 (tolerance 5e+06)",
+   "expected": 9857000000.0,
+   "actual": 9857000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/1018724/000119312511109578/dex991.htm"
+  },
+  {
+   "id": "golden:AMZN revenue 2011-10",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMZN revenue 2011-10: data 1.7431e+10 vs source 1.7431e+10 (tolerance 5e+06)",
+   "expected": 17431000000.0,
+   "actual": 17431000000.0,
+   "source": "https://www.sec.gov/Archives/edgar/data/1018724/000119312512032057/d281819dex991.htm"
+  },
+  {
+   "id": "reconcile:NVDA:2024-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "NVDA 2024-07: segments 35.08B vs revenue 35.08B (ratio 1.000, allowed 0.99-1.01)"
+  },
+  {
+   "id": "reconcile:NVDA:2024-10",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "NVDA 2024-10: segments 39.33B vs revenue 39.33B (ratio 1.000, allowed 0.99-1.01)"
+  },
+  {
+   "id": "reconcile:NVDA:2025-01",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "NVDA 2025-01: segments 44.06B vs revenue 44.06B (ratio 1.000, allowed 0.99-1.01)"
+  },
+  {
+   "id": "reconcile:NVDA:2025-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "NVDA 2025-04: segments 46.74B vs revenue 46.74B (ratio 1.000, allowed 0.99-1.01)"
+  },
+  {
+   "id": "reconcile:NVDA:2025-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "NVDA 2025-07: segments 57.01B vs revenue 57.01B (ratio 1.000, allowed 0.99-1.01)"
+  },
+  {
+   "id": "reconcile:NVDA:2025-10",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "NVDA 2025-10: segments 68.13B vs revenue 68.13B (ratio 1.000, allowed 0.99-1.01)"
+  },
+  {
+   "id": "reconcile:NVDA:2026-01",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "NVDA 2026-01: segments 81.61B vs revenue 81.61B (ratio 1.000, allowed 0.99-1.01)"
+  },
+  {
+   "id": "reconcile:NVDA:2026-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "NVDA 2026-04: segments 96.22B vs revenue 96.22B (ratio 1.000, allowed 0.99-1.01)"
+  },
+  {
+   "id": "reconcile:AMD:2024-10",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD 2024-10: segments 7.66B vs revenue 7.66B (ratio 1.000, allowed 0.99-1.01)"
+  },
+  {
+   "id": "reconcile:AMD:2025-01",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD 2025-01: segments 7.44B vs revenue 7.44B (ratio 1.000, allowed 0.99-1.01)"
+  },
+  {
+   "id": "reconcile:AMD:2025-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD 2025-04: segments 7.68B vs revenue 7.68B (ratio 1.000, allowed 0.99-1.01)"
+  },
+  {
+   "id": "reconcile:AMD:2025-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD 2025-07: segments 9.25B vs revenue 9.25B (ratio 1.000, allowed 0.99-1.01)"
+  },
+  {
+   "id": "reconcile:AMD:2025-10",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD 2025-10: segments 10.27B vs revenue 10.27B (ratio 1.000, allowed 0.99-1.01)"
+  },
+  {
+   "id": "reconcile:AMD:2026-01",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD 2026-01: segments 10.25B vs revenue 10.25B (ratio 1.000, allowed 0.99-1.01)"
+  },
+  {
+   "id": "reconcile:AMD:2026-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD 2026-04: segments 11.54B vs revenue 11.54B (ratio 1.000, allowed 0.99-1.01)"
+  },
+  {
+   "id": "reconcile:AMD:2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD 2026-07: segments 13.38B vs revenue 13.38B (ratio 1.000, allowed 0.99-1.01)"
+  },
+  {
+   "id": "reconcile:INTC:2024-10",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC 2024-10: segments 14.23B vs revenue 14.26B (ratio 0.998, allowed 0.94-1.01)"
+  },
+  {
+   "id": "reconcile:INTC:2025-01",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC 2025-01: segments 12.70B vs revenue 12.67B (ratio 1.002, allowed 0.94-1.01)"
+  },
+  {
+   "id": "reconcile:INTC:2025-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC 2025-04: segments 12.86B vs revenue 12.86B (ratio 1.000, allowed 0.94-1.01)"
+  },
+  {
+   "id": "reconcile:INTC:2025-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC 2025-07: segments 13.64B vs revenue 13.65B (ratio 0.999, allowed 0.94-1.01)"
+  },
+  {
+   "id": "reconcile:INTC:2025-10",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC 2025-10: segments 13.50B vs revenue 13.67B (ratio 0.988, allowed 0.94-1.01)"
+  },
+  {
+   "id": "reconcile:INTC:2026-01",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC 2026-01: segments 13.41B vs revenue 13.58B (ratio 0.987, allowed 0.94-1.01)"
+  },
+  {
+   "id": "reconcile:INTC:2026-04",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC 2026-04: segments 15.84B vs revenue 16.13B (ratio 0.982, allowed 0.94-1.01)"
+  },
+  {
+   "id": "reconcile:INTC:2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC 2026-07: segments 16.11B vs revenue 16.51B (ratio 0.975, allowed 0.94-1.01)"
+  },
+  {
+   "id": "basis:yoy_change_pp",
+   "section": "share",
+   "status": "pass",
+   "detail": "yoy_change_pp is computed on share_pct"
+  },
+  {
+   "id": "basis:identified_yoy_change_pp",
+   "section": "share",
+   "status": "pass",
+   "detail": "identified_yoy_change_pp is computed on share_of_identified_pct"
+  },
+  {
+   "id": "locked:company_quarterly",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "2 locked company_quarterly figures unchanged"
+  },
+  {
+   "id": "locked:segment_revenue_quarterly",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "2 locked segment_revenue_quarterly figures unchanged"
+  },
+  {
+   "id": "locked:gpu_vendor_share_monthly",
+   "section": "share",
+   "status": "pass",
+   "detail": "477 locked gpu_vendor_share_monthly figures unchanged"
+  },
+  {
+   "id": "locked:price_indexes_monthly",
+   "section": "prices",
+   "status": "pass",
+   "detail": "1276 locked price_indexes_monthly figures unchanged"
+  },
+  {
+   "id": "release:AMD:revenue:2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD revenue 2026-07: data 13.377B vs earnings release 13.377B (0000002488-26-000188)"
+  },
+  {
+   "id": "release:AMD:segment:Data Center:2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "AMD segment:Data Center 2026-07: data 8.546B vs earnings release 8.500B (0000002488-26-000188)"
+  },
+  {
+   "id": "release:INTC:revenue:2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC revenue 2026-07: data 16.513B vs earnings release 16.500B (0000050863-26-000188)"
+  },
+  {
+   "id": "release:INTC:segment:Data Center and AI:2026-07",
+   "section": "revenue",
+   "status": "pass",
+   "detail": "INTC segment:Data Center and AI 2026-07: data 7.318B vs earnings release 7.300B (0000050863-26-000188)"
+  }
+ ],
+ "about": "Checks of published data against primary sources; see gmm/verify.py and config/golden_figures.csv.",
+ "locked": {
+  "total": 1757,
+  "added_this_run": 0
+ }
+}

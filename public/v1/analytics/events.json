@@ -1,0 +1,3017 @@
+{
+ "generated_at": "2026-12-06T15:34+00:00",
+ "show": true,
+ "method": {
+  "benchmark": "SOXX",
+  "robustness": "SPY",
+  "estimation_days": [
+   -250,
+   -31
+  ],
+  "windows": {
+   "d0": [
+    0,
+    0
+   ],
+   "m1p1": [
+    -1,
+    1
+   ],
+   "p0p5": [
+    0,
+    5
+   ],
+   "m1p10": [
+    -1,
+    10
+   ]
+  },
+  "alpha": 0.05,
+  "attention_elevated_multiple": 3.0,
+  "primary_window": "m1p1"
+ },
+ "caveat": "Event studies measure the timing and size of a stock's move against a benchmark. They do not establish cause.",
+ "events": [
+  {
+   "id": "nvda-ceo-reinstated-2026-11",
+   "date": "2026-11-23",
+   "label": "Board reinstates Jensen Huang as CEO, Nov 23",
+   "kind": "curated",
+   "approved": true,
+   "tickers": [
+    "NVDA"
+   ],
+   "sources": [
+    {
+     "publisher": "CBS News",
+     "url": "https://www.cbsnews.com/news/nvidia-board-reinstates-ceo-jensen-huang/"
+    },
+    {
+     "publisher": "CNN",
+     "url": "https://www.cnn.com/2026/11/24/tech/nvidia-board-jensen-huang"
+    }
+   ],
+   "after_close": false,
+   "studies": [
+    {
+     "ticker": "NVDA",
+     "name": "NVIDIA",
+     "bench_name": "chip stocks (SOXX)",
+     "main": {
+      "bench": "SOXX",
+      "day0": "2026-11-23",
+      "beta": 0.45,
+      "resid_sd": 0.019,
+      "est_days": 220,
+      "windows": {
+       "d0": {
+        "complete": true,
+        "days": 1,
+        "car": 0.2534,
+        "raw": 0.3148,
+        "bench_raw": 0.1363,
+        "t": 13.3069,
+        "p_t": 0.0,
+        "p_empirical": 0.0,
+        "unusual": true
+       },
+       "m1p1": {
+        "complete": true,
+        "days": 3,
+        "car": 0.1405,
+        "raw": 0.0644,
+        "bench_raw": -0.0676,
+        "t": 4.2597,
+        "p_t": 0.0,
+        "p_empirical": 0.0,
+        "unusual": true
+       },
+       "p0p5": {
+        "complete": true,
+        "days": 6,
+        "car": 0.1882,
+        "raw": 0.2481,
+        "bench_raw": 0.1739,
+        "t": 4.0347,
+        "p_t": 0.0001,
+        "p_empirical": 0.0,
+        "unusual": true
+       },
+       "m1p10": {
+        "complete": false
+       }
+      },
+      "daily": [
+       {
+        "rel_day": -5,
+        "date": "2026-11-16",
+        "ret": -0.0412,
+        "bench_ret": -0.0541,
+        "ar": -0.0164
+       },
+       {
+        "rel_day": -4,
+        "date": "2026-11-17",
+        "ret": -0.0044,
+        "bench_ret": 0.0017,
+        "ar": -0.0048
+       },
+       {
+        "rel_day": -3,
+        "date": "2026-11-18",
+        "ret": -0.0289,
+        "bench_ret": 0.0028,
+        "ar": -0.0299
+       },
+       {
+        "rel_day": -2,
+        "date": "2026-11-19",
+        "ret": -0.033,
+        "bench_ret": -0.0275,
+        "ar": -0.0203
+       },
+       {
+        "rel_day": -1,
+        "date": "2026-11-20",
+        "ret": -0.1401,
+        "bench_ret": -0.1055,
+        "ar": -0.0921
+       },
+       {
+        "rel_day": 0,
+        "date": "2026-11-23",
+        "ret": 0.3148,
+        "bench_ret": 0.1363,
+        "ar": 0.2534
+       },
+       {
+        "rel_day": 1,
+        "date": "2026-11-24",
+        "ret": -0.0586,
+        "bench_ret": -0.0827,
+        "ar": -0.0209
+       },
+       {
+        "rel_day": 2,
+        "date": "2026-11-25",
+        "ret": -0.0391,
+        "bench_ret": -0.005,
+        "ar": -0.0366
+       },
+       {
+        "rel_day": 3,
+        "date": "2026-11-27",
+        "ret": 0.008,
+        "bench_ret": 0.0476,
+        "ar": -0.0133
+       },
+       {
+        "rel_day": 4,
+        "date": "2026-11-30",
+        "ret": 0.0137,
+        "bench_ret": 0.0286,
+        "ar": 0.001
+       },
+       {
+        "rel_day": 5,
+        "date": "2026-12-01",
+        "ret": 0.027,
+        "bench_ret": 0.0504,
+        "ar": 0.0045
+       },
+       {
+        "rel_day": 6,
+        "date": "2026-12-02",
+        "ret": -0.03,
+        "bench_ret": -0.0255,
+        "ar": -0.0182
+       },
+       {
+        "rel_day": 7,
+        "date": "2026-12-03",
+        "ret": -0.0076,
+        "bench_ret": 0.0435,
+        "ar": -0.027
+       },
+       {
+        "rel_day": 8,
+        "date": "2026-12-04",
+        "ret": -0.0781,
+        "bench_ret": -0.0659,
+        "ar": -0.048
+       }
+      ]
+     },
+     "robust": {
+      "bench": "SPY",
+      "day0": "2026-11-23",
+      "beta": 1.86,
+      "resid_sd": 0.018,
+      "est_days": 220,
+      "windows": {
+       "d0": {
+        "complete": true,
+        "days": 1,
+        "car": 0.2276,
+        "raw": 0.3148,
+        "bench_raw": 0.0471,
+        "t": 12.6706,
+        "p_t": 0.0,
+        "p_empirical": 0.0,
+        "unusual": true
+       },
+       "m1p1": {
+        "complete": true,
+        "days": 3,
+        "car": 0.1058,
+        "raw": 0.0644,
+        "bench_raw": 0.0041,
+        "t": 3.4004,
+        "p_t": 0.0007,
+        "p_empirical": 0.0,
+        "unusual": true
+       },
+       "p0p5": {
+        "complete": true,
+        "days": 6,
+        "car": 0.1363,
+        "raw": 0.2481,
+        "bench_raw": 0.0714,
+        "t": 3.0986,
+        "p_t": 0.0019,
+        "p_empirical": 0.0,
+        "unusual": true
+       },
+       "m1p10": {
+        "complete": false
+       }
+      },
+      "daily": [
+       {
+        "rel_day": -5,
+        "date": "2026-11-16",
+        "ret": -0.0412,
+        "bench_ret": -0.0191,
+        "ar": -0.0056
+       },
+       {
+        "rel_day": -4,
+        "date": "2026-11-17",
+        "ret": -0.0044,
+        "bench_ret": -0.0101,
+        "ar": 0.0146
+       },
+       {
+        "rel_day": -3,
+        "date": "2026-11-18",
+        "ret": -0.0289,
+        "bench_ret": -0.0031,
+        "ar": -0.0231
+       },
+       {
+        "rel_day": -2,
+        "date": "2026-11-19",
+        "ret": -0.033,
+        "bench_ret": -0.0196,
+        "ar": 0.0036
+       },
+       {
+        "rel_day": -1,
+        "date": "2026-11-20",
+        "ret": -0.1401,
+        "bench_ret": -0.0364,
+        "ar": -0.0724
+       },
+       {
+        "rel_day": 0,
+        "date": "2026-11-23",
+        "ret": 0.3148,
+        "bench_ret": 0.0471,
+        "ar": 0.2276
+       },
+       {
+        "rel_day": 1,
+        "date": "2026-11-24",
+        "ret": -0.0586,
+        "bench_ret": -0.0049,
+        "ar": -0.0494
+       },
+       {
+        "rel_day": 2,
+        "date": "2026-11-25",
+        "ret": -0.0391,
+        "bench_ret": -0.0029,
+        "ar": -0.0336
+       },
+       {
+        "rel_day": 3,
+        "date": "2026-11-27",
+        "ret": 0.008,
+        "bench_ret": 0.0162,
+        "ar": -0.022
+       },
+       {
+        "rel_day": 4,
+        "date": "2026-11-30",
+        "ret": 0.0137,
+        "bench_ret": 0.0063,
+        "ar": 0.0021
+       },
+       {
+        "rel_day": 5,
+        "date": "2026-12-01",
+        "ret": 0.027,
+        "bench_ret": 0.0084,
+        "ar": 0.0116
+       },
+       {
+        "rel_day": 6,
+        "date": "2026-12-02",
+        "ret": -0.03,
+        "bench_ret": -0.0003,
+        "ar": -0.0294
+       },
+       {
+        "rel_day": 7,
+        "date": "2026-12-03",
+        "ret": -0.0076,
+        "bench_ret": 0.0004,
+        "ar": -0.0082
+       },
+       {
+        "rel_day": 8,
+        "date": "2026-12-04",
+        "ret": -0.0781,
+        "bench_ret": -0.015,
+        "ar": -0.0501
+       }
+      ]
+     },
+     "verdict": {
+      "status": "unusual_volatile",
+      "text": "Over days -1 to +1, NVIDIA returned +6.4% while chip stocks (SOXX) returned \u22126.8%. Allowing for how the two usually move together, NVIDIA did 14.1 percentage points better than expected. A gap this large did not occur in any comparable window in the prior year, and a t-test agrees (p < 0.001). The result is the same against the S&P 500. Chip stocks (SOXX) swung about 2.5 times as much as in the year the model was fitted on (largest daily move +13.6%), so this compares the event with calmer times."
+     },
+     "verdict_long": {
+      "status": "pending",
+      "text": "The window (days -1 to +10) is not complete yet."
+     },
+     "confounders": []
+    }
+   ],
+   "attention": {
+    "article": "Jensen Huang",
+    "baseline": 8412,
+    "peak": 254240,
+    "peak_date": "2026-11-24",
+    "ratio": 30.2,
+    "elevated_from": "2026-11-07",
+    "elevated_to": "2026-12-05",
+    "elevated_days": 29,
+    "ongoing": true,
+    "daily": [
+     {
+      "date": "2026-11-13",
+      "views": 727529
+     },
+     {
+      "date": "2026-11-14",
+      "views": 304348
+     },
+     {
+      "date": "2026-11-15",
+      "views": 194070
+     },
+     {
+      "date": "2026-11-16",
+      "views": 162987
+     },
+     {
+      "date": "2026-11-17",
+      "views": 144823
+     },
+     {
+      "date": "2026-11-18",
+      "views": 109002
+     },
+     {
+      "date": "2026-11-19",
+      "views": 59651
+     },
+     {
+      "date": "2026-11-20",
+      "views": 44726
+     },
+     {
+      "date": "2026-11-21",
+      "views": 36370
+     },
+     {
+      "date": "2026-11-22",
+      "views": 27993
+     },
+     {
+      "date": "2026-11-23",
+      "views": 234343
+     },
+     {
+      "date": "2026-11-24",
+      "views": 254240
+     },
+     {
+      "date": "2026-11-25",
+      "views": 110888
+     },
+     {
+      "date": "2026-11-26",
+      "views": 63923
+     },
+     {
+      "date": "2026-11-27",
+      "views": 45504
+     },
+     {
+      "date": "2026-11-28",
+      "views": 33267
+     },
+     {
+      "date": "2026-11-29",
+      "views": 30557
+     },
+     {
+      "date": "2026-11-30",
+      "views": 34152
+     },
+     {
+      "date": "2026-12-01",
+      "views": 46284
+     },
+     {
+      "date": "2026-12-02",
+      "views": 48938
+     },
+     {
+      "date": "2026-12-03",
+      "views": 170058
+     },
+     {
+      "date": "2026-12-04",
+      "views": 175820
+     },
+     {
+      "date": "2026-12-05",
+      "views": 83070
+     }
+    ],
+    "source": "https://en.wikipedia.org/wiki/Jensen_Huang"
+   },
+   "spread": null,
+   "high_impact": true,
+   "high_impact_reasons": [
+    "unusual move against chip stocks",
+    "attention at least 10x normal"
+   ]
+  },
+  {
+   "id": "auto-8f9897b45e340dea",
+   "date": "2026-11-19",
+   "label": "Addressing Remote Access to Advanced Semiconductors",
+   "kind": "official",
+   "approved": true,
+   "tickers": [
+    "SOXX"
+   ],
+   "sources": [
+    {
+     "publisher": "Federal Register",
+     "url": "https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors"
+    }
+   ],
+   "after_close": false,
+   "studies": [
+    {
+     "ticker": "SOXX",
+     "name": "chip stocks (SOXX)",
+     "bench_name": "the S&P 500 (SPY)",
+     "main": {
+      "bench": "SPY",
+      "day0": "2026-11-19",
+      "beta": 2.65,
+      "resid_sd": 0.0207,
+      "est_days": 220,
+      "windows": {
+       "d0": {
+        "complete": true,
+        "days": 1,
+        "car": 0.0228,
+        "raw": -0.0275,
+        "bench_raw": -0.0196,
+        "t": 1.104,
+        "p_t": 0.2696,
+        "p_empirical": 0.2591,
+        "unusual": false
+       },
+       "m1p1": {
+        "complete": true,
+        "days": 3,
+        "car": 0.0213,
+        "raw": -0.1277,
+        "bench_raw": -0.0582,
+        "t": 0.5948,
+        "p_t": 0.552,
+        "p_empirical": 0.5275,
+        "unusual": false
+       },
+       "p0p5": {
+        "complete": true,
+        "days": 6,
+        "car": -0.0453,
+        "raw": -0.0548,
+        "bench_raw": -0.0026,
+        "t": -0.8944,
+        "p_t": 0.3711,
+        "p_empirical": 0.293,
+        "unusual": false
+       },
+       "m1p10": {
+        "complete": true,
+        "days": 12,
+        "car": -0.0127,
+        "raw": -0.0273,
+        "bench_raw": -0.006,
+        "t": -0.1768,
+        "p_t": 0.8597,
+        "p_empirical": 0.8517,
+        "unusual": false
+       }
+      },
+      "daily": [
+       {
+        "rel_day": -5,
+        "date": "2026-11-12",
+        "ret": -0.0026,
+        "bench_ret": -0.0035,
+        "ar": 0.0051
+       },
+       {
+        "rel_day": -4,
+        "date": "2026-11-13",
+        "ret": -0.0367,
+        "bench_ret": -0.0036,
+        "ar": -0.0287
+       },
+       {
+        "rel_day": -3,
+        "date": "2026-11-16",
+        "ret": -0.0541,
+        "bench_ret": -0.0191,
+        "ar": -0.0052
+       },
+       {
+        "rel_day": -2,
+        "date": "2026-11-17",
+        "ret": 0.0017,
+        "bench_ret": -0.0101,
+        "ar": 0.0269
+       },
+       {
+        "rel_day": -1,
+        "date": "2026-11-18",
+        "ret": 0.0028,
+        "bench_ret": -0.0031,
+        "ar": 0.0092
+       },
+       {
+        "rel_day": 0,
+        "date": "2026-11-19",
+        "ret": -0.0275,
+        "bench_ret": -0.0196,
+        "ar": 0.0228
+       },
+       {
+        "rel_day": 1,
+        "date": "2026-11-20",
+        "ret": -0.1055,
+        "bench_ret": -0.0364,
+        "ar": -0.0107
+       },
+       {
+        "rel_day": 2,
+        "date": "2026-11-23",
+        "ret": 0.1363,
+        "bench_ret": 0.0471,
+        "ar": 0.01
+       },
+       {
+        "rel_day": 3,
+        "date": "2026-11-24",
+        "ret": -0.0827,
+        "bench_ret": -0.0049,
+        "ar": -0.0715
+       },
+       {
+        "rel_day": 4,
+        "date": "2026-11-25",
+        "ret": -0.005,
+        "bench_ret": -0.0029,
+        "ar": 0.0011
+       },
+       {
+        "rel_day": 5,
+        "date": "2026-11-27",
+        "ret": 0.0476,
+        "bench_ret": 0.0162,
+        "ar": 0.003
+       },
+       {
+        "rel_day": 6,
+        "date": "2026-11-30",
+        "ret": 0.0286,
+        "bench_ret": 0.0063,
+        "ar": 0.0103
+       },
+       {
+        "rel_day": 7,
+        "date": "2026-12-01",
+        "ret": 0.0504,
+        "bench_ret": 0.0084,
+        "ar": 0.0266
+       },
+       {
+        "rel_day": 8,
+        "date": "2026-12-02",
+        "ret": -0.0255,
+        "bench_ret": -0.0003,
+        "ar": -0.0265
+       },
+       {
+        "rel_day": 9,
+        "date": "2026-12-03",
+        "ret": 0.0435,
+        "bench_ret": 0.0004,
+        "ar": 0.0407
+       },
+       {
+        "rel_day": 10,
+        "date": "2026-12-04",
+        "ret": -0.0659,
+        "bench_ret": -0.015,
+        "ar": -0.0277
+       }
+      ]
+     },
+     "robust": null,
+     "verdict": {
+      "status": "normal_volatile",
+      "text": "Over days -1 to +1, chip stocks (SOXX) returned \u221212.8% while the S&P 500 (SPY) returned \u22125.8%. Allowing for how the two usually move together, chip stocks (SOXX) did 2.1 percentage points better than expected. That is within normal variation (a gap this large occurred in 53% of comparable windows in the prior year; t-test p = 0.55). The S&P 500 (SPY) swung about 2.5 times as much as in the year the model was fitted on (largest daily move +4.7%), so this compares the event with calmer times."
+     },
+     "verdict_long": {
+      "status": "normal_volatile",
+      "text": "Over days -1 to +10, chip stocks (SOXX) returned \u22122.7% while the S&P 500 (SPY) returned \u22120.6%. Allowing for how the two usually move together, chip stocks (SOXX) did 1.3 percentage points worse than expected. That is within normal variation (a gap this large occurred in 85% of comparable windows in the prior year; t-test p = 0.86). The S&P 500 (SPY) swung about 2.5 times as much as in the year the model was fitted on (largest daily move +4.7%), so this compares the event with calmer times."
+     },
+     "confounders": []
+    }
+   ],
+   "attention": null,
+   "spread": null,
+   "high_impact": false,
+   "high_impact_reasons": []
+  },
+  {
+   "id": "nvda-q3-fy27-board-statement-2026-11",
+   "date": "2026-11-17",
+   "label": "Quarterly results; board says it won't reinstate the former CEO, Nov 17",
+   "kind": "curated",
+   "approved": true,
+   "tickers": [
+    "NVDA"
+   ],
+   "sources": [
+    {
+     "publisher": "NPR",
+     "url": "https://www.npr.org/2026/11/17/nx-s1-6044213/jensen-huang-nvidia-congress"
+    },
+    {
+     "publisher": "CBS News",
+     "url": "https://www.cbsnews.com/news/jensen-huang-nvidia-resignation-scandal-timeline/"
+    }
+   ],
+   "after_close": true,
+   "studies": [
+    {
+     "ticker": "NVDA",
+     "name": "NVIDIA",
+     "bench_name": "chip stocks (SOXX)",
+     "main": {
+      "bench": "SOXX",
+      "day0": "2026-11-18",
+      "beta": 0.45,
+      "resid_sd": 0.0191,
+      "est_days": 220,
+      "windows": {
+       "d0": {
+        "complete": true,
+        "days": 1,
+        "car": -0.03,
+        "raw": -0.0289,
+        "bench_raw": 0.0028,
+        "t": -1.5685,
+        "p_t": 0.1168,
+        "p_empirical": 0.1045,
+        "unusual": false
+       },
+       "m1p1": {
+        "complete": true,
+        "days": 3,
+        "car": -0.0552,
+        "raw": -0.0651,
+        "bench_raw": -0.0232,
+        "t": -1.6672,
+        "p_t": 0.0955,
+        "p_empirical": 0.0872,
+        "unusual": false
+       },
+       "p0p5": {
+        "complete": true,
+        "days": 6,
+        "car": 0.0534,
+        "raw": -0.0396,
+        "bench_raw": -0.0953,
+        "t": 1.141,
+        "p_t": 0.2539,
+        "p_empirical": 0.186,
+        "unusual": false
+       },
+       "m1p10": {
+        "complete": true,
+        "days": 12,
+        "car": -0.0049,
+        "raw": -0.0341,
+        "bench_raw": 0.0431,
+        "t": -0.0733,
+        "p_t": 0.9416,
+        "p_empirical": 0.9378,
+        "unusual": false
+       }
+      },
+      "daily": [
+       {
+        "rel_day": -5,
+        "date": "2026-11-11",
+        "ret": 0.0287,
+        "bench_ret": 0.0601,
+        "ar": 0.0016
+       },
+       {
+        "rel_day": -4,
+        "date": "2026-11-12",
+        "ret": -0.0434,
+        "bench_ret": -0.0026,
+        "ar": -0.042
+       },
+       {
+        "rel_day": -3,
+        "date": "2026-11-13",
+        "ret": -0.0201,
+        "bench_ret": -0.0367,
+        "ar": -0.0032
+       },
+       {
+        "rel_day": -2,
+        "date": "2026-11-16",
+        "ret": -0.0412,
+        "bench_ret": -0.0541,
+        "ar": -0.0165
+       },
+       {
+        "rel_day": -1,
+        "date": "2026-11-17",
+        "ret": -0.0044,
+        "bench_ret": 0.0017,
+        "ar": -0.0049
+       },
+       {
+        "rel_day": 0,
+        "date": "2026-11-18",
+        "ret": -0.0289,
+        "bench_ret": 0.0028,
+        "ar": -0.03
+       },
+       {
+        "rel_day": 1,
+        "date": "2026-11-19",
+        "ret": -0.033,
+        "bench_ret": -0.0275,
+        "ar": -0.0203
+       },
+       {
+        "rel_day": 2,
+        "date": "2026-11-20",
+        "ret": -0.1401,
+        "bench_ret": -0.1055,
+        "ar": -0.0921
+       },
+       {
+        "rel_day": 3,
+        "date": "2026-11-23",
+        "ret": 0.3148,
+        "bench_ret": 0.1363,
+        "ar": 0.2533
+       },
+       {
+        "rel_day": 4,
+        "date": "2026-11-24",
+        "ret": -0.0586,
+        "bench_ret": -0.0827,
+        "ar": -0.0209
+       },
+       {
+        "rel_day": 5,
+        "date": "2026-11-25",
+        "ret": -0.0391,
+        "bench_ret": -0.005,
+        "ar": -0.0367
+       },
+       {
+        "rel_day": 6,
+        "date": "2026-11-27",
+        "ret": 0.008,
+        "bench_ret": 0.0476,
+        "ar": -0.0134
+       },
+       {
+        "rel_day": 7,
+        "date": "2026-11-30",
+        "ret": 0.0137,
+        "bench_ret": 0.0286,
+        "ar": 0.0009
+       },
+       {
+        "rel_day": 8,
+        "date": "2026-12-01",
+        "ret": 0.027,
+        "bench_ret": 0.0504,
+        "ar": 0.0044
+       },
+       {
+        "rel_day": 9,
+        "date": "2026-12-02",
+        "ret": -0.03,
+        "bench_ret": -0.0255,
+        "ar": -0.0182
+       },
+       {
+        "rel_day": 10,
+        "date": "2026-12-03",
+        "ret": -0.0076,
+        "bench_ret": 0.0435,
+        "ar": -0.0271
+       },
+       {
+        "rel_day": 11,
+        "date": "2026-12-04",
+        "ret": -0.0781,
+        "bench_ret": -0.0659,
+        "ar": -0.048
+       }
+      ]
+     },
+     "robust": {
+      "bench": "SPY",
+      "day0": "2026-11-18",
+      "beta": 1.84,
+      "resid_sd": 0.018,
+      "est_days": 220,
+      "windows": {
+       "d0": {
+        "complete": true,
+        "days": 1,
+        "car": -0.0233,
+        "raw": -0.0289,
+        "bench_raw": -0.0031,
+        "t": -1.293,
+        "p_t": 0.196,
+        "p_empirical": 0.1682,
+        "unusual": false
+       },
+       "m1p1": {
+        "complete": true,
+        "days": 3,
+        "car": -0.0058,
+        "raw": -0.0651,
+        "bench_raw": -0.0325,
+        "t": -0.1846,
+        "p_t": 0.8536,
+        "p_empirical": 0.789,
+        "unusual": false
+       },
+       "p0p5": {
+        "complete": true,
+        "days": 6,
+        "car": 0.0515,
+        "raw": -0.0396,
+        "bench_raw": -0.0215,
+        "t": 1.1661,
+        "p_t": 0.2436,
+        "p_empirical": 0.1721,
+        "unusual": false
+       },
+       "m1p10": {
+        "complete": true,
+        "days": 12,
+        "car": 0.0196,
+        "raw": -0.0341,
+        "bench_raw": -0.001,
+        "t": 0.3139,
+        "p_t": 0.7536,
+        "p_empirical": 0.6364,
+        "unusual": false
+       }
+      },
+      "daily": [
+       {
+        "rel_day": -5,
+        "date": "2026-11-11",
+        "ret": 0.0287,
+        "bench_ret": 0.0132,
+        "ar": 0.0043
+       },
+       {
+        "rel_day": -4,
+        "date": "2026-11-12",
+        "ret": -0.0434,
+        "bench_ret": -0.0035,
+        "ar": -0.0369
+       },
+       {
+        "rel_day": -3,
+        "date": "2026-11-13",
+        "ret": -0.0201,
+        "bench_ret": -0.0036,
+        "ar": -0.0134
+       },
+       {
+        "rel_day": -2,
+        "date": "2026-11-16",
+        "ret": -0.0412,
+        "bench_ret": -0.0191,
+        "ar": -0.006
+       },
+       {
+        "rel_day": -1,
+        "date": "2026-11-17",
+        "ret": -0.0044,
+        "bench_ret": -0.0101,
+        "ar": 0.0144
+       },
+       {
+        "rel_day": 0,
+        "date": "2026-11-18",
+        "ret": -0.0289,
+        "bench_ret": -0.0031,
+        "ar": -0.0233
+       },
+       {
+        "rel_day": 1,
+        "date": "2026-11-19",
+        "ret": -0.033,
+        "bench_ret": -0.0196,
+        "ar": 0.0032
+       },
+       {
+        "rel_day": 2,
+        "date": "2026-11-20",
+        "ret": -0.1401,
+        "bench_ret": -0.0364,
+        "ar": -0.073
+       },
+       {
+        "rel_day": 3,
+        "date": "2026-11-23",
+        "ret": 0.3148,
+        "bench_ret": 0.0471,
+        "ar": 0.228
+       },
+       {
+        "rel_day": 4,
+        "date": "2026-11-24",
+        "ret": -0.0586,
+        "bench_ret": -0.0049,
+        "ar": -0.0496
+       },
+       {
+        "rel_day": 5,
+        "date": "2026-11-25",
+        "ret": -0.0391,
+        "bench_ret": -0.0029,
+        "ar": -0.0338
+       },
+       {
+        "rel_day": 6,
+        "date": "2026-11-27",
+        "ret": 0.008,
+        "bench_ret": 0.0162,
+        "ar": -0.0219
+       },
+       {
+        "rel_day": 7,
+        "date": "2026-11-30",
+        "ret": 0.0137,
+        "bench_ret": 0.0063,
+        "ar": 0.002
+       },
+       {
+        "rel_day": 8,
+        "date": "2026-12-01",
+        "ret": 0.027,
+        "bench_ret": 0.0084,
+        "ar": 0.0116
+       },
+       {
+        "rel_day": 9,
+        "date": "2026-12-02",
+        "ret": -0.03,
+        "bench_ret": -0.0003,
+        "ar": -0.0296
+       },
+       {
+        "rel_day": 10,
+        "date": "2026-12-03",
+        "ret": -0.0076,
+        "bench_ret": 0.0004,
+        "ar": -0.0084
+       },
+       {
+        "rel_day": 11,
+        "date": "2026-12-04",
+        "ret": -0.0781,
+        "bench_ret": -0.015,
+        "ar": -0.0504
+       }
+      ]
+     },
+     "verdict": {
+      "status": "normal_confounded_volatile",
+      "text": "Over days -1 to +1, NVIDIA returned \u22126.5% while chip stocks (SOXX) returned \u22122.3%. Allowing for how the two usually move together, NVIDIA did 5.5 percentage points worse than expected. That is within normal variation (a gap this large occurred in 9% of comparable windows in the prior year; t-test p = 0.10). The result is the same against the S&P 500. Other events fall in the same window (Addressing Remote Access to Advanced Semiconductors), so the move cannot be tied to this event alone. Chip stocks (SOXX) swung about 2.2 times as much as in the year the model was fitted on (largest daily move +13.6%), so this compares the event with calmer times."
+     },
+     "verdict_long": {
+      "status": "normal_fragile_confounded_volatile",
+      "text": "Over days -1 to +10, NVIDIA returned \u22123.4% while chip stocks (SOXX) returned +4.3%. Allowing for how the two usually move together, NVIDIA did 0.5 percentage points worse than expected. That is within normal variation (a gap this large occurred in 94% of comparable windows in the prior year; t-test p = 0.94). Against the S&P 500 the result differs, so treat it with caution. Other events fall in the same window (Board reinstates Jensen Huang as CEO, Nov 23; Addressing Remote Access to Advanced Semiconductors), so the move cannot be tied to this event alone. Chip stocks (SOXX) swung about 2.2 times as much as in the year the model was fitted on (largest daily move +13.6%), so this compares the event with calmer times."
+     },
+     "confounders": [
+      {
+       "id": "nvda-ceo-reinstated-2026-11",
+       "date": "2026-11-23",
+       "label": "Board reinstates Jensen Huang as CEO, Nov 23"
+      },
+      {
+       "id": "auto-8f9897b45e340dea",
+       "date": "2026-11-19",
+       "label": "Addressing Remote Access to Advanced Semiconductors"
+      }
+     ]
+    }
+   ],
+   "attention": {
+    "article": "Jensen Huang",
+    "baseline": 7250,
+    "peak": 162987,
+    "peak_date": "2026-11-16",
+    "ratio": 22.5,
+    "elevated_from": "2026-11-07",
+    "elevated_to": "2026-12-05",
+    "elevated_days": 29,
+    "ongoing": true,
+    "daily": [
+     {
+      "date": "2026-11-07",
+      "views": 33238
+     },
+     {
+      "date": "2026-11-08",
+      "views": 122360
+     },
+     {
+      "date": "2026-11-09",
+      "views": 733363
+     },
+     {
+      "date": "2026-11-10",
+      "views": 542553
+     },
+     {
+      "date": "2026-11-11",
+      "views": 341625
+     },
+     {
+      "date": "2026-11-12",
+      "views": 1072168
+     },
+     {
+      "date": "2026-11-13",
+      "views": 727529
+     },
+     {
+      "date": "2026-11-14",
+      "views": 304348
+     },
+     {
+      "date": "2026-11-15",
+      "views": 194070
+     },
+     {
+      "date": "2026-11-16",
+      "views": 162987
+     },
+     {
+      "date": "2026-11-17",
+      "views": 144823
+     },
+     {
+      "date": "2026-11-18",
+      "views": 109002
+     },
+     {
+      "date": "2026-11-19",
+      "views": 59651
+     },
+     {
+      "date": "2026-11-20",
+      "views": 44726
+     },
+     {
+      "date": "2026-11-21",
+      "views": 36370
+     },
+     {
+      "date": "2026-11-22",
+      "views": 27993
+     },
+     {
+      "date": "2026-11-23",
+      "views": 234343
+     },
+     {
+      "date": "2026-11-24",
+      "views": 254240
+     },
+     {
+      "date": "2026-11-25",
+      "views": 110888
+     },
+     {
+      "date": "2026-11-26",
+      "views": 63923
+     },
+     {
+      "date": "2026-11-27",
+      "views": 45504
+     },
+     {
+      "date": "2026-11-28",
+      "views": 33267
+     },
+     {
+      "date": "2026-11-29",
+      "views": 30557
+     },
+     {
+      "date": "2026-11-30",
+      "views": 34152
+     },
+     {
+      "date": "2026-12-01",
+      "views": 46284
+     },
+     {
+      "date": "2026-12-02",
+      "views": 48938
+     },
+     {
+      "date": "2026-12-03",
+      "views": 170058
+     },
+     {
+      "date": "2026-12-04",
+      "views": 175820
+     },
+     {
+      "date": "2026-12-05",
+      "views": 83070
+     }
+    ],
+    "source": "https://en.wikipedia.org/wiki/Jensen_Huang"
+   },
+   "spread": null,
+   "high_impact": true,
+   "high_impact_reasons": [
+    "attention at least 10x normal"
+   ]
+  },
+  {
+   "id": "nvda-ceo-resigns-2026-11",
+   "date": "2026-11-12",
+   "label": "NVIDIA announces CEO transition, Nov 12",
+   "kind": "curated",
+   "approved": true,
+   "tickers": [
+    "NVDA"
+   ],
+   "sources": [
+    {
+     "publisher": "CBS News",
+     "url": "https://www.cbsnews.com/news/nvidia-ceo-jensen-huang-resigns/"
+    },
+    {
+     "publisher": "CNN",
+     "url": "https://www.cnn.com/2026/11/12/tech/jensen-huang-not-untouchable"
+    },
+    {
+     "publisher": "NPR",
+     "url": "https://www.npr.org/2026/11/12/nx-s1-6037833/jensen-huang-nvidia-stepped-down"
+    }
+   ],
+   "after_close": false,
+   "studies": [
+    {
+     "ticker": "NVDA",
+     "name": "NVIDIA",
+     "bench_name": "chip stocks (SOXX)",
+     "main": {
+      "bench": "SOXX",
+      "day0": "2026-11-12",
+      "beta": 0.46,
+      "resid_sd": 0.0192,
+      "est_days": 220,
+      "windows": {
+       "d0": {
+        "complete": true,
+        "days": 1,
+        "car": -0.0417,
+        "raw": -0.0434,
+        "bench_raw": -0.0026,
+        "t": -2.1713,
+        "p_t": 0.0299,
+        "p_empirical": 0.0364,
+        "unusual": true
+       },
+       "m1p1": {
+        "complete": true,
+        "days": 3,
+        "car": -0.0428,
+        "raw": -0.0358,
+        "bench_raw": 0.0185,
+        "t": -1.2882,
+        "p_t": 0.1977,
+        "p_empirical": 0.1651,
+        "unusual": false
+       },
+       "p0p5": {
+        "complete": true,
+        "days": 6,
+        "car": -0.1143,
+        "raw": -0.1597,
+        "bench_raw": -0.1123,
+        "t": -2.4323,
+        "p_t": 0.015,
+        "p_empirical": 0.0047,
+        "unusual": true
+       },
+       "m1p10": {
+        "complete": true,
+        "days": 12,
+        "car": -0.0209,
+        "raw": -0.1089,
+        "bench_raw": -0.0854,
+        "t": -0.3149,
+        "p_t": 0.7529,
+        "p_empirical": 0.7464,
+        "unusual": false
+       }
+      },
+      "daily": [
+       {
+        "rel_day": -5,
+        "date": "2026-11-05",
+        "ret": -0.0926,
+        "bench_ret": -0.1215,
+        "ar": -0.0363
+       },
+       {
+        "rel_day": -4,
+        "date": "2026-11-06",
+        "ret": 0.0278,
+        "bench_ret": 0.0351,
+        "ar": 0.0121
+       },
+       {
+        "rel_day": -3,
+        "date": "2026-11-09",
+        "ret": -0.0427,
+        "bench_ret": 0.0749,
+        "ar": -0.0766
+       },
+       {
+        "rel_day": -2,
+        "date": "2026-11-10",
+        "ret": -0.0547,
+        "bench_ret": -0.0012,
+        "ar": -0.0537
+       },
+       {
+        "rel_day": -1,
+        "date": "2026-11-11",
+        "ret": 0.0287,
+        "bench_ret": 0.0601,
+        "ar": 0.0016
+       },
+       {
+        "rel_day": 0,
+        "date": "2026-11-12",
+        "ret": -0.0434,
+        "bench_ret": -0.0026,
+        "ar": -0.0417
+       },
+       {
+        "rel_day": 1,
+        "date": "2026-11-13",
+        "ret": -0.0201,
+        "bench_ret": -0.0367,
+        "ar": -0.0027
+       },
+       {
+        "rel_day": 2,
+        "date": "2026-11-16",
+        "ret": -0.0412,
+        "bench_ret": -0.0541,
+        "ar": -0.0158
+       },
+       {
+        "rel_day": 3,
+        "date": "2026-11-17",
+        "ret": -0.0044,
+        "bench_ret": 0.0017,
+        "ar": -0.0046
+       },
+       {
+        "rel_day": 4,
+        "date": "2026-11-18",
+        "ret": -0.0289,
+        "bench_ret": 0.0028,
+        "ar": -0.0297
+       },
+       {
+        "rel_day": 5,
+        "date": "2026-11-19",
+        "ret": -0.033,
+        "bench_ret": -0.0275,
+        "ar": -0.0198
+       },
+       {
+        "rel_day": 6,
+        "date": "2026-11-20",
+        "ret": -0.1401,
+        "bench_ret": -0.1055,
+        "ar": -0.0911
+       },
+       {
+        "rel_day": 7,
+        "date": "2026-11-23",
+        "ret": 0.3148,
+        "bench_ret": 0.1363,
+        "ar": 0.2527
+       },
+       {
+        "rel_day": 8,
+        "date": "2026-11-24",
+        "ret": -0.0586,
+        "bench_ret": -0.0827,
+        "ar": -0.0201
+       },
+       {
+        "rel_day": 9,
+        "date": "2026-11-25",
+        "ret": -0.0391,
+        "bench_ret": -0.005,
+        "ar": -0.0363
+       },
+       {
+        "rel_day": 10,
+        "date": "2026-11-27",
+        "ret": 0.008,
+        "bench_ret": 0.0476,
+        "ar": -0.0134
+       },
+       {
+        "rel_day": 11,
+        "date": "2026-11-30",
+        "ret": 0.0137,
+        "bench_ret": 0.0286,
+        "ar": 0.001
+       },
+       {
+        "rel_day": 12,
+        "date": "2026-12-01",
+        "ret": 0.027,
+        "bench_ret": 0.0504,
+        "ar": 0.0044
+       },
+       {
+        "rel_day": 13,
+        "date": "2026-12-02",
+        "ret": -0.03,
+        "bench_ret": -0.0255,
+        "ar": -0.0178
+       },
+       {
+        "rel_day": 14,
+        "date": "2026-12-03",
+        "ret": -0.0076,
+        "bench_ret": 0.0435,
+        "ar": -0.0271
+       },
+       {
+        "rel_day": 15,
+        "date": "2026-12-04",
+        "ret": -0.0781,
+        "bench_ret": -0.0659,
+        "ar": -0.0473
+       }
+      ]
+     },
+     "robust": {
+      "bench": "SPY",
+      "day0": "2026-11-12",
+      "beta": 1.86,
+      "resid_sd": 0.0181,
+      "est_days": 220,
+      "windows": {
+       "d0": {
+        "complete": true,
+        "days": 1,
+        "car": -0.0368,
+        "raw": -0.0434,
+        "bench_raw": -0.0035,
+        "t": -2.036,
+        "p_t": 0.0418,
+        "p_empirical": 0.0545,
+        "unusual": false
+       },
+       "m1p1": {
+        "complete": true,
+        "days": 3,
+        "car": -0.0459,
+        "raw": -0.0358,
+        "bench_raw": 0.0059,
+        "t": -1.4659,
+        "p_t": 0.1427,
+        "p_empirical": 0.1376,
+        "unusual": false
+       },
+       "p0p5": {
+        "complete": true,
+        "days": 6,
+        "car": -0.061,
+        "raw": -0.1597,
+        "bench_raw": -0.0578,
+        "t": -1.3776,
+        "p_t": 0.1683,
+        "p_empirical": 0.0884,
+        "unusual": false
+       },
+       "m1p10": {
+        "complete": true,
+        "days": 12,
+        "car": -0.0071,
+        "raw": -0.1089,
+        "bench_raw": -0.0288,
+        "t": -0.1128,
+        "p_t": 0.9102,
+        "p_empirical": 0.866,
+        "unusual": false
+       }
+      },
+      "daily": [
+       {
+        "rel_day": -5,
+        "date": "2026-11-05",
+        "ret": -0.0926,
+        "bench_ret": -0.0441,
+        "ar": -0.0107
+       },
+       {
+        "rel_day": -4,
+        "date": "2026-11-06",
+        "ret": 0.0278,
+        "bench_ret": 0.0031,
+        "ar": 0.022
+       },
+       {
+        "rel_day": -3,
+        "date": "2026-11-09",
+        "ret": -0.0427,
+        "bench_ret": 0.0237,
+        "ar": -0.0866
+       },
+       {
+        "rel_day": -2,
+        "date": "2026-11-10",
+        "ret": -0.0547,
+        "bench_ret": -0.0037,
+        "ar": -0.0479
+       },
+       {
+        "rel_day": -1,
+        "date": "2026-11-11",
+        "ret": 0.0287,
+        "bench_ret": 0.0132,
+        "ar": 0.0042
+       },
+       {
+        "rel_day": 0,
+        "date": "2026-11-12",
+        "ret": -0.0434,
+        "bench_ret": -0.0035,
+        "ar": -0.0368
+       },
+       {
+        "rel_day": 1,
+        "date": "2026-11-13",
+        "ret": -0.0201,
+        "bench_ret": -0.0036,
+        "ar": -0.0133
+       },
+       {
+        "rel_day": 2,
+        "date": "2026-11-16",
+        "ret": -0.0412,
+        "bench_ret": -0.0191,
+        "ar": -0.0057
+       },
+       {
+        "rel_day": 3,
+        "date": "2026-11-17",
+        "ret": -0.0044,
+        "bench_ret": -0.0101,
+        "ar": 0.0145
+       },
+       {
+        "rel_day": 4,
+        "date": "2026-11-18",
+        "ret": -0.0289,
+        "bench_ret": -0.0031,
+        "ar": -0.0232
+       },
+       {
+        "rel_day": 5,
+        "date": "2026-11-19",
+        "ret": -0.033,
+        "bench_ret": -0.0196,
+        "ar": 0.0035
+       },
+       {
+        "rel_day": 6,
+        "date": "2026-11-20",
+        "ret": -0.1401,
+        "bench_ret": -0.0364,
+        "ar": -0.0725
+       },
+       {
+        "rel_day": 7,
+        "date": "2026-11-23",
+        "ret": 0.3148,
+        "bench_ret": 0.0471,
+        "ar": 0.2275
+       },
+       {
+        "rel_day": 8,
+        "date": "2026-11-24",
+        "ret": -0.0586,
+        "bench_ret": -0.0049,
+        "ar": -0.0495
+       },
+       {
+        "rel_day": 9,
+        "date": "2026-11-25",
+        "ret": -0.0391,
+        "bench_ret": -0.0029,
+        "ar": -0.0337
+       },
+       {
+        "rel_day": 10,
+        "date": "2026-11-27",
+        "ret": 0.008,
+        "bench_ret": 0.0162,
+        "ar": -0.0221
+       },
+       {
+        "rel_day": 11,
+        "date": "2026-11-30",
+        "ret": 0.0137,
+        "bench_ret": 0.0063,
+        "ar": 0.002
+       },
+       {
+        "rel_day": 12,
+        "date": "2026-12-01",
+        "ret": 0.027,
+        "bench_ret": 0.0084,
+        "ar": 0.0115
+       },
+       {
+        "rel_day": 13,
+        "date": "2026-12-02",
+        "ret": -0.03,
+        "bench_ret": -0.0003,
+        "ar": -0.0295
+       },
+       {
+        "rel_day": 14,
+        "date": "2026-12-03",
+        "ret": -0.0076,
+        "bench_ret": 0.0004,
+        "ar": -0.0083
+       },
+       {
+        "rel_day": 15,
+        "date": "2026-12-04",
+        "ret": -0.0781,
+        "bench_ret": -0.015,
+        "ar": -0.0502
+       }
+      ]
+     },
+     "verdict": {
+      "status": "normal_volatile",
+      "text": "Over days -1 to +1, NVIDIA returned \u22123.6% while chip stocks (SOXX) returned +1.8%. Allowing for how the two usually move together, NVIDIA did 4.3 percentage points worse than expected. That is within normal variation (a gap this large occurred in 17% of comparable windows in the prior year; t-test p = 0.20). The result is the same against the S&P 500. Chip stocks (SOXX) swung about 2.2 times as much as in the year the model was fitted on (largest daily move +13.6%), so this compares the event with calmer times."
+     },
+     "verdict_long": {
+      "status": "normal_confounded_volatile",
+      "text": "Over days -1 to +10, NVIDIA returned \u221210.9% while chip stocks (SOXX) returned \u22128.5%. Allowing for how the two usually move together, NVIDIA did 2.1 percentage points worse than expected. That is within normal variation (a gap this large occurred in 75% of comparable windows in the prior year; t-test p = 0.75). The result is the same against the S&P 500. Other events fall in the same window (Quarterly results; board says it won't reinstate the former CEO, Nov 17; Board reinstates Jensen Huang as CEO, Nov 23; Addressing Remote Access to Advanced Semiconductors), so the move cannot be tied to this event alone. Chip stocks (SOXX) swung about 2.2 times as much as in the year the model was fitted on (largest daily move +13.6%), so this compares the event with calmer times."
+     },
+     "confounders": [
+      {
+       "id": "nvda-q3-fy27-board-statement-2026-11",
+       "date": "2026-11-17",
+       "label": "Quarterly results; board says it won't reinstate the former CEO, Nov 17"
+      },
+      {
+       "id": "nvda-ceo-reinstated-2026-11",
+       "date": "2026-11-23",
+       "label": "Board reinstates Jensen Huang as CEO, Nov 23"
+      },
+      {
+       "id": "auto-8f9897b45e340dea",
+       "date": "2026-11-19",
+       "label": "Addressing Remote Access to Advanced Semiconductors"
+      },
+      {
+       "id": "earn-NVDA-2026-11-17",
+       "date": "2026-11-17",
+       "label": "NVIDIA quarterly results"
+      }
+     ]
+    }
+   ],
+   "attention": {
+    "article": "Jensen Huang",
+    "baseline": 6883,
+    "peak": 1072168,
+    "peak_date": "2026-11-12",
+    "ratio": 155.8,
+    "elevated_from": "2026-11-07",
+    "elevated_to": "2026-12-05",
+    "elevated_days": 29,
+    "ongoing": true,
+    "daily": [
+     {
+      "date": "2026-11-02",
+      "views": 5265
+     },
+     {
+      "date": "2026-11-03",
+      "views": 6492
+     },
+     {
+      "date": "2026-11-04",
+      "views": 4768
+     },
+     {
+      "date": "2026-11-05",
+      "views": 4819
+     },
+     {
+      "date": "2026-11-06",
+      "views": 6023
+     },
+     {
+      "date": "2026-11-07",
+      "views": 33238
+     },
+     {
+      "date": "2026-11-08",
+      "views": 122360
+     },
+     {
+      "date": "2026-11-09",
+      "views": 733363
+     },
+     {
+      "date": "2026-11-10",
+      "views": 542553
+     },
+     {
+      "date": "2026-11-11",
+      "views": 341625
+     },
+     {
+      "date": "2026-11-12",
+      "views": 1072168
+     },
+     {
+      "date": "2026-11-13",
+      "views": 727529
+     },
+     {
+      "date": "2026-11-14",
+      "views": 304348
+     },
+     {
+      "date": "2026-11-15",
+      "views": 194070
+     },
+     {
+      "date": "2026-11-16",
+      "views": 162987
+     },
+     {
+      "date": "2026-11-17",
+      "views": 144823
+     },
+     {
+      "date": "2026-11-18",
+      "views": 109002
+     },
+     {
+      "date": "2026-11-19",
+      "views": 59651
+     },
+     {
+      "date": "2026-11-20",
+      "views": 44726
+     },
+     {
+      "date": "2026-11-21",
+      "views": 36370
+     },
+     {
+      "date": "2026-11-22",
+      "views": 27993
+     },
+     {
+      "date": "2026-11-23",
+      "views": 234343
+     },
+     {
+      "date": "2026-11-24",
+      "views": 254240
+     },
+     {
+      "date": "2026-11-25",
+      "views": 110888
+     },
+     {
+      "date": "2026-11-26",
+      "views": 63923
+     },
+     {
+      "date": "2026-11-27",
+      "views": 45504
+     },
+     {
+      "date": "2026-11-28",
+      "views": 33267
+     },
+     {
+      "date": "2026-11-29",
+      "views": 30557
+     },
+     {
+      "date": "2026-11-30",
+      "views": 34152
+     },
+     {
+      "date": "2026-12-01",
+      "views": 46284
+     },
+     {
+      "date": "2026-12-02",
+      "views": 48938
+     },
+     {
+      "date": "2026-12-03",
+      "views": 170058
+     }
+    ],
+    "source": "https://en.wikipedia.org/wiki/Jensen_Huang"
+   },
+   "spread": null,
+   "high_impact": true,
+   "high_impact_reasons": [
+    "attention at least 10x normal"
+   ]
+  },
+  {
+   "id": "nvda-board-investigation-2026-11",
+   "date": "2026-11-08",
+   "label": "NVIDIA board opens independent investigation, Nov 8",
+   "kind": "curated",
+   "approved": true,
+   "tickers": [
+    "NVDA"
+   ],
+   "sources": [
+    {
+     "publisher": "CBS News",
+     "url": "https://www.cbsnews.com/news/jensen-huang-nvidia-resignation-scandal-timeline/"
+    }
+   ],
+   "after_close": false,
+   "studies": [
+    {
+     "ticker": "NVDA",
+     "name": "NVIDIA",
+     "bench_name": "chip stocks (SOXX)",
+     "main": {
+      "bench": "SOXX",
+      "day0": "2026-11-09",
+      "beta": 0.47,
+      "resid_sd": 0.0194,
+      "est_days": 220,
+      "windows": {
+       "d0": {
+        "complete": true,
+        "days": 1,
+        "car": -0.0775,
+        "raw": -0.0427,
+        "bench_raw": 0.0749,
+        "t": -3.9967,
+        "p_t": 0.0001,
+        "p_empirical": 0.0045,
+        "unusual": true
+       },
+       "m1p1": {
+        "complete": true,
+        "days": 3,
+        "car": -0.1194,
+        "raw": -0.07,
+        "bench_raw": 0.1114,
+        "t": -3.5558,
+        "p_t": 0.0004,
+        "p_empirical": 0.0,
+        "unusual": true
+       },
+       "p0p5": {
+        "complete": true,
+        "days": 6,
+        "car": -0.1893,
+        "raw": -0.1634,
+        "bench_raw": 0.0344,
+        "t": -3.9874,
+        "p_t": 0.0001,
+        "p_empirical": 0.0,
+        "unusual": true
+       },
+       "m1p10": {
+        "complete": true,
+        "days": 12,
+        "car": -0.0701,
+        "raw": -0.0911,
+        "bench_raw": 0.0631,
+        "t": -1.0441,
+        "p_t": 0.2964,
+        "p_empirical": 0.2249,
+        "unusual": false
+       }
+      },
+      "daily": [
+       {
+        "rel_day": -5,
+        "date": "2026-11-02",
+        "ret": -0.0126,
+        "bench_ret": -0.0379,
+        "ar": 0.0058
+       },
+       {
+        "rel_day": -4,
+        "date": "2026-11-03",
+        "ret": 0.0229,
+        "bench_ret": 0.025,
+        "ar": 0.0117
+       },
+       {
+        "rel_day": -3,
+        "date": "2026-11-04",
+        "ret": -0.0317,
+        "bench_ret": -0.0314,
+        "ar": -0.0164
+       },
+       {
+        "rel_day": -2,
+        "date": "2026-11-05",
+        "ret": -0.0926,
+        "bench_ret": -0.1215,
+        "ar": -0.0348
+       },
+       {
+        "rel_day": -1,
+        "date": "2026-11-06",
+        "ret": 0.0278,
+        "bench_ret": 0.0351,
+        "ar": 0.0118
+       },
+       {
+        "rel_day": 0,
+        "date": "2026-11-09",
+        "ret": -0.0427,
+        "bench_ret": 0.0749,
+        "ar": -0.0775
+       },
+       {
+        "rel_day": 1,
+        "date": "2026-11-10",
+        "ret": -0.0547,
+        "bench_ret": -0.0012,
+        "ar": -0.0537
+       },
+       {
+        "rel_day": 2,
+        "date": "2026-11-11",
+        "ret": 0.0287,
+        "bench_ret": 0.0601,
+        "ar": 0.0009
+       },
+       {
+        "rel_day": 3,
+        "date": "2026-11-12",
+        "ret": -0.0434,
+        "bench_ret": -0.0026,
+        "ar": -0.0416
+       },
+       {
+        "rel_day": 4,
+        "date": "2026-11-13",
+        "ret": -0.0201,
+        "bench_ret": -0.0367,
+        "ar": -0.0023
+       },
+       {
+        "rel_day": 5,
+        "date": "2026-11-16",
+        "ret": -0.0412,
+        "bench_ret": -0.0541,
+        "ar": -0.0152
+       },
+       {
+        "rel_day": 6,
+        "date": "2026-11-17",
+        "ret": -0.0044,
+        "bench_ret": 0.0017,
+        "ar": -0.0046
+       },
+       {
+        "rel_day": 7,
+        "date": "2026-11-18",
+        "ret": -0.0289,
+        "bench_ret": 0.0028,
+        "ar": -0.0297
+       },
+       {
+        "rel_day": 8,
+        "date": "2026-11-19",
+        "ret": -0.033,
+        "bench_ret": -0.0275,
+        "ar": -0.0195
+       },
+       {
+        "rel_day": 9,
+        "date": "2026-11-20",
+        "ret": -0.1401,
+        "bench_ret": -0.1055,
+        "ar": -0.0899
+       },
+       {
+        "rel_day": 10,
+        "date": "2026-11-23",
+        "ret": 0.3148,
+        "bench_ret": 0.1363,
+        "ar": 0.2512
+       },
+       {
+        "rel_day": 11,
+        "date": "2026-11-24",
+        "ret": -0.0586,
+        "bench_ret": -0.0827,
+        "ar": -0.0191
+       },
+       {
+        "rel_day": 12,
+        "date": "2026-11-25",
+        "ret": -0.0391,
+        "bench_ret": -0.005,
+        "ar": -0.0363
+       },
+       {
+        "rel_day": 13,
+        "date": "2026-11-27",
+        "ret": 0.008,
+        "bench_ret": 0.0476,
+        "ar": -0.0139
+       },
+       {
+        "rel_day": 14,
+        "date": "2026-11-30",
+        "ret": 0.0137,
+        "bench_ret": 0.0286,
+        "ar": 0.0007
+       },
+       {
+        "rel_day": 15,
+        "date": "2026-12-01",
+        "ret": 0.027,
+        "bench_ret": 0.0504,
+        "ar": 0.0038
+       }
+      ]
+     },
+     "robust": {
+      "bench": "SPY",
+      "day0": "2026-11-09",
+      "beta": 1.9,
+      "resid_sd": 0.0182,
+      "est_days": 220,
+      "windows": {
+       "d0": {
+        "complete": true,
+        "days": 1,
+        "car": -0.0874,
+        "raw": -0.0427,
+        "bench_raw": 0.0237,
+        "t": -4.8078,
+        "p_t": 0.0,
+        "p_empirical": 0.0,
+        "unusual": true
+       },
+       "m1p1": {
+        "complete": true,
+        "days": 3,
+        "car": -0.1128,
+        "raw": -0.07,
+        "bench_raw": 0.0231,
+        "t": -3.5831,
+        "p_t": 0.0003,
+        "p_empirical": 0.0,
+        "unusual": true
+       },
+       "p0p5": {
+        "complete": true,
+        "days": 6,
+        "car": -0.1851,
+        "raw": -0.1634,
+        "bench_raw": 0.0063,
+        "t": -4.1551,
+        "p_t": 0.0,
+        "p_empirical": 0.0,
+        "unusual": true
+       },
+       "m1p10": {
+        "complete": true,
+        "days": 12,
+        "car": -0.0112,
+        "raw": -0.0911,
+        "bench_raw": -0.0146,
+        "t": -0.1777,
+        "p_t": 0.859,
+        "p_empirical": 0.7751,
+        "unusual": false
+       }
+      },
+      "daily": [
+       {
+        "rel_day": -5,
+        "date": "2026-11-02",
+        "ret": -0.0126,
+        "bench_ret": -0.0048,
+        "ar": -0.0033
+       },
+       {
+        "rel_day": -4,
+        "date": "2026-11-03",
+        "ret": 0.0229,
+        "bench_ret": 0.003,
+        "ar": 0.0175
+       },
+       {
+        "rel_day": -3,
+        "date": "2026-11-04",
+        "ret": -0.0317,
+        "bench_ret": 0.0165,
+        "ar": -0.0629
+       },
+       {
+        "rel_day": -2,
+        "date": "2026-11-05",
+        "ret": -0.0926,
+        "bench_ret": -0.0441,
+        "ar": -0.0086
+       },
+       {
+        "rel_day": -1,
+        "date": "2026-11-06",
+        "ret": 0.0278,
+        "bench_ret": 0.0031,
+        "ar": 0.0221
+       },
+       {
+        "rel_day": 0,
+        "date": "2026-11-09",
+        "ret": -0.0427,
+        "bench_ret": 0.0237,
+        "ar": -0.0874
+       },
+       {
+        "rel_day": 1,
+        "date": "2026-11-10",
+        "ret": -0.0547,
+        "bench_ret": -0.0037,
+        "ar": -0.0475
+       },
+       {
+        "rel_day": 2,
+        "date": "2026-11-11",
+        "ret": 0.0287,
+        "bench_ret": 0.0132,
+        "ar": 0.0039
+       },
+       {
+        "rel_day": 3,
+        "date": "2026-11-12",
+        "ret": -0.0434,
+        "bench_ret": -0.0035,
+        "ar": -0.0364
+       },
+       {
+        "rel_day": 4,
+        "date": "2026-11-13",
+        "ret": -0.0201,
+        "bench_ret": -0.0036,
+        "ar": -0.0129
+       },
+       {
+        "rel_day": 5,
+        "date": "2026-11-16",
+        "ret": -0.0412,
+        "bench_ret": -0.0191,
+        "ar": -0.0046
+       },
+       {
+        "rel_day": 6,
+        "date": "2026-11-17",
+        "ret": -0.0044,
+        "bench_ret": -0.0101,
+        "ar": 0.0152
+       },
+       {
+        "rel_day": 7,
+        "date": "2026-11-18",
+        "ret": -0.0289,
+        "bench_ret": -0.0031,
+        "ar": -0.0229
+       },
+       {
+        "rel_day": 8,
+        "date": "2026-11-19",
+        "ret": -0.033,
+        "bench_ret": -0.0196,
+        "ar": 0.0046
+       },
+       {
+        "rel_day": 9,
+        "date": "2026-11-20",
+        "ret": -0.1401,
+        "bench_ret": -0.0364,
+        "ar": -0.0707
+       },
+       {
+        "rel_day": 10,
+        "date": "2026-11-23",
+        "ret": 0.3148,
+        "bench_ret": 0.0471,
+        "ar": 0.2256
+       },
+       {
+        "rel_day": 11,
+        "date": "2026-11-24",
+        "ret": -0.0586,
+        "bench_ret": -0.0049,
+        "ar": -0.0491
+       },
+       {
+        "rel_day": 12,
+        "date": "2026-11-25",
+        "ret": -0.0391,
+        "bench_ret": -0.0029,
+        "ar": -0.0334
+       },
+       {
+        "rel_day": 13,
+        "date": "2026-11-27",
+        "ret": 0.008,
+        "bench_ret": 0.0162,
+        "ar": -0.0226
+       },
+       {
+        "rel_day": 14,
+        "date": "2026-11-30",
+        "ret": 0.0137,
+        "bench_ret": 0.0063,
+        "ar": 0.0019
+       },
+       {
+        "rel_day": 15,
+        "date": "2026-12-01",
+        "ret": 0.027,
+        "bench_ret": 0.0084,
+        "ar": 0.0114
+       }
+      ]
+     },
+     "verdict": {
+      "status": "unusual_volatile",
+      "text": "Over days -1 to +1, NVIDIA returned \u22127.0% while chip stocks (SOXX) returned +11.1%. Allowing for how the two usually move together, NVIDIA did 11.9 percentage points worse than expected. A gap this large did not occur in any comparable window in the prior year, and a t-test agrees (p < 0.001). The result is the same against the S&P 500. Chip stocks (SOXX) swung about 2.1 times as much as in the year the model was fitted on (largest daily move +13.6%), so this compares the event with calmer times."
+     },
+     "verdict_long": {
+      "status": "normal_confounded_volatile",
+      "text": "Over days -1 to +10, NVIDIA returned \u22129.1% while chip stocks (SOXX) returned +6.3%. Allowing for how the two usually move together, NVIDIA did 7.0 percentage points worse than expected. That is within normal variation (a gap this large occurred in 22% of comparable windows in the prior year; t-test p = 0.30). The result is the same against the S&P 500. Other events fall in the same window (NVIDIA announces CEO transition, Nov 12; Quarterly results; board says it won't reinstate the former CEO, Nov 17; Board reinstates Jensen Huang as CEO, Nov 23), so the move cannot be tied to this event alone. Chip stocks (SOXX) swung about 2.1 times as much as in the year the model was fitted on (largest daily move +13.6%), so this compares the event with calmer times."
+     },
+     "confounders": [
+      {
+       "id": "nvda-ceo-resigns-2026-11",
+       "date": "2026-11-12",
+       "label": "NVIDIA announces CEO transition, Nov 12"
+      },
+      {
+       "id": "nvda-q3-fy27-board-statement-2026-11",
+       "date": "2026-11-17",
+       "label": "Quarterly results; board says it won't reinstate the former CEO, Nov 17"
+      },
+      {
+       "id": "nvda-ceo-reinstated-2026-11",
+       "date": "2026-11-23",
+       "label": "Board reinstates Jensen Huang as CEO, Nov 23"
+      },
+      {
+       "id": "auto-8f9897b45e340dea",
+       "date": "2026-11-19",
+       "label": "Addressing Remote Access to Advanced Semiconductors"
+      },
+      {
+       "id": "earn-NVDA-2026-11-17",
+       "date": "2026-11-17",
+       "label": "NVIDIA quarterly results"
+      }
+     ]
+    }
+   ],
+   "attention": {
+    "article": "Jensen Huang",
+    "baseline": 7250,
+    "peak": 733363,
+    "peak_date": "2026-11-09",
+    "ratio": 101.1,
+    "elevated_from": "2026-11-07",
+    "elevated_to": "2026-12-05",
+    "elevated_days": 29,
+    "ongoing": true,
+    "daily": [
+     {
+      "date": "2026-10-29",
+      "views": 13876
+     },
+     {
+      "date": "2026-10-30",
+      "views": 12234
+     },
+     {
+      "date": "2026-10-31",
+      "views": 7094
+     },
+     {
+      "date": "2026-11-01",
+      "views": 5539
+     },
+     {
+      "date": "2026-11-02",
+      "views": 5265
+     },
+     {
+      "date": "2026-11-03",
+      "views": 6492
+     },
+     {
+      "date": "2026-11-04",
+      "views": 4768
+     },
+     {
+      "date": "2026-11-05",
+      "views": 4819
+     },
+     {
+      "date": "2026-11-06",
+      "views": 6023
+     },
+     {
+      "date": "2026-11-07",
+      "views": 33238
+     },
+     {
+      "date": "2026-11-08",
+      "views": 122360
+     },
+     {
+      "date": "2026-11-09",
+      "views": 733363
+     },
+     {
+      "date": "2026-11-10",
+      "views": 542553
+     },
+     {
+      "date": "2026-11-11",
+      "views": 341625
+     },
+     {
+      "date": "2026-11-12",
+      "views": 1072168
+     },
+     {
+      "date": "2026-11-13",
+      "views": 727529
+     },
+     {
+      "date": "2026-11-14",
+      "views": 304348
+     },
+     {
+      "date": "2026-11-15",
+      "views": 194070
+     },
+     {
+      "date": "2026-11-16",
+      "views": 162987
+     },
+     {
+      "date": "2026-11-17",
+      "views": 144823
+     },
+     {
+      "date": "2026-11-18",
+      "views": 109002
+     },
+     {
+      "date": "2026-11-19",
+      "views": 59651
+     },
+     {
+      "date": "2026-11-20",
+      "views": 44726
+     },
+     {
+      "date": "2026-11-21",
+      "views": 36370
+     },
+     {
+      "date": "2026-11-22",
+      "views": 27993
+     },
+     {
+      "date": "2026-11-23",
+      "views": 234343
+     },
+     {
+      "date": "2026-11-24",
+      "views": 254240
+     },
+     {
+      "date": "2026-11-25",
+      "views": 110888
+     },
+     {
+      "date": "2026-11-26",
+      "views": 63923
+     },
+     {
+      "date": "2026-11-27",
+      "views": 45504
+     },
+     {
+      "date": "2026-11-28",
+      "views": 33267
+     },
+     {
+      "date": "2026-11-29",
+      "views": 30557
+     }
+    ],
+    "source": "https://en.wikipedia.org/wiki/Jensen_Huang"
+   },
+   "spread": null,
+   "high_impact": true,
+   "high_impact_reasons": [
+    "unusual move against chip stocks",
+    "attention at least 10x normal"
+   ]
+  },
+  {
+   "id": "auto-7351a647da52b9d5",
+   "date": "2026-11-03",
+   "label": "AMD Reports Third Quarter 2026 Financial Results",
+   "kind": "official",
+   "approved": true,
+   "tickers": [
+    "AMD"
+   ],
+   "sources": [
+    {
+     "publisher": "AMD",
+     "url": "https://ir.amd.com/news-events/press-releases/detail/1303/amd-reports-third-quarter-2026-financial-results"
+    }
+   ],
+   "after_close": true,
+   "studies": [
+    {
+     "ticker": "AMD",
+     "name": "AMD",
+     "bench_name": "chip stocks (SOXX)",
+     "main": {
+      "bench": "SOXX",
+      "day0": "2026-11-04",
+      "beta": 1.19,
+      "resid_sd": 0.0261,
+      "est_days": 220,
+      "windows": {
+       "d0": {
+        "complete": true,
+        "days": 1,
+        "car": 0.0465,
+        "raw": 0.0101,
+        "bench_raw": -0.0314,
+        "t": 1.7807,
+        "p_t": 0.075,
+        "p_empirical": 0.0545,
+        "unusual": false
+       },
+       "m1p1": {
+        "complete": true,
+        "days": 3,
+        "car": 0.0236,
+        "raw": -0.1338,
+        "bench_raw": -0.1277,
+        "t": 0.5205,
+        "p_t": 0.6027,
+        "p_empirical": 0.5459,
+        "unusual": false
+       },
+       "p0p5": {
+        "complete": true,
+        "days": 6,
+        "car": 0.1414,
+        "raw": 0.1426,
+        "bench_raw": 0.0026,
+        "t": 2.209,
+        "p_t": 0.0272,
+        "p_empirical": 0.0279,
+        "unusual": true
+       },
+       "m1p10": {
+        "complete": true,
+        "days": 12,
+        "car": 0.215,
+        "raw": 0.1356,
+        "bench_raw": -0.0619,
+        "t": 2.3751,
+        "p_t": 0.0175,
+        "p_empirical": 0.0096,
+        "unusual": true
+       }
+      },
+      "daily": [
+       {
+        "rel_day": -5,
+        "date": "2026-10-28",
+        "ret": 0.0324,
+        "bench_ret": 0.0213,
+        "ar": 0.006
+       },
+       {
+        "rel_day": -4,
+        "date": "2026-10-29",
+        "ret": -0.0208,
+        "bench_ret": -0.0155,
+        "ar": -0.0033
+       },
+       {
+        "rel_day": -3,
+        "date": "2026-10-30",
+        "ret": -0.1088,
+        "bench_ret": -0.0824,
+        "ar": -0.0114
+       },
+       {
+        "rel_day": -2,
+        "date": "2026-11-02",
+        "ret": -0.0752,
+        "bench_ret": -0.0379,
+        "ar": -0.031
+       },
+       {
+        "rel_day": -1,
+        "date": "2026-11-03",
+        "ret": 0.0365,
+        "bench_ret": 0.025,
+        "ar": 0.0057
+       },
+       {
+        "rel_day": 0,
+        "date": "2026-11-04",
+        "ret": 0.0101,
+        "bench_ret": -0.0314,
+        "ar": 0.0465
+       },
+       {
+        "rel_day": 1,
+        "date": "2026-11-05",
+        "ret": -0.1726,
+        "bench_ret": -0.1215,
+        "ar": -0.0287
+       },
+       {
+        "rel_day": 2,
+        "date": "2026-11-06",
+        "ret": 0.1104,
+        "bench_ret": 0.0351,
+        "ar": 0.0675
+       },
+       {
+        "rel_day": 3,
+        "date": "2026-11-09",
+        "ret": 0.1326,
+        "bench_ret": 0.0749,
+        "ar": 0.0422
+       },
+       {
+        "rel_day": 4,
+        "date": "2026-11-10",
+        "ret": 0.013,
+        "bench_ret": -0.0012,
+        "ar": 0.0134
+       },
+       {
+        "rel_day": 5,
+        "date": "2026-11-11",
+        "ret": 0.0732,
+        "bench_ret": 0.0601,
+        "ar": 0.0004
+       },
+       {
+        "rel_day": 6,
+        "date": "2026-11-12",
+        "ret": 0.0586,
+        "bench_ret": -0.0026,
+        "ar": 0.0608
+       },
+       {
+        "rel_day": 7,
+        "date": "2026-11-13",
+        "ret": -0.0875,
+        "bench_ret": -0.0367,
+        "ar": -0.0447
+       },
+       {
+        "rel_day": 8,
+        "date": "2026-11-16",
+        "ret": -0.0558,
+        "bench_ret": -0.0541,
+        "ar": 0.0078
+       },
+       {
+        "rel_day": 9,
+        "date": "2026-11-17",
+        "ret": -0.0017,
+        "bench_ret": 0.0017,
+        "ar": -0.0047
+       },
+       {
+        "rel_day": 10,
+        "date": "2026-11-18",
+        "ret": 0.0531,
+        "bench_ret": 0.0028,
+        "ar": 0.0488
+       },
+       {
+        "rel_day": 11,
+        "date": "2026-11-19",
+        "ret": -0.0772,
+        "bench_ret": -0.0275,
+        "ar": -0.0454
+       },
+       {
+        "rel_day": 12,
+        "date": "2026-11-20",
+        "ret": -0.1325,
+        "bench_ret": -0.1055,
+        "ar": -0.0076
+       },
+       {
+        "rel_day": 13,
+        "date": "2026-11-23",
+        "ret": 0.0685,
+        "bench_ret": 0.1363,
+        "ar": -0.0952
+       },
+       {
+        "rel_day": 14,
+        "date": "2026-11-24",
+        "ret": -0.0886,
+        "bench_ret": -0.0827,
+        "ar": 0.0091
+       },
+       {
+        "rel_day": 15,
+        "date": "2026-11-25",
+        "ret": -0.0175,
+        "bench_ret": -0.005,
+        "ar": -0.0126
+       }
+      ]
+     },
+     "robust": {
+      "bench": "SPY",
+      "day0": "2026-11-04",
+      "beta": 3.18,
+      "resid_sd": 0.0358,
+      "est_days": 220,
+      "windows": {
+       "d0": {
+        "complete": true,
+        "days": 1,
+        "car": -0.0454,
+        "raw": 0.0101,
+        "bench_raw": 0.0165,
+        "t": -1.2682,
+        "p_t": 0.2047,
+        "p_empirical": 0.1773,
+        "unusual": false
+       },
+       "m1p1": {
+        "complete": true,
+        "days": 3,
+        "car": -0.0564,
+        "raw": -0.1338,
+        "bench_raw": -0.0254,
+        "t": -0.9099,
+        "p_t": 0.3629,
+        "p_empirical": 0.3165,
+        "unusual": false
+       },
+       "p0p5": {
+        "complete": true,
+        "days": 6,
+        "car": 0.1214,
+        "raw": 0.1426,
+        "bench_raw": 0.0072,
+        "t": 1.3842,
+        "p_t": 0.1663,
+        "p_empirical": 0.1535,
+        "unusual": false
+       },
+       "m1p10": {
+        "complete": true,
+        "days": 12,
+        "car": 0.2235,
+        "raw": 0.1356,
+        "bench_raw": -0.0291,
+        "t": 1.8012,
+        "p_t": 0.0717,
+        "p_empirical": 0.0526,
+        "unusual": false
+       }
+      },
+      "daily": [
+       {
+        "rel_day": -5,
+        "date": "2026-10-28",
+        "ret": 0.0324,
+        "bench_ret": 0.0034,
+        "ar": 0.0186
+       },
+       {
+        "rel_day": -4,
+        "date": "2026-10-29",
+        "ret": -0.0208,
+        "bench_ret": -0.0038,
+        "ar": -0.0115
+       },
+       {
+        "rel_day": -3,
+        "date": "2026-10-30",
+        "ret": -0.1088,
+        "bench_ret": -0.0177,
+        "ar": -0.0552
+       },
+       {
+        "rel_day": -2,
+        "date": "2026-11-02",
+        "ret": -0.0752,
+        "bench_ret": -0.0048,
+        "ar": -0.0628
+       },
+       {
+        "rel_day": -1,
+        "date": "2026-11-03",
+        "ret": 0.0365,
+        "bench_ret": 0.003,
+        "ar": 0.0241
+       },
+       {
+        "rel_day": 0,
+        "date": "2026-11-04",
+        "ret": 0.0101,
+        "bench_ret": 0.0165,
+        "ar": -0.0454
+       },
+       {
+        "rel_day": 1,
+        "date": "2026-11-05",
+        "ret": -0.1726,
+        "bench_ret": -0.0441,
+        "ar": -0.0351
+       },
+       {
+        "rel_day": 2,
+        "date": "2026-11-06",
+        "ret": 0.1104,
+        "bench_ret": 0.0031,
+        "ar": 0.0975
+       },
+       {
+        "rel_day": 3,
+        "date": "2026-11-09",
+        "ret": 0.1326,
+        "bench_ret": 0.0237,
+        "ar": 0.0543
+       },
+       {
+        "rel_day": 4,
+        "date": "2026-11-10",
+        "ret": 0.013,
+        "bench_ret": -0.0037,
+        "ar": 0.0219
+       },
+       {
+        "rel_day": 5,
+        "date": "2026-11-11",
+        "ret": 0.0732,
+        "bench_ret": 0.0132,
+        "ar": 0.0283
+       },
+       {
+        "rel_day": 6,
+        "date": "2026-11-12",
+        "ret": 0.0586,
+        "bench_ret": -0.0035,
+        "ar": 0.067
+       },
+       {
+        "rel_day": 7,
+        "date": "2026-11-13",
+        "ret": -0.0875,
+        "bench_ret": -0.0036,
+        "ar": -0.0789
+       },
+       {
+        "rel_day": 8,
+        "date": "2026-11-16",
+        "ret": -0.0558,
+        "bench_ret": -0.0191,
+        "ar": 0.0022
+       },
+       {
+        "rel_day": 9,
+        "date": "2026-11-17",
+        "ret": -0.0017,
+        "bench_ret": -0.0101,
+        "ar": 0.0277
+       },
+       {
+        "rel_day": 10,
+        "date": "2026-11-18",
+        "ret": 0.0531,
+        "bench_ret": -0.0031,
+        "ar": 0.0599
+       },
+       {
+        "rel_day": 11,
+        "date": "2026-11-19",
+        "ret": -0.0772,
+        "bench_ret": -0.0196,
+        "ar": -0.0177
+       },
+       {
+        "rel_day": 12,
+        "date": "2026-11-20",
+        "ret": -0.1325,
+        "bench_ret": -0.0364,
+        "ar": -0.0194
+       },
+       {
+        "rel_day": 13,
+        "date": "2026-11-23",
+        "ret": 0.0685,
+        "bench_ret": 0.0471,
+        "ar": -0.0843
+       },
+       {
+        "rel_day": 14,
+        "date": "2026-11-24",
+        "ret": -0.0886,
+        "bench_ret": -0.0049,
+        "ar": -0.0761
+       },
+       {
+        "rel_day": 15,
+        "date": "2026-11-25",
+        "ret": -0.0175,
+        "bench_ret": -0.0029,
+        "ar": -0.0112
+       }
+      ]
+     },
+     "verdict": {
+      "status": "normal_fragile",
+      "text": "Over days -1 to +1, AMD returned \u221213.4% while chip stocks (SOXX) returned \u221212.8%. Allowing for how the two usually move together, AMD did 2.4 percentage points better than expected. That is within normal variation (a gap this large occurred in 55% of comparable windows in the prior year; t-test p = 0.60). Against the S&P 500 the result differs, so treat it with caution."
+     },
+     "verdict_long": {
+      "status": "unusual_fragile",
+      "text": "Over days -1 to +10, AMD returned +13.6% while chip stocks (SOXX) returned \u22126.2%. Allowing for how the two usually move together, AMD did 21.5 percentage points better than expected. A gap this large occurred in 1% of comparable windows in the prior year, and a t-test agrees (p = 0.018). Against the S&P 500 the result differs, so treat it with caution."
+     },
+     "confounders": []
+    }
+   ],
+   "attention": {
+    "article": "AMD",
+    "baseline": 1370,
+    "peak": 1694,
+    "peak_date": "2026-11-04",
+    "ratio": 1.2,
+    "elevated_from": "2026-11-04",
+    "elevated_to": "2026-11-04",
+    "elevated_days": 1,
+    "ongoing": false,
+    "daily": [
+     {
+      "date": "2026-10-24",
+      "views": 1112
+     },
+     {
+      "date": "2026-10-25",
+      "views": 1105
+     },
+     {
+      "date": "2026-10-26",
+      "views": 1309
+     },
+     {
+      "date": "2026-10-27",
+      "views": 1377
+     },
+     {
+      "date": "2026-10-28",
+      "views": 1293
+     },
+     {
+      "date": "2026-10-29",
+      "views": 1395
+     },
+     {
+      "date": "2026-10-30",
+      "views": 1484
+     },
+     {
+      "date": "2026-10-31",
+      "views": 1266
+     },
+     {
+      "date": "2026-11-01",
+      "views": 1067
+     },
+     {
+      "date": "2026-11-02",
+      "views": 1270
+     },
+     {
+      "date": "2026-11-03",
+      "views": 1655
+     },
+     {
+      "date": "2026-11-04",
+      "views": 1694
+     },
+     {
+      "date": "2026-11-05",
+      "views": 1626
+     },
+     {
+      "date": "2026-11-06",
+      "views": 1657
+     },
+     {
+      "date": "2026-11-07",
+      "views": 1670
+     },
+     {
+      "date": "2026-11-08",
+      "views": 2369
+     },
+     {
+      "date": "2026-11-09",
+      "views": 12420
+     },
+     {
+      "date": "2026-11-10",
+      "views": 10743
+     },
+     {
+      "date": "2026-11-11",
+      "views": 7499
+     },
+     {
+      "date": "2026-11-12",
+      "views": 25595
+     },
+     {
+      "date": "2026-11-13",
+      "views": 22158
+     },
+     {
+      "date": "2026-11-14",
+      "views": 10300
+     },
+     {
+      "date": "2026-11-15",
+      "views": 7479
+     },
+     {
+      "date": "2026-11-16",
+      "views": 5930
+     },
+     {
+      "date": "2026-11-17",
+      "views": 5167
+     },
+     {
+      "date": "2026-11-18",
+      "views": 4450
+     },
+     {
+      "date": "2026-11-19",
+      "views": 3691
+     },
+     {
+      "date": "2026-11-20",
+      "views": 3375
+     },
+     {
+      "date": "2026-11-21",
+      "views": 2500
+     },
+     {
+      "date": "2026-11-22",
+      "views": 2044
+     },
+     {
+      "date": "2026-11-23",
+      "views": 5255
+     },
+     {
+      "date": "2026-11-24",
+      "views": 6279
+     }
+    ],
+    "source": "https://en.wikipedia.org/wiki/AMD"
+   },
+   "spread": null,
+   "high_impact": false,
+   "high_impact_reasons": []
+  }
+ ]
+}

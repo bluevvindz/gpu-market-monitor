@@ -1,0 +1,126 @@
+{
+ "generated_at": "2026-12-06T15:33+00:00",
+ "items": [
+  {
+   "date": "2026-12-04",
+   "headline": "Nvidia faces challenges despite Huang return , from congressional scrutiny to lack of successor",
+   "url": "http://www.goskagit.com/news/politics/nvidia-faces-challenges-despite-huangs-return-from-congressional-scrutiny-to-lack-of-successor/article_fad83cfb-8976-5c06-a842-abf0eac3b10a.html",
+   "publisher": "goskagit.com",
+   "relevance": 2,
+   "claim": "opinion",
+   "why_held": "opinion or analysis",
+   "outlets": 6,
+   "countries": 3
+  },
+  {
+   "date": "2026-12-03",
+   "headline": "Jensen Huang acknowledges some Nvidia chips were diverted to China",
+   "url": "https://siliconangle.com/2026/12/02/jensen-huang-acknowledges-some-nvidia-chips-were-diverted-to-china/",
+   "publisher": "siliconangle.com",
+   "relevance": 2,
+   "claim": "reported_fact",
+   "why_held": "no established outlet",
+   "outlets": 4,
+   "countries": 3
+  },
+  {
+   "date": "2026-12-03",
+   "headline": "Senate Panel Moves To Subpoena Commerce Secretary Lutnick",
+   "url": "https://ktok.iheart.com/content/2026-12-03-senate-panel-moves-to-subpoena-commerce-secretary-lutnick/",
+   "publisher": "ktok.iheart.com",
+   "relevance": 2,
+   "claim": "reported_fact",
+   "why_held": "no established outlet",
+   "outlets": 13,
+   "countries": 1
+  },
+  {
+   "date": "2026-12-02",
+   "headline": "GOP Senate chair floats subpoena after Lutnick backs out of appearance on Nvidia , China chip exports",
+   "url": "https://abcnews.com/Technology/wireStory/gop-senate-chair-floats-subpoena-after-lutnick-backs-138585555",
+   "publisher": "abcnews.com",
+   "relevance": 2,
+   "claim": "reported_fact",
+   "why_held": "no established outlet",
+   "outlets": 8,
+   "countries": 2
+  },
+  {
+   "date": "2026-12-02",
+   "headline": "Howard Lutnick no longer expected to testify before Senate on Nvidia chips",
+   "url": "https://www.nbclosangeles.com/news/politics/howard-lutnick-not-expected-testify-senate-nvidia-chips/3977197/",
+   "publisher": "nbclosangeles.com",
+   "relevance": 2,
+   "claim": "reported_fact",
+   "why_held": "no established outlet",
+   "outlets": 6,
+   "countries": 2
+  },
+  {
+   "date": "2026-12-02",
+   "headline": "White House says Lutnick will testify before Congress on Nvidia after GOP chair threatens subpoena",
+   "url": "https://www.ksat.com/business/2026/12/02/gop-senate-chair-floats-subpoena-after-lutnick-backs-out-of-appearance-on-nvidia-china-chip-exports/",
+   "publisher": "ksat.com",
+   "relevance": 2,
+   "claim": "reported_fact",
+   "why_held": "no established outlet",
+   "outlets": 10,
+   "countries": 1
+  },
+  {
+   "date": "2026-12-02",
+   "headline": "Nvidia CEO Jensen Huang willfully blind in testimony",
+   "url": "https://www.cnbc.com/2026/12/01/jensen-huang-had-willful-blindness-on-chips-and-national-security-gop-rep-says-after-nvidia-ceo-testimony.html",
+   "publisher": "cnbc.com",
+   "relevance": 2,
+   "claim": "reported_fact",
+   "why_held": "below the press bar (relevance 3)",
+   "outlets": 16,
+   "countries": 2
+  },
+  {
+   "date": "2026-12-02",
+   "headline": "Lawmakers describe  willful blindnes by Nvidia Huang about national security",
+   "url": "https://www.wknofm.org/politics-npr-news/2026-12-01/lawmakers-describe-willful-blindness-by-nvidias-huang-about-national-security",
+   "publisher": "wknofm.org",
+   "relevance": 2,
+   "claim": "allegation",
+   "why_held": "allegation about a person",
+   "outlets": 3,
+   "countries": 2
+  },
+  {
+   "date": "2026-12-02",
+   "headline": "Nvidia Huang faces widening inquiry as livid legislators demand answers",
+   "url": "https://www.bracknellnews.co.uk/news/national/26784262.nvidias-huang-faces-widening-inquiry-livid-legislators-demand-answers/",
+   "publisher": "bracknellnews.co.uk",
+   "relevance": 2,
+   "claim": "reported_fact",
+   "why_held": "no established outlet",
+   "outlets": 14,
+   "countries": 1
+  },
+  {
+   "date": "2026-12-01",
+   "headline": "Jensen Huang faces US lawmakers : Nvidia CEO to answer questions on China spy links and chip exports",
+   "url": "https://www.livemint.com/companies/people/jensen-huang-faces-us-lawmakers-nvidia-ceo-to-answer-questions-on-china-spy-links-and-chip-exports-11796089850047.html",
+   "publisher": "livemint.com",
+   "relevance": 2,
+   "claim": "allegation",
+   "why_held": "allegation about a person",
+   "outlets": 16,
+   "countries": 3
+  },
+  {
+   "date": "2026-12-01",
+   "headline": "Trump administration issues new warning to US companies about risks in China",
+   "url": "https://thefrontierpost.com/trump-administration-issues-new-warning-to-us-companies-about-risks-in-china/",
+   "publisher": "thefrontierpost.com",
+   "relevance": 2,
+   "claim": "official",
+   "why_held": "no established outlet",
+   "outlets": 3,
+   "countries": 3
+  }
+ ]
+}

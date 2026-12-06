@@ -1,0 +1,1090 @@
+{
+ "series": [
+  {
+   "month": "2013-12-01",
+   "revenue_ntd_m": 49681.0,
+   "yoy_pct": null,
+   "mom_pct": null,
+   "basis": "comparative"
+  },
+  {
+   "month": "2014-01-01",
+   "revenue_ntd_m": 51430.0,
+   "yoy_pct": null,
+   "mom_pct": 3.5205,
+   "basis": "comparative"
+  },
+  {
+   "month": "2014-02-01",
+   "revenue_ntd_m": 46829.0,
+   "yoy_pct": null,
+   "mom_pct": -8.9461,
+   "basis": "comparative"
+  },
+  {
+   "month": "2014-03-01",
+   "revenue_ntd_m": 49956.0,
+   "yoy_pct": null,
+   "mom_pct": 6.6775,
+   "basis": "comparative"
+  },
+  {
+   "month": "2014-04-01",
+   "revenue_ntd_m": 61887.0,
+   "yoy_pct": null,
+   "mom_pct": 23.883,
+   "basis": "comparative"
+  },
+  {
+   "month": "2014-05-01",
+   "revenue_ntd_m": 60789.0,
+   "yoy_pct": null,
+   "mom_pct": -1.7742,
+   "basis": "comparative"
+  },
+  {
+   "month": "2014-06-01",
+   "revenue_ntd_m": 60344.0,
+   "yoy_pct": null,
+   "mom_pct": -0.732,
+   "basis": "comparative"
+  },
+  {
+   "month": "2014-07-01",
+   "revenue_ntd_m": 64925.0,
+   "yoy_pct": null,
+   "mom_pct": 7.5915,
+   "basis": "comparative"
+  },
+  {
+   "month": "2014-08-01",
+   "revenue_ntd_m": 69279.0,
+   "yoy_pct": null,
+   "mom_pct": 6.7062,
+   "basis": "comparative"
+  },
+  {
+   "month": "2014-09-01",
+   "revenue_ntd_m": 74846.0,
+   "yoy_pct": null,
+   "mom_pct": 8.0356,
+   "basis": "comparative"
+  },
+  {
+   "month": "2014-10-01",
+   "revenue_ntd_m": 80736.0,
+   "yoy_pct": null,
+   "mom_pct": 7.8695,
+   "basis": "comparative"
+  },
+  {
+   "month": "2014-11-01",
+   "revenue_ntd_m": 72275.0,
+   "yoy_pct": null,
+   "mom_pct": -10.4798,
+   "basis": "comparative"
+  },
+  {
+   "month": "2014-12-01",
+   "revenue_ntd_m": 69510.0,
+   "yoy_pct": 39.9126,
+   "mom_pct": -3.8257,
+   "basis": "reported"
+  },
+  {
+   "month": "2015-01-01",
+   "revenue_ntd_m": 87120.0,
+   "yoy_pct": 69.3953,
+   "mom_pct": 25.3345,
+   "basis": "reported"
+  },
+  {
+   "month": "2015-02-01",
+   "revenue_ntd_m": 62645.0,
+   "yoy_pct": 33.7739,
+   "mom_pct": -28.0934,
+   "basis": "reported"
+  },
+  {
+   "month": "2015-03-01",
+   "revenue_ntd_m": 72269.0,
+   "yoy_pct": 44.6653,
+   "mom_pct": 15.3628,
+   "basis": "reported"
+  },
+  {
+   "month": "2015-04-01",
+   "revenue_ntd_m": 75330.0,
+   "yoy_pct": 21.7218,
+   "mom_pct": 4.2356,
+   "basis": "reported"
+  },
+  {
+   "month": "2015-05-01",
+   "revenue_ntd_m": 70155.0,
+   "yoy_pct": 15.4074,
+   "mom_pct": -6.8698,
+   "basis": "reported"
+  },
+  {
+   "month": "2015-06-01",
+   "revenue_ntd_m": 59955.0,
+   "yoy_pct": -0.6446,
+   "mom_pct": -14.5392,
+   "basis": "reported"
+  },
+  {
+   "month": "2015-07-01",
+   "revenue_ntd_m": 80953.0,
+   "yoy_pct": 24.6869,
+   "mom_pct": 35.0229,
+   "basis": "reported"
+  },
+  {
+   "month": "2015-08-01",
+   "revenue_ntd_m": 67038.0,
+   "yoy_pct": -3.2347,
+   "mom_pct": -17.189,
+   "basis": "reported"
+  },
+  {
+   "month": "2015-09-01",
+   "revenue_ntd_m": 64514.0,
+   "yoy_pct": -13.8043,
+   "mom_pct": -3.765,
+   "basis": "reported"
+  },
+  {
+   "month": "2015-10-01",
+   "revenue_ntd_m": 81743.0,
+   "yoy_pct": 1.2473,
+   "mom_pct": 26.7058,
+   "basis": "reported"
+  },
+  {
+   "month": "2015-11-01",
+   "revenue_ntd_m": 63428.0,
+   "yoy_pct": -12.2407,
+   "mom_pct": -22.4056,
+   "basis": "reported"
+  },
+  {
+   "month": "2015-12-01",
+   "revenue_ntd_m": 58347.0,
+   "yoy_pct": -16.0596,
+   "mom_pct": -8.0107,
+   "basis": "reported"
+  },
+  {
+   "month": "2016-01-01",
+   "revenue_ntd_m": 70855.0,
+   "yoy_pct": -18.6697,
+   "mom_pct": 21.4373,
+   "basis": "comparative"
+  },
+  {
+   "month": "2016-02-01",
+   "revenue_ntd_m": 59551.0,
+   "yoy_pct": -4.9389,
+   "mom_pct": -15.9537,
+   "basis": "reported"
+  },
+  {
+   "month": "2016-03-01",
+   "revenue_ntd_m": 73089.0,
+   "yoy_pct": 1.1346,
+   "mom_pct": 22.7335,
+   "basis": "reported"
+  },
+  {
+   "month": "2016-04-01",
+   "revenue_ntd_m": 66843.0,
+   "yoy_pct": -11.2664,
+   "mom_pct": -8.5457,
+   "basis": "reported"
+  },
+  {
+   "month": "2016-05-01",
+   "revenue_ntd_m": 73576.0,
+   "yoy_pct": 4.8763,
+   "mom_pct": 10.0729,
+   "basis": "reported"
+  },
+  {
+   "month": "2016-06-01",
+   "revenue_ntd_m": 81391.0,
+   "yoy_pct": 35.7535,
+   "mom_pct": 10.6217,
+   "basis": "reported"
+  },
+  {
+   "month": "2016-07-01",
+   "revenue_ntd_m": 76392.0,
+   "yoy_pct": -5.6341,
+   "mom_pct": -6.142,
+   "basis": "reported"
+  },
+  {
+   "month": "2016-08-01",
+   "revenue_ntd_m": 94311.0,
+   "yoy_pct": 40.6829,
+   "mom_pct": 23.4566,
+   "basis": "reported"
+  },
+  {
+   "month": "2016-09-01",
+   "revenue_ntd_m": 89703.0,
+   "yoy_pct": 39.0442,
+   "mom_pct": -4.886,
+   "basis": "reported"
+  },
+  {
+   "month": "2016-10-01",
+   "revenue_ntd_m": 91085.0,
+   "yoy_pct": 11.4285,
+   "mom_pct": 1.5406,
+   "basis": "reported"
+  },
+  {
+   "month": "2016-11-01",
+   "revenue_ntd_m": 93030.0,
+   "yoy_pct": 46.6702,
+   "mom_pct": 2.1354,
+   "basis": "reported"
+  },
+  {
+   "month": "2016-12-01",
+   "revenue_ntd_m": 78112.0,
+   "yoy_pct": 33.8749,
+   "mom_pct": -16.0357,
+   "basis": "reported"
+  },
+  {
+   "month": "2017-01-01",
+   "revenue_ntd_m": 76616.0,
+   "yoy_pct": 8.1307,
+   "mom_pct": -1.9152,
+   "basis": "reported"
+  },
+  {
+   "month": "2017-02-01",
+   "revenue_ntd_m": 71423.0,
+   "yoy_pct": 19.9359,
+   "mom_pct": -6.778,
+   "basis": "reported"
+  },
+  {
+   "month": "2017-03-01",
+   "revenue_ntd_m": 85875.0,
+   "yoy_pct": 17.4937,
+   "mom_pct": 20.2344,
+   "basis": "reported"
+  },
+  {
+   "month": "2017-04-01",
+   "revenue_ntd_m": 56872.0,
+   "yoy_pct": -14.917,
+   "mom_pct": -33.7735,
+   "basis": "reported"
+  },
+  {
+   "month": "2017-05-01",
+   "revenue_ntd_m": 72796.0,
+   "yoy_pct": -1.0601,
+   "mom_pct": 27.9997,
+   "basis": "reported"
+  },
+  {
+   "month": "2017-06-01",
+   "revenue_ntd_m": 84187.0,
+   "yoy_pct": 3.4353,
+   "mom_pct": 15.6478,
+   "basis": "reported"
+  },
+  {
+   "month": "2017-07-01",
+   "revenue_ntd_m": 71611.0,
+   "yoy_pct": -6.2585,
+   "mom_pct": -14.9382,
+   "basis": "reported"
+  },
+  {
+   "month": "2017-08-01",
+   "revenue_ntd_m": 91917.0,
+   "yoy_pct": -2.5384,
+   "mom_pct": 28.356,
+   "basis": "reported"
+  },
+  {
+   "month": "2017-09-01",
+   "revenue_ntd_m": 88579.0,
+   "yoy_pct": -1.253,
+   "mom_pct": -3.6315,
+   "basis": "reported"
+  },
+  {
+   "month": "2017-10-01",
+   "revenue_ntd_m": 94520.0,
+   "yoy_pct": 3.7712,
+   "mom_pct": 6.707,
+   "basis": "reported"
+  },
+  {
+   "month": "2017-11-01",
+   "revenue_ntd_m": 93153.0,
+   "yoy_pct": 0.1322,
+   "mom_pct": -1.4463,
+   "basis": "reported"
+  },
+  {
+   "month": "2017-12-01",
+   "revenue_ntd_m": 89897.0,
+   "yoy_pct": 15.0873,
+   "mom_pct": -3.4953,
+   "basis": "reported"
+  },
+  {
+   "month": "2018-01-01",
+   "revenue_ntd_m": 79741.0,
+   "yoy_pct": 4.0788,
+   "mom_pct": -11.2974,
+   "basis": "reported"
+  },
+  {
+   "month": "2018-02-01",
+   "revenue_ntd_m": 64641.0,
+   "yoy_pct": -9.4955,
+   "mom_pct": -18.9363,
+   "basis": "reported"
+  },
+  {
+   "month": "2018-03-01",
+   "revenue_ntd_m": 103697.0,
+   "yoy_pct": 20.7534,
+   "mom_pct": 60.4199,
+   "basis": "reported"
+  },
+  {
+   "month": "2018-04-01",
+   "revenue_ntd_m": 81870.0,
+   "yoy_pct": 43.9548,
+   "mom_pct": -21.0488,
+   "basis": "reported"
+  },
+  {
+   "month": "2018-05-01",
+   "revenue_ntd_m": 80969.0,
+   "yoy_pct": 11.2273,
+   "mom_pct": -1.1005,
+   "basis": "reported"
+  },
+  {
+   "month": "2018-06-01",
+   "revenue_ntd_m": 70438.0,
+   "yoy_pct": -16.3315,
+   "mom_pct": -13.0062,
+   "basis": "reported"
+  },
+  {
+   "month": "2018-07-01",
+   "revenue_ntd_m": 74371.0,
+   "yoy_pct": 3.8542,
+   "mom_pct": 5.5836,
+   "basis": "reported"
+  },
+  {
+   "month": "2018-08-01",
+   "revenue_ntd_m": 91055.0,
+   "yoy_pct": -0.9378,
+   "mom_pct": 22.4335,
+   "basis": "reported"
+  },
+  {
+   "month": "2018-09-01",
+   "revenue_ntd_m": 94922.0,
+   "yoy_pct": 7.1608,
+   "mom_pct": 4.2469,
+   "basis": "reported"
+  },
+  {
+   "month": "2018-10-01",
+   "revenue_ntd_m": 101550.0,
+   "yoy_pct": 7.4376,
+   "mom_pct": 6.9826,
+   "basis": "reported"
+  },
+  {
+   "month": "2018-11-01",
+   "revenue_ntd_m": 98389.0,
+   "yoy_pct": 5.6209,
+   "mom_pct": -3.1128,
+   "basis": "reported"
+  },
+  {
+   "month": "2018-12-01",
+   "revenue_ntd_m": 89831.0,
+   "yoy_pct": -0.0734,
+   "mom_pct": -8.6981,
+   "basis": "reported"
+  },
+  {
+   "month": "2019-01-01",
+   "revenue_ntd_m": 78094.0,
+   "yoy_pct": -2.0654,
+   "mom_pct": -13.0656,
+   "basis": "reported"
+  },
+  {
+   "month": "2019-02-01",
+   "revenue_ntd_m": 60889.0,
+   "yoy_pct": -5.8044,
+   "mom_pct": -22.0311,
+   "basis": "reported"
+  },
+  {
+   "month": "2019-03-01",
+   "revenue_ntd_m": 79722.0,
+   "yoy_pct": -23.1202,
+   "mom_pct": 30.9301,
+   "basis": "reported"
+  },
+  {
+   "month": "2019-04-01",
+   "revenue_ntd_m": 74694.0,
+   "yoy_pct": -8.7651,
+   "mom_pct": -6.3069,
+   "basis": "reported"
+  },
+  {
+   "month": "2019-05-01",
+   "revenue_ntd_m": 80437.0,
+   "yoy_pct": -0.657,
+   "mom_pct": 7.6887,
+   "basis": "reported"
+  },
+  {
+   "month": "2019-06-01",
+   "revenue_ntd_m": 85868.0,
+   "yoy_pct": 21.9058,
+   "mom_pct": 6.7519,
+   "basis": "reported"
+  },
+  {
+   "month": "2019-07-01",
+   "revenue_ntd_m": 84758.0,
+   "yoy_pct": 13.9665,
+   "mom_pct": -1.2927,
+   "basis": "reported"
+  },
+  {
+   "month": "2019-08-01",
+   "revenue_ntd_m": 106118.0,
+   "yoy_pct": 16.5427,
+   "mom_pct": 25.2012,
+   "basis": "reported"
+  },
+  {
+   "month": "2019-09-01",
+   "revenue_ntd_m": 102170.0,
+   "yoy_pct": 7.6357,
+   "mom_pct": -3.7204,
+   "basis": "reported"
+  },
+  {
+   "month": "2019-10-01",
+   "revenue_ntd_m": 106040.0,
+   "yoy_pct": 4.4215,
+   "mom_pct": 3.7878,
+   "basis": "reported"
+  },
+  {
+   "month": "2019-11-01",
+   "revenue_ntd_m": 107884.0,
+   "yoy_pct": 9.6505,
+   "mom_pct": 1.739,
+   "basis": "reported"
+  },
+  {
+   "month": "2019-12-01",
+   "revenue_ntd_m": 103313.0,
+   "yoy_pct": 15.0082,
+   "mom_pct": -4.237,
+   "basis": "reported"
+  },
+  {
+   "month": "2020-01-01",
+   "revenue_ntd_m": 103683.0,
+   "yoy_pct": 32.7669,
+   "mom_pct": 0.3581,
+   "basis": "reported"
+  },
+  {
+   "month": "2020-02-01",
+   "revenue_ntd_m": 93394.0,
+   "yoy_pct": 53.384,
+   "mom_pct": -9.9235,
+   "basis": "reported"
+  },
+  {
+   "month": "2020-03-01",
+   "revenue_ntd_m": 113520.0,
+   "yoy_pct": 42.3948,
+   "mom_pct": 21.5496,
+   "basis": "reported"
+  },
+  {
+   "month": "2020-04-01",
+   "revenue_ntd_m": 96002.0,
+   "yoy_pct": 28.5271,
+   "mom_pct": -15.4316,
+   "basis": "reported"
+  },
+  {
+   "month": "2020-05-01",
+   "revenue_ntd_m": 93819.0,
+   "yoy_pct": 16.6366,
+   "mom_pct": -2.2739,
+   "basis": "reported"
+  },
+  {
+   "month": "2020-06-01",
+   "revenue_ntd_m": 120878.0,
+   "yoy_pct": 40.7719,
+   "mom_pct": 28.8417,
+   "basis": "reported"
+  },
+  {
+   "month": "2020-07-01",
+   "revenue_ntd_m": 105960.0,
+   "yoy_pct": 25.0147,
+   "mom_pct": -12.3414,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2020-08-01",
+   "revenue_ntd_m": 122878.0,
+   "yoy_pct": 15.7937,
+   "mom_pct": 15.9664,
+   "basis": "reported"
+  },
+  {
+   "month": "2020-09-01",
+   "revenue_ntd_m": 127585.0,
+   "yoy_pct": 24.8752,
+   "mom_pct": 3.8306,
+   "basis": "reported"
+  },
+  {
+   "month": "2020-10-01",
+   "revenue_ntd_m": 119303.0,
+   "yoy_pct": 12.5075,
+   "mom_pct": -6.4914,
+   "basis": "reported"
+  },
+  {
+   "month": "2020-11-01",
+   "revenue_ntd_m": 124865.0,
+   "yoy_pct": 15.7401,
+   "mom_pct": 4.6621,
+   "basis": "reported"
+  },
+  {
+   "month": "2020-12-01",
+   "revenue_ntd_m": 117365.0,
+   "yoy_pct": 13.6014,
+   "mom_pct": -6.0065,
+   "basis": "reported"
+  },
+  {
+   "month": "2021-01-01",
+   "revenue_ntd_m": 126749.0,
+   "yoy_pct": 22.2467,
+   "mom_pct": 7.9956,
+   "basis": "reported"
+  },
+  {
+   "month": "2021-02-01",
+   "revenue_ntd_m": 106534.0,
+   "yoy_pct": 14.0694,
+   "mom_pct": -15.9488,
+   "basis": "reported"
+  },
+  {
+   "month": "2021-03-01",
+   "revenue_ntd_m": 129127.0,
+   "yoy_pct": 13.7482,
+   "mom_pct": 21.2073,
+   "basis": "reported"
+  },
+  {
+   "month": "2021-04-01",
+   "revenue_ntd_m": 111315.0,
+   "yoy_pct": 15.9507,
+   "mom_pct": -13.7942,
+   "basis": "reported"
+  },
+  {
+   "month": "2021-05-01",
+   "revenue_ntd_m": 112360.0,
+   "yoy_pct": 19.7625,
+   "mom_pct": 0.9388,
+   "basis": "reported"
+  },
+  {
+   "month": "2021-06-01",
+   "revenue_ntd_m": 148471.0,
+   "yoy_pct": 22.8271,
+   "mom_pct": 32.1387,
+   "basis": "reported"
+  },
+  {
+   "month": "2021-07-01",
+   "revenue_ntd_m": 124558.0,
+   "yoy_pct": 17.5519,
+   "mom_pct": -16.1062,
+   "basis": "reported"
+  },
+  {
+   "month": "2021-08-01",
+   "revenue_ntd_m": 137427.0,
+   "yoy_pct": 11.8402,
+   "mom_pct": 10.3317,
+   "basis": "reported"
+  },
+  {
+   "month": "2021-09-01",
+   "revenue_ntd_m": 152685.0,
+   "yoy_pct": 19.6732,
+   "mom_pct": 11.1026,
+   "basis": "reported"
+  },
+  {
+   "month": "2021-10-01",
+   "revenue_ntd_m": 134539.0,
+   "yoy_pct": 12.7708,
+   "mom_pct": -11.8846,
+   "basis": "reported"
+  },
+  {
+   "month": "2021-11-01",
+   "revenue_ntd_m": 148268.0,
+   "yoy_pct": 18.7426,
+   "mom_pct": 10.2045,
+   "basis": "reported"
+  },
+  {
+   "month": "2021-12-01",
+   "revenue_ntd_m": 155382.0,
+   "yoy_pct": 32.3921,
+   "mom_pct": 4.7981,
+   "basis": "reported"
+  },
+  {
+   "month": "2022-01-01",
+   "revenue_ntd_m": 172176.0,
+   "yoy_pct": 35.8401,
+   "mom_pct": 10.8082,
+   "basis": "reported"
+  },
+  {
+   "month": "2022-02-01",
+   "revenue_ntd_m": 146933.0,
+   "yoy_pct": 37.9212,
+   "mom_pct": -14.6612,
+   "basis": "reported"
+  },
+  {
+   "month": "2022-03-01",
+   "revenue_ntd_m": 171967.0,
+   "yoy_pct": 33.1766,
+   "mom_pct": 17.0377,
+   "basis": "reported"
+  },
+  {
+   "month": "2022-04-01",
+   "revenue_ntd_m": 172561.0,
+   "yoy_pct": 55.0204,
+   "mom_pct": 0.3454,
+   "basis": "reported"
+  },
+  {
+   "month": "2022-05-01",
+   "revenue_ntd_m": 185705.0,
+   "yoy_pct": 65.2768,
+   "mom_pct": 7.617,
+   "basis": "reported"
+  },
+  {
+   "month": "2022-06-01",
+   "revenue_ntd_m": 175874.0,
+   "yoy_pct": 18.4568,
+   "mom_pct": -5.2939,
+   "basis": "reported"
+  },
+  {
+   "month": "2022-07-01",
+   "revenue_ntd_m": 186763.0,
+   "yoy_pct": 49.9406,
+   "mom_pct": 6.1914,
+   "basis": "reported"
+  },
+  {
+   "month": "2022-08-01",
+   "revenue_ntd_m": 218132.0,
+   "yoy_pct": 58.7257,
+   "mom_pct": 16.7962,
+   "basis": "reported"
+  },
+  {
+   "month": "2022-09-01",
+   "revenue_ntd_m": 208248.0,
+   "yoy_pct": 36.3906,
+   "mom_pct": -4.5312,
+   "basis": "reported"
+  },
+  {
+   "month": "2022-10-01",
+   "revenue_ntd_m": 210266.0,
+   "yoy_pct": 56.2863,
+   "mom_pct": 0.969,
+   "basis": "reported"
+  },
+  {
+   "month": "2022-11-01",
+   "revenue_ntd_m": 222706.0,
+   "yoy_pct": 50.205,
+   "mom_pct": 5.9163,
+   "basis": "reported"
+  },
+  {
+   "month": "2022-12-01",
+   "revenue_ntd_m": 192560.0,
+   "yoy_pct": 23.9268,
+   "mom_pct": -13.5362,
+   "basis": "reported"
+  },
+  {
+   "month": "2023-01-01",
+   "revenue_ntd_m": 200051.0,
+   "yoy_pct": 16.1898,
+   "mom_pct": 3.8902,
+   "basis": "reported"
+  },
+  {
+   "month": "2023-02-01",
+   "revenue_ntd_m": 163174.0,
+   "yoy_pct": 11.0533,
+   "mom_pct": -18.4338,
+   "basis": "reported"
+  },
+  {
+   "month": "2023-03-01",
+   "revenue_ntd_m": 145410.0,
+   "yoy_pct": -15.4431,
+   "mom_pct": -10.8865,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2023-04-01",
+   "revenue_ntd_m": 147900.0,
+   "yoy_pct": -14.2912,
+   "mom_pct": 1.7124,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2023-05-01",
+   "revenue_ntd_m": 176540.0,
+   "yoy_pct": -4.9352,
+   "mom_pct": 19.3644,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2023-06-01",
+   "revenue_ntd_m": 156400.0,
+   "yoy_pct": -11.0727,
+   "mom_pct": -11.4082,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2023-07-01",
+   "revenue_ntd_m": 177620.0,
+   "yoy_pct": -4.8955,
+   "mom_pct": 13.5678,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2023-08-01",
+   "revenue_ntd_m": 188690.0,
+   "yoy_pct": -13.4973,
+   "mom_pct": 6.2324,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2023-09-01",
+   "revenue_ntd_m": 180430.0,
+   "yoy_pct": -13.3581,
+   "mom_pct": -4.3776,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2023-10-01",
+   "revenue_ntd_m": 243200.0,
+   "yoy_pct": 15.663,
+   "mom_pct": 34.7891,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2023-11-01",
+   "revenue_ntd_m": 206030.0,
+   "yoy_pct": -7.4879,
+   "mom_pct": -15.2837,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2023-12-01",
+   "revenue_ntd_m": 176300.0,
+   "yoy_pct": -8.4441,
+   "mom_pct": -14.4299,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2024-01-01",
+   "revenue_ntd_m": 215790.0,
+   "yoy_pct": 7.8675,
+   "mom_pct": 22.3993,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2024-02-01",
+   "revenue_ntd_m": 181650.0,
+   "yoy_pct": 11.3229,
+   "mom_pct": -15.8209,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2024-03-01",
+   "revenue_ntd_m": 195210.0,
+   "yoy_pct": 34.248,
+   "mom_pct": 7.4649,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2024-04-01",
+   "revenue_ntd_m": 236020.0,
+   "yoy_pct": 59.5808,
+   "mom_pct": 20.9057,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2024-05-01",
+   "revenue_ntd_m": 229620.0,
+   "yoy_pct": 30.0668,
+   "mom_pct": -2.7116,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2024-06-01",
+   "revenue_ntd_m": 207870.0,
+   "yoy_pct": 32.9092,
+   "mom_pct": -9.4722,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2024-07-01",
+   "revenue_ntd_m": 256950.0,
+   "yoy_pct": 44.6628,
+   "mom_pct": 23.6109,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2024-08-01",
+   "revenue_ntd_m": 250870.0,
+   "yoy_pct": 32.9535,
+   "mom_pct": -2.3662,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2024-09-01",
+   "revenue_ntd_m": 251870.0,
+   "yoy_pct": 39.5943,
+   "mom_pct": 0.3986,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2024-10-01",
+   "revenue_ntd_m": 314240.0,
+   "yoy_pct": 29.2105,
+   "mom_pct": 24.7628,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2024-11-01",
+   "revenue_ntd_m": 276060.0,
+   "yoy_pct": 33.9902,
+   "mom_pct": -12.1499,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2024-12-01",
+   "revenue_ntd_m": 278160.0,
+   "yoy_pct": 57.7765,
+   "mom_pct": 0.7607,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2025-01-01",
+   "revenue_ntd_m": 293290.0,
+   "yoy_pct": 35.9145,
+   "mom_pct": 5.4393,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2025-02-01",
+   "revenue_ntd_m": 260010.0,
+   "yoy_pct": 43.1379,
+   "mom_pct": -11.3471,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2025-03-01",
+   "revenue_ntd_m": 285960.0,
+   "yoy_pct": 46.4884,
+   "mom_pct": 9.9804,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2025-04-01",
+   "revenue_ntd_m": 349570.0,
+   "yoy_pct": 48.1103,
+   "mom_pct": 22.2444,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2025-05-01",
+   "revenue_ntd_m": 320520.0,
+   "yoy_pct": 39.5871,
+   "mom_pct": -8.3102,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2025-06-01",
+   "revenue_ntd_m": 263710.0,
+   "yoy_pct": 26.8629,
+   "mom_pct": -17.7243,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2025-07-01",
+   "revenue_ntd_m": 323170.0,
+   "yoy_pct": 25.7716,
+   "mom_pct": 22.5475,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2025-08-01",
+   "revenue_ntd_m": 335770.0,
+   "yoy_pct": 33.8422,
+   "mom_pct": 3.8989,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2025-09-01",
+   "revenue_ntd_m": 330980.0,
+   "yoy_pct": 31.4091,
+   "mom_pct": -1.4266,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2025-10-01",
+   "revenue_ntd_m": 367470.0,
+   "yoy_pct": 16.9393,
+   "mom_pct": 11.0248,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2025-11-01",
+   "revenue_ntd_m": 343610.0,
+   "yoy_pct": 24.4693,
+   "mom_pct": -6.493,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2025-12-01",
+   "revenue_ntd_m": 335000.0,
+   "yoy_pct": 20.4343,
+   "mom_pct": -2.5057,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2026-01-01",
+   "revenue_ntd_m": 401260.0,
+   "yoy_pct": 36.8134,
+   "mom_pct": 19.7791,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2026-02-01",
+   "revenue_ntd_m": 317660.0,
+   "yoy_pct": 22.1722,
+   "mom_pct": -20.8344,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2026-03-01",
+   "revenue_ntd_m": 415190.0,
+   "yoy_pct": 45.1916,
+   "mom_pct": 30.7026,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2026-04-01",
+   "revenue_ntd_m": 410730.0,
+   "yoy_pct": 17.4958,
+   "mom_pct": -1.0742,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2026-05-01",
+   "revenue_ntd_m": 416980.0,
+   "yoy_pct": 30.0948,
+   "mom_pct": 1.5217,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2026-06-01",
+   "revenue_ntd_m": 442680.0,
+   "yoy_pct": 67.8662,
+   "mom_pct": 6.1634,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2026-07-01",
+   "revenue_ntd_m": 467580.0,
+   "yoy_pct": 44.6855,
+   "mom_pct": 5.6248,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2026-08-01",
+   "revenue_ntd_m": 514810.0,
+   "yoy_pct": 53.3222,
+   "mom_pct": 10.1009,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2026-09-01",
+   "revenue_ntd_m": 511860.0,
+   "yoy_pct": 54.6498,
+   "mom_pct": -0.573,
+   "basis": "reported_rounded"
+  },
+  {
+   "month": "2026-10-01",
+   "revenue_ntd_m": 586890.0,
+   "yoy_pct": 59.711,
+   "mom_pct": 14.6583,
+   "basis": "reported_rounded"
+  }
+ ],
+ "note": "TSMC's own monthly revenue, in millions of New Taiwan dollars. Tested against NVIDIA's and AMD's quarterly revenue growth: no usable relationship for NVIDIA, a modest same-quarter one for AMD. Shown as a series in its own right, not as a predictor."
+}

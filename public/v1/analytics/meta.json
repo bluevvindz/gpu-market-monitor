@@ -1,0 +1,92 @@
+{
+ "refreshed_at": "2026-12-06T15:33+00:00",
+ "sample": false,
+ "sections": {
+  "share": "ok",
+  "tsmc": "ok",
+  "revenue": "ok",
+  "prices": "ok",
+  "squeeze": "ok",
+  "memory": "ok",
+  "bottleneck": "ok",
+  "forecasts": "ok",
+  "news": "6 items (0 read by Claude, 0 by rules this run, $0.0000)",
+  "events": "6 events published (4 high-impact), 0 for review",
+  "briefing": "draft ready for review",
+  "recap": "held: waiting to retry"
+ },
+ "data_checks": {
+  "segments_exceed_company_revenue": [],
+  "results_out_not_ingested": [],
+  "segments_waiting_on_10q": [
+   "NVDA"
+  ],
+  "press_release_quarters": [
+   {
+    "ticker": "NVDA",
+    "calendar_quarter": "2026-07-01",
+    "filed": "2026-11-17",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm"
+   }
+  ]
+ },
+ "claude_usage": {
+  "news": {
+   "cost_usd": 0.0,
+   "tokens": {},
+   "screened": 0,
+   "summaries": 0
+  }
+ },
+ "briefing": {
+  "month": "2026-11",
+  "anomalies": 0,
+  "retracted": [],
+  "mode": "draft",
+  "status": "draft ready for review",
+  "skeptic": "pass",
+  "saved_draft_usage": {
+   "drafted_at": "2026-12-05T04:28+00:00",
+   "total": {
+    "input_tokens": 61308,
+    "output_tokens": 9644,
+    "cost_usd": 0.4381
+   },
+   "by_pass": {
+    "draft": {
+     "input_tokens": 31535,
+     "output_tokens": 7884,
+     "cost_usd": 0.2838
+    },
+    "skeptic": {
+     "input_tokens": 29773,
+     "output_tokens": 1760,
+     "cost_usd": 0.1543
+    }
+   }
+  },
+  "spend_to_date": {
+   "runs_with_model_calls": 15,
+   "since": "2026-12-02T04:24+00:00",
+   "input_tokens": 1188137.0,
+   "output_tokens": 145518.0,
+   "cost_usd": 7.6626
+  },
+  "spend_this_month_usd": 7.6626,
+  "monthly_ceiling_usd": 10.0
+ },
+ "recap": {
+  "trigger": "monthly",
+  "status": "held: waiting to retry",
+  "problems": [
+   "sceptic blocker"
+  ]
+ },
+ "claude_sign_in": {
+  "ok": true,
+  "mode": "keyless",
+  "tried": [
+   "keyless"
+  ]
+ }
+}

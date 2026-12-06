@@ -1,0 +1,196 @@
+{
+  "run_at": "2026-12-06T15:33:14+00:00",
+  "target": "duckdb",
+  "published": true,
+  "ingest": {
+    "edgar_companyfacts": {
+      "status": "not_due",
+      "hours_since_success": 15.7
+    },
+    "edgar_segments": {
+      "status": "ok",
+      "rows": 0,
+      "detail": {
+        "filings_parsed": 0,
+        "backlog": 0,
+        "no_instance": [],
+        "errors": []
+      }
+    },
+    "prices": {
+      "status": "not_due",
+      "hours_since_success": 15.7
+    },
+    "bls": {
+      "status": "not_due",
+      "hours_since_success": 15.7
+    },
+    "steam_survey": {
+      "status": "not_due",
+      "hours_since_success": 15.7
+    },
+    "steam_survey_backfill": {
+      "status": "ok",
+      "rows": 0,
+      "detail": {
+        "snapshots_parsed": 0,
+        "skipped": [],
+        "remaining": 0,
+        "months_done": 411
+      }
+    },
+    "steam_players": {
+      "status": "disabled"
+    },
+    "tsmc_revenue": {
+      "status": "not_due",
+      "hours_since_success": 3.85
+    },
+    "earnings_releases": {
+      "status": "ok",
+      "rows": 0,
+      "detail": {
+        "backlog": 0,
+        "errors": []
+      }
+    },
+    "corporate_events": {
+      "status": "ok",
+      "rows": 594,
+      "detail": {
+        "by_ticker": {
+          "AMD": 105,
+          "AMZN": 63,
+          "GOOGL": 43,
+          "INTC": 126,
+          "META": 27,
+          "MSFT": 61,
+          "MU": 106,
+          "NVDA": 63
+        }
+      }
+    },
+    "micron_dram": {
+      "status": "not_due",
+      "hours_since_success": 3.85
+    },
+    "nvda_customers": {
+      "status": "not_due",
+      "hours_since_success": 3.85
+    },
+    "census_trade": {
+      "status": "not_due",
+      "hours_since_success": 3.84
+    },
+    "keepa": {
+      "status": "not_due",
+      "hours_since_success": 15.7
+    },
+    "news": {
+      "status": "not_due",
+      "hours_since_success": 15.7
+    },
+    "news_search": {
+      "status": "not_due",
+      "hours_since_success": 3.72
+    }
+  },
+  "keepa_purge": null,
+  "releases_reparsed": 0,
+  "load": {
+    "edgar_facts": 14637,
+    "edgar_segments": 12105,
+    "prices_daily": 41971,
+    "bls_series": 1306,
+    "steam_survey": 238849,
+    "steam_players": 108,
+    "pipeline_state": 16,
+    "tsmc_revenue": 336,
+    "corporate_events": 594,
+    "earnings_releases": 536,
+    "census_trade": 30366,
+    "micron_dram_asp": 27,
+    "nvda_customers": 75,
+    "keepa_prices": 221283
+  },
+  "completeness": [],
+  "dbt": {
+    "errors": [],
+    "warnings": [
+      {
+        "node": "test.gmm.assert_survey_revisions_small",
+        "message": "Got 233 results, configured to warn if != 0",
+        "failures": 233
+      },
+      {
+        "node": "test.gmm.assert_cpu_share_sums_to_100",
+        "message": "Got 1 result, configured to warn if != 0",
+        "failures": 1
+      },
+      {
+        "node": "test.gmm.assert_quarter_sums_match_fiscal_year_history",
+        "message": "Got 2 results, configured to warn if != 0",
+        "failures": 2
+      },
+      {
+        "node": "test.gmm.warn_press_release_matches_xbrl",
+        "message": "Got 8 results, configured to warn if != 0",
+        "failures": 8
+      },
+      {
+        "node": "test.gmm.assert_segments_reconcile",
+        "message": "Got 48 results, configured to warn if != 0",
+        "failures": 48
+      }
+    ],
+    "passed": 101,
+    "models": 40,
+    "tests": 54,
+    "ok": true,
+    "target": "duckdb"
+  },
+  "verification": {
+    "counts": {
+      "pass": 90,
+      "fail": 0,
+      "warn": 0
+    },
+    "held": [],
+    "pending_results": [
+      {
+        "ticker": "NVDA",
+        "announced": "2026-11-17",
+        "accn": "0001045810-26-000088",
+        "release_figures": {
+          "revenue": 115800000000.0,
+          "segment:Data Center": 107600000000.0
+        },
+        "note": "Results announced; quarterly figures appear once the 10-Q/10-K is filed."
+      }
+    ],
+    "failed": [],
+    "warnings": []
+  },
+  "export": {
+    "datasets": 17,
+    "facts": 1427,
+    "held_datasets": [],
+    "keepa_display": {
+      "file": "display/gpu_street_prices.json",
+      "mode": "live",
+      "models": 28
+    }
+  },
+  "gate": "passed",
+  "stale": [],
+  "catalog_gaps": {
+    "steam_models_missing": [],
+    "variants_without_listings": [
+      "AMD Radeon RX 7700 XT 12GB",
+      "Intel Arc B570 10GB",
+      "Intel Arc A770 8GB"
+    ]
+  },
+  "status": "ok",
+  "failed_sources": []
+}

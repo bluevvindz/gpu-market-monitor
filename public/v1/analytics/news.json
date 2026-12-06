@@ -1,0 +1,148 @@
+{
+ "generated_at": "2026-12-06T15:33+00:00",
+ "feeds_ok_at": "2026-12-05T23:51:38+00:00",
+ "stale": false,
+ "stale_after_hours": 48,
+ "window_days": 30,
+ "show": true,
+ "affects_labels": {
+  "gpu_prices": "Retail GPU prices",
+  "memory": "Memory supply and prices",
+  "dc_revenue": "Data-center revenue",
+  "gaming_revenue": "Gaming and PC revenue",
+  "capex": "Big Tech capex",
+  "supply": "Wafer and packaging supply",
+  "export_controls": "Export controls",
+  "gamer_share": "What gamers run"
+ },
+ "items": [
+  {
+   "id": "be9c8fb91e885ef9",
+   "date": "2026-11-23",
+   "headline": "NVIDIA Board Reinstates Jensen Huang as President, CEO and Board Director",
+   "url": "https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director",
+   "publisher": "NVIDIA",
+   "company": "NVDA",
+   "kind": "press_release",
+   "summary": "NVIDIA says Jensen Huang is back as its president and chief executive and has rejoined the board, with the move taking effect right away.",
+   "affects": [],
+   "affects_label": [],
+   "relevance": 3,
+   "uncertain": false,
+   "press_report": false,
+   "decided_by": "claude",
+   "outlets": null
+  },
+  {
+   "id": "8f9897b45e340dea",
+   "date": "2026-11-19",
+   "headline": "Addressing Remote Access to Advanced Semiconductors",
+   "url": "https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors",
+   "publisher": "Federal Register",
+   "company": null,
+   "kind": "regulation",
+   "summary": "Commerce issued an interim rule restricting advanced chip shipments to overseas data centers serving companies based in countries of concern or Macau, and adding licence requirements for several countries.",
+   "affects": [
+    "export_controls",
+    "gpu_prices"
+   ],
+   "affects_label": [
+    "Export controls",
+    "Retail GPU prices"
+   ],
+   "relevance": 3,
+   "uncertain": false,
+   "press_report": false,
+   "decided_by": "claude",
+   "outlets": null
+  },
+  {
+   "id": "4faa980a30277cf4",
+   "date": "2026-11-17",
+   "headline": "NVIDIA Announces Financial Results for Third Quarter Fiscal 2027",
+   "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027",
+   "publisher": "NVIDIA",
+   "company": "NVDA",
+   "kind": "press_release",
+   "summary": "NVIDIA released its third-quarter fiscal results, reporting higher total and data center revenue than a year earlier and highlighting its Vera Rubin computing platform.",
+   "affects": [
+    "dc_revenue",
+    "gaming_revenue"
+   ],
+   "affects_label": [
+    "Data-center revenue",
+    "Gaming and PC revenue"
+   ],
+   "relevance": 3,
+   "uncertain": false,
+   "press_report": false,
+   "decided_by": "claude",
+   "outlets": null
+  },
+  {
+   "id": "e65aea8e9b4dcfe2",
+   "date": "2026-11-17",
+   "headline": "NVIDIA Expands Commitments With Supply Chain Partners to Support AI Infrastructure Buildout",
+   "url": "https://nvidianews.nvidia.com/news/nvidia-expands-commitments-with-supply-chain-partners-to-support-ai-infrastructure-buildout",
+   "publisher": "NVIDIA",
+   "company": "NVDA",
+   "kind": "press_release",
+   "summary": "NVIDIA signed new deals with Kinsus and Samsung Electro-Mechanics to add chip substrate capacity and broaden production at their existing plants.",
+   "affects": [
+    "supply"
+   ],
+   "affects_label": [
+    "Wafer and packaging supply"
+   ],
+   "relevance": 2,
+   "uncertain": false,
+   "press_report": false,
+   "decided_by": "claude",
+   "outlets": null
+  },
+  {
+   "id": "b8785a000ca8f940",
+   "date": "2026-11-12",
+   "headline": "NVIDIA Announces CEO Transition",
+   "url": "https://nvidianews.nvidia.com/news/nvidia-announces-ceo-transition",
+   "publisher": "NVIDIA",
+   "company": "NVDA",
+   "kind": "press_release",
+   "summary": "NVIDIA's board said Jensen Huang stepped down as president, chief executive and director, with the departure effective immediately.",
+   "affects": [],
+   "affects_label": [],
+   "relevance": 3,
+   "uncertain": false,
+   "press_report": false,
+   "decided_by": "claude",
+   "outlets": null
+  },
+  {
+   "id": "f36eb145f3b34755",
+   "date": "2026-11-10",
+   "headline": "Statement From the Independent Members of the NVIDIA Board",
+   "url": "https://nvidianews.nvidia.com/news/statement-from-the-independent-members-of-the-nvidia-board",
+   "publisher": "NVIDIA",
+   "company": "NVDA",
+   "kind": "press_release",
+   "summary": "NVIDIA's independent directors hired former federal prosecutor Joon Kim and law firm Wachtell, Lipton, Rosen & Katz to run an independent investigation announced earlier.",
+   "affects": [],
+   "affects_label": [],
+   "relevance": 2,
+   "uncertain": false,
+   "press_report": false,
+   "decided_by": "claude",
+   "outlets": null
+  }
+ ],
+ "run": {
+  "new": 0,
+  "by_claude": 0,
+  "by_rules": 0,
+  "summaries": 0,
+  "summary_dropped": 0,
+  "cost_usd": 0.0,
+  "tokens": {},
+  "errors": []
+ }
+}

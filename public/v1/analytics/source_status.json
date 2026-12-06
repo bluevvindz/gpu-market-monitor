@@ -1,0 +1,77 @@
+[
+ {
+  "source": "edgar_companyfacts",
+  "status": "ok",
+  "last_success_at": "2026-12-05T23:51:17+00:00"
+ },
+ {
+  "source": "edgar_segments",
+  "status": "ok",
+  "last_success_at": "2026-12-06T15:33:17+00:00"
+ },
+ {
+  "source": "prices",
+  "status": "ok",
+  "last_success_at": "2026-12-05T23:51:21+00:00"
+ },
+ {
+  "source": "bls",
+  "status": "ok",
+  "last_success_at": "2026-12-05T23:51:21+00:00"
+ },
+ {
+  "source": "steam_survey",
+  "status": "ok",
+  "last_success_at": "2026-12-05T23:51:22+00:00"
+ },
+ {
+  "source": "steam_survey_backfill",
+  "status": "ok",
+  "last_success_at": "2026-12-06T15:33:18+00:00"
+ },
+ {
+  "source": "tsmc_revenue",
+  "status": "ok",
+  "last_success_at": "2026-12-06T11:42:22+00:00"
+ },
+ {
+  "source": "corporate_events",
+  "status": "ok",
+  "last_success_at": "2026-12-06T15:33:22+00:00"
+ },
+ {
+  "source": "nvda_customers",
+  "status": "ok",
+  "last_success_at": "2026-12-06T11:42:23+00:00"
+ },
+ {
+  "source": "earnings_releases",
+  "status": "ok",
+  "last_success_at": "2026-12-06T15:33:21+00:00"
+ },
+ {
+  "source": "micron_dram",
+  "status": "ok",
+  "last_success_at": "2026-12-06T11:42:22+00:00"
+ },
+ {
+  "source": "census_trade",
+  "status": "ok",
+  "last_success_at": "2026-12-06T11:42:44+00:00"
+ },
+ {
+  "source": "keepa",
+  "status": "ok",
+  "last_success_at": "2026-12-05T23:51:35+00:00"
+ },
+ {
+  "source": "news",
+  "status": "ok",
+  "last_success_at": "2026-12-05T23:51:38+00:00"
+ },
+ {
+  "source": "news_search",
+  "status": "ok",
+  "last_success_at": "2026-12-06T11:49:57+00:00"
+ }
+]

@@ -1,0 +1,138 @@
+{
+ "month": "2026-11",
+ "title": "November 2026: a chief executive change and reversal at NVIDIA, and a new NVIDIA earnings release with next-quarter guidance",
+ "bullets": [
+  "Memory and cards cover different periods. Micron's average DRAM selling price in its Mar\u2013May 2026 quarter was 3.2 times its Jun\u2013Aug 2025 level, and the Micron series ends with that quarter, so the months since have no memory price figure beside it. In a basket of 11 cards, the median card launched at 43.0% over MSRP, fell to 3.0% over MSRP in September to November 2025, and was 69.0% over MSRP in November 2026, 15 to 20 months after launch.",
+  "On November 12, 2026, NVIDIA's board announced that Jensen Huang had resigned as chief executive, effective immediately; on November 23, 2026, NVIDIA's board reinstated Jensen Huang as chief executive, effective immediately.",
+  "NVIDIA's earnings release of November 17, 2026 reported revenue of $115.8 billion for the quarter ended October 25, 2026, up 103.2% on a year earlier, and guided to $126.1 billion to $133.9 billion for the next quarter.",
+  "In Valve's Steam survey, each vendor's share of the graphics cards the survey names was little changed in November: NVIDIA 86.1%, AMD 12.9%, Intel 1.1%.",
+  "In November, NVIDIA fell 25.5%, 13.2 percentage points more than the chip index, which fell 12.3%."
+ ],
+ "body_md": "**The squeeze question this month.** Micron's SEC filings put its average DRAM selling price in its Mar\u2013May 2026 quarter at 3.2 times its Jun\u2013Aug 2025 level. The comparison runs through its Mar\u2013May 2026 quarter, the latest quarter Micron's filings give a quarter-over-quarter price change for, so the months since have no memory price figure beside it. At Amazon, desktop memory kits cost 3.8 times their September 2025 price in November 2026, while desktop CPUs at the same retailer fell 10.0% over that span. Across a fixed basket of 11 gaming cards, the median card launched at 43.0% over MSRP in its first two full months on sale. The premium fell to 3.0% in September to November 2025, and the same cards, 15 to 20 months after launch, were at a median premium of 69.0% in November 2026, above the launch figure. The median for NVIDIA cards was 69.0% (7 cards) and for AMD cards 78.0% (4 cards). The card periods (September to November 2025 against November 2026) differ from Micron's two quarters. The pattern is consistent with memory costs reaching card prices, but it does not prove it. Micron's average includes high-bandwidth memory for AI servers, so part of its rise is product mix. Desktop CPUs did not rise, which makes a general retailer or sales-channel effect less likely but does not exclude one, and says nothing about tariffs. The site's earlier test, a correlation of -0.50 across 12 quarter-over-quarter changes between NVIDIA's data-center share of revenue and the gaming-card premium, found no detectable link, and the result depends on one quarter. A negative value does not support the squeeze reading.\n\n**Gamers.** In Valve's Steam survey, the share of graphics cards the survey names was NVIDIA 86.1%, AMD 12.9% and Intel 1.1% in November, each little changed on October. Like for like (Valve began listing some cards under new names in May 2026, so the yearly change counts only cards listed under the same name at both ends), NVIDIA was down 0.2 percentage points and AMD down 0.2 percentage points on a year earlier, while Intel was up 0.5 percentage points. In September's consumer price index, computers and peripherals were up 9.7% and software and accessories up 28.4% on a year earlier, while the information technology commodities index fell 1.1%, and the producer price index for semiconductors fell 2.7% in October.\n\n**Company results.** NVIDIA's earnings release of November 17, 2026 reported revenue of $115.8 billion for the quarter ended October 25, 2026, up 103.2% on a year earlier. The company guided to $126.1 billion to $133.9 billion for the next quarter, a midpoint of $130.0 billion. Segment detail for that quarter is not in the data yet. AMD's filings for its third quarter show revenue of $13.4 billion, up 44.7% on a year earlier. Its Client and Gaming segment fell 8.1% to $3.7 billion, and Data Center rose 96.9% to $8.5 billion. TSMC's monthly report put October revenue at NT$586.9 billion, up 59.7% on a year earlier.\n\n**Filings and events.** On November 12, 2026, NVIDIA's board announced that Jensen Huang had resigned as chief executive, effective immediately (company release; disclosed in an 8-K the same day). On November 23, 2026, NVIDIA's board reinstated Jensen Huang as chief executive, effective immediately (company release; disclosed in an 8-K the same day). Item 5.02 covers: departure of directors or certain officers; election of directors; appointment of certain officers; compensatory arrangements of certain officers. The data cannot show whether either event moved a share price.\n\n**Markets.** In November, NVIDIA fell 25.5%, 13.2 percentage points more than the chip index, which fell 12.3%. AMD fell 15.3%, 3.0 percentage points more than the chip index. Intel fell 10.0%, 2.3 percentage points less than the chip index, and Micron fell 22.0%.\n\n**Street prices.** The site tracks 30 cards and left out 18 listings as suspect or stale. Each card's current price is on the site's prices page.\n\n**What to watch next month.**\n- TSMC's November revenue report, due around December 10.\n- Valve's December hardware survey, published in the first days of January.\n- Intel's next quarterly results, expected by about January 22 on its past filing pattern.",
+ "body_html": "<p><strong>The squeeze question this month.</strong> Micron&#x27;s SEC filings put its average DRAM selling price in its Mar\u2013May 2026 quarter at 3.2 times its Jun\u2013Aug 2025 level. The comparison runs through its Mar\u2013May 2026 quarter, the latest quarter Micron&#x27;s filings give a quarter-over-quarter price change for, so the months since have no memory price figure beside it. At Amazon, desktop memory kits cost 3.8 times their September 2025 price in November 2026, while desktop CPUs at the same retailer fell 10.0% over that span. Across a fixed basket of 11 gaming cards, the median card launched at 43.0% over MSRP in its first two full months on sale. The premium fell to 3.0% in September to November 2025, and the same cards, 15 to 20 months after launch, were at a median premium of 69.0% in November 2026, above the launch figure. The median for NVIDIA cards was 69.0% (7 cards) and for AMD cards 78.0% (4 cards). The card periods (September to November 2025 against November 2026) differ from Micron&#x27;s two quarters. The pattern is consistent with memory costs reaching card prices, but it does not prove it. Micron&#x27;s average includes high-bandwidth memory for AI servers, so part of its rise is product mix. Desktop CPUs did not rise, which makes a general retailer or sales-channel effect less likely but does not exclude one, and says nothing about tariffs. The site&#x27;s earlier test, a correlation of -0.50 across 12 quarter-over-quarter changes between NVIDIA&#x27;s data-center share of revenue and the gaming-card premium, found no detectable link, and the result depends on one quarter. A negative value does not support the squeeze reading.</p><p><strong>Gamers.</strong> In Valve&#x27;s Steam survey, the share of graphics cards the survey names was NVIDIA 86.1%, AMD 12.9% and Intel 1.1% in November, each little changed on October. Like for like (Valve began listing some cards under new names in May 2026, so the yearly change counts only cards listed under the same name at both ends), NVIDIA was down 0.2 percentage points and AMD down 0.2 percentage points on a year earlier, while Intel was up 0.5 percentage points. In September&#x27;s consumer price index, computers and peripherals were up 9.7% and software and accessories up 28.4% on a year earlier, while the information technology commodities index fell 1.1%, and the producer price index for semiconductors fell 2.7% in October.</p><p><strong>Company results.</strong> NVIDIA&#x27;s earnings release of November 17, 2026 reported revenue of $115.8 billion for the quarter ended October 25, 2026, up 103.2% on a year earlier. The company guided to $126.1 billion to $133.9 billion for the next quarter, a midpoint of $130.0 billion. Segment detail for that quarter is not in the data yet. AMD&#x27;s filings for its third quarter show revenue of $13.4 billion, up 44.7% on a year earlier. Its Client and Gaming segment fell 8.1% to $3.7 billion, and Data Center rose 96.9% to $8.5 billion. TSMC&#x27;s monthly report put October revenue at NT$586.9 billion, up 59.7% on a year earlier.</p><p><strong>Filings and events.</strong> On November 12, 2026, <span data-verbatim>NVIDIA&#x27;s board announced that Jensen Huang had resigned as chief executive, effective immediately</span> (company release; disclosed in an 8-K the same day). On November 23, 2026, <span data-verbatim>NVIDIA&#x27;s board reinstated Jensen Huang as chief executive, effective immediately</span> (company release; disclosed in an 8-K the same day). <span data-verbatim>Item 5.02 covers: departure of directors or certain officers; election of directors; appointment of certain officers; compensatory arrangements of certain officers</span>. The data cannot show whether either event moved a share price.</p><p><strong>Markets.</strong> In November, NVIDIA fell 25.5%, 13.2 percentage points more than the chip index, which fell 12.3%. AMD fell 15.3%, 3.0 percentage points more than the chip index. Intel fell 10.0%, 2.3 percentage points less than the chip index, and Micron fell 22.0%.</p><p><strong>Street prices.</strong> The site tracks 30 cards and left out 18 listings as suspect or stale. Each card&#x27;s current price is on the site&#x27;s prices page.</p><p><strong>What to watch next month.</strong><br>- TSMC&#x27;s November revenue report, due around December 10.<br>- Valve&#x27;s December hardware survey, published in the first days of January.<br>- Intel&#x27;s next quarterly results, expected by about January 22 on its past filing pattern.</p>",
+ "verbatim": [
+  "Item 5.02 covers: departure of directors or certain officers; election of directors; appointment of certain officers; compensatory arrangements of certain officers",
+  "NVIDIA's board announced that Jensen Huang had resigned as chief executive, effective immediately",
+  "NVIDIA's board reinstated Jensen Huang as chief executive, effective immediately"
+ ],
+ "cited_fact_ids": [
+  "an_cards_amd",
+  "an_cards_amd_yoy",
+  "an_cards_intel",
+  "an_cards_intel_yoy",
+  "an_cards_nvidia",
+  "an_cards_nvidia_yoy",
+  "an_event_item_502",
+  "an_mem_cpu_change",
+  "an_mem_dram_from",
+  "an_mem_dram_multiple",
+  "an_mem_dram_to",
+  "an_mem_gpu_age_max",
+  "an_mem_gpu_age_min",
+  "an_mem_gpu_amd_cards",
+  "an_mem_gpu_amd_latest",
+  "an_mem_gpu_base",
+  "an_mem_gpu_cards",
+  "an_mem_gpu_latest",
+  "an_mem_gpu_launch",
+  "an_mem_gpu_nvidia_cards",
+  "an_mem_gpu_nvidia_latest",
+  "an_mem_kit_multiple",
+  "an_news_nvda_20261112",
+  "an_news_nvda_20261123",
+  "an_price_tracked_count",
+  "an_price_unquoted_count",
+  "an_rel_amd_vs_soxx_1m",
+  "an_rel_intc_vs_soxx_1m",
+  "an_rel_nvda_vs_soxx_1m",
+  "an_release_nvda_filed",
+  "an_release_nvda_guide_high",
+  "an_release_nvda_guide_low",
+  "an_release_nvda_guide_mid",
+  "an_release_nvda_quarter_end",
+  "an_release_nvda_revenue",
+  "an_release_nvda_revenue_yoy",
+  "an_ret_amd",
+  "an_ret_intc",
+  "an_ret_mu",
+  "an_ret_nvda",
+  "an_ret_soxx",
+  "an_rev_amd_client_gaming",
+  "an_rev_amd_client_gaming_yoy",
+  "an_rev_amd_data_center",
+  "an_rev_amd_data_center_yoy",
+  "an_squeeze_changes",
+  "an_squeeze_corr",
+  "an_tsmc_revenue",
+  "an_tsmc_revenue_yoy",
+  "an_watch_results_intc",
+  "an_watch_steam",
+  "an_watch_tsmc",
+  "price_index_yoy.cuur0000seee.2026-09",
+  "price_index_yoy.cuur0000seee01.2026-09",
+  "price_index_yoy.cuur0000seee02.2026-09",
+  "price_index_yoy.pcu334413334413.2026-10",
+  "revenue.amd.2026-Q3",
+  "revenue_yoy.amd.2026-Q3"
+ ],
+ "anomalies": [],
+ "event_sources": [
+  {
+   "fact_id": "an_news_nvda_20261112",
+   "date": "2026-11-12",
+   "source": "NVIDIA",
+   "url": "https://nvidianews.nvidia.com/news/nvidia-announces-ceo-transition"
+  },
+  {
+   "fact_id": "an_news_nvda_20261123",
+   "date": "2026-11-23",
+   "source": "NVIDIA",
+   "url": "https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director"
+  }
+ ],
+ "drafted_by": "claude-opus-5-5",
+ "sample": false,
+ "drafter_version": 21,
+ "checks": {
+  "numbers_verified": 82,
+  "problems": [],
+  "corrected_after_check": [],
+  "skeptic": {
+   "verdict": "pass",
+   "issues": [
+    {
+     "quote": "The site tracks 30 cards and left out 18 listings as suspect or stale. Each card's current price is on the site's prices page.",
+     "problem": "FACTS count 18 GPUs left out, not 18 listings, so the wording may misstate the unit. More than half the tracked cards are excluded, yet the section gives no prices and no caveat about coverage. A reader gets nothing usable here.",
+     "severity": "minor"
+    },
+    {
+     "quote": "Item 5.02 covers: departure of directors or certain officers; election of directors; appointment of certain officers; compensatory arrangements of certain officers.",
+     "problem": "This is boilerplate from the 8-K item description. The CEO resignation and reinstatement are already stated plainly, so the sentence adds no information.",
+     "severity": "minor"
+    }
+   ],
+   "summary": "The draft leads with the month's main events: the NVIDIA CEO resignation and reinstatement, and the November 17 earnings release with next-quarter guidance. Causal claims on the memory squeeze and on share-price moves are carefully hedged, and period mismatches are flagged. Only minor filler and a unit wording slip in the street-price section need tidying."
+  }
+ },
+ "usage": {
+  "total": {
+   "input_tokens": 61308,
+   "output_tokens": 9644,
+   "cost_usd": 0.4381
+  },
+  "by_pass": {
+   "draft": {
+    "input_tokens": 31535,
+    "output_tokens": 7884,
+    "cost_usd": 0.2838
+   },
+   "skeptic": {
+    "input_tokens": 29773,
+    "output_tokens": 1760,
+    "cost_usd": 0.1543
+   }
+  }
+ },
+ "facts_fingerprint": "aa2e046232cf857e",
+ "drafted_at": "2026-12-05T04:28+00:00"
+}

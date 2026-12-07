@@ -174,8 +174,8 @@ a.card p { color: var(--ink-2); font-size: 14px; margin: var(--s2) 0 0; }
 .swatch.ring { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid; background: var(--surface); }
 
 /* ---------- hero ---------- */
-.hero { display: grid; gap: var(--s6); padding: var(--s7) 0 var(--s5); align-items: end; }
-@media (min-width: 960px) { .hero { grid-template-columns: 1.25fr 1fr; padding-top: var(--s8); } }
+.hero { display: grid; gap: var(--s6); padding: var(--s5) 0 var(--s5); align-items: start; }
+@media (min-width: 960px) { .hero { grid-template-columns: 1.25fr 1fr; padding-top: var(--s6); } }
 .hero h1 { font-size: clamp(40px, 6.4vw, 68px); }
 .hero-stat { border-left: 3px solid var(--seg-dc); padding-left: var(--s5); }
 .hero-stat .big { font-size: var(--f-hero); font-weight: 700; letter-spacing: -0.05em; line-height: .95; }

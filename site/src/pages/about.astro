@@ -6,7 +6,7 @@ import { loadBriefings } from '../lib/data.js';
 const briefings = loadBriefings();
 ---
 <Base title="About" description="Who builds GPU Market Monitor and how it works.">
-  <PageHead eyebrow="About" title="About this project">GPU Market Monitor is built and maintained by Kevin, an analyst working in competitive intelligence, forecasting and BI. It runs itself: a scheduled pipeline pulls public data, tests it, runs the models, writes the briefing and rebuilds this site.</PageHead>
+  <PageHead eyebrow="About" title="About this project">GPU Market Monitor is built and maintained by Kevin. It runs itself: a scheduled pipeline pulls public data, tests it, runs the models, writes the briefing and rebuilds this site.</PageHead>
   <div class="prose">
 
   <h2>The data, ready to use</h2>
@@ -21,5 +21,6 @@ const briefings = loadBriefings();
 
   <h2>Get in touch</h2>
   <p>Questions, corrections or work enquiries: <a href="mailto:contact@secondorderdata.com">contact@secondorderdata.com</a>. If you spot a number that doesn't match its source, say which page and I'll check it against the filing. More on the <a href={u('/contact')}>contact page</a>.</p>
+  <p>This site counts visits with Cloudflare Web Analytics, which uses no cookies and doesn't track individual visitors.</p>
   </div>
 </Base>

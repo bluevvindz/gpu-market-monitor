@@ -8,7 +8,7 @@ const status = (ctx, id) => evaluate(ctx).find((r) => r.id === id).status;
 import { good } from './claims.fixture.mjs';
 
 // Sentences that are the other branch of a choice the page makes from the data: hidden on this snapshot.
-const OTHER_BRANCH = ['squeeze.cards-followed', 'squeeze.cpus-rose-too'];
+const OTHER_BRANCH = ['squeeze.cards-followed', 'squeeze.cpus-rose-too', 'methodology.ai-only-cleared'];
 
 test('every claim passes on supporting data', () => {
   const r = evaluate(good());
@@ -43,6 +43,18 @@ test('a claim fails when the data turns against it', () => {
   assert.equal(status(r, 'methodology.regime-split'), 'fail', 'passes without the pandemic too: "it fails" is false');
   const r2 = good(); r2.regime[1].no_pandemic_crypto = { gain: 11, clears: true };
   assert.equal(status(r2, 'methodology.regime-split'), 'fail', 'a narrow pass is not "comfortably"');
+  // A second series that clears only on AI-era quarters (NVIDIA data center, Dec 2026) is its own sentence.
+  const ai = good();
+  ai.ladder.summary.push({ series: 'NVDA data center', beats_naive: true, gate_margin_pts: 8.29 });
+  ai.regime.push({ series: 'NVDA data center', aiOnly: true, all: { gain: 50, clears: true, first: '2024-01-01' } });
+  assert.equal(status(ai, 'methodology.one-series-cleared'), 'pass', 'an AI-era-only pass does not count against "scored before 2023"');
+  assert.equal(status(ai, 'methodology.regime-split'), 'pass');
+  assert.equal(status(ai, 'methodology.ai-only-cleared'), 'pass');
+  assert.equal(status(good(), 'methodology.ai-only-cleared'), 'not shown');
+  const ai2 = good(); ai2.regime[1].aiOnly = false;
+  ai2.ladder.summary.push({ series: 'NVDA data center', beats_naive: true, gate_margin_pts: 8.29 });
+  ai2.regime.push({ series: 'NVDA data center', aiOnly: false, all: { gain: 50, clears: true, first: '2019-01-01' } });
+  assert.equal(status(ai2, 'methodology.one-series-cleared'), 'fail', 'two long-history series clear: "only one" is false');
   const k = good(); k.memory.card_fit.same_chip_pairs[1].extra_rise_usd = 110;
   assert.equal(status(k, 'squeeze.pairs-disagree'), 'fail');
   const sr = good(); sr.memory.headline.gpu_latest_pct = 5;

@@ -13,7 +13,7 @@
 //   check  (ctx) => { ok, detail }: does the data still support it? detail is the evidence.
 import { context, corr, r1, r2 } from './ctx.js';
 import { verdictClaims, verdict, squeezeFacts } from './verdicts.js';
-import { languageSpikes } from './view.js';
+import { languageSpikes, backtestPasses } from './view.js';
 
 export { context };
 
@@ -223,11 +223,11 @@ export const CLAIMS = [
   },
   {
     id: 'methodology.one-series-cleared', page: 'methodology.astro',
-    quote: 'Only one series beat "same as last quarter" by our 10% bar, and by a fraction of a point',
+    quote: 'Of the series scored before 2023, only one beat "same as last quarter" by our 10% bar, and by a fraction of a point',
     shown: () => true,
     check: (ctx) => {
-      const c = (ctx.ladder?.summary || []).filter((s) => s.beats_naive);
-      return { ok: c.length === 1 && c[0].gate_margin_pts != null && c[0].gate_margin_pts < 1, detail: `series clearing the 10% bar: ${c.map((s) => `${s.series} by ${r2(s.gate_margin_pts)} pts`).join(', ') || 'none'} (must be exactly one, by under 1 point)` };
+      const c = backtestPasses(ctx.ladder?.summary, ctx.regime).full;
+      return { ok: c.length === 1 && c[0].gate_margin_pts != null && c[0].gate_margin_pts < 1, detail: `series scored before 2023 clearing the 10% bar: ${c.map((s) => `${s.series} by ${r2(s.gate_margin_pts)} pts`).join(', ') || 'none'} (must be exactly one, by under 1 point)` };
     },
   },
   {
@@ -235,10 +235,20 @@ export const CLAIMS = [
     quote: 'scored without the pandemic quarters (Q2 2020 to Q1 2022) it fails, and without the crypto cycles as well it passes comfortably',
     shown: () => true,
     check: (ctx) => {
-      const g = (ctx.regime || []).filter((r) => r.all?.clears);
+      const g = (ctx.regime || []).filter((r) => r.all?.clears && !r.aiOnly);
       const x = g.length === 1 ? g[0] : null;
       const ok = !!x && x.no_pandemic?.clears === false && x.no_pandemic_crypto?.clears === true && x.no_pandemic_crypto.gain >= 15;
-      return { ok, detail: x ? `${x.series}: all ${r1(x.all.gain)}%, without pandemic ${r1(x.no_pandemic?.gain)}%, without pandemic and crypto ${r1(x.no_pandemic_crypto?.gain)}% (needs exactly one passing series that fails without the pandemic and gains 15%+ without both)` : `series passing on all quarters: ${g.map((r) => r.series).join(', ') || 'none'} (must be exactly one)` };
+      return { ok, detail: x ? `${x.series}: all ${r1(x.all.gain)}%, without pandemic ${r1(x.no_pandemic?.gain)}%, without pandemic and crypto ${r1(x.no_pandemic_crypto?.gain)}% (needs exactly one passing series scored before 2023 that fails without the pandemic and gains 15%+ without both)` : `series scored before 2023 passing on all quarters: ${g.map((r) => r.series).join(', ') || 'none'} (must be exactly one)` };
+    },
+  },
+  {
+    // A series scored only since the AI era began clears "same as last quarter" with any trend model.
+    id: 'methodology.ai-only-cleared', page: 'methodology.astro',
+    quote: 'also cleared it, but every quarter it was scored on falls in the AI boom',
+    shown: (ctx) => backtestPasses(ctx.ladder?.summary, ctx.regime).aiOnly.length > 0,
+    check: (ctx) => {
+      const a = backtestPasses(ctx.ladder?.summary, ctx.regime).aiOnly;
+      return { ok: a.length === 1 && a[0].first >= '2023-01-01', detail: `series clearing the bar on AI-era quarters only: ${a.map((s) => `${s.series} from ${s.first}`).join(', ') || 'none'} (must be exactly one, first scored quarter 2023 or later)` };
     },
   },
   {

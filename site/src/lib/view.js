@@ -258,6 +258,12 @@ export const REGIMES = [
   { key: 'no_pandemic_crypto', label: 'Without the pandemic and both crypto cycles', drop: [span('crypto1'), span('pandemic'), span('crypto2')] },
   { key: 'since_2023', label: 'Since 2023 only', drop: [['1900-01-01', era('ai').from]], exclusiveEnd: true },
 ];
+// Series that clear the 10% bar, split into those scored before the AI era and those scored only in it.
+export function backtestPasses(summary, regime) {
+  const byS = Object.fromEntries((regime || []).map((r) => [r.series, r]));
+  const cleared = (summary || []).filter((s) => s.beats_naive);
+  return { full: cleared.filter((s) => !byS[s.series]?.aiOnly), aiOnly: cleared.filter((s) => byS[s.series]?.aiOnly).map((s) => ({ ...s, first: byS[s.series].all.first })) };
+}
 export function regimeGate() {
   const file = path.join(PUB, 'analytics', 'downloads', 'forecast_backtest.csv');
   if (!fs.existsSync(file)) return [];
@@ -275,8 +281,11 @@ export function regimeGate() {
       if (p.length < 8) { res[g.key] = null; continue; }
       const m = p.reduce((s, r) => s + +r.abs_pct_error, 0) / p.length;
       const n = p.reduce((s, r) => s + naive.get(key(r)), 0) / p.length;
-      res[g.key] = { n: p.length, gain: (1 - m / n) * 100, clears: m <= 0.9 * n };
+      const first = p.map((r) => r.calendar_quarter.slice(0, 10)).sort()[0];
+      res[g.key] = { n: p.length, first, gain: (1 - m / n) * 100, clears: m <= 0.9 * n };
     }
+    // Every scored quarter falls in the AI era: leaving out the older eras can't change the verdict.
+    res.aiOnly = !!res.all && res.all.first >= era('ai').from;
     out.push(res);
   }
   return out;

@@ -47,3 +47,17 @@ for grp in ["active", "starlink", "stations", "gps-ops"]:
         status[f"gp_{grp}"] = f"ERR {e}"
 print(json.dumps(status, indent=1))
 json.dump(status, open(f"{out}/status.json", "w"), indent=1)
+# second pass: sites table + small GP sample for the mockup globe
+try:
+    b = get("https://planet4589.org/space/gcat/tsv/tables/sites.tsv")
+    with gzip.open(f"{out}/sites.tsv.gz", "wb") as f: f.write(b)
+except Exception as e: print("sites ERR", e)
+try:
+    gp = json.loads(get("https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=json"))
+    keep = [g for g in gp if not g["OBJECT_NAME"].startswith(("STARLINK","ONEWEB"))]
+    sl = [g for g in gp if g["OBJECT_NAME"].startswith("STARLINK")][::8]
+    ow = [g for g in gp if g["OBJECT_NAME"].startswith("ONEWEB")][::3]
+    sample = keep + sl + ow
+    with gzip.open(f"{out}/gp_sample.json.gz", "wt") as f: json.dump(sample, f)
+    print("gp sample", len(sample), len(gp))
+except Exception as e: print("gp ERR", e)

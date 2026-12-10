@@ -121,6 +121,7 @@ const guideEraText = (() => {
 const regimeText = (() => {
   const mixed = [], never = [];
   for (const r of regimes) {
+    if (r.aiOnly && r.all.clears) { mixed.push(`${prettySeries(r.series)} passes, but is scored only on quarters from ${qLabel(r.all.first)}, all in the AI boom, so leaving out older years changes nothing`); continue; }
     const known = REGIMES.filter((g) => r[g.key]);
     const pass = known.filter((g) => r[g.key].clears);
     if (pass.length === 0) never.push(prettySeries(r.series));

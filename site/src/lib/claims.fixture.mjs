@@ -27,7 +27,7 @@ export const good = () => ({
   },
   regime: [
     { series: 'AMD total', all: { gain: -10, clears: false }, no_pandemic: { gain: -11, clears: false }, no_pandemic_crypto: { gain: 2, clears: false } },
-    { series: 'NVDA total', all: { gain: 10.4, clears: true }, no_pandemic: { gain: 7.9, clears: false }, no_pandemic_crypto: { gain: 21, clears: true } },
+    { series: 'NVDA total', aiOnly: false, all: { gain: 10.4, clears: true, first: '2014-01-01' }, no_pandemic: { gain: 7.9, clears: false }, no_pandemic_crypto: { gain: 21, clears: true } },
   ],
   guideEras: [
     { series: 'NVDA total', all: { n: 40, guide: 3, ours: 9 }, ordinary: { n: 20, guide: 3, ours: 8 }, crypto: { n: 6, guide: 4, ours: 12 }, pandemic: { n: 7, guide: 3, ours: 10 }, ai: { n: 12, guide: 5, ours: 11 } },

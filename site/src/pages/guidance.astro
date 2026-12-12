@@ -157,7 +157,7 @@ function eraNote(c) {
   {companies.length === 0 ? <Coming>Guidance history appears after the first analytics run.</Coming> : (
     <Fragment>
       <Section title="Track record at a glance">
-        <Fragment slot="intro">Every quarter since 2010 where the company gave a numeric revenue outlook and has since reported, split by market era, because guidance behaves differently in each. "Vs midpoint" is the average of reported revenue against the middle of the range; positive means it came in higher. Single-number guides (Intel 2018 to 2022) can't land inside a range, so they are counted apart.</Fragment>
+        <Fragment slot="intro">Every quarter since 2010 where the company's earnings press release gave a numeric revenue outlook and the company has since reported, split by market era, because guidance behaves differently in each. Micron's releases carry its outlook only from the quarter ending November 2019; outlooks it gave earlier in slides or on calls aren't counted. "Vs midpoint" is the average of reported revenue against the middle of the range; positive means it came in higher. Single-number guides (mostly Intel, 2018 to 2022) can't land inside a range, so they are counted apart.</Fragment>
         <div class="panel" style="padding:8px 0"><div class="table-wrap"><table>
           <thead><tr><th>Company</th><th>Era</th><th class="num">Quarters</th><th class="num">Inside range</th><th class="num">Above top</th><th class="num">Below bottom</th><th class="num">Single-number guides</th><th class="num">Vs midpoint</th></tr></thead>
           <tbody>{companies.flatMap((c) => GUIDE_ERAS.filter((g) => c.eras[g.key].n > 0).map((g, i, arr) => (

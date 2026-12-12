@@ -245,6 +245,16 @@ def guidance_scores(co: pd.DataFrame, releases: pd.DataFrame | None) -> pd.DataF
     r["calendar_quarter"] = pd.to_datetime(r["calendar_quarter"]) + pd.offsets.QuarterBegin(1, startingMonth=1)
     r = r.sort_values("filed").drop_duplicates(["ticker", "calendar_quarter"], keep="first")
     a = co[co["revenue"].notna()].assign(calendar_quarter=lambda d: pd.to_datetime(d["calendar_quarter"]))
+    # Guidance given as a sequential % was turned into dollars from the release's rounded revenue
+    # ("$1.57 billion"). Re-base it on the exact filed revenue of that quarter, so a floor of +8% on
+    # $1,574M is $1,699.9M, not $1,695.6M (audit 10).
+    if "parse_note" in r.columns and "revenue_usd" in r.columns:
+        prev = a.assign(calendar_quarter=a["calendar_quarter"] + pd.offsets.QuarterBegin(1, startingMonth=1))
+        r = r.merge(prev[["ticker", "calendar_quarter", "revenue"]].rename(columns={"revenue": "prior_exact"}),
+                    on=["ticker", "calendar_quarter"], how="left")
+        seq = r["parse_note"].fillna("").str.contains("sequential %") & r["prior_exact"].notna() & (r["revenue_usd"] > 0)
+        for c in ("guide_low_usd", "guide_high_usd"):
+            r.loc[seq, c] = r.loc[seq, c] / r.loc[seq, "revenue_usd"] * r.loc[seq, "prior_exact"]
     m = r.merge(a[["ticker", "calendar_quarter", "revenue"]], on=["ticker", "calendar_quarter"], how="left")
     m = m.assign(guide_low=m["guide_low_usd"], guide_high=m["guide_high_usd"],
                  guide_mid=(m["guide_low_usd"] + m["guide_high_usd"]) / 2, actual=m["revenue"])

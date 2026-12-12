@@ -1,0 +1,60 @@
+[
+ {
+  "file": "downloads/revenue_history.csv",
+  "rows": 275,
+  "columns": [
+   "series",
+   "calendar_quarter",
+   "actual"
+  ]
+ },
+ {
+  "file": "downloads/forecast_backtest.csv",
+  "rows": 2582,
+  "columns": [
+   "series",
+   "model",
+   "picked_model",
+   "made_after_quarter",
+   "calendar_quarter",
+   "quarters_ahead",
+   "forecast",
+   "actual",
+   "abs_pct_error"
+  ]
+ },
+ {
+  "file": "downloads/forecast_log.csv",
+  "rows": 9,
+  "columns": [
+   "series",
+   "model",
+   "calendar_quarter",
+   "h",
+   "origin_quarter",
+   "p50",
+   "p10",
+   "p90",
+   "logged_at",
+   "method_version",
+   "status",
+   "prev_hash",
+   "row_hash"
+  ]
+ },
+ {
+  "file": "downloads/guidance_vs_actual.csv",
+  "rows": 315,
+  "columns": [
+   "ticker",
+   "calendar_quarter",
+   "guide_low",
+   "guide_mid",
+   "guide_high",
+   "actual",
+   "ape_pct",
+   "inside_range",
+   "series"
+  ]
+ }
+]

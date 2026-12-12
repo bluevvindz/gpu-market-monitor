@@ -1,0 +1,148 @@
+{
+ "generated_at": "2026-12-12T18:04+00:00",
+ "feeds_ok_at": "2026-12-12T05:54:54+00:00",
+ "stale": false,
+ "stale_after_hours": 48,
+ "window_days": 30,
+ "show": true,
+ "affects_labels": {
+  "gpu_prices": "Retail GPU prices",
+  "memory": "Memory supply and prices",
+  "dc_revenue": "Data-center revenue",
+  "gaming_revenue": "Gaming and PC revenue",
+  "capex": "Big Tech capex",
+  "supply": "Wafer and packaging supply",
+  "export_controls": "Export controls",
+  "gamer_share": "What gamers run"
+ },
+ "items": [
+  {
+   "id": "7119fe4ea642e362",
+   "date": "2026-12-09",
+   "headline": "NVIDIA 8-K: leadership change",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm",
+   "publisher": "SEC EDGAR",
+   "company": "NVDA",
+   "kind": "filing",
+   "summary": "NVIDIA says CEO Jen-Hsun Huang resigned over conduct and conflict-of-interest policy breaches, forfeited unvested equity, was later reinstated with a token salary, and other executives received retention stock awards.",
+   "affects": [],
+   "affects_label": [],
+   "relevance": 2,
+   "uncertain": false,
+   "press_report": false,
+   "decided_by": "claude",
+   "outlets": null
+  },
+  {
+   "id": "8623a46343eac257",
+   "date": "2026-12-08",
+   "headline": "Advanced Micro Devices 8-K: leadership change",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000223/amd-20261202.htm",
+   "publisher": "SEC EDGAR",
+   "company": "AMD",
+   "kind": "filing",
+   "summary": "AMD named Mark Papermaster president while he keeps his chief technology officer role; data center chief Forrest Norrod plans to retire and will serve in an advisory capacity until then.",
+   "affects": [],
+   "affects_label": [],
+   "relevance": 2,
+   "uncertain": false,
+   "press_report": false,
+   "decided_by": "claude",
+   "outlets": null
+  },
+  {
+   "id": "be9c8fb91e885ef9",
+   "date": "2026-11-23",
+   "headline": "NVIDIA Board Reinstates Jensen Huang as President, CEO and Board Director",
+   "url": "https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director",
+   "publisher": "NVIDIA",
+   "company": "NVDA",
+   "kind": "press_release",
+   "summary": "NVIDIA says Jensen Huang is back as its president and chief executive and has rejoined the board, with the move taking effect right away.",
+   "affects": [],
+   "affects_label": [],
+   "relevance": 3,
+   "uncertain": false,
+   "press_report": false,
+   "decided_by": "claude",
+   "outlets": null
+  },
+  {
+   "id": "8f9897b45e340dea",
+   "date": "2026-11-19",
+   "headline": "Addressing Remote Access to Advanced Semiconductors",
+   "url": "https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors",
+   "publisher": "Federal Register",
+   "company": null,
+   "kind": "regulation",
+   "summary": "Commerce issued an interim rule restricting advanced chip shipments to overseas data centers serving companies based in countries of concern or Macau, and adding licence requirements for several countries.",
+   "affects": [
+    "export_controls",
+    "gpu_prices"
+   ],
+   "affects_label": [
+    "Export controls",
+    "Retail GPU prices"
+   ],
+   "relevance": 3,
+   "uncertain": false,
+   "press_report": false,
+   "decided_by": "claude",
+   "outlets": null
+  },
+  {
+   "id": "4faa980a30277cf4",
+   "date": "2026-11-17",
+   "headline": "NVIDIA Announces Financial Results for Third Quarter Fiscal 2027",
+   "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027",
+   "publisher": "NVIDIA",
+   "company": "NVDA",
+   "kind": "press_release",
+   "summary": "NVIDIA released its third-quarter fiscal results, reporting higher total and data center revenue than a year earlier and highlighting its Vera Rubin computing platform.",
+   "affects": [
+    "dc_revenue",
+    "gaming_revenue"
+   ],
+   "affects_label": [
+    "Data-center revenue",
+    "Gaming and PC revenue"
+   ],
+   "relevance": 3,
+   "uncertain": false,
+   "press_report": false,
+   "decided_by": "claude",
+   "outlets": null
+  },
+  {
+   "id": "e65aea8e9b4dcfe2",
+   "date": "2026-11-17",
+   "headline": "NVIDIA Expands Commitments With Supply Chain Partners to Support AI Infrastructure Buildout",
+   "url": "https://nvidianews.nvidia.com/news/nvidia-expands-commitments-with-supply-chain-partners-to-support-ai-infrastructure-buildout",
+   "publisher": "NVIDIA",
+   "company": "NVDA",
+   "kind": "press_release",
+   "summary": "NVIDIA signed new deals with Kinsus and Samsung Electro-Mechanics to add chip substrate capacity and broaden production at their existing plants.",
+   "affects": [
+    "supply"
+   ],
+   "affects_label": [
+    "Wafer and packaging supply"
+   ],
+   "relevance": 2,
+   "uncertain": false,
+   "press_report": false,
+   "decided_by": "claude",
+   "outlets": null
+  }
+ ],
+ "run": {
+  "new": 0,
+  "by_claude": 0,
+  "by_rules": 0,
+  "summaries": 0,
+  "summary_dropped": 0,
+  "cost_usd": 0.0,
+  "tokens": {},
+  "errors": []
+ }
+}

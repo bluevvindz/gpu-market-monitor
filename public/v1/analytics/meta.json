@@ -1,0 +1,83 @@
+{
+ "refreshed_at": "2026-12-12T18:03+00:00",
+ "sample": false,
+ "sections": {
+  "share": "ok",
+  "tsmc": "ok",
+  "revenue": "ok",
+  "prices": "ok",
+  "squeeze": "ok",
+  "memory": "ok",
+  "bottleneck": "ok",
+  "forecasts": "ok",
+  "news": "6 items (0 read by Claude, 0 by rules this run, $0.0000)",
+  "events": "6 events published (4 high-impact), 0 for review",
+  "briefing": "draft ready for review",
+  "recap": "held: 3 attempts failed, last recap stays"
+ },
+ "data_checks": {
+  "segments_exceed_company_revenue": [],
+  "results_out_not_ingested": [],
+  "segments_waiting_on_10q": [],
+  "press_release_quarters": []
+ },
+ "claude_usage": {
+  "news": {
+   "cost_usd": 0.0,
+   "tokens": {},
+   "screened": 0,
+   "summaries": 0
+  }
+ },
+ "briefing": {
+  "month": "2026-11",
+  "anomalies": 1,
+  "retracted": [],
+  "mode": "draft",
+  "status": "draft ready for review",
+  "skeptic": "pass",
+  "saved_draft_usage": {
+   "drafted_at": "2026-12-10T10:25+00:00",
+   "total": {
+    "input_tokens": 60459,
+    "output_tokens": 11319,
+    "cost_usd": 0.4682
+   },
+   "by_pass": {
+    "draft": {
+     "input_tokens": 31106,
+     "output_tokens": 8329,
+     "cost_usd": 0.291
+    },
+    "skeptic": {
+     "input_tokens": 29353,
+     "output_tokens": 2990,
+     "cost_usd": 0.1772
+    }
+   }
+  },
+  "spend_to_date": {
+   "runs_with_model_calls": 17,
+   "since": "2026-12-02T04:24+00:00",
+   "input_tokens": 1298874.0,
+   "output_tokens": 158883.0,
+   "cost_usd": 8.3728
+  },
+  "spend_this_month_usd": 8.3728,
+  "monthly_ceiling_usd": 10.0
+ },
+ "recap": {
+  "trigger": "monthly",
+  "status": "held: 3 attempts failed, last recap stays",
+  "problems": [
+   "sceptic blocker"
+  ]
+ },
+ "claude_sign_in": {
+  "ok": true,
+  "mode": "keyless",
+  "tried": [
+   "keyless"
+  ]
+ }
+}

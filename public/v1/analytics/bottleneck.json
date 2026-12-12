@@ -1,0 +1,1826 @@
+{
+ "margins": [
+  {
+   "calendar_quarter": "2010-01-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2010 Q3",
+   "period_end": "2010-06-03",
+   "operating_margin": 23.6,
+   "gross_margin": 37.1
+  },
+  {
+   "calendar_quarter": "2010-01-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2011 Q1",
+   "period_end": "2010-05-02",
+   "operating_margin": 14.7,
+   "gross_margin": 45.6
+  },
+  {
+   "calendar_quarter": "2010-07-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2011 Q1",
+   "period_end": "2010-12-02",
+   "operating_margin": 17.3,
+   "gross_margin": 23.3
+  },
+  {
+   "calendar_quarter": "2010-07-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2011 Q3",
+   "period_end": "2010-10-31",
+   "operating_margin": 12.3,
+   "gross_margin": 46.5
+  },
+  {
+   "calendar_quarter": "2010-10-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2011 Q2",
+   "period_end": "2011-03-03",
+   "operating_margin": 7.9,
+   "gross_margin": 19.3
+  },
+  {
+   "calendar_quarter": "2010-10-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2011 Q4",
+   "period_end": "2011-01-30",
+   "operating_margin": 20.3,
+   "gross_margin": 48.1
+  },
+  {
+   "calendar_quarter": "2011-01-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2011 Q3",
+   "period_end": "2011-06-02",
+   "operating_margin": 11.1,
+   "gross_margin": 22.3
+  },
+  {
+   "calendar_quarter": "2011-01-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2012 Q1",
+   "period_end": "2011-05-01",
+   "operating_margin": 16.1,
+   "gross_margin": 50.4
+  },
+  {
+   "calendar_quarter": "2011-04-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2011 Q4",
+   "period_end": "2011-09-01",
+   "operating_margin": -2.4,
+   "gross_margin": 15.0
+  },
+  {
+   "calendar_quarter": "2011-04-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2012 Q2",
+   "period_end": "2011-07-31",
+   "operating_margin": 17.1,
+   "gross_margin": 51.7
+  },
+  {
+   "calendar_quarter": "2011-07-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2012 Q1",
+   "period_end": "2011-12-01",
+   "operating_margin": -3.4,
+   "gross_margin": 14.6
+  },
+  {
+   "calendar_quarter": "2011-07-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2012 Q3",
+   "period_end": "2011-10-30",
+   "operating_margin": 18.5,
+   "gross_margin": 52.2
+  },
+  {
+   "calendar_quarter": "2011-10-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2012 Q2",
+   "period_end": "2012-03-01",
+   "operating_margin": -10.2,
+   "gross_margin": 10.5
+  },
+  {
+   "calendar_quarter": "2011-10-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2012 Q4",
+   "period_end": "2012-01-29",
+   "operating_margin": 12.8,
+   "gross_margin": 51.4
+  },
+  {
+   "calendar_quarter": "2012-01-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2012 Q3",
+   "period_end": "2012-05-31",
+   "operating_margin": -8.7,
+   "gross_margin": 10.8
+  },
+  {
+   "calendar_quarter": "2012-01-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2013 Q1",
+   "period_end": "2012-04-29",
+   "operating_margin": 7.9,
+   "gross_margin": 50.1
+  },
+  {
+   "calendar_quarter": "2012-04-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2012 Q4",
+   "period_end": "2012-08-30",
+   "operating_margin": -7.6,
+   "gross_margin": 11.2
+  },
+  {
+   "calendar_quarter": "2012-04-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2013 Q2",
+   "period_end": "2012-07-29",
+   "operating_margin": 13.4,
+   "gross_margin": 51.8
+  },
+  {
+   "calendar_quarter": "2012-07-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2013 Q1",
+   "period_end": "2012-11-29",
+   "operating_margin": -5.3,
+   "gross_margin": 11.8
+  },
+  {
+   "calendar_quarter": "2012-07-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2013 Q3",
+   "period_end": "2012-10-28",
+   "operating_margin": 20.9,
+   "gross_margin": 52.9
+  },
+  {
+   "calendar_quarter": "2012-10-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2013 Q2",
+   "period_end": "2013-02-28",
+   "operating_margin": -1.1,
+   "gross_margin": 17.6
+  },
+  {
+   "calendar_quarter": "2012-10-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2013 Q4",
+   "period_end": "2013-01-27",
+   "operating_margin": 16.6,
+   "gross_margin": 52.9
+  },
+  {
+   "calendar_quarter": "2013-01-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2013 Q3",
+   "period_end": "2013-05-30",
+   "operating_margin": 6.4,
+   "gross_margin": 24.0
+  },
+  {
+   "calendar_quarter": "2013-01-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2014 Q1",
+   "period_end": "2013-04-28",
+   "operating_margin": 8.7,
+   "gross_margin": 54.3
+  },
+  {
+   "calendar_quarter": "2013-04-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2013 Q4",
+   "period_end": "2013-08-29",
+   "operating_margin": 7.3,
+   "gross_margin": 24.9
+  },
+  {
+   "calendar_quarter": "2013-04-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2014 Q2",
+   "period_end": "2013-07-28",
+   "operating_margin": 10.8,
+   "gross_margin": 55.8
+  },
+  {
+   "calendar_quarter": "2013-07-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2014 Q1",
+   "period_end": "2013-11-28",
+   "operating_margin": 13.6,
+   "gross_margin": 31.7
+  },
+  {
+   "calendar_quarter": "2013-07-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2014 Q3",
+   "period_end": "2013-10-27",
+   "operating_margin": 13.4,
+   "gross_margin": 55.4
+  },
+  {
+   "calendar_quarter": "2013-10-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2014 Q2",
+   "period_end": "2014-02-27",
+   "operating_margin": 21.2,
+   "gross_margin": 34.2
+  },
+  {
+   "calendar_quarter": "2013-10-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2014 Q4",
+   "period_end": "2014-01-26",
+   "operating_margin": 14.6,
+   "gross_margin": 54.1
+  },
+  {
+   "calendar_quarter": "2014-01-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2014 Q3",
+   "period_end": "2014-05-29",
+   "operating_margin": 21.1,
+   "gross_margin": 34.4
+  },
+  {
+   "calendar_quarter": "2014-01-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2015 Q1",
+   "period_end": "2014-04-27",
+   "operating_margin": 13.7,
+   "gross_margin": 54.8
+  },
+  {
+   "calendar_quarter": "2014-04-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2014 Q4",
+   "period_end": "2014-08-28",
+   "operating_margin": 19.6,
+   "gross_margin": 32.8
+  },
+  {
+   "calendar_quarter": "2014-04-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2015 Q2",
+   "period_end": "2014-07-27",
+   "operating_margin": 14.8,
+   "gross_margin": 56.1
+  },
+  {
+   "calendar_quarter": "2014-07-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2015 Q1",
+   "period_end": "2014-12-04",
+   "operating_margin": 23.7,
+   "gross_margin": 35.8
+  },
+  {
+   "calendar_quarter": "2014-07-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2015 Q3",
+   "period_end": "2014-10-26",
+   "operating_margin": 17.4,
+   "gross_margin": 55.3
+  },
+  {
+   "calendar_quarter": "2014-10-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2015 Q2",
+   "period_end": "2015-03-05",
+   "operating_margin": 20.5,
+   "gross_margin": 33.7
+  },
+  {
+   "calendar_quarter": "2014-10-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2015 Q4",
+   "period_end": "2015-01-25",
+   "operating_margin": 18.5,
+   "gross_margin": 55.9
+  },
+  {
+   "calendar_quarter": "2015-01-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2015 Q3",
+   "period_end": "2015-06-04",
+   "operating_margin": 16.4,
+   "gross_margin": 31.2
+  },
+  {
+   "calendar_quarter": "2015-01-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2016 Q1",
+   "period_end": "2015-04-26",
+   "operating_margin": 15.3,
+   "gross_margin": 56.7
+  },
+  {
+   "calendar_quarter": "2015-04-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2015 Q4",
+   "period_end": "2015-09-03",
+   "operating_margin": 11.9,
+   "gross_margin": 26.9
+  },
+  {
+   "calendar_quarter": "2015-04-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2016 Q2",
+   "period_end": "2015-07-26",
+   "operating_margin": 6.6,
+   "gross_margin": 55.0
+  },
+  {
+   "calendar_quarter": "2015-07-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2016 Q1",
+   "period_end": "2015-12-03",
+   "operating_margin": 6.9,
+   "gross_margin": 25.3
+  },
+  {
+   "calendar_quarter": "2015-07-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2016 Q3",
+   "period_end": "2015-10-25",
+   "operating_margin": 18.8,
+   "gross_margin": 56.2
+  },
+  {
+   "calendar_quarter": "2015-10-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2016 Q2",
+   "period_end": "2016-03-03",
+   "operating_margin": -0.2,
+   "gross_margin": 19.7
+  },
+  {
+   "calendar_quarter": "2015-10-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2016 Q4",
+   "period_end": "2016-01-31",
+   "operating_margin": 18.0,
+   "gross_margin": 56.5
+  },
+  {
+   "calendar_quarter": "2016-01-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2016 Q3",
+   "period_end": "2016-06-02",
+   "operating_margin": -0.9,
+   "gross_margin": 17.2
+  },
+  {
+   "calendar_quarter": "2016-01-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2017 Q1",
+   "period_end": "2016-05-01",
+   "operating_margin": 18.8,
+   "gross_margin": 57.5
+  },
+  {
+   "calendar_quarter": "2016-04-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2016 Q4",
+   "period_end": "2016-09-01",
+   "operating_margin": -1.0,
+   "gross_margin": 18.0
+  },
+  {
+   "calendar_quarter": "2016-04-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2017 Q2",
+   "period_end": "2016-07-31",
+   "operating_margin": 22.2,
+   "gross_margin": 57.8
+  },
+  {
+   "calendar_quarter": "2016-07-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2017 Q1",
+   "period_end": "2016-12-01",
+   "operating_margin": 9.0,
+   "gross_margin": 25.5
+  },
+  {
+   "calendar_quarter": "2016-07-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2017 Q3",
+   "period_end": "2016-10-30",
+   "operating_margin": 31.9,
+   "gross_margin": 59.0
+  },
+  {
+   "calendar_quarter": "2016-10-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2017 Q2",
+   "period_end": "2017-03-02",
+   "operating_margin": 22.5,
+   "gross_margin": 36.7
+  },
+  {
+   "calendar_quarter": "2016-10-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2017 Q4",
+   "period_end": "2017-01-29",
+   "operating_margin": 33.7,
+   "gross_margin": 60.0
+  },
+  {
+   "calendar_quarter": "2017-01-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2017 Q3",
+   "period_end": "2017-06-01",
+   "operating_margin": 35.3,
+   "gross_margin": 46.9
+  },
+  {
+   "calendar_quarter": "2017-01-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2018 Q1",
+   "period_end": "2017-04-30",
+   "operating_margin": 28.6,
+   "gross_margin": 59.4
+  },
+  {
+   "calendar_quarter": "2017-04-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2017 Q4",
+   "period_end": "2017-08-31",
+   "operating_margin": 40.8,
+   "gross_margin": 50.7
+  },
+  {
+   "calendar_quarter": "2017-04-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2018 Q2",
+   "period_end": "2017-07-30",
+   "operating_margin": 30.9,
+   "gross_margin": 58.4
+  },
+  {
+   "calendar_quarter": "2017-07-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2018 Q1",
+   "period_end": "2017-11-30",
+   "operating_margin": 45.5,
+   "gross_margin": 55.1
+  },
+  {
+   "calendar_quarter": "2017-07-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2018 Q3",
+   "period_end": "2017-10-29",
+   "operating_margin": 34.0,
+   "gross_margin": 59.5
+  },
+  {
+   "calendar_quarter": "2017-10-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2018 Q2",
+   "period_end": "2018-03-01",
+   "operating_margin": 48.5,
+   "gross_margin": 58.1
+  },
+  {
+   "calendar_quarter": "2017-10-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2018 Q4",
+   "period_end": "2018-01-28",
+   "operating_margin": 36.9,
+   "gross_margin": 61.9
+  },
+  {
+   "calendar_quarter": "2018-01-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2018 Q3",
+   "period_end": "2018-05-31",
+   "operating_margin": 50.7,
+   "gross_margin": 60.6
+  },
+  {
+   "calendar_quarter": "2018-01-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2019 Q1",
+   "period_end": "2018-04-29",
+   "operating_margin": 40.4,
+   "gross_margin": 64.5
+  },
+  {
+   "calendar_quarter": "2018-04-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2018 Q4",
+   "period_end": "2018-08-30",
+   "operating_margin": 51.9,
+   "gross_margin": 61.0
+  },
+  {
+   "calendar_quarter": "2018-04-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2019 Q2",
+   "period_end": "2018-07-29",
+   "operating_margin": 37.0,
+   "gross_margin": 63.2
+  },
+  {
+   "calendar_quarter": "2018-07-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2019 Q1",
+   "period_end": "2018-11-29",
+   "operating_margin": 47.5,
+   "gross_margin": 58.3
+  },
+  {
+   "calendar_quarter": "2018-07-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2019 Q3",
+   "period_end": "2018-10-28",
+   "operating_margin": 33.3,
+   "gross_margin": 60.4
+  },
+  {
+   "calendar_quarter": "2018-10-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2019 Q2",
+   "period_end": "2019-02-28",
+   "operating_margin": 33.5,
+   "gross_margin": 49.1
+  },
+  {
+   "calendar_quarter": "2018-10-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2019 Q4",
+   "period_end": "2019-01-27",
+   "operating_margin": 13.3,
+   "gross_margin": 54.7
+  },
+  {
+   "calendar_quarter": "2019-01-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2019 Q3",
+   "period_end": "2019-05-30",
+   "operating_margin": 21.1,
+   "gross_margin": 38.2
+  },
+  {
+   "calendar_quarter": "2019-01-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2020 Q1",
+   "period_end": "2019-04-28",
+   "operating_margin": 16.1,
+   "gross_margin": 58.4
+  },
+  {
+   "calendar_quarter": "2019-04-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2019 Q4",
+   "period_end": "2019-08-29",
+   "operating_margin": 13.3,
+   "gross_margin": 28.6
+  },
+  {
+   "calendar_quarter": "2019-04-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2020 Q2",
+   "period_end": "2019-07-28",
+   "operating_margin": 22.1,
+   "gross_margin": 59.8
+  },
+  {
+   "calendar_quarter": "2019-07-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2020 Q1",
+   "period_end": "2019-11-28",
+   "operating_margin": 10.1,
+   "gross_margin": 26.6
+  },
+  {
+   "calendar_quarter": "2019-07-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2020 Q3",
+   "period_end": "2019-10-27",
+   "operating_margin": 30.8,
+   "gross_margin": 63.6
+  },
+  {
+   "calendar_quarter": "2019-10-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2020 Q2",
+   "period_end": "2020-02-27",
+   "operating_margin": 9.2,
+   "gross_margin": 28.2
+  },
+  {
+   "calendar_quarter": "2019-10-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2020 Q4",
+   "period_end": "2020-01-26",
+   "operating_margin": 31.9,
+   "gross_margin": 64.9
+  },
+  {
+   "calendar_quarter": "2020-01-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2020 Q3",
+   "period_end": "2020-05-28",
+   "operating_margin": 16.3,
+   "gross_margin": 32.4
+  },
+  {
+   "calendar_quarter": "2020-01-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2021 Q1",
+   "period_end": "2020-04-26",
+   "operating_margin": 31.7,
+   "gross_margin": 65.1
+  },
+  {
+   "calendar_quarter": "2020-04-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2020 Q4",
+   "period_end": "2020-09-03",
+   "operating_margin": 19.1,
+   "gross_margin": 34.1
+  },
+  {
+   "calendar_quarter": "2020-04-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2021 Q2",
+   "period_end": "2020-07-26",
+   "operating_margin": 16.8,
+   "gross_margin": 58.8
+  },
+  {
+   "calendar_quarter": "2020-07-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2021 Q1",
+   "period_end": "2020-12-03",
+   "operating_margin": 15.0,
+   "gross_margin": 30.1
+  },
+  {
+   "calendar_quarter": "2020-07-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2021 Q3",
+   "period_end": "2020-10-25",
+   "operating_margin": 29.6,
+   "gross_margin": 62.6
+  },
+  {
+   "calendar_quarter": "2020-10-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2021 Q2",
+   "period_end": "2021-03-04",
+   "operating_margin": 10.6,
+   "gross_margin": 26.4
+  },
+  {
+   "calendar_quarter": "2020-10-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2021 Q4",
+   "period_end": "2021-01-31",
+   "operating_margin": 30.1,
+   "gross_margin": 63.1
+  },
+  {
+   "calendar_quarter": "2021-01-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2021 Q3",
+   "period_end": "2021-06-03",
+   "operating_margin": 24.2,
+   "gross_margin": 42.1
+  },
+  {
+   "calendar_quarter": "2021-01-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2022 Q1",
+   "period_end": "2021-05-02",
+   "operating_margin": 34.6,
+   "gross_margin": 64.1
+  },
+  {
+   "calendar_quarter": "2021-04-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2021 Q4",
+   "period_end": "2021-09-02",
+   "operating_margin": 35.7,
+   "gross_margin": 47.3
+  },
+  {
+   "calendar_quarter": "2021-04-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2022 Q2",
+   "period_end": "2021-08-01",
+   "operating_margin": 37.6,
+   "gross_margin": 64.8
+  },
+  {
+   "calendar_quarter": "2021-07-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2022 Q1",
+   "period_end": "2021-12-02",
+   "operating_margin": 34.2,
+   "gross_margin": 46.4
+  },
+  {
+   "calendar_quarter": "2021-07-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2022 Q3",
+   "period_end": "2021-10-31",
+   "operating_margin": 37.6,
+   "gross_margin": 65.2
+  },
+  {
+   "calendar_quarter": "2021-10-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2022 Q2",
+   "period_end": "2022-03-03",
+   "operating_margin": 32.7,
+   "gross_margin": 47.2
+  },
+  {
+   "calendar_quarter": "2021-10-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2022 Q4",
+   "period_end": "2022-01-30",
+   "operating_margin": 38.9,
+   "gross_margin": 65.4
+  },
+  {
+   "calendar_quarter": "2022-01-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2022 Q3",
+   "period_end": "2022-06-02",
+   "operating_margin": 34.8,
+   "gross_margin": 46.7
+  },
+  {
+   "calendar_quarter": "2022-01-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2023 Q1",
+   "period_end": "2022-05-01",
+   "operating_margin": 22.5,
+   "gross_margin": 65.5
+  },
+  {
+   "calendar_quarter": "2022-04-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2022 Q4",
+   "period_end": "2022-09-01",
+   "operating_margin": 22.9,
+   "gross_margin": 39.5
+  },
+  {
+   "calendar_quarter": "2022-04-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2023 Q2",
+   "period_end": "2022-07-31",
+   "operating_margin": 7.4,
+   "gross_margin": 43.5
+  },
+  {
+   "calendar_quarter": "2022-07-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2023 Q1",
+   "period_end": "2022-12-01",
+   "operating_margin": -5.1,
+   "gross_margin": 21.9
+  },
+  {
+   "calendar_quarter": "2022-07-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2023 Q3",
+   "period_end": "2022-10-30",
+   "operating_margin": 10.1,
+   "gross_margin": 53.6
+  },
+  {
+   "calendar_quarter": "2022-10-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2023 Q2",
+   "period_end": "2023-03-02",
+   "operating_margin": -62.4,
+   "gross_margin": -32.7
+  },
+  {
+   "calendar_quarter": "2022-10-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2023 Q4",
+   "period_end": "2023-01-29",
+   "operating_margin": 20.8,
+   "gross_margin": 63.3
+  },
+  {
+   "calendar_quarter": "2023-01-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2023 Q3",
+   "period_end": "2023-06-01",
+   "operating_margin": -46.9,
+   "gross_margin": -17.8
+  },
+  {
+   "calendar_quarter": "2023-01-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2024 Q1",
+   "period_end": "2023-04-30",
+   "operating_margin": 29.8,
+   "gross_margin": 64.6
+  },
+  {
+   "calendar_quarter": "2023-04-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2023 Q4",
+   "period_end": "2023-08-31",
+   "operating_margin": -36.7,
+   "gross_margin": -10.8
+  },
+  {
+   "calendar_quarter": "2023-04-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2024 Q2",
+   "period_end": "2023-07-30",
+   "operating_margin": 50.3,
+   "gross_margin": 70.1
+  },
+  {
+   "calendar_quarter": "2023-07-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2024 Q1",
+   "period_end": "2023-11-30",
+   "operating_margin": -23.9,
+   "gross_margin": -0.7
+  },
+  {
+   "calendar_quarter": "2023-07-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2024 Q3",
+   "period_end": "2023-10-29",
+   "operating_margin": 57.5,
+   "gross_margin": 74.0
+  },
+  {
+   "calendar_quarter": "2023-10-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2024 Q2",
+   "period_end": "2024-02-29",
+   "operating_margin": 3.3,
+   "gross_margin": 18.5
+  },
+  {
+   "calendar_quarter": "2023-10-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2024 Q4",
+   "period_end": "2024-01-28",
+   "operating_margin": 61.6,
+   "gross_margin": 76.0
+  },
+  {
+   "calendar_quarter": "2024-01-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2024 Q3",
+   "period_end": "2024-05-30",
+   "operating_margin": 10.6,
+   "gross_margin": 26.9
+  },
+  {
+   "calendar_quarter": "2024-01-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2025 Q1",
+   "period_end": "2024-04-28",
+   "operating_margin": 64.9,
+   "gross_margin": 78.4
+  },
+  {
+   "calendar_quarter": "2024-04-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2024 Q4",
+   "period_end": "2024-08-29",
+   "operating_margin": 19.6,
+   "gross_margin": 35.3
+  },
+  {
+   "calendar_quarter": "2024-04-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2025 Q2",
+   "period_end": "2024-07-28",
+   "operating_margin": 62.1,
+   "gross_margin": 75.1
+  },
+  {
+   "calendar_quarter": "2024-07-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2025 Q1",
+   "period_end": "2024-11-28",
+   "operating_margin": 25.0,
+   "gross_margin": 38.4
+  },
+  {
+   "calendar_quarter": "2024-07-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2025 Q3",
+   "period_end": "2024-10-27",
+   "operating_margin": 62.3,
+   "gross_margin": 74.6
+  },
+  {
+   "calendar_quarter": "2024-10-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2025 Q2",
+   "period_end": "2025-02-27",
+   "operating_margin": 22.0,
+   "gross_margin": 36.8
+  },
+  {
+   "calendar_quarter": "2024-10-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2025 Q4",
+   "period_end": "2025-01-26",
+   "operating_margin": 61.1,
+   "gross_margin": 73.0
+  },
+  {
+   "calendar_quarter": "2025-01-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2025 Q3",
+   "period_end": "2025-05-29",
+   "operating_margin": 23.3,
+   "gross_margin": 37.7
+  },
+  {
+   "calendar_quarter": "2025-01-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2026 Q1",
+   "period_end": "2025-04-27",
+   "operating_margin": 49.1,
+   "gross_margin": 60.5
+  },
+  {
+   "calendar_quarter": "2025-04-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2025 Q4",
+   "period_end": "2025-08-28",
+   "operating_margin": 32.3,
+   "gross_margin": 44.7
+  },
+  {
+   "calendar_quarter": "2025-04-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2026 Q2",
+   "period_end": "2025-07-27",
+   "operating_margin": 60.8,
+   "gross_margin": 72.4
+  },
+  {
+   "calendar_quarter": "2025-07-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2026 Q1",
+   "period_end": "2025-11-27",
+   "operating_margin": 45.0,
+   "gross_margin": 56.0
+  },
+  {
+   "calendar_quarter": "2025-07-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2026 Q3",
+   "period_end": "2025-10-26",
+   "operating_margin": 63.2,
+   "gross_margin": 73.4
+  },
+  {
+   "calendar_quarter": "2025-10-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2026 Q2",
+   "period_end": "2026-02-26",
+   "operating_margin": 67.6,
+   "gross_margin": 74.4
+  },
+  {
+   "calendar_quarter": "2025-10-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2026 Q4",
+   "period_end": "2026-01-25",
+   "operating_margin": 65.0,
+   "gross_margin": 75.0
+  },
+  {
+   "calendar_quarter": "2026-01-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2026 Q3",
+   "period_end": "2026-05-28",
+   "operating_margin": 80.4,
+   "gross_margin": 84.6
+  },
+  {
+   "calendar_quarter": "2026-01-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2027 Q1",
+   "period_end": "2026-04-26",
+   "operating_margin": 65.6,
+   "gross_margin": 74.9
+  },
+  {
+   "calendar_quarter": "2026-04-01",
+   "ticker": "MU",
+   "fiscal_label": "FY2026 Q4",
+   "period_end": "2026-09-03",
+   "operating_margin": 80.7,
+   "gross_margin": 86.8
+  },
+  {
+   "calendar_quarter": "2026-04-01",
+   "ticker": "NVDA",
+   "fiscal_label": "FY2027 Q2",
+   "period_end": "2026-07-26",
+   "operating_margin": 66.2,
+   "gross_margin": 75.0
+  }
+ ],
+ "margin_summary": {
+  "latest_fiscal": {
+   "NVDA": "FY2027 Q2",
+   "MU": "FY2026 Q4"
+  },
+  "latest_period_end": {
+   "NVDA": "2026-07-26",
+   "MU": "2026-09-03"
+  },
+  "latest_gross": {
+   "NVDA": 75.0,
+   "MU": 86.8
+  },
+  "latest_quarter": "2026-04-01",
+  "latest_label": "Q2 2026",
+  "latest": {
+   "NVDA": 66.2,
+   "MU": 80.7
+  },
+  "mu_ahead_now": true,
+  "episodes": [
+   {
+    "start": "2010-01-01",
+    "end": "2010-01-01",
+    "quarters": 1,
+    "start_label": "Q1 2010",
+    "end_label": "Q1 2010",
+    "ongoing": false,
+    "peak_gap_pp": 8.9,
+    "mu_avg": 23.6,
+    "nvda_avg": 14.7,
+    "mu_change_pp": null,
+    "nvda_change_pp": null
+   },
+   {
+    "start": "2010-07-01",
+    "end": "2010-07-01",
+    "quarters": 1,
+    "start_label": "Q3 2010",
+    "end_label": "Q3 2010",
+    "ongoing": false,
+    "peak_gap_pp": 5.0,
+    "mu_avg": 17.3,
+    "nvda_avg": 12.3,
+    "mu_change_pp": null,
+    "nvda_change_pp": null
+   },
+   {
+    "start": "2013-07-01",
+    "end": "2015-04-01",
+    "quarters": 8,
+    "start_label": "Q3 2013",
+    "end_label": "Q2 2015",
+    "ongoing": false,
+    "peak_gap_pp": 7.4,
+    "mu_avg": 18.5,
+    "nvda_avg": 14.3,
+    "mu_change_pp": 16.7,
+    "nvda_change_pp": 0.0
+   },
+   {
+    "start": "2017-01-01",
+    "end": "2019-01-01",
+    "quarters": 9,
+    "start_label": "Q1 2017",
+    "end_label": "Q1 2019",
+    "ongoing": false,
+    "peak_gap_pp": 20.2,
+    "mu_avg": 41.6,
+    "nvda_avg": 30.1,
+    "mu_change_pp": 34.2,
+    "nvda_change_pp": 3.4
+   },
+   {
+    "start": "2020-04-01",
+    "end": "2020-04-01",
+    "quarters": 1,
+    "start_label": "Q2 2020",
+    "end_label": "Q2 2020",
+    "ongoing": false,
+    "peak_gap_pp": 2.3,
+    "mu_avg": 19.1,
+    "nvda_avg": 16.8,
+    "mu_change_pp": 6.9,
+    "nvda_change_pp": -12.3
+   },
+   {
+    "start": "2022-01-01",
+    "end": "2022-04-01",
+    "quarters": 2,
+    "start_label": "Q1 2022",
+    "end_label": "Q2 2022",
+    "ongoing": false,
+    "peak_gap_pp": 15.5,
+    "mu_avg": 28.8,
+    "nvda_avg": 14.9,
+    "mu_change_pp": -2.9,
+    "nvda_change_pp": -22.2
+   },
+   {
+    "start": "2025-10-01",
+    "end": "2026-04-01",
+    "quarters": 3,
+    "start_label": "Q4 2025",
+    "end_label": "Q2 2026",
+    "ongoing": true,
+    "peak_gap_pp": 14.8,
+    "mu_avg": 76.2,
+    "nvda_avg": 65.6,
+    "mu_change_pp": 45.6,
+    "nvda_change_pp": 7.1
+   }
+  ],
+  "quarters_compared": 65,
+  "first_quarter": "2010-01-01",
+  "missing_quarters": [
+   "Q2 2010"
+  ]
+ },
+ "dram_price_volume": [
+  {
+   "fiscal_year": 2021,
+   "label": "FY2021",
+   "sales_change_pct": 38.0,
+   "price_low_pct": 7.0,
+   "price_high_pct": 9.0,
+   "price_mid_pct": 8.0,
+   "volume_low_pct": 26.6,
+   "volume_high_pct": 29.0,
+   "volume_mid_pct": 27.8,
+   "price_log_pts": 7.7,
+   "volume_log_pts": 24.5,
+   "price_share": 0.24,
+   "phrase": "high single-digit percent",
+   "sentence": "Sales of DRAM products increased 38% primarily due to growth in bit shipments in the high-20% range and a high single-digit percent increase in average selling prices.",
+   "price_words": "a high single-digit percent increase in average selling prices",
+   "bits_words": "growth in bit shipments in the high-20% range",
+   "bits_phrase": "high-20% range",
+   "bits_low_pct": 27.0,
+   "bits_high_pct": 29.0,
+   "filed": "2022-10-07",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000048/mu-20220901.htm"
+  },
+  {
+   "fiscal_year": 2023,
+   "label": "FY2023",
+   "sales_change_pct": -51.0,
+   "price_low_pct": -49.0,
+   "price_high_pct": -47.0,
+   "price_mid_pct": -48.0,
+   "volume_low_pct": -7.5,
+   "volume_high_pct": -3.9,
+   "volume_mid_pct": -5.8,
+   "price_log_pts": -65.4,
+   "volume_log_pts": -5.9,
+   "price_share": 0.92,
+   "phrase": "high-40% range",
+   "sentence": "Sales of DRAM products decreased 51% primarily due to a high-40% range decline in average selling prices and decreases in bit shipments in the high-single-digit percent range.",
+   "price_words": "a high-40% range decline in average selling prices",
+   "bits_words": "decreases in bit shipments in the high-single-digit percent range",
+   "bits_phrase": "high-single-digit percent range",
+   "bits_low_pct": -9.0,
+   "bits_high_pct": -7.0,
+   "filed": "2024-10-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000027/mu-20240829.htm"
+  },
+  {
+   "fiscal_year": 2024,
+   "label": "FY2024",
+   "sales_change_pct": 60.0,
+   "price_low_pct": 10.0,
+   "price_high_pct": 13.0,
+   "price_mid_pct": 11.5,
+   "volume_low_pct": 41.6,
+   "volume_high_pct": 45.5,
+   "volume_mid_pct": 43.5,
+   "price_log_pts": 10.9,
+   "volume_log_pts": 36.1,
+   "price_share": 0.23,
+   "phrase": "low-teen percentage range",
+   "sentence": "Sales of DRAM products increased 60% primarily due to a mid-40% range increase in bit shipments and a low-teen percentage range increase in average selling prices.",
+   "price_words": "a low-teen percentage range increase in average selling prices",
+   "bits_words": "a mid-40% range increase in bit shipments",
+   "bits_phrase": "mid-40% range",
+   "bits_low_pct": 44.0,
+   "bits_high_pct": 46.0,
+   "filed": "2025-10-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm"
+  },
+  {
+   "fiscal_year": 2025,
+   "label": "FY2025",
+   "sales_change_pct": 62.0,
+   "price_low_pct": 40.0,
+   "price_high_pct": 43.0,
+   "price_mid_pct": 41.5,
+   "volume_low_pct": 13.3,
+   "volume_high_pct": 15.7,
+   "volume_mid_pct": 14.5,
+   "price_log_pts": 34.7,
+   "volume_log_pts": 13.5,
+   "price_share": 0.72,
+   "phrase": "low-40% range",
+   "sentence": "Sales of DRAM products increased 62% primarily due to a low-40% range increase in average selling prices and a mid-teen percentage increase in bit shipments.",
+   "price_words": "a low-40% range increase in average selling prices",
+   "bits_words": "a mid-teen percentage increase in bit shipments",
+   "bits_phrase": "mid-teen percentage",
+   "bits_low_pct": 14.0,
+   "bits_high_pct": 16.0,
+   "filed": "2026-10-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm"
+  },
+  {
+   "fiscal_year": 2026,
+   "label": "FY2026",
+   "sales_change_pct": 252.0,
+   "price_low_pct": 179.0,
+   "price_high_pct": 181.0,
+   "price_mid_pct": 180.0,
+   "volume_low_pct": 25.3,
+   "volume_high_pct": 26.2,
+   "volume_mid_pct": 25.7,
+   "price_log_pts": 103.0,
+   "volume_log_pts": 22.9,
+   "price_share": 0.82,
+   "phrase": "approximate 180%",
+   "sentence": "Sales of DRAM products increased 252% primarily due to an approximate 180% increase in average selling prices and a mid-20% range increase in bit shipments.",
+   "price_words": "an approximate 180% increase in average selling prices",
+   "bits_words": "a mid-20% range increase in bit shipments",
+   "bits_phrase": "mid-20% range",
+   "bits_low_pct": 24.0,
+   "bits_high_pct": 26.0,
+   "filed": "2026-10-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm"
+  }
+ ],
+ "customers": [
+  {
+   "period_start": "2018-01-29",
+   "period_end": "2018-04-29",
+   "kind": "quarter",
+   "fiscal_label": "Q1 FY2019",
+   "customers_10pct": 0,
+   "shares_pct": [],
+   "combined_pct": 0.0,
+   "largest_pct": null,
+   "form": "10-Q",
+   "filed": "2018-05-22",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581018000080/"
+  },
+  {
+   "period_start": "2018-04-30",
+   "period_end": "2018-07-29",
+   "kind": "quarter",
+   "fiscal_label": "Q2 FY2019",
+   "customers_10pct": 0,
+   "shares_pct": [],
+   "combined_pct": 0.0,
+   "largest_pct": null,
+   "form": "10-Q",
+   "filed": "2018-08-16",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581018000114/"
+  },
+  {
+   "period_start": "2018-07-30",
+   "period_end": "2018-10-28",
+   "kind": "quarter",
+   "fiscal_label": "Q3 FY2019",
+   "customers_10pct": 0,
+   "shares_pct": [],
+   "combined_pct": 0.0,
+   "largest_pct": null,
+   "form": "10-Q",
+   "filed": "2018-11-15",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581018000150/"
+  },
+  {
+   "period_start": "2019-01-28",
+   "period_end": "2019-04-28",
+   "kind": "quarter",
+   "fiscal_label": "Q1 FY2020",
+   "customers_10pct": 1,
+   "shares_pct": [
+    11.0
+   ],
+   "combined_pct": 11.0,
+   "largest_pct": 11.0,
+   "form": "10-Q",
+   "filed": "2020-05-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581020000065/"
+  },
+  {
+   "period_start": "2019-04-29",
+   "period_end": "2019-07-28",
+   "kind": "quarter",
+   "fiscal_label": "Q2 FY2020",
+   "customers_10pct": 1,
+   "shares_pct": [
+    11.0
+   ],
+   "combined_pct": 11.0,
+   "largest_pct": 11.0,
+   "form": "10-Q",
+   "filed": "2019-08-15",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581019000144/"
+  },
+  {
+   "period_start": "2019-07-29",
+   "period_end": "2019-10-27",
+   "kind": "quarter",
+   "fiscal_label": "Q3 FY2020",
+   "customers_10pct": 1,
+   "shares_pct": [
+    10.0
+   ],
+   "combined_pct": 10.0,
+   "largest_pct": 10.0,
+   "form": "10-Q",
+   "filed": "2019-11-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581019000170/"
+  },
+  {
+   "period_start": "2020-01-27",
+   "period_end": "2020-04-26",
+   "kind": "quarter",
+   "fiscal_label": "Q1 FY2021",
+   "customers_10pct": 0,
+   "shares_pct": [],
+   "combined_pct": 0.0,
+   "largest_pct": null,
+   "form": "10-Q",
+   "filed": "2020-05-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581020000065/"
+  },
+  {
+   "period_start": "2020-04-27",
+   "period_end": "2020-07-26",
+   "kind": "quarter",
+   "fiscal_label": "Q2 FY2021",
+   "customers_10pct": 0,
+   "shares_pct": [],
+   "combined_pct": 0.0,
+   "largest_pct": null,
+   "form": "10-Q",
+   "filed": "2020-08-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581020000147/"
+  },
+  {
+   "period_start": "2020-07-27",
+   "period_end": "2020-10-25",
+   "kind": "quarter",
+   "fiscal_label": "Q3 FY2021",
+   "customers_10pct": 0,
+   "shares_pct": [],
+   "combined_pct": 0.0,
+   "largest_pct": null,
+   "form": "10-Q",
+   "filed": "2020-11-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581020000189/"
+  },
+  {
+   "period_start": "2021-02-01",
+   "period_end": "2021-05-02",
+   "kind": "quarter",
+   "fiscal_label": "Q1 FY2022",
+   "customers_10pct": 0,
+   "shares_pct": [],
+   "combined_pct": 0.0,
+   "largest_pct": null,
+   "form": "10-Q",
+   "filed": "2021-05-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000064/"
+  },
+  {
+   "period_start": "2021-05-03",
+   "period_end": "2021-08-01",
+   "kind": "quarter",
+   "fiscal_label": "Q2 FY2022",
+   "customers_10pct": 0,
+   "shares_pct": [],
+   "combined_pct": 0.0,
+   "largest_pct": null,
+   "form": "10-Q",
+   "filed": "2021-08-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000131/"
+  },
+  {
+   "period_start": "2021-08-02",
+   "period_end": "2021-10-31",
+   "kind": "quarter",
+   "fiscal_label": "Q3 FY2022",
+   "customers_10pct": 0,
+   "shares_pct": [],
+   "combined_pct": 0.0,
+   "largest_pct": null,
+   "form": "10-Q",
+   "filed": "2021-11-22",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000163/"
+  },
+  {
+   "period_start": "2022-01-31",
+   "period_end": "2022-05-01",
+   "kind": "quarter",
+   "fiscal_label": "Q1 FY2023",
+   "customers_10pct": 0,
+   "shares_pct": [],
+   "combined_pct": 0.0,
+   "largest_pct": null,
+   "form": "10-Q",
+   "filed": "2022-05-27",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000079/"
+  },
+  {
+   "period_start": "2022-05-02",
+   "period_end": "2022-07-31",
+   "kind": "quarter",
+   "fiscal_label": "Q2 FY2023",
+   "customers_10pct": 0,
+   "shares_pct": [],
+   "combined_pct": 0.0,
+   "largest_pct": null,
+   "form": "10-Q",
+   "filed": "2022-08-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000147/"
+  },
+  {
+   "period_start": "2022-08-01",
+   "period_end": "2022-10-30",
+   "kind": "quarter",
+   "fiscal_label": "Q3 FY2023",
+   "customers_10pct": 1,
+   "shares_pct": [
+    10.0
+   ],
+   "combined_pct": 10.0,
+   "largest_pct": 10.0,
+   "form": "10-Q",
+   "filed": "2022-11-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000166/"
+  },
+  {
+   "period_start": "2023-01-30",
+   "period_end": "2023-04-30",
+   "kind": "quarter",
+   "fiscal_label": "Q1 FY2024",
+   "customers_10pct": 0,
+   "shares_pct": [],
+   "combined_pct": 0.0,
+   "largest_pct": null,
+   "form": "10-Q",
+   "filed": "2023-05-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000093/"
+  },
+  {
+   "period_start": "2023-05-01",
+   "period_end": "2023-07-30",
+   "kind": "quarter",
+   "fiscal_label": "Q2 FY2024",
+   "customers_10pct": 1,
+   "shares_pct": [
+    17.0
+   ],
+   "combined_pct": 17.0,
+   "largest_pct": 17.0,
+   "form": "10-Q",
+   "filed": "2023-08-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000175/"
+  },
+  {
+   "period_start": "2023-07-31",
+   "period_end": "2023-10-29",
+   "kind": "quarter",
+   "fiscal_label": "Q3 FY2024",
+   "customers_10pct": 1,
+   "shares_pct": [
+    12.0
+   ],
+   "combined_pct": 12.0,
+   "largest_pct": 12.0,
+   "form": "10-Q",
+   "filed": "2023-11-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000227/"
+  },
+  {
+   "period_start": "2024-01-29",
+   "period_end": "2024-04-28",
+   "kind": "quarter",
+   "fiscal_label": "Q1 FY2025",
+   "customers_10pct": 2,
+   "shares_pct": [
+    13.0,
+    11.0
+   ],
+   "combined_pct": 24.0,
+   "largest_pct": 13.0,
+   "form": "10-Q",
+   "filed": "2024-05-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000124/"
+  },
+  {
+   "period_start": "2024-04-29",
+   "period_end": "2024-07-28",
+   "kind": "quarter",
+   "fiscal_label": "Q2 FY2025",
+   "customers_10pct": 4,
+   "shares_pct": [
+    14.0,
+    11.0,
+    11.0,
+    10.0
+   ],
+   "combined_pct": 46.0,
+   "largest_pct": 14.0,
+   "form": "10-Q",
+   "filed": "2024-08-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/"
+  },
+  {
+   "period_start": "2024-07-29",
+   "period_end": "2024-10-27",
+   "kind": "quarter",
+   "fiscal_label": "Q3 FY2025",
+   "customers_10pct": 3,
+   "shares_pct": [
+    12.0,
+    12.0,
+    12.0
+   ],
+   "combined_pct": 36.0,
+   "largest_pct": 12.0,
+   "form": "10-Q",
+   "filed": "2024-11-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000316/"
+  },
+  {
+   "period_start": "2025-01-27",
+   "period_end": "2025-04-27",
+   "kind": "quarter",
+   "fiscal_label": "Q1 FY2026",
+   "customers_10pct": 2,
+   "shares_pct": [
+    16.0,
+    14.0
+   ],
+   "combined_pct": 30.0,
+   "largest_pct": 16.0,
+   "form": "10-Q",
+   "filed": "2025-05-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000116/"
+  },
+  {
+   "period_start": "2025-04-28",
+   "period_end": "2025-07-27",
+   "kind": "quarter",
+   "fiscal_label": "Q2 FY2026",
+   "customers_10pct": 2,
+   "shares_pct": [
+    23.0,
+    16.0
+   ],
+   "combined_pct": 39.0,
+   "largest_pct": 23.0,
+   "form": "10-Q",
+   "filed": "2025-08-27",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000209/"
+  },
+  {
+   "period_start": "2025-07-28",
+   "period_end": "2025-10-26",
+   "kind": "quarter",
+   "fiscal_label": "Q3 FY2026",
+   "customers_10pct": 4,
+   "shares_pct": [
+    22.0,
+    15.0,
+    13.0,
+    11.0
+   ],
+   "combined_pct": 61.0,
+   "largest_pct": 22.0,
+   "form": "10-Q",
+   "filed": "2025-11-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000230/"
+  },
+  {
+   "period_start": "2026-01-26",
+   "period_end": "2026-04-26",
+   "kind": "quarter",
+   "fiscal_label": "Q1 FY2027",
+   "customers_10pct": 3,
+   "shares_pct": [
+    21.0,
+    17.0,
+    16.0
+   ],
+   "combined_pct": 54.0,
+   "largest_pct": 21.0,
+   "form": "10-Q",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/"
+  },
+  {
+   "period_start": "2026-04-27",
+   "period_end": "2026-07-26",
+   "kind": "quarter",
+   "fiscal_label": "Q2 FY2027",
+   "customers_10pct": 1,
+   "shares_pct": [
+    16.0
+   ],
+   "combined_pct": 16.0,
+   "largest_pct": 16.0,
+   "form": "10-Q",
+   "filed": "2026-08-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/"
+  },
+  {
+   "period_start": "2026-07-27",
+   "period_end": "2026-10-25",
+   "kind": "quarter",
+   "fiscal_label": "Q3 FY2027",
+   "customers_10pct": 3,
+   "shares_pct": [
+    14.0,
+    11.0,
+    11.0
+   ],
+   "combined_pct": 36.0,
+   "largest_pct": 14.0,
+   "form": "10-Q",
+   "filed": "2026-12-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/"
+  },
+  {
+   "period_start": "2016-02-01",
+   "period_end": "2017-01-29",
+   "kind": "year",
+   "fiscal_label": "FY2017",
+   "customers_10pct": 1,
+   "shares_pct": [
+    12.0
+   ],
+   "combined_pct": 12.0,
+   "largest_pct": 12.0,
+   "form": "10-K",
+   "filed": "2019-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581019000023/"
+  },
+  {
+   "period_start": "2017-01-30",
+   "period_end": "2018-01-28",
+   "kind": "year",
+   "fiscal_label": "FY2018",
+   "customers_10pct": 0,
+   "shares_pct": [],
+   "combined_pct": 0.0,
+   "largest_pct": null,
+   "form": "10-K",
+   "filed": "2018-02-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581018000010/"
+  },
+  {
+   "period_start": "2018-01-29",
+   "period_end": "2019-01-27",
+   "kind": "year",
+   "fiscal_label": "FY2019",
+   "customers_10pct": 0,
+   "shares_pct": [],
+   "combined_pct": 0.0,
+   "largest_pct": null,
+   "form": "10-K",
+   "filed": "2019-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581019000023/"
+  },
+  {
+   "period_start": "2019-01-28",
+   "period_end": "2020-01-26",
+   "kind": "year",
+   "fiscal_label": "FY2020",
+   "customers_10pct": 1,
+   "shares_pct": [
+    11.0
+   ],
+   "combined_pct": 11.0,
+   "largest_pct": 11.0,
+   "form": "10-K",
+   "filed": "2020-02-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581020000010/"
+  },
+  {
+   "period_start": "2020-01-27",
+   "period_end": "2021-01-31",
+   "kind": "year",
+   "fiscal_label": "FY2021",
+   "customers_10pct": 0,
+   "shares_pct": [],
+   "combined_pct": 0.0,
+   "largest_pct": null,
+   "form": "10-K",
+   "filed": "2021-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000010/"
+  },
+  {
+   "period_start": "2021-02-01",
+   "period_end": "2022-01-30",
+   "kind": "year",
+   "fiscal_label": "FY2022",
+   "customers_10pct": 0,
+   "shares_pct": [],
+   "combined_pct": 0.0,
+   "largest_pct": null,
+   "form": "10-K",
+   "filed": "2022-03-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/"
+  },
+  {
+   "period_start": "2022-01-31",
+   "period_end": "2023-01-29",
+   "kind": "year",
+   "fiscal_label": "FY2023",
+   "customers_10pct": 0,
+   "shares_pct": [],
+   "combined_pct": 0.0,
+   "largest_pct": null,
+   "form": "10-K",
+   "filed": "2023-02-24",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/"
+  },
+  {
+   "period_start": "2023-01-30",
+   "period_end": "2024-01-28",
+   "kind": "year",
+   "fiscal_label": "FY2024",
+   "customers_10pct": 1,
+   "shares_pct": [
+    13.0
+   ],
+   "combined_pct": 13.0,
+   "largest_pct": 13.0,
+   "form": "10-K",
+   "filed": "2024-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/"
+  },
+  {
+   "period_start": "2024-01-29",
+   "period_end": "2025-01-26",
+   "kind": "year",
+   "fiscal_label": "FY2025",
+   "customers_10pct": 3,
+   "shares_pct": [
+    12.0,
+    11.0,
+    11.0
+   ],
+   "combined_pct": 34.0,
+   "largest_pct": 12.0,
+   "form": "10-K",
+   "filed": "2025-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/"
+  },
+  {
+   "period_start": "2025-01-27",
+   "period_end": "2026-01-25",
+   "kind": "year",
+   "fiscal_label": "FY2026",
+   "customers_10pct": 2,
+   "shares_pct": [
+    22.0,
+    14.0
+   ],
+   "combined_pct": 36.0,
+   "largest_pct": 22.0,
+   "form": "10-K",
+   "filed": "2026-02-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/"
+  }
+ ],
+ "notes": [
+  "Operating margin = operating income / revenue, from each company's 10-Q/10-K. Each NVIDIA quarter is paired with the Micron quarter ending nearest to it, about a month apart (NVIDIA's May\u2013Jul 2026 quarter with Micron's Jun\u2013Aug 2026). Quarters are labelled by the calendar quarter NVIDIA's fiscal quarter is assigned to.",
+  "Micron's DRAM price and bit-shipment changes are Micron's own wording. To estimate how much of revenue growth came from price, we read each phrase as a range (e.g. 'mid-20% range' = 24\u201326%) and split revenue growth on a log scale using the middle of the price range.",
+  "NVIDIA customer shares are direct customers (often distributors, OEMs and system integrators) at 10% or more of total revenue. NVIDIA does not name them and reuses letters each period, so shares are not tracked by customer."
+ ]
+}

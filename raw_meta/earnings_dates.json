@@ -1,0 +1,919 @@
+{
+ "history": {
+  "NVDA": [
+   {
+    "date": "2021-02-24",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000007/0001045810-21-000007-index.htm"
+   },
+   {
+    "date": "2021-05-26",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000063/0001045810-21-000063-index.htm"
+   },
+   {
+    "date": "2021-08-18",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000128/0001045810-21-000128-index.htm"
+   },
+   {
+    "date": "2021-11-17",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581021000160/0001045810-21-000160-index.htm"
+   },
+   {
+    "date": "2022-02-16",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000008/0001045810-22-000008-index.htm"
+   },
+   {
+    "date": "2022-05-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000073/0001045810-22-000073-index.htm"
+   },
+   {
+    "date": "2022-08-08",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000133/0001045810-22-000133-index.htm"
+   },
+   {
+    "date": "2022-08-24",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000136/0001045810-22-000136-index.htm"
+   },
+   {
+    "date": "2022-11-16",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000163/0001045810-22-000163-index.htm"
+   },
+   {
+    "date": "2023-02-22",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000014/0001045810-23-000014-index.htm"
+   },
+   {
+    "date": "2023-05-24",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000087/0001045810-23-000087-index.htm"
+   },
+   {
+    "date": "2023-08-23",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000171/0001045810-23-000171-index.htm"
+   },
+   {
+    "date": "2023-11-21",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000225/0001045810-23-000225-index.htm"
+   },
+   {
+    "date": "2024-02-21",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000028/0001045810-24-000028-index.htm"
+   },
+   {
+    "date": "2024-05-22",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000113/0001045810-24-000113-index.htm"
+   },
+   {
+    "date": "2024-08-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000262/0001045810-24-000262-index.htm"
+   },
+   {
+    "date": "2024-11-20",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000315/0001045810-24-000315-index.htm"
+   },
+   {
+    "date": "2025-02-26",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000021/0001045810-25-000021-index.htm"
+   },
+   {
+    "date": "2025-05-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000115/0001045810-25-000115-index.htm"
+   },
+   {
+    "date": "2025-08-27",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000207/0001045810-25-000207-index.htm"
+   },
+   {
+    "date": "2025-11-19",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000228/0001045810-25-000228-index.htm"
+   },
+   {
+    "date": "2026-02-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000019/0001045810-26-000019-index.htm"
+   },
+   {
+    "date": "2026-05-20",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000051/0001045810-26-000051-index.htm"
+   },
+   {
+    "date": "2026-08-26",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000073/0001045810-26-000073-index.htm"
+   },
+   {
+    "date": "2026-11-17",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/0001045810-26-000088-index.htm"
+   }
+  ],
+  "AMD": [
+   {
+    "date": "2018-02-27",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248818000043/0000002488-18-000043-index.htm"
+   },
+   {
+    "date": "2018-04-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248818000058/0000002488-18-000058-index.htm"
+   },
+   {
+    "date": "2018-07-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248818000124/0000002488-18-000124-index.htm"
+   },
+   {
+    "date": "2018-10-24",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248818000186/0000002488-18-000186-index.htm"
+   },
+   {
+    "date": "2019-01-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248819000004/0000002488-19-000004-index.htm"
+   },
+   {
+    "date": "2019-04-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248819000043/0000002488-19-000043-index.htm"
+   },
+   {
+    "date": "2019-07-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248819000102/0000002488-19-000102-index.htm"
+   },
+   {
+    "date": "2019-10-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248819000157/0000002488-19-000157-index.htm"
+   },
+   {
+    "date": "2020-01-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248820000006/0000002488-20-000006-index.htm"
+   },
+   {
+    "date": "2020-04-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248820000048/0000002488-20-000048-index.htm"
+   },
+   {
+    "date": "2020-07-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248820000101/0000002488-20-000101-index.htm"
+   },
+   {
+    "date": "2020-10-27",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248820000161/0000002488-20-000161-index.htm"
+   },
+   {
+    "date": "2021-01-26",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248821000009/0000002488-21-000009-index.htm"
+   },
+   {
+    "date": "2021-04-27",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248821000054/0000002488-21-000054-index.htm"
+   },
+   {
+    "date": "2021-07-27",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248821000114/0000002488-21-000114-index.htm"
+   },
+   {
+    "date": "2021-10-26",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248821000176/0000002488-21-000176-index.htm"
+   },
+   {
+    "date": "2022-02-01",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248822000014/0000002488-22-000014-index.htm"
+   },
+   {
+    "date": "2022-05-03",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248822000074/0000002488-22-000074-index.htm"
+   },
+   {
+    "date": "2022-08-02",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248822000120/0000002488-22-000120-index.htm"
+   },
+   {
+    "date": "2022-10-06",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248822000163/0000002488-22-000163-index.htm"
+   },
+   {
+    "date": "2022-11-01",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248822000168/0000002488-22-000168-index.htm"
+   },
+   {
+    "date": "2023-01-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248823000007/0000002488-23-000007-index.htm"
+   },
+   {
+    "date": "2023-05-02",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248823000074/0000002488-23-000074-index.htm"
+   },
+   {
+    "date": "2023-08-01",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248823000135/0000002488-23-000135-index.htm"
+   },
+   {
+    "date": "2023-10-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248823000192/0000002488-23-000192-index.htm"
+   },
+   {
+    "date": "2024-01-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248824000009/0000002488-24-000009-index.htm"
+   },
+   {
+    "date": "2024-04-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248824000054/0000002488-24-000054-index.htm"
+   },
+   {
+    "date": "2024-07-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248824000121/0000002488-24-000121-index.htm"
+   },
+   {
+    "date": "2024-10-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248824000161/0000002488-24-000161-index.htm"
+   },
+   {
+    "date": "2025-02-04",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000009/0000002488-25-000009-index.htm"
+   },
+   {
+    "date": "2025-05-06",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000045/0000002488-25-000045-index.htm"
+   },
+   {
+    "date": "2025-08-05",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000106/0000002488-25-000106-index.htm"
+   },
+   {
+    "date": "2025-11-04",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000163/0000002488-25-000163-index.htm"
+   },
+   {
+    "date": "2026-02-03",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000014/0000002488-26-000014-index.htm"
+   },
+   {
+    "date": "2026-05-05",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000072/0000002488-26-000072-index.htm"
+   },
+   {
+    "date": "2026-08-04",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000121/0000002488-26-000121-index.htm"
+   },
+   {
+    "date": "2026-11-03",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/0000002488-26-000188-index.htm"
+   }
+  ],
+  "INTC": [
+   {
+    "date": "2019-04-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086319000012/0000050863-19-000012-index.htm"
+   },
+   {
+    "date": "2019-07-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086319000022/0000050863-19-000022-index.htm"
+   },
+   {
+    "date": "2019-10-24",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086319000028/0000050863-19-000028-index.htm"
+   },
+   {
+    "date": "2020-01-23",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086320000007/0000050863-20-000007-index.htm"
+   },
+   {
+    "date": "2020-04-23",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086320000016/0000050863-20-000016-index.htm"
+   },
+   {
+    "date": "2020-07-23",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086320000025/0000050863-20-000025-index.htm"
+   },
+   {
+    "date": "2020-10-22",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086320000042/0000050863-20-000042-index.htm"
+   },
+   {
+    "date": "2021-01-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000119312521009142/0001193125-21-009142-index.htm"
+   },
+   {
+    "date": "2021-01-21",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086321000009/0000050863-21-000009-index.htm"
+   },
+   {
+    "date": "2021-04-22",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086321000017/0000050863-21-000017-index.htm"
+   },
+   {
+    "date": "2021-07-22",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086321000029/0000050863-21-000029-index.htm"
+   },
+   {
+    "date": "2021-10-21",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086321000037/0000050863-21-000037-index.htm"
+   },
+   {
+    "date": "2022-01-26",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086322000006/0000050863-22-000006-index.htm"
+   },
+   {
+    "date": "2022-04-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086322000019/0000050863-22-000019-index.htm"
+   },
+   {
+    "date": "2022-07-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086322000029/0000050863-22-000029-index.htm"
+   },
+   {
+    "date": "2022-10-27",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086322000037/0000050863-22-000037-index.htm"
+   },
+   {
+    "date": "2023-01-26",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086323000005/0000050863-23-000005-index.htm"
+   },
+   {
+    "date": "2023-04-27",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086323000027/0000050863-23-000027-index.htm"
+   },
+   {
+    "date": "2023-07-27",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086323000068/0000050863-23-000068-index.htm"
+   },
+   {
+    "date": "2023-10-26",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086323000100/0000050863-23-000100-index.htm"
+   },
+   {
+    "date": "2024-01-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086324000008/0000050863-24-000008-index.htm"
+   },
+   {
+    "date": "2024-04-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086324000074/0000050863-24-000074-index.htm"
+   },
+   {
+    "date": "2024-08-01",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086324000122/0000050863-24-000122-index.htm"
+   },
+   {
+    "date": "2024-10-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086324000147/0000050863-24-000147-index.htm"
+   },
+   {
+    "date": "2025-01-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000004/0000050863-25-000004-index.htm"
+   },
+   {
+    "date": "2025-04-24",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000070/0000050863-25-000070-index.htm"
+   },
+   {
+    "date": "2025-07-24",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000107/0000050863-25-000107-index.htm"
+   },
+   {
+    "date": "2025-10-23",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000169/0000050863-25-000169-index.htm"
+   },
+   {
+    "date": "2026-01-22",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000009/0000050863-26-000009-index.htm"
+   },
+   {
+    "date": "2026-04-23",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000077/0000050863-26-000077-index.htm"
+   },
+   {
+    "date": "2026-07-23",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000155/0000050863-26-000155-index.htm"
+   },
+   {
+    "date": "2026-10-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/0000050863-26-000188-index.htm"
+   }
+  ],
+  "MSFT": [
+   {
+    "date": "2021-01-26",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312521017683/0001193125-21-017683-index.htm"
+   },
+   {
+    "date": "2021-04-27",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312521134213/0001193125-21-134213-index.htm"
+   },
+   {
+    "date": "2021-07-27",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312521225746/0001193125-21-225746-index.htm"
+   },
+   {
+    "date": "2021-10-26",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312521307941/0001193125-21-307941-index.htm"
+   },
+   {
+    "date": "2022-01-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312522017041/0001193125-22-017041-index.htm"
+   },
+   {
+    "date": "2022-04-26",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312522120207/0001193125-22-120207-index.htm"
+   },
+   {
+    "date": "2022-07-26",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312522202034/0001193125-22-202034-index.htm"
+   },
+   {
+    "date": "2022-10-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312522268356/0001193125-22-268356-index.htm"
+   },
+   {
+    "date": "2023-01-24",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312523014230/0001193125-23-014230-index.htm"
+   },
+   {
+    "date": "2023-04-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312523115280/0001193125-23-115280-index.htm"
+   },
+   {
+    "date": "2023-07-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023034400/0000950170-23-034400-index.htm"
+   },
+   {
+    "date": "2023-10-24",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023054848/0000950170-23-054848-index.htm"
+   },
+   {
+    "date": "2024-01-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024008809/0000950170-24-008809-index.htm"
+   },
+   {
+    "date": "2024-04-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024048268/0000950170-24-048268-index.htm"
+   },
+   {
+    "date": "2024-07-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087835/0000950170-24-087835-index.htm"
+   },
+   {
+    "date": "2024-10-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024118955/0000950170-24-118955-index.htm"
+   },
+   {
+    "date": "2025-01-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025010484/0000950170-25-010484-index.htm"
+   },
+   {
+    "date": "2025-04-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025061032/0000950170-25-061032-index.htm"
+   },
+   {
+    "date": "2025-07-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100226/0000950170-25-100226-index.htm"
+   },
+   {
+    "date": "2025-10-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312525256310/0001193125-25-256310-index.htm"
+   },
+   {
+    "date": "2026-01-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526027198/0001193125-26-027198-index.htm"
+   },
+   {
+    "date": "2026-04-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526191457/0001193125-26-191457-index.htm"
+   },
+   {
+    "date": "2026-07-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323632/0001193125-26-323632-index.htm"
+   },
+   {
+    "date": "2026-10-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436122/0001193125-26-436122-index.htm"
+   }
+  ],
+  "GOOGL": [
+   {
+    "date": "2023-10-24",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000088/0001652044-23-000088-index.htm"
+   },
+   {
+    "date": "2024-01-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000014/0001652044-24-000014-index.htm"
+   },
+   {
+    "date": "2024-04-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000047/0001652044-24-000047-index.htm"
+   },
+   {
+    "date": "2024-07-23",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000076/0001652044-24-000076-index.htm"
+   },
+   {
+    "date": "2024-10-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000115/0001652044-24-000115-index.htm"
+   },
+   {
+    "date": "2025-02-04",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000010/0001652044-25-000010-index.htm"
+   },
+   {
+    "date": "2025-04-24",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000040/0001652044-25-000040-index.htm"
+   },
+   {
+    "date": "2025-07-23",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000056/0001652044-25-000056-index.htm"
+   },
+   {
+    "date": "2025-10-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000087/0001652044-25-000087-index.htm"
+   },
+   {
+    "date": "2026-02-04",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000012/0001652044-26-000012-index.htm"
+   },
+   {
+    "date": "2026-04-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000043/0001652044-26-000043-index.htm"
+   },
+   {
+    "date": "2026-07-22",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000066/0001652044-26-000066-index.htm"
+   },
+   {
+    "date": "2026-10-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/0001652044-26-000080-index.htm"
+   }
+  ],
+  "AMZN": [
+   {
+    "date": "2021-02-02",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872421000002/0001018724-21-000002-index.htm"
+   },
+   {
+    "date": "2021-04-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872421000008/0001018724-21-000008-index.htm"
+   },
+   {
+    "date": "2021-07-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872421000018/0001018724-21-000018-index.htm"
+   },
+   {
+    "date": "2021-10-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872421000026/0001018724-21-000026-index.htm"
+   },
+   {
+    "date": "2022-02-03",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000002/0001018724-22-000002-index.htm"
+   },
+   {
+    "date": "2022-04-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000011/0001018724-22-000011-index.htm"
+   },
+   {
+    "date": "2022-07-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000017/0001018724-22-000017-index.htm"
+   },
+   {
+    "date": "2022-10-27",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000021/0001018724-22-000021-index.htm"
+   },
+   {
+    "date": "2023-02-02",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000002/0001018724-23-000002-index.htm"
+   },
+   {
+    "date": "2023-04-27",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000006/0001018724-23-000006-index.htm"
+   },
+   {
+    "date": "2023-08-03",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000010/0001018724-23-000010-index.htm"
+   },
+   {
+    "date": "2023-10-26",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000016/0001018724-23-000016-index.htm"
+   },
+   {
+    "date": "2024-02-01",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000006/0001018724-24-000006-index.htm"
+   },
+   {
+    "date": "2024-04-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000081/0001018724-24-000081-index.htm"
+   },
+   {
+    "date": "2024-08-01",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000128/0001018724-24-000128-index.htm"
+   },
+   {
+    "date": "2024-10-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000158/0001018724-24-000158-index.htm"
+   },
+   {
+    "date": "2025-02-06",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000002/0001018724-25-000002-index.htm"
+   },
+   {
+    "date": "2025-05-01",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000034/0001018724-25-000034-index.htm"
+   },
+   {
+    "date": "2025-07-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000084/0001018724-25-000084-index.htm"
+   },
+   {
+    "date": "2025-10-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000121/0001018724-25-000121-index.htm"
+   },
+   {
+    "date": "2026-02-05",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000002/0001018724-26-000002-index.htm"
+   },
+   {
+    "date": "2026-04-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000012/0001018724-26-000012-index.htm"
+   },
+   {
+    "date": "2026-07-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000024/0001018724-26-000024-index.htm"
+   },
+   {
+    "date": "2026-10-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/0001018724-26-000038-index.htm"
+   }
+  ],
+  "META": [
+   {
+    "date": "2024-07-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680124000065/0001326801-24-000065-index.htm"
+   },
+   {
+    "date": "2024-10-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680124000077/0001326801-24-000077-index.htm"
+   },
+   {
+    "date": "2025-01-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680125000014/0001326801-25-000014-index.htm"
+   },
+   {
+    "date": "2025-04-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680125000050/0001326801-25-000050-index.htm"
+   },
+   {
+    "date": "2025-07-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828025036719/0001628280-25-036719-index.htm"
+   },
+   {
+    "date": "2025-10-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828025047114/0001628280-25-047114-index.htm"
+   },
+   {
+    "date": "2026-01-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003832/0001628280-26-003832-index.htm"
+   },
+   {
+    "date": "2026-04-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026028364/0001628280-26-028364-index.htm"
+   },
+   {
+    "date": "2026-07-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026050596/0001628280-26-050596-index.htm"
+   },
+   {
+    "date": "2026-10-21",
+    "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066700/0001628280-26-066700-index.htm"
+   }
+  ],
+  "MU": [
+   {
+    "date": "2017-12-19",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312517000162/0000723125-17-000162-index.htm"
+   },
+   {
+    "date": "2018-03-22",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312518000031/0000723125-18-000031-index.htm"
+   },
+   {
+    "date": "2018-06-20",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312518000061/0000723125-18-000061-index.htm"
+   },
+   {
+    "date": "2018-09-20",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312518000085/0000723125-18-000085-index.htm"
+   },
+   {
+    "date": "2018-12-18",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312518000152/0000723125-18-000152-index.htm"
+   },
+   {
+    "date": "2019-03-20",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312519000012/0000723125-19-000012-index.htm"
+   },
+   {
+    "date": "2019-06-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312519000032/0000723125-19-000032-index.htm"
+   },
+   {
+    "date": "2019-09-26",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312519000068/0000723125-19-000068-index.htm"
+   },
+   {
+    "date": "2019-12-18",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312519000172/0000723125-19-000172-index.htm"
+   },
+   {
+    "date": "2020-03-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312520000030/0000723125-20-000030-index.htm"
+   },
+   {
+    "date": "2020-06-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312520000063/0000723125-20-000063-index.htm"
+   },
+   {
+    "date": "2020-09-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312520000079/0000723125-20-000079-index.htm"
+   },
+   {
+    "date": "2021-01-07",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312521000009/0000723125-21-000009-index.htm"
+   },
+   {
+    "date": "2021-03-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312521000028/0000723125-21-000028-index.htm"
+   },
+   {
+    "date": "2021-06-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312521000049/0000723125-21-000049-index.htm"
+   },
+   {
+    "date": "2021-09-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312521000060/0000723125-21-000060-index.htm"
+   },
+   {
+    "date": "2021-12-20",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312521000086/0000723125-21-000086-index.htm"
+   },
+   {
+    "date": "2022-03-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000012/0000723125-22-000012-index.htm"
+   },
+   {
+    "date": "2022-06-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000034/0000723125-22-000034-index.htm"
+   },
+   {
+    "date": "2022-09-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000044/0000723125-22-000044-index.htm"
+   },
+   {
+    "date": "2022-12-21",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000070/0000723125-22-000070-index.htm"
+   },
+   {
+    "date": "2023-03-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312523000018/0000723125-23-000018-index.htm"
+   },
+   {
+    "date": "2023-06-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312523000038/0000723125-23-000038-index.htm"
+   },
+   {
+    "date": "2023-09-27",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312523000051/0000723125-23-000051-index.htm"
+   },
+   {
+    "date": "2023-12-20",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312523000071/0000723125-23-000071-index.htm"
+   },
+   {
+    "date": "2024-03-20",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000004/0000723125-24-000004-index.htm"
+   },
+   {
+    "date": "2024-06-26",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000016/0000723125-24-000016-index.htm"
+   },
+   {
+    "date": "2024-09-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000023/0000723125-24-000023-index.htm"
+   },
+   {
+    "date": "2024-12-18",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000046/0000723125-24-000046-index.htm"
+   },
+   {
+    "date": "2025-03-20",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000006/0000723125-25-000006-index.htm"
+   },
+   {
+    "date": "2025-06-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000019/0000723125-25-000019-index.htm"
+   },
+   {
+    "date": "2025-09-23",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000024/0000723125-25-000024-index.htm"
+   },
+   {
+    "date": "2025-12-17",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000044/0000723125-25-000044-index.htm"
+   },
+   {
+    "date": "2026-03-18",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000004/0000723125-26-000004-index.htm"
+   },
+   {
+    "date": "2026-06-24",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000013/0000723125-26-000013-index.htm"
+   },
+   {
+    "date": "2026-09-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000018/0000723125-26-000018-index.htm"
+   }
+  ],
+  "TSM": [
+   {
+    "date": "2023-04-20",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000162828023012133/0001628280-23-012133-index.htm"
+   },
+   {
+    "date": "2023-04-20",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000162828023012121/0001628280-23-012121-index.htm"
+   },
+   {
+    "date": "2023-07-20",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000162828023025146/0001628280-23-025146-index.htm"
+   },
+   {
+    "date": "2023-10-19",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617923000014/0001046179-23-000014-index.htm"
+   },
+   {
+    "date": "2024-01-18",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617924000005/0001046179-24-000005-index.htm"
+   },
+   {
+    "date": "2024-04-18",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617924000048/0001046179-24-000048-index.htm"
+   },
+   {
+    "date": "2024-04-18",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617924000046/0001046179-24-000046-index.htm"
+   },
+   {
+    "date": "2024-07-18",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617924000083/0001046179-24-000083-index.htm"
+   },
+   {
+    "date": "2024-10-17",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617924000116/0001046179-24-000116-index.htm"
+   },
+   {
+    "date": "2025-01-16",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617925000004/0001046179-25-000004-index.htm"
+   },
+   {
+    "date": "2025-04-17",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617925000037/0001046179-25-000037-index.htm"
+   },
+   {
+    "date": "2025-04-17",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617925000035/0001046179-25-000035-index.htm"
+   },
+   {
+    "date": "2025-07-17",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617925000082/0001046179-25-000082-index.htm"
+   },
+   {
+    "date": "2025-10-16",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617925000116/0001046179-25-000116-index.htm"
+   },
+   {
+    "date": "2026-01-15",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000008/0001046179-26-000008-index.htm"
+   },
+   {
+    "date": "2026-04-16",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000201/0001046179-26-000201-index.htm"
+   },
+   {
+    "date": "2026-04-16",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000199/0001046179-26-000199-index.htm"
+   },
+   {
+    "date": "2026-07-16",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000451/0001046179-26-000451-index.htm"
+   },
+   {
+    "date": "2026-10-15",
+    "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000726/0001046179-26-000726-index.htm"
+   }
+  ]
+ },
+ "announced": [
+  {
+   "ticker": "NVDA",
+   "date": "2026-11-19",
+   "url": "https://nvidianews.nvidia.com/news/nvidia-announces-upcoming-event-for-financial-community-6929322",
+   "headline": "NVIDIA Announces Upcoming Event for Financial Community",
+   "announced": "2026-11-19"
+  },
+  {
+   "ticker": "MU",
+   "date": "2026-12-17",
+   "url": "http://investors.micron.com/news/press-release/2026/Micron-Technology-to-Report-Fiscal-First-Quarter-Results-on-December-17-2026/default.aspx",
+   "headline": "Micron Technology to Report Fiscal First Quarter Results on December 17, 2026",
+   "announced": "2026-11-19"
+  }
+ ],
+ "updated_at": "2026-12-12T05:54:54+00:00"
+}

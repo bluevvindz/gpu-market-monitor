@@ -1,0 +1,2389 @@
+[
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2021-04-01",
+  "segment": "client",
+  "revenue": 1728000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2021-07-01",
+  "segment": "client",
+  "revenue": 1692000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2021-10-01",
+  "segment": "client",
+  "revenue": 1829000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2022-01-01",
+  "segment": "client",
+  "revenue": 2124000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2022-04-01",
+  "segment": "client",
+  "revenue": 2152000000.0,
+  "revenue_yoy": 0.2454
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2022-07-01",
+  "segment": "client",
+  "revenue": 1022000000.0,
+  "revenue_yoy": -0.396
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2022-10-01",
+  "segment": "client",
+  "revenue": 903000000.0,
+  "revenue_yoy": -0.5063
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2023-01-01",
+  "segment": "client",
+  "revenue": 739000000.0,
+  "revenue_yoy": -0.6521
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2023-04-01",
+  "segment": "client",
+  "revenue": 998000000.0,
+  "revenue_yoy": -0.5362
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2023-07-01",
+  "segment": "client",
+  "revenue": 1453000000.0,
+  "revenue_yoy": 0.4217
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2023-10-01",
+  "segment": "client",
+  "revenue": 1461000000.0,
+  "revenue_yoy": 0.6179
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2024-01-01",
+  "segment": "client",
+  "revenue": 1368000000.0,
+  "revenue_yoy": 0.8512
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2024-04-01",
+  "segment": "client",
+  "revenue": 1492000000.0,
+  "revenue_yoy": 0.495
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2024-07-01",
+  "segment": "client",
+  "revenue": 1881000000.0,
+  "revenue_yoy": 0.2946
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2024-10-01",
+  "segment": "client",
+  "revenue": 2313000000.0,
+  "revenue_yoy": 0.5832
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2025-01-01",
+  "segment": "client_gaming",
+  "revenue": 2941000000.0,
+  "revenue_yoy": 0.2843
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2025-04-01",
+  "segment": "client_gaming",
+  "revenue": 3621000000.0,
+  "revenue_yoy": 0.6921
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2025-07-01",
+  "segment": "client_gaming",
+  "revenue": 4048000000.0,
+  "revenue_yoy": 0.7277
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2025-10-01",
+  "segment": "client_gaming",
+  "revenue": 3940000000.0,
+  "revenue_yoy": 0.37
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2026-01-01",
+  "segment": "client_gaming",
+  "revenue": 3605000000.0,
+  "revenue_yoy": 0.2258
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2026-04-01",
+  "segment": "client_gaming",
+  "revenue": 3841000000.0,
+  "revenue_yoy": 0.0608
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2026-07-01",
+  "segment": "client_gaming",
+  "revenue": 3722000000.0,
+  "revenue_yoy": -0.0805
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2021-04-01",
+  "segment": "data_center",
+  "revenue": 813000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2021-07-01",
+  "segment": "data_center",
+  "revenue": 1108000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2021-10-01",
+  "segment": "data_center",
+  "revenue": 1163000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2022-01-01",
+  "segment": "data_center",
+  "revenue": 1293000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2022-04-01",
+  "segment": "data_center",
+  "revenue": 1486000000.0,
+  "revenue_yoy": 0.8278
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2022-07-01",
+  "segment": "data_center",
+  "revenue": 1609000000.0,
+  "revenue_yoy": 0.4522
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2022-10-01",
+  "segment": "data_center",
+  "revenue": 1655000000.0,
+  "revenue_yoy": 0.423
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2023-01-01",
+  "segment": "data_center",
+  "revenue": 1295000000.0,
+  "revenue_yoy": 0.0015
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2023-04-01",
+  "segment": "data_center",
+  "revenue": 1321000000.0,
+  "revenue_yoy": -0.111
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2023-07-01",
+  "segment": "data_center",
+  "revenue": 1598000000.0,
+  "revenue_yoy": -0.0068
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2023-10-01",
+  "segment": "data_center",
+  "revenue": 2282000000.0,
+  "revenue_yoy": 0.3789
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2024-01-01",
+  "segment": "data_center",
+  "revenue": 2337000000.0,
+  "revenue_yoy": 0.8046
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2024-04-01",
+  "segment": "data_center",
+  "revenue": 2834000000.0,
+  "revenue_yoy": 1.1453
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2024-07-01",
+  "segment": "data_center",
+  "revenue": 3549000000.0,
+  "revenue_yoy": 1.2209
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2024-10-01",
+  "segment": "data_center",
+  "revenue": 3859000000.0,
+  "revenue_yoy": 0.6911
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2025-01-01",
+  "segment": "data_center",
+  "revenue": 3674000000.0,
+  "revenue_yoy": 0.5721
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2025-04-01",
+  "segment": "data_center",
+  "revenue": 3240000000.0,
+  "revenue_yoy": 0.1433
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2025-07-01",
+  "segment": "data_center",
+  "revenue": 4341000000.0,
+  "revenue_yoy": 0.2232
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2025-10-01",
+  "segment": "data_center",
+  "revenue": 5380000000.0,
+  "revenue_yoy": 0.3941
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2026-01-01",
+  "segment": "data_center",
+  "revenue": 5775000000.0,
+  "revenue_yoy": 0.5719
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2026-04-01",
+  "segment": "data_center",
+  "revenue": 6718000000.0,
+  "revenue_yoy": 1.0735
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2026-07-01",
+  "segment": "data_center",
+  "revenue": 8546000000.0,
+  "revenue_yoy": 0.9687
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2021-04-01",
+  "segment": "gaming",
+  "revenue": 1255000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2021-07-01",
+  "segment": "gaming",
+  "revenue": 1434000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2021-10-01",
+  "segment": "gaming",
+  "revenue": 1763000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2022-01-01",
+  "segment": "gaming",
+  "revenue": 1875000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2022-04-01",
+  "segment": "gaming",
+  "revenue": 1655000000.0,
+  "revenue_yoy": 0.3187
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2022-07-01",
+  "segment": "gaming",
+  "revenue": 1631000000.0,
+  "revenue_yoy": 0.1374
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2022-10-01",
+  "segment": "gaming",
+  "revenue": 1644000000.0,
+  "revenue_yoy": -0.0675
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2023-01-01",
+  "segment": "gaming",
+  "revenue": 1757000000.0,
+  "revenue_yoy": -0.0629
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2023-04-01",
+  "segment": "gaming",
+  "revenue": 1581000000.0,
+  "revenue_yoy": -0.0447
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2023-07-01",
+  "segment": "gaming",
+  "revenue": 1506000000.0,
+  "revenue_yoy": -0.0766
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2023-10-01",
+  "segment": "gaming",
+  "revenue": 1368000000.0,
+  "revenue_yoy": -0.1679
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2024-01-01",
+  "segment": "gaming",
+  "revenue": 922000000.0,
+  "revenue_yoy": -0.4752
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2024-04-01",
+  "segment": "gaming",
+  "revenue": 648000000.0,
+  "revenue_yoy": -0.5901
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2024-07-01",
+  "segment": "gaming",
+  "revenue": 462000000.0,
+  "revenue_yoy": -0.6932
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2024-10-01",
+  "segment": "gaming",
+  "revenue": 563000000.0,
+  "revenue_yoy": -0.5885
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2017-04-01",
+  "segment": "legacy_cg",
+  "revenue": 661000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2017-07-01",
+  "segment": "legacy_cg",
+  "revenue": 835000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2017-10-01",
+  "segment": "legacy_cg",
+  "revenue": 908000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2018-01-01",
+  "segment": "legacy_cg",
+  "revenue": 1115000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2018-04-01",
+  "segment": "legacy_cg",
+  "revenue": 1086000000.0,
+  "revenue_yoy": 0.643
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2018-07-01",
+  "segment": "legacy_cg",
+  "revenue": 938000000.0,
+  "revenue_yoy": 0.1234
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2018-10-01",
+  "segment": "legacy_cg",
+  "revenue": 986000000.0,
+  "revenue_yoy": 0.0859
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2019-01-01",
+  "segment": "legacy_cg",
+  "revenue": 831000000.0,
+  "revenue_yoy": -0.2547
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2019-04-01",
+  "segment": "legacy_cg",
+  "revenue": 940000000.0,
+  "revenue_yoy": -0.1344
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2019-07-01",
+  "segment": "legacy_cg",
+  "revenue": 1276000000.0,
+  "revenue_yoy": 0.3603
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2019-10-01",
+  "segment": "legacy_cg",
+  "revenue": 1662000000.0,
+  "revenue_yoy": 0.6856
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2020-01-01",
+  "segment": "legacy_cg",
+  "revenue": 1438000000.0,
+  "revenue_yoy": 0.7304
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2020-04-01",
+  "segment": "legacy_cg",
+  "revenue": 1367000000.0,
+  "revenue_yoy": 0.4543
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2020-07-01",
+  "segment": "legacy_cg",
+  "revenue": 1667000000.0,
+  "revenue_yoy": 0.3064
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2020-10-01",
+  "segment": "legacy_cg",
+  "revenue": 1960000000.0,
+  "revenue_yoy": 0.1793
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2021-01-01",
+  "segment": "legacy_cg",
+  "revenue": 2100000000.0,
+  "revenue_yoy": 0.4604
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2019-01-01",
+  "segment": "legacy_eesc",
+  "revenue": 441000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2019-04-01",
+  "segment": "legacy_eesc",
+  "revenue": 591000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2019-07-01",
+  "segment": "legacy_eesc",
+  "revenue": 525000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2020-01-01",
+  "segment": "legacy_eesc",
+  "revenue": 348000000.0,
+  "revenue_yoy": -0.2109
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2020-04-01",
+  "segment": "legacy_eesc",
+  "revenue": 565000000.0,
+  "revenue_yoy": -0.044
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2020-07-01",
+  "segment": "legacy_eesc",
+  "revenue": 1134000000.0,
+  "revenue_yoy": 1.16
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2021-01-01",
+  "segment": "legacy_eesc",
+  "revenue": 1345000000.0,
+  "revenue_yoy": 2.8649
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2021-04-01",
+  "segment": "other",
+  "revenue": 54000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2021-07-01",
+  "segment": "other",
+  "revenue": 79000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2021-10-01",
+  "segment": "other",
+  "revenue": 71000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2022-01-01",
+  "segment": "other",
+  "revenue": 595000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2022-04-01",
+  "segment": "other",
+  "revenue": 1257000000.0,
+  "revenue_yoy": 22.2778
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2022-07-01",
+  "segment": "other",
+  "revenue": 1303000000.0,
+  "revenue_yoy": 15.4937
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2022-10-01",
+  "segment": "other",
+  "revenue": 1397000000.0,
+  "revenue_yoy": 18.6761
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2023-01-01",
+  "segment": "other",
+  "revenue": 1562000000.0,
+  "revenue_yoy": 1.6252
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2023-04-01",
+  "segment": "other",
+  "revenue": 1459000000.0,
+  "revenue_yoy": 0.1607
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2023-07-01",
+  "segment": "other",
+  "revenue": 1243000000.0,
+  "revenue_yoy": -0.046
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2023-10-01",
+  "segment": "other",
+  "revenue": 1057000000.0,
+  "revenue_yoy": -0.2434
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2024-01-01",
+  "segment": "other",
+  "revenue": 846000000.0,
+  "revenue_yoy": -0.4584
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2024-04-01",
+  "segment": "other",
+  "revenue": 861000000.0,
+  "revenue_yoy": -0.4099
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2024-07-01",
+  "segment": "other",
+  "revenue": 927000000.0,
+  "revenue_yoy": -0.2542
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2024-10-01",
+  "segment": "other",
+  "revenue": 923000000.0,
+  "revenue_yoy": -0.1268
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2025-01-01",
+  "segment": "other",
+  "revenue": 823000000.0,
+  "revenue_yoy": -0.0272
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2025-04-01",
+  "segment": "other",
+  "revenue": 824000000.0,
+  "revenue_yoy": -0.043
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2025-07-01",
+  "segment": "other",
+  "revenue": 857000000.0,
+  "revenue_yoy": -0.0755
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2025-10-01",
+  "segment": "other",
+  "revenue": 950000000.0,
+  "revenue_yoy": 0.0293
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2026-01-01",
+  "segment": "other",
+  "revenue": 873000000.0,
+  "revenue_yoy": 0.0608
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2026-04-01",
+  "segment": "other",
+  "revenue": 977000000.0,
+  "revenue_yoy": 0.1857
+ },
+ {
+  "ticker": "AMD",
+  "calendar_quarter": "2026-07-01",
+  "segment": "other",
+  "revenue": 1109000000.0,
+  "revenue_yoy": 0.294
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2015-01-01",
+  "segment": "client",
+  "revenue": 7420000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2015-04-01",
+  "segment": "client",
+  "revenue": 7537000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2015-07-01",
+  "segment": "client",
+  "revenue": 8506000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2015-10-01",
+  "segment": "client",
+  "revenue": 8756000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2016-01-01",
+  "segment": "client",
+  "revenue": 7549000000.0,
+  "revenue_yoy": 0.0174
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2016-04-01",
+  "segment": "client",
+  "revenue": 7338000000.0,
+  "revenue_yoy": -0.0264
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2016-07-01",
+  "segment": "client",
+  "revenue": 8892000000.0,
+  "revenue_yoy": 0.0454
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2016-10-01",
+  "segment": "client",
+  "revenue": 9129000000.0,
+  "revenue_yoy": 0.0426
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2017-01-01",
+  "segment": "client",
+  "revenue": 7976000000.0,
+  "revenue_yoy": 0.0566
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2017-04-01",
+  "segment": "client",
+  "revenue": 8213000000.0,
+  "revenue_yoy": 0.1192
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2017-07-01",
+  "segment": "client",
+  "revenue": 8860000000.0,
+  "revenue_yoy": -0.0036
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2017-10-01",
+  "segment": "client",
+  "revenue": 8954000000.0,
+  "revenue_yoy": -0.0192
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2018-01-01",
+  "segment": "client",
+  "revenue": 8220000000.0,
+  "revenue_yoy": 0.0306
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2018-04-01",
+  "segment": "client",
+  "revenue": 8728000000.0,
+  "revenue_yoy": 0.0627
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2018-07-01",
+  "segment": "client",
+  "revenue": 10234000000.0,
+  "revenue_yoy": 0.1551
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2018-10-01",
+  "segment": "client",
+  "revenue": 9822000000.0,
+  "revenue_yoy": 0.0969
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2019-01-01",
+  "segment": "client",
+  "revenue": 8586000000.0,
+  "revenue_yoy": 0.0445
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2019-04-01",
+  "segment": "client",
+  "revenue": 8841000000.0,
+  "revenue_yoy": 0.0129
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2019-07-01",
+  "segment": "client",
+  "revenue": 9709000000.0,
+  "revenue_yoy": -0.0513
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2019-10-01",
+  "segment": "client",
+  "revenue": 10010000000.0,
+  "revenue_yoy": 0.0191
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2020-01-01",
+  "segment": "client",
+  "revenue": 9775000000.0,
+  "revenue_yoy": 0.1385
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2020-04-01",
+  "segment": "client",
+  "revenue": 9496000000.0,
+  "revenue_yoy": 0.0741
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2020-07-01",
+  "segment": "client",
+  "revenue": 9847000000.0,
+  "revenue_yoy": 0.0142
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2020-10-01",
+  "segment": "client",
+  "revenue": 10939000000.0,
+  "revenue_yoy": 0.0928
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2021-01-01",
+  "segment": "client",
+  "revenue": 10605000000.0,
+  "revenue_yoy": 0.0849
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2021-04-01",
+  "segment": "client",
+  "revenue": 10109000000.0,
+  "revenue_yoy": 0.0646
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2021-07-01",
+  "segment": "client",
+  "revenue": 9664000000.0,
+  "revenue_yoy": -0.0186
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2021-10-01",
+  "segment": "client",
+  "revenue": 10133000000.0,
+  "revenue_yoy": -0.0737
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2023-01-01",
+  "segment": "client",
+  "revenue": 5767000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2023-04-01",
+  "segment": "client",
+  "revenue": 6780000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2023-07-01",
+  "segment": "client",
+  "revenue": 7867000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2023-10-01",
+  "segment": "client",
+  "revenue": 8844000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2024-01-01",
+  "segment": "client",
+  "revenue": 8273000000.0,
+  "revenue_yoy": 0.3062
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2024-04-01",
+  "segment": "client",
+  "revenue": 8143000000.0,
+  "revenue_yoy": 0.0929
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2024-07-01",
+  "segment": "client",
+  "revenue": 8161000000.0,
+  "revenue_yoy": -0.0683
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2024-10-01",
+  "segment": "client",
+  "revenue": 8769000000.0,
+  "revenue_yoy": -0.0935
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2025-01-01",
+  "segment": "client",
+  "revenue": 7629000000.0,
+  "revenue_yoy": -0.0778
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2025-04-01",
+  "segment": "client",
+  "revenue": 7871000000.0,
+  "revenue_yoy": -0.0334
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2025-07-01",
+  "segment": "client",
+  "revenue": 8535000000.0,
+  "revenue_yoy": 0.0458
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2025-10-01",
+  "segment": "client",
+  "revenue": 8193000000.0,
+  "revenue_yoy": -0.0657
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2026-01-01",
+  "segment": "client",
+  "revenue": 7727000000.0,
+  "revenue_yoy": 0.0128
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2026-04-01",
+  "segment": "client",
+  "revenue": 8877000000.0,
+  "revenue_yoy": 0.1278
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2026-07-01",
+  "segment": "client",
+  "revenue": 8097000000.0,
+  "revenue_yoy": -0.0513
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2015-01-01",
+  "segment": "data_center",
+  "revenue": 3681000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2015-04-01",
+  "segment": "data_center",
+  "revenue": 3852000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2015-07-01",
+  "segment": "data_center",
+  "revenue": 4140000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2015-10-01",
+  "segment": "data_center",
+  "revenue": 4308000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2016-01-01",
+  "segment": "data_center",
+  "revenue": 3999000000.0,
+  "revenue_yoy": 0.0864
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2016-04-01",
+  "segment": "data_center",
+  "revenue": 4027000000.0,
+  "revenue_yoy": 0.0454
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2016-07-01",
+  "segment": "data_center",
+  "revenue": 4542000000.0,
+  "revenue_yoy": 0.0971
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2016-10-01",
+  "segment": "data_center",
+  "revenue": 4668000000.0,
+  "revenue_yoy": 0.0836
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2017-01-01",
+  "segment": "data_center",
+  "revenue": 4232000000.0,
+  "revenue_yoy": 0.0583
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2017-04-01",
+  "segment": "data_center",
+  "revenue": 4372000000.0,
+  "revenue_yoy": 0.0857
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2017-07-01",
+  "segment": "data_center",
+  "revenue": 4878000000.0,
+  "revenue_yoy": 0.074
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2017-10-01",
+  "segment": "data_center",
+  "revenue": 5582000000.0,
+  "revenue_yoy": 0.1958
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2018-01-01",
+  "segment": "data_center",
+  "revenue": 5234000000.0,
+  "revenue_yoy": 0.2368
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2018-04-01",
+  "segment": "data_center",
+  "revenue": 5549000000.0,
+  "revenue_yoy": 0.2692
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2018-07-01",
+  "segment": "data_center",
+  "revenue": 6139000000.0,
+  "revenue_yoy": 0.2585
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2018-10-01",
+  "segment": "data_center",
+  "revenue": 6069000000.0,
+  "revenue_yoy": 0.0872
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2019-01-01",
+  "segment": "data_center",
+  "revenue": 4902000000.0,
+  "revenue_yoy": -0.0634
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2019-04-01",
+  "segment": "data_center",
+  "revenue": 4983000000.0,
+  "revenue_yoy": -0.102
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2019-07-01",
+  "segment": "data_center",
+  "revenue": 6383000000.0,
+  "revenue_yoy": 0.0397
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2019-10-01",
+  "segment": "data_center",
+  "revenue": 7213000000.0,
+  "revenue_yoy": 0.1885
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2020-01-01",
+  "segment": "data_center",
+  "revenue": 6993000000.0,
+  "revenue_yoy": 0.4266
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2020-04-01",
+  "segment": "data_center",
+  "revenue": 7117000000.0,
+  "revenue_yoy": 0.4283
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2020-07-01",
+  "segment": "data_center",
+  "revenue": 5905000000.0,
+  "revenue_yoy": -0.0749
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2020-10-01",
+  "segment": "data_center",
+  "revenue": 6088000000.0,
+  "revenue_yoy": -0.156
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2021-01-01",
+  "segment": "data_center",
+  "revenue": 5564000000.0,
+  "revenue_yoy": -0.2043
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2021-04-01",
+  "segment": "data_center",
+  "revenue": 6455000000.0,
+  "revenue_yoy": -0.093
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2021-07-01",
+  "segment": "data_center",
+  "revenue": 6496000000.0,
+  "revenue_yoy": 0.1001
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2021-10-01",
+  "segment": "data_center",
+  "revenue": 7306000000.0,
+  "revenue_yoy": 0.2001
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2023-01-01",
+  "segment": "data_center",
+  "revenue": 2901000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2023-04-01",
+  "segment": "data_center",
+  "revenue": 3155000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2023-07-01",
+  "segment": "data_center",
+  "revenue": 3076000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2023-10-01",
+  "segment": "data_center",
+  "revenue": 3503000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2024-01-01",
+  "segment": "data_center",
+  "revenue": 3828000000.0,
+  "revenue_yoy": 0.0465
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2024-04-01",
+  "segment": "data_center",
+  "revenue": 3805000000.0,
+  "revenue_yoy": -0.0349
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2024-07-01",
+  "segment": "data_center",
+  "revenue": 4141000000.0,
+  "revenue_yoy": 0.0888
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2024-10-01",
+  "segment": "data_center",
+  "revenue": 4351000000.0,
+  "revenue_yoy": -0.0331
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2025-01-01",
+  "segment": "data_center",
+  "revenue": 4126000000.0,
+  "revenue_yoy": 0.0778
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2025-04-01",
+  "segment": "data_center",
+  "revenue": 3939000000.0,
+  "revenue_yoy": 0.0352
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2025-07-01",
+  "segment": "data_center",
+  "revenue": 4117000000.0,
+  "revenue_yoy": -0.0058
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2025-10-01",
+  "segment": "data_center",
+  "revenue": 4737000000.0,
+  "revenue_yoy": 0.0887
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2026-01-01",
+  "segment": "data_center",
+  "revenue": 5052000000.0,
+  "revenue_yoy": 0.2244
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2026-04-01",
+  "segment": "data_center",
+  "revenue": 6262000000.0,
+  "revenue_yoy": 0.5897
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2026-07-01",
+  "segment": "data_center",
+  "revenue": 7318000000.0,
+  "revenue_yoy": 0.7775
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2015-01-01",
+  "segment": "other",
+  "revenue": 76000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2015-04-01",
+  "segment": "other",
+  "revenue": 63000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2015-07-01",
+  "segment": "other",
+  "revenue": 77000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2015-10-01",
+  "segment": "other",
+  "revenue": 59000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2016-01-01",
+  "segment": "other",
+  "revenue": 50000000.0,
+  "revenue_yoy": -0.3421
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2016-04-01",
+  "segment": "other",
+  "revenue": 577000000.0,
+  "revenue_yoy": -0.3651
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2016-07-01",
+  "segment": "other",
+  "revenue": 581000000.0,
+  "revenue_yoy": -0.4286
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2016-10-01",
+  "segment": "other",
+  "revenue": 615000000.0,
+  "revenue_yoy": 0.1017
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2017-01-01",
+  "segment": "other",
+  "revenue": 576000000.0,
+  "revenue_yoy": -0.16
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2017-04-01",
+  "segment": "other",
+  "revenue": 144000000.0,
+  "revenue_yoy": -0.7504
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2017-07-01",
+  "segment": "other",
+  "revenue": 202000000.0,
+  "revenue_yoy": -0.6523
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2017-10-01",
+  "segment": "other",
+  "revenue": 181000000.0,
+  "revenue_yoy": -0.7057
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2018-01-01",
+  "segment": "other",
+  "revenue": 234000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2018-04-01",
+  "segment": "other",
+  "revenue": 209000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2018-07-01",
+  "segment": "other",
+  "revenue": 294000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2018-10-01",
+  "segment": "other",
+  "revenue": 48000000.0,
+  "revenue_yoy": 0.2762
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2019-01-01",
+  "segment": "other",
+  "revenue": 262000000.0,
+  "revenue_yoy": 0.1197
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2019-04-01",
+  "segment": "other",
+  "revenue": 266000000.0,
+  "revenue_yoy": 0.2727
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2019-07-01",
+  "segment": "other",
+  "revenue": 296000000.0,
+  "revenue_yoy": 0.0068
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2019-10-01",
+  "segment": "other",
+  "revenue": 344000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2020-01-01",
+  "segment": "other",
+  "revenue": 320000000.0,
+  "revenue_yoy": 0.2214
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2020-04-01",
+  "segment": "other",
+  "revenue": 285000000.0,
+  "revenue_yoy": 0.0714
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2020-07-01",
+  "segment": "other",
+  "revenue": 340000000.0,
+  "revenue_yoy": 0.1486
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2020-10-01",
+  "segment": "other",
+  "revenue": 544000000.0,
+  "revenue_yoy": 0.5814
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2021-01-01",
+  "segment": "other",
+  "revenue": 997000000.0,
+  "revenue_yoy": 2.1156
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2021-04-01",
+  "segment": "other",
+  "revenue": 499000000.0,
+  "revenue_yoy": 0.7509
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2021-07-01",
+  "segment": "other",
+  "revenue": 407000000.0,
+  "revenue_yoy": 0.1971
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2021-10-01",
+  "segment": "other",
+  "revenue": 551000000.0,
+  "revenue_yoy": 0.0129
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2023-01-01",
+  "segment": "other",
+  "revenue": 7760000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2023-04-01",
+  "segment": "other",
+  "revenue": 6955000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2023-07-01",
+  "segment": "other",
+  "revenue": 7634000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2023-10-01",
+  "segment": "other",
+  "revenue": 6646000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2024-01-01",
+  "segment": "other",
+  "revenue": 6944000000.0,
+  "revenue_yoy": -0.1459
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2024-04-01",
+  "segment": "other",
+  "revenue": 7308000000.0,
+  "revenue_yoy": -0.0149
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2024-07-01",
+  "segment": "other",
+  "revenue": 7711000000.0,
+  "revenue_yoy": -0.1139
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2024-10-01",
+  "segment": "other",
+  "revenue": 7076000000.0,
+  "revenue_yoy": -0.1351
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2025-01-01",
+  "segment": "other",
+  "revenue": 5610000000.0,
+  "revenue_yoy": 0.1222
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2025-04-01",
+  "segment": "other",
+  "revenue": 5470000000.0,
+  "revenue_yoy": 0.0595
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2025-07-01",
+  "segment": "other",
+  "revenue": 5228000000.0,
+  "revenue_yoy": -0.0141
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2025-10-01",
+  "segment": "other",
+  "revenue": 5081000000.0,
+  "revenue_yoy": -0.0682
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2026-01-01",
+  "segment": "other",
+  "revenue": 6049000000.0,
+  "revenue_yoy": 0.0783
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2026-04-01",
+  "segment": "other",
+  "revenue": 6466000000.0,
+  "revenue_yoy": 0.1821
+ },
+ {
+  "ticker": "INTC",
+  "calendar_quarter": "2026-07-01",
+  "segment": "other",
+  "revenue": 7389000000.0,
+  "revenue_yoy": 0.4134
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2017-04-01",
+  "segment": "data_center",
+  "revenue": 416000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2017-07-01",
+  "segment": "data_center",
+  "revenue": 501000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2018-01-01",
+  "segment": "data_center",
+  "revenue": 701000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2018-04-01",
+  "segment": "data_center",
+  "revenue": 760000000.0,
+  "revenue_yoy": 0.8269
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2018-07-01",
+  "segment": "data_center",
+  "revenue": 792000000.0,
+  "revenue_yoy": 0.5808
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2018-10-01",
+  "segment": "data_center",
+  "revenue": 679000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2019-01-01",
+  "segment": "data_center",
+  "revenue": 634000000.0,
+  "revenue_yoy": -0.0956
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2019-04-01",
+  "segment": "data_center",
+  "revenue": 655000000.0,
+  "revenue_yoy": -0.1382
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2019-07-01",
+  "segment": "data_center",
+  "revenue": 726000000.0,
+  "revenue_yoy": -0.0833
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2019-10-01",
+  "segment": "data_center",
+  "revenue": 968000000.0,
+  "revenue_yoy": 0.4256
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2020-01-01",
+  "segment": "data_center",
+  "revenue": 1141000000.0,
+  "revenue_yoy": 0.7997
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2020-04-01",
+  "segment": "data_center",
+  "revenue": 1752000000.0,
+  "revenue_yoy": 1.6748
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2020-07-01",
+  "segment": "data_center",
+  "revenue": 1900000000.0,
+  "revenue_yoy": 1.6171
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2020-10-01",
+  "segment": "data_center",
+  "revenue": 1903000000.0,
+  "revenue_yoy": 0.9659
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2021-01-01",
+  "segment": "data_center",
+  "revenue": 2048000000.0,
+  "revenue_yoy": 0.7949
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2021-04-01",
+  "segment": "data_center",
+  "revenue": 2366000000.0,
+  "revenue_yoy": 0.3505
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2021-07-01",
+  "segment": "data_center",
+  "revenue": 2936000000.0,
+  "revenue_yoy": 0.5453
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2021-10-01",
+  "segment": "data_center",
+  "revenue": 3263000000.0,
+  "revenue_yoy": 0.7147
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2022-01-01",
+  "segment": "data_center",
+  "revenue": 3750000000.0,
+  "revenue_yoy": 0.8311
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2022-04-01",
+  "segment": "data_center",
+  "revenue": 3806000000.0,
+  "revenue_yoy": 0.6086
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2022-07-01",
+  "segment": "data_center",
+  "revenue": 3833000000.0,
+  "revenue_yoy": 0.3055
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2022-10-01",
+  "segment": "data_center",
+  "revenue": 3616000000.0,
+  "revenue_yoy": 0.1082
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2023-01-01",
+  "segment": "data_center",
+  "revenue": 4284000000.0,
+  "revenue_yoy": 0.1424
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2023-04-01",
+  "segment": "data_center",
+  "revenue": 10323000000.0,
+  "revenue_yoy": 1.7123
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2023-07-01",
+  "segment": "data_center",
+  "revenue": 14514000000.0,
+  "revenue_yoy": 2.7866
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2023-10-01",
+  "segment": "data_center",
+  "revenue": 18404000000.0,
+  "revenue_yoy": 4.0896
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2024-01-01",
+  "segment": "data_center",
+  "revenue": 22563000000.0,
+  "revenue_yoy": 4.2668
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2024-04-01",
+  "segment": "data_center",
+  "revenue": 26272000000.0,
+  "revenue_yoy": 1.545
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2024-07-01",
+  "segment": "data_center",
+  "revenue": 30771000000.0,
+  "revenue_yoy": 1.1201
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2024-10-01",
+  "segment": "data_center",
+  "revenue": 35580000000.0,
+  "revenue_yoy": 0.9333
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2025-01-01",
+  "segment": "data_center",
+  "revenue": 39112000000.0,
+  "revenue_yoy": 0.7335
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2025-04-01",
+  "segment": "data_center",
+  "revenue": 41096000000.0,
+  "revenue_yoy": 0.5643
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2025-07-01",
+  "segment": "data_center",
+  "revenue": 51215000000.0,
+  "revenue_yoy": 0.6644
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2025-10-01",
+  "segment": "data_center",
+  "revenue": 62314000000.0,
+  "revenue_yoy": 0.7514
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2026-01-01",
+  "segment": "data_center",
+  "revenue": 75246000000.0,
+  "revenue_yoy": 0.9239
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2026-04-01",
+  "segment": "data_center",
+  "revenue": 89023000000.0,
+  "revenue_yoy": 1.1662
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2026-07-01",
+  "segment": "data_center",
+  "revenue": 107610000000.0,
+  "revenue_yoy": 1.1011
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2026-01-01",
+  "segment": "edge",
+  "revenue": 6369000000.0,
+  "revenue_yoy": 0.2867
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2026-04-01",
+  "segment": "edge",
+  "revenue": 7198000000.0,
+  "revenue_yoy": 0.2747
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2026-07-01",
+  "segment": "edge",
+  "revenue": 8234000000.0,
+  "revenue_yoy": 0.4219
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2017-04-01",
+  "segment": "gaming",
+  "revenue": 1186000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2017-07-01",
+  "segment": "gaming",
+  "revenue": 1561000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2018-01-01",
+  "segment": "gaming",
+  "revenue": 1723000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2018-04-01",
+  "segment": "gaming",
+  "revenue": 1805000000.0,
+  "revenue_yoy": 0.5219
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2018-07-01",
+  "segment": "gaming",
+  "revenue": 1764000000.0,
+  "revenue_yoy": 0.13
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2018-10-01",
+  "segment": "gaming",
+  "revenue": 954000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2019-01-01",
+  "segment": "gaming",
+  "revenue": 1055000000.0,
+  "revenue_yoy": -0.3877
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2019-04-01",
+  "segment": "gaming",
+  "revenue": 1313000000.0,
+  "revenue_yoy": -0.2726
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2019-07-01",
+  "segment": "gaming",
+  "revenue": 1659000000.0,
+  "revenue_yoy": -0.0595
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2019-10-01",
+  "segment": "gaming",
+  "revenue": 1491000000.0,
+  "revenue_yoy": 0.5629
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2020-01-01",
+  "segment": "gaming",
+  "revenue": 1339000000.0,
+  "revenue_yoy": 0.2692
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2020-04-01",
+  "segment": "gaming",
+  "revenue": 1654000000.0,
+  "revenue_yoy": 0.2597
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2020-07-01",
+  "segment": "gaming",
+  "revenue": 2271000000.0,
+  "revenue_yoy": 0.3689
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2020-10-01",
+  "segment": "gaming",
+  "revenue": 2495000000.0,
+  "revenue_yoy": 0.6734
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2021-01-01",
+  "segment": "gaming",
+  "revenue": 2760000000.0,
+  "revenue_yoy": 1.0612
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2021-04-01",
+  "segment": "gaming",
+  "revenue": 3061000000.0,
+  "revenue_yoy": 0.8507
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2021-07-01",
+  "segment": "gaming",
+  "revenue": 3221000000.0,
+  "revenue_yoy": 0.4183
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2021-10-01",
+  "segment": "gaming",
+  "revenue": 3420000000.0,
+  "revenue_yoy": 0.3707
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2022-01-01",
+  "segment": "gaming",
+  "revenue": 3620000000.0,
+  "revenue_yoy": 0.3116
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2022-04-01",
+  "segment": "gaming",
+  "revenue": 2042000000.0,
+  "revenue_yoy": -0.3329
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2022-07-01",
+  "segment": "gaming",
+  "revenue": 1574000000.0,
+  "revenue_yoy": -0.5113
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2022-10-01",
+  "segment": "gaming",
+  "revenue": 1831000000.0,
+  "revenue_yoy": -0.4646
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2023-01-01",
+  "segment": "gaming",
+  "revenue": 2240000000.0,
+  "revenue_yoy": -0.3812
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2023-04-01",
+  "segment": "gaming",
+  "revenue": 2486000000.0,
+  "revenue_yoy": 0.2174
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2023-07-01",
+  "segment": "gaming",
+  "revenue": 2856000000.0,
+  "revenue_yoy": 0.8145
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2023-10-01",
+  "segment": "gaming",
+  "revenue": 2865000000.0,
+  "revenue_yoy": 0.5647
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2024-01-01",
+  "segment": "gaming",
+  "revenue": 2647000000.0,
+  "revenue_yoy": 0.1817
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2024-04-01",
+  "segment": "gaming",
+  "revenue": 2880000000.0,
+  "revenue_yoy": 0.1585
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2024-07-01",
+  "segment": "gaming",
+  "revenue": 3279000000.0,
+  "revenue_yoy": 0.1481
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2024-10-01",
+  "segment": "gaming",
+  "revenue": 2544000000.0,
+  "revenue_yoy": -0.112
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2025-01-01",
+  "segment": "gaming",
+  "revenue": 3763000000.0,
+  "revenue_yoy": 0.4216
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2025-04-01",
+  "segment": "gaming",
+  "revenue": 4287000000.0,
+  "revenue_yoy": 0.4885
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2025-07-01",
+  "segment": "gaming",
+  "revenue": 4265000000.0,
+  "revenue_yoy": 0.3007
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2025-10-01",
+  "segment": "gaming",
+  "revenue": 3727000000.0,
+  "revenue_yoy": 0.465
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2017-04-01",
+  "segment": "other",
+  "revenue": 628000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2017-07-01",
+  "segment": "other",
+  "revenue": 574000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2018-01-01",
+  "segment": "other",
+  "revenue": 783000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2018-04-01",
+  "segment": "other",
+  "revenue": 558000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2018-07-01",
+  "segment": "other",
+  "revenue": 625000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2018-10-01",
+  "segment": "other",
+  "revenue": 456000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2019-01-01",
+  "segment": "other",
+  "revenue": 531000000.0,
+  "revenue_yoy": -0.3218
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2019-04-01",
+  "segment": "other",
+  "revenue": 611000000.0,
+  "revenue_yoy": 0.095
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2019-07-01",
+  "segment": "other",
+  "revenue": 629000000.0,
+  "revenue_yoy": 0.0064
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2019-10-01",
+  "segment": "other",
+  "revenue": 646000000.0,
+  "revenue_yoy": null
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2020-01-01",
+  "segment": "other",
+  "revenue": 600000000.0,
+  "revenue_yoy": 0.1299
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2020-04-01",
+  "segment": "other",
+  "revenue": 460000000.0,
+  "revenue_yoy": -0.2471
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2020-07-01",
+  "segment": "other",
+  "revenue": 555000000.0,
+  "revenue_yoy": -0.1176
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2020-10-01",
+  "segment": "other",
+  "revenue": 605000000.0,
+  "revenue_yoy": -0.0635
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2021-01-01",
+  "segment": "other",
+  "revenue": 853000000.0,
+  "revenue_yoy": 0.4217
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2021-04-01",
+  "segment": "other",
+  "revenue": 1080000000.0,
+  "revenue_yoy": 1.3478
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2021-07-01",
+  "segment": "other",
+  "revenue": 946000000.0,
+  "revenue_yoy": 0.7045
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2021-10-01",
+  "segment": "other",
+  "revenue": 960000000.0,
+  "revenue_yoy": 0.5868
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2022-01-01",
+  "segment": "other",
+  "revenue": 918000000.0,
+  "revenue_yoy": 0.0762
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2022-04-01",
+  "segment": "other",
+  "revenue": 856000000.0,
+  "revenue_yoy": -0.2074
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2022-07-01",
+  "segment": "other",
+  "revenue": 524000000.0,
+  "revenue_yoy": -0.4461
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2022-10-01",
+  "segment": "other",
+  "revenue": 604000000.0,
+  "revenue_yoy": -0.3708
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2023-01-01",
+  "segment": "other",
+  "revenue": 668000000.0,
+  "revenue_yoy": -0.2723
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2023-04-01",
+  "segment": "other",
+  "revenue": 698000000.0,
+  "revenue_yoy": -0.1846
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2023-07-01",
+  "segment": "other",
+  "revenue": 750000000.0,
+  "revenue_yoy": 0.4313
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2023-10-01",
+  "segment": "other",
+  "revenue": 834000000.0,
+  "revenue_yoy": 0.3808
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2024-01-01",
+  "segment": "other",
+  "revenue": 834000000.0,
+  "revenue_yoy": 0.2485
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2024-04-01",
+  "segment": "other",
+  "revenue": 888000000.0,
+  "revenue_yoy": 0.2722
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2024-07-01",
+  "segment": "other",
+  "revenue": 1032000000.0,
+  "revenue_yoy": 0.376
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2024-10-01",
+  "segment": "other",
+  "revenue": 1207000000.0,
+  "revenue_yoy": 0.4472
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2025-01-01",
+  "segment": "other",
+  "revenue": 1187000000.0,
+  "revenue_yoy": 0.4233
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2025-04-01",
+  "segment": "other",
+  "revenue": 1360000000.0,
+  "revenue_yoy": 0.5315
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2025-07-01",
+  "segment": "other",
+  "revenue": 1526000000.0,
+  "revenue_yoy": 0.4787
+ },
+ {
+  "ticker": "NVDA",
+  "calendar_quarter": "2025-10-01",
+  "segment": "other",
+  "revenue": 2086000000.0,
+  "revenue_yoy": 0.7283
+ }
+]

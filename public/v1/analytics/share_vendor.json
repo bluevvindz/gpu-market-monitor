@@ -1,0 +1,3383 @@
+[
+ {
+  "month": "2014-07-01",
+  "vendor": "AMD",
+  "share_pct": 11.84,
+  "mom_change_pp": -0.23,
+  "yoy_change_pp": -5.14
+ },
+ {
+  "month": "2018-01-01",
+  "vendor": "NVIDIA",
+  "share_pct": 83.8,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2020-02-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.09,
+  "mom_change_pp": -0.72,
+  "yoy_change_pp": 0.68
+ },
+ {
+  "month": "2022-05-01",
+  "vendor": "AMD",
+  "share_pct": 10.92,
+  "mom_change_pp": 0.58,
+  "yoy_change_pp": -1.09
+ },
+ {
+  "month": "2022-07-01",
+  "vendor": "AMD",
+  "share_pct": 11.11,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2025-10-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.88,
+  "mom_change_pp": -0.79,
+  "yoy_change_pp": -3.67
+ },
+ {
+  "month": "2013-06-01",
+  "vendor": "Intel",
+  "share_pct": 9.87,
+  "mom_change_pp": 0.06,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-11-01",
+  "vendor": "AMD",
+  "share_pct": 22.6,
+  "mom_change_pp": -0.04,
+  "yoy_change_pp": 7.15
+ },
+ {
+  "month": "2016-09-01",
+  "vendor": "Intel",
+  "share_pct": 16.06,
+  "mom_change_pp": 0.18,
+  "yoy_change_pp": -1.09
+ },
+ {
+  "month": "2018-09-01",
+  "vendor": "AMD",
+  "share_pct": 9.7,
+  "mom_change_pp": -0.33,
+  "yoy_change_pp": -0.15
+ },
+ {
+  "month": "2019-08-01",
+  "vendor": "Intel",
+  "share_pct": 8.45,
+  "mom_change_pp": -0.0,
+  "yoy_change_pp": -0.68
+ },
+ {
+  "month": "2021-11-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.37,
+  "mom_change_pp": 0.36,
+  "yoy_change_pp": 1.4
+ },
+ {
+  "month": "2022-03-01",
+  "vendor": "Intel",
+  "share_pct": 6.54,
+  "mom_change_pp": -0.06,
+  "yoy_change_pp": 0.19
+ },
+ {
+  "month": "2023-07-01",
+  "vendor": "Intel",
+  "share_pct": 7.11,
+  "mom_change_pp": 0.49,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2025-03-01",
+  "vendor": "AMD",
+  "share_pct": 12.9,
+  "mom_change_pp": 0.67,
+  "yoy_change_pp": 2.45
+ },
+ {
+  "month": "2014-10-01",
+  "vendor": "Intel",
+  "share_pct": 16.43,
+  "mom_change_pp": 0.16,
+  "yoy_change_pp": 4.01
+ },
+ {
+  "month": "2015-02-01",
+  "vendor": "Intel",
+  "share_pct": 17.1,
+  "mom_change_pp": 0.19,
+  "yoy_change_pp": 4.89
+ },
+ {
+  "month": "2015-03-01",
+  "vendor": "AMD",
+  "share_pct": 22.94,
+  "mom_change_pp": -0.02,
+  "yoy_change_pp": 9.78
+ },
+ {
+  "month": "2018-03-01",
+  "vendor": "NVIDIA",
+  "share_pct": 76.69,
+  "mom_change_pp": -3.04,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2018-11-01",
+  "vendor": "NVIDIA",
+  "share_pct": 70.21,
+  "mom_change_pp": -1.84,
+  "yoy_change_pp": -10.0
+ },
+ {
+  "month": "2020-04-01",
+  "vendor": "AMD",
+  "share_pct": 11.59,
+  "mom_change_pp": 0.33,
+  "yoy_change_pp": 1.44
+ },
+ {
+  "month": "2024-11-01",
+  "vendor": "NVIDIA",
+  "share_pct": 73.63,
+  "mom_change_pp": -1.92,
+  "yoy_change_pp": 1.18
+ },
+ {
+  "month": "2026-03-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.29,
+  "mom_change_pp": -1.34,
+  "yoy_change_pp": -0.83
+ },
+ {
+  "month": "2026-05-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.74,
+  "mom_change_pp": -0.71,
+  "yoy_change_pp": 0.36
+ },
+ {
+  "month": "2016-05-01",
+  "vendor": "Intel",
+  "share_pct": 15.26,
+  "mom_change_pp": -0.16,
+  "yoy_change_pp": -2.19
+ },
+ {
+  "month": "2020-01-01",
+  "vendor": "Intel",
+  "share_pct": 7.43,
+  "mom_change_pp": -0.54,
+  "yoy_change_pp": -2.08
+ },
+ {
+  "month": "2022-12-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.79,
+  "mom_change_pp": -0.1,
+  "yoy_change_pp": -0.24
+ },
+ {
+  "month": "2024-04-01",
+  "vendor": "NVIDIA",
+  "share_pct": 74.16,
+  "mom_change_pp": -0.8,
+  "yoy_change_pp": 0.85
+ },
+ {
+  "month": "2026-06-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.95,
+  "mom_change_pp": 0.21,
+  "yoy_change_pp": -0.38
+ },
+ {
+  "month": "2026-10-01",
+  "vendor": "Intel",
+  "share_pct": 5.91,
+  "mom_change_pp": 0.24,
+  "yoy_change_pp": 0.06
+ },
+ {
+  "month": "2013-08-01",
+  "vendor": "Intel",
+  "share_pct": 10.24,
+  "mom_change_pp": 0.1,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2016-04-01",
+  "vendor": "AMD",
+  "share_pct": 19.7,
+  "mom_change_pp": -0.38,
+  "yoy_change_pp": -2.74
+ },
+ {
+  "month": "2021-06-01",
+  "vendor": "Intel",
+  "share_pct": 6.57,
+  "mom_change_pp": 0.43,
+  "yoy_change_pp": -1.51
+ },
+ {
+  "month": "2022-08-01",
+  "vendor": "Intel",
+  "share_pct": 6.95,
+  "mom_change_pp": 0.01,
+  "yoy_change_pp": 0.57
+ },
+ {
+  "month": "2026-08-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.33,
+  "mom_change_pp": 0.89,
+  "yoy_change_pp": -1.12
+ },
+ {
+  "month": "2026-11-01",
+  "vendor": "AMD",
+  "share_pct": 14.16,
+  "mom_change_pp": 0.11,
+  "yoy_change_pp": 0.83
+ },
+ {
+  "month": "2015-11-01",
+  "vendor": "AMD",
+  "share_pct": 20.9,
+  "mom_change_pp": -0.93,
+  "yoy_change_pp": -1.7
+ },
+ {
+  "month": "2015-12-01",
+  "vendor": "NVIDIA",
+  "share_pct": 49.27,
+  "mom_change_pp": 0.81,
+  "yoy_change_pp": 4.2
+ },
+ {
+  "month": "2017-12-01",
+  "vendor": "NVIDIA",
+  "share_pct": 80.11,
+  "mom_change_pp": -0.1,
+  "yoy_change_pp": 26.56
+ },
+ {
+  "month": "2018-07-01",
+  "vendor": "AMD",
+  "share_pct": 9.49,
+  "mom_change_pp": -0.78,
+  "yoy_change_pp": -1.12
+ },
+ {
+  "month": "2019-11-01",
+  "vendor": "AMD",
+  "share_pct": 10.28,
+  "mom_change_pp": -0.19,
+  "yoy_change_pp": 0.28
+ },
+ {
+  "month": "2020-11-01",
+  "vendor": "AMD",
+  "share_pct": 12.2,
+  "mom_change_pp": 0.08,
+  "yoy_change_pp": 1.92
+ },
+ {
+  "month": "2023-06-01",
+  "vendor": "Intel",
+  "share_pct": 6.62,
+  "mom_change_pp": -0.07,
+  "yoy_change_pp": -0.32
+ },
+ {
+  "month": "2026-09-01",
+  "vendor": "NVIDIA",
+  "share_pct": 74.66,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2011-09-01",
+  "vendor": "NVIDIA",
+  "share_pct": 45.0,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-03-01",
+  "vendor": "Intel",
+  "share_pct": 12.5,
+  "mom_change_pp": 0.29,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2016-08-01",
+  "vendor": "NVIDIA",
+  "share_pct": 52.08,
+  "mom_change_pp": 1.2,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2017-11-01",
+  "vendor": "Intel",
+  "share_pct": 5.23,
+  "mom_change_pp": -1.37,
+  "yoy_change_pp": -10.56
+ },
+ {
+  "month": "2023-02-01",
+  "vendor": "NVIDIA",
+  "share_pct": 73.45,
+  "mom_change_pp": 1.42,
+  "yoy_change_pp": 0.16
+ },
+ {
+  "month": "2015-01-01",
+  "vendor": "Intel",
+  "share_pct": 16.91,
+  "mom_change_pp": -0.21,
+  "yoy_change_pp": 4.66
+ },
+ {
+  "month": "2015-05-01",
+  "vendor": "Intel",
+  "share_pct": 17.45,
+  "mom_change_pp": 0.25,
+  "yoy_change_pp": 3.86
+ },
+ {
+  "month": "2017-09-01",
+  "vendor": "Intel",
+  "share_pct": 10.75,
+  "mom_change_pp": -1.22,
+  "yoy_change_pp": -5.31
+ },
+ {
+  "month": "2020-07-01",
+  "vendor": "Intel",
+  "share_pct": 7.8,
+  "mom_change_pp": -0.28,
+  "yoy_change_pp": -0.65
+ },
+ {
+  "month": "2023-05-01",
+  "vendor": "AMD",
+  "share_pct": 10.34,
+  "mom_change_pp": -0.34,
+  "yoy_change_pp": -0.58
+ },
+ {
+  "month": "2016-02-01",
+  "vendor": "Intel",
+  "share_pct": 15.27,
+  "mom_change_pp": -0.7,
+  "yoy_change_pp": -1.83
+ },
+ {
+  "month": "2016-07-01",
+  "vendor": "NVIDIA",
+  "share_pct": 50.88,
+  "mom_change_pp": 2.02,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2016-12-01",
+  "vendor": "AMD",
+  "share_pct": 17.12,
+  "mom_change_pp": 0.38,
+  "yoy_change_pp": -3.46
+ },
+ {
+  "month": "2018-10-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.05,
+  "mom_change_pp": 0.66,
+  "yoy_change_pp": -4.22
+ },
+ {
+  "month": "2024-01-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.89,
+  "mom_change_pp": 0.74,
+  "yoy_change_pp": -0.14
+ },
+ {
+  "month": "2024-02-01",
+  "vendor": "Intel",
+  "share_pct": 5.55,
+  "mom_change_pp": -0.75,
+  "yoy_change_pp": -1.07
+ },
+ {
+  "month": "2024-07-01",
+  "vendor": "AMD",
+  "share_pct": 10.98,
+  "mom_change_pp": -0.13,
+  "yoy_change_pp": 0.05
+ },
+ {
+  "month": "2024-12-01",
+  "vendor": "AMD",
+  "share_pct": 12.9,
+  "mom_change_pp": 0.71,
+  "yoy_change_pp": 1.32
+ },
+ {
+  "month": "2025-09-01",
+  "vendor": "AMD",
+  "share_pct": 13.62,
+  "mom_change_pp": 0.45,
+  "yoy_change_pp": 2.89
+ },
+ {
+  "month": "2026-02-01",
+  "vendor": "NVIDIA",
+  "share_pct": 81.62,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2012-03-01",
+  "vendor": "AMD",
+  "share_pct": 23.03,
+  "mom_change_pp": -5.67,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2013-07-01",
+  "vendor": "AMD",
+  "share_pct": 16.98,
+  "mom_change_pp": 0.26,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-08-01",
+  "vendor": "Intel",
+  "share_pct": 15.35,
+  "mom_change_pp": -0.02,
+  "yoy_change_pp": 5.11
+ },
+ {
+  "month": "2014-09-01",
+  "vendor": "NVIDIA",
+  "share_pct": 45.01,
+  "mom_change_pp": 8.96,
+  "yoy_change_pp": 8.13
+ },
+ {
+  "month": "2018-05-01",
+  "vendor": "NVIDIA",
+  "share_pct": 69.76,
+  "mom_change_pp": -0.97,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2021-12-01",
+  "vendor": "NVIDIA",
+  "share_pct": 73.03,
+  "mom_change_pp": 0.66,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2026-04-01",
+  "vendor": "AMD",
+  "share_pct": 13.9,
+  "mom_change_pp": -0.09,
+  "yoy_change_pp": 0.5
+ },
+ {
+  "month": "2011-10-01",
+  "vendor": "NVIDIA",
+  "share_pct": 44.98,
+  "mom_change_pp": -0.02,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2012-01-01",
+  "vendor": "NVIDIA",
+  "share_pct": 45.83,
+  "mom_change_pp": 0.58,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-05-01",
+  "vendor": "Intel",
+  "share_pct": 13.59,
+  "mom_change_pp": 1.09,
+  "yoy_change_pp": 3.78
+ },
+ {
+  "month": "2018-12-01",
+  "vendor": "NVIDIA",
+  "share_pct": 69.6,
+  "mom_change_pp": -0.61,
+  "yoy_change_pp": -10.51
+ },
+ {
+  "month": "2020-12-01",
+  "vendor": "AMD",
+  "share_pct": 10.61,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2021-08-01",
+  "vendor": "NVIDIA",
+  "share_pct": 73.55,
+  "mom_change_pp": 2.16,
+  "yoy_change_pp": 3.05
+ },
+ {
+  "month": "2021-09-01",
+  "vendor": "AMD",
+  "share_pct": 10.52,
+  "mom_change_pp": 1.94,
+  "yoy_change_pp": -1.65
+ },
+ {
+  "month": "2021-10-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.01,
+  "mom_change_pp": -0.91,
+  "yoy_change_pp": 1.62
+ },
+ {
+  "month": "2023-04-01",
+  "vendor": "AMD",
+  "share_pct": 10.68,
+  "mom_change_pp": 0.43,
+  "yoy_change_pp": 0.34
+ },
+ {
+  "month": "2023-10-01",
+  "vendor": "NVIDIA",
+  "share_pct": 78.92,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2024-09-01",
+  "vendor": "AMD",
+  "share_pct": 10.73,
+  "mom_change_pp": -0.33,
+  "yoy_change_pp": 0.66
+ },
+ {
+  "month": "2012-04-01",
+  "vendor": "Intel",
+  "share_pct": 6.34,
+  "mom_change_pp": 0.61,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2018-02-01",
+  "vendor": "AMD",
+  "share_pct": 4.45,
+  "mom_change_pp": 0.07,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2019-04-01",
+  "vendor": "AMD",
+  "share_pct": 10.15,
+  "mom_change_pp": 0.21,
+  "yoy_change_pp": -0.05
+ },
+ {
+  "month": "2019-06-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.67,
+  "mom_change_pp": 1.44,
+  "yoy_change_pp": 1.87
+ },
+ {
+  "month": "2019-09-01",
+  "vendor": "AMD",
+  "share_pct": 10.14,
+  "mom_change_pp": 0.42,
+  "yoy_change_pp": 0.44
+ },
+ {
+  "month": "2021-07-01",
+  "vendor": "AMD",
+  "share_pct": 10.63,
+  "mom_change_pp": 0.18,
+  "yoy_change_pp": -1.29
+ },
+ {
+  "month": "2022-09-01",
+  "vendor": "NVIDIA",
+  "share_pct": 74.69,
+  "mom_change_pp": 1.45,
+  "yoy_change_pp": 1.77
+ },
+ {
+  "month": "2022-11-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.89,
+  "mom_change_pp": -3.35,
+  "yoy_change_pp": 0.52
+ },
+ {
+  "month": "2024-03-01",
+  "vendor": "AMD",
+  "share_pct": 10.45,
+  "mom_change_pp": -0.13,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2025-05-01",
+  "vendor": "Intel",
+  "share_pct": 5.74,
+  "mom_change_pp": 0.3,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2025-11-01",
+  "vendor": "AMD",
+  "share_pct": 13.33,
+  "mom_change_pp": -0.19,
+  "yoy_change_pp": 1.14
+ },
+ {
+  "month": "2013-12-01",
+  "vendor": "AMD",
+  "share_pct": 13.18,
+  "mom_change_pp": -2.27,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2015-09-01",
+  "vendor": "AMD",
+  "share_pct": 21.83,
+  "mom_change_pp": -0.44,
+  "yoy_change_pp": -1.01
+ },
+ {
+  "month": "2019-10-01",
+  "vendor": "AMD",
+  "share_pct": 10.47,
+  "mom_change_pp": 0.33,
+  "yoy_change_pp": 1.12
+ },
+ {
+  "month": "2021-01-01",
+  "vendor": "AMD",
+  "share_pct": 12.19,
+  "mom_change_pp": -0.01,
+  "yoy_change_pp": 1.23
+ },
+ {
+  "month": "2022-10-01",
+  "vendor": "NVIDIA",
+  "share_pct": 76.24,
+  "mom_change_pp": 1.55,
+  "yoy_change_pp": 4.23
+ },
+ {
+  "month": "2024-05-01",
+  "vendor": "AMD",
+  "share_pct": 12.22,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2025-01-01",
+  "vendor": "Intel",
+  "share_pct": 5.34,
+  "mom_change_pp": -1.03,
+  "yoy_change_pp": -0.96
+ },
+ {
+  "month": "2011-11-01",
+  "vendor": "AMD",
+  "share_pct": 27.75,
+  "mom_change_pp": 0.1,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-04-01",
+  "vendor": "NVIDIA",
+  "share_pct": 37.72,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2016-01-01",
+  "vendor": "Intel",
+  "share_pct": 15.97,
+  "mom_change_pp": -0.28,
+  "yoy_change_pp": -0.94
+ },
+ {
+  "month": "2018-08-01",
+  "vendor": "NVIDIA",
+  "share_pct": 70.13,
+  "mom_change_pp": -2.01,
+  "yoy_change_pp": 6.98
+ },
+ {
+  "month": "2019-05-01",
+  "vendor": "NVIDIA",
+  "share_pct": 70.23,
+  "mom_change_pp": -0.29,
+  "yoy_change_pp": 0.47
+ },
+ {
+  "month": "2022-04-01",
+  "vendor": "AMD",
+  "share_pct": 10.34,
+  "mom_change_pp": 0.73,
+  "yoy_change_pp": -1.52
+ },
+ {
+  "month": "2023-03-01",
+  "vendor": "AMD",
+  "share_pct": 5.88,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2023-08-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.44,
+  "mom_change_pp": 1.47,
+  "yoy_change_pp": -0.8
+ },
+ {
+  "month": "2023-09-01",
+  "vendor": "Intel",
+  "share_pct": 3.77,
+  "mom_change_pp": -2.86,
+  "yoy_change_pp": -2.47
+ },
+ {
+  "month": "2014-06-01",
+  "vendor": "NVIDIA",
+  "share_pct": 35.8,
+  "mom_change_pp": -1.17,
+  "yoy_change_pp": -1.08
+ },
+ {
+  "month": "2014-12-01",
+  "vendor": "NVIDIA",
+  "share_pct": 45.07,
+  "mom_change_pp": 0.1,
+  "yoy_change_pp": 9.33
+ },
+ {
+  "month": "2017-06-01",
+  "vendor": "AMD",
+  "share_pct": 10.76,
+  "mom_change_pp": -6.36,
+  "yoy_change_pp": -7.24
+ },
+ {
+  "month": "2017-10-01",
+  "vendor": "Intel",
+  "share_pct": 6.6,
+  "mom_change_pp": -4.15,
+  "yoy_change_pp": -9.63
+ },
+ {
+  "month": "2019-01-01",
+  "vendor": "AMD",
+  "share_pct": 10.45,
+  "mom_change_pp": 0.39,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2019-03-01",
+  "vendor": "NVIDIA",
+  "share_pct": 70.11,
+  "mom_change_pp": -0.3,
+  "yoy_change_pp": -6.58
+ },
+ {
+  "month": "2021-03-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.06,
+  "mom_change_pp": -0.01,
+  "yoy_change_pp": 1.02
+ },
+ {
+  "month": "2024-08-01",
+  "vendor": "AMD",
+  "share_pct": 11.06,
+  "mom_change_pp": 0.08,
+  "yoy_change_pp": 0.14
+ },
+ {
+  "month": "2025-07-01",
+  "vendor": "AMD",
+  "share_pct": 13.59,
+  "mom_change_pp": 0.18,
+  "yoy_change_pp": 2.61
+ },
+ {
+  "month": "2017-07-01",
+  "vendor": "AMD",
+  "share_pct": 10.61,
+  "mom_change_pp": -0.15,
+  "yoy_change_pp": -7.3
+ },
+ {
+  "month": "2021-02-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.07,
+  "mom_change_pp": 0.49,
+  "yoy_change_pp": 0.98
+ },
+ {
+  "month": "2022-06-01",
+  "vendor": "AMD",
+  "share_pct": 10.21,
+  "mom_change_pp": -0.71,
+  "yoy_change_pp": -0.24
+ },
+ {
+  "month": "2023-12-01",
+  "vendor": "AMD",
+  "share_pct": 11.58,
+  "mom_change_pp": 0.06,
+  "yoy_change_pp": 1.16
+ },
+ {
+  "month": "2025-06-01",
+  "vendor": "AMD",
+  "share_pct": 13.41,
+  "mom_change_pp": -0.19,
+  "yoy_change_pp": 2.3
+ },
+ {
+  "month": "2025-08-01",
+  "vendor": "Intel",
+  "share_pct": 5.36,
+  "mom_change_pp": -0.31,
+  "yoy_change_pp": -0.03
+ },
+ {
+  "month": "2026-01-01",
+  "vendor": "Intel",
+  "share_pct": 5.42,
+  "mom_change_pp": -0.29,
+  "yoy_change_pp": 0.08
+ },
+ {
+  "month": "2014-02-01",
+  "vendor": "AMD",
+  "share_pct": 13.45,
+  "mom_change_pp": -0.1,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2015-04-01",
+  "vendor": "AMD",
+  "share_pct": 22.44,
+  "mom_change_pp": -0.5,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2018-01-01",
+  "vendor": "Intel",
+  "share_pct": 4.45,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2020-02-01",
+  "vendor": "Intel",
+  "share_pct": 7.92,
+  "mom_change_pp": 0.49,
+  "yoy_change_pp": -0.92
+ },
+ {
+  "month": "2025-10-01",
+  "vendor": "Intel",
+  "share_pct": 5.85,
+  "mom_change_pp": 0.4,
+  "yoy_change_pp": -0.17
+ },
+ {
+  "month": "2012-02-01",
+  "vendor": "NVIDIA",
+  "share_pct": 44.52,
+  "mom_change_pp": -1.31,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2013-06-01",
+  "vendor": "NVIDIA",
+  "share_pct": 36.88,
+  "mom_change_pp": 0.11,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2013-10-01",
+  "vendor": "AMD",
+  "share_pct": 15.44,
+  "mom_change_pp": -1.64,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2016-09-01",
+  "vendor": "NVIDIA",
+  "share_pct": 52.42,
+  "mom_change_pp": 0.34,
+  "yoy_change_pp": 4.97
+ },
+ {
+  "month": "2019-08-01",
+  "vendor": "NVIDIA",
+  "share_pct": 70.57,
+  "mom_change_pp": -0.47,
+  "yoy_change_pp": 0.44
+ },
+ {
+  "month": "2020-09-01",
+  "vendor": "AMD",
+  "share_pct": 12.17,
+  "mom_change_pp": 0.37,
+  "yoy_change_pp": 2.03
+ },
+ {
+  "month": "2021-11-01",
+  "vendor": "Intel",
+  "share_pct": 6.89,
+  "mom_change_pp": -0.05,
+  "yoy_change_pp": -0.4
+ },
+ {
+  "month": "2022-03-01",
+  "vendor": "NVIDIA",
+  "share_pct": 73.89,
+  "mom_change_pp": 0.6,
+  "yoy_change_pp": 1.83
+ },
+ {
+  "month": "2023-07-01",
+  "vendor": "NVIDIA",
+  "share_pct": 70.97,
+  "mom_change_pp": -2.19,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-10-01",
+  "vendor": "NVIDIA",
+  "share_pct": 44.97,
+  "mom_change_pp": -0.04,
+  "yoy_change_pp": 9.19
+ },
+ {
+  "month": "2015-02-01",
+  "vendor": "NVIDIA",
+  "share_pct": 45.71,
+  "mom_change_pp": 0.1,
+  "yoy_change_pp": 8.91
+ },
+ {
+  "month": "2018-03-01",
+  "vendor": "Intel",
+  "share_pct": 5.66,
+  "mom_change_pp": 1.06,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2018-11-01",
+  "vendor": "Intel",
+  "share_pct": 9.15,
+  "mom_change_pp": 1.07,
+  "yoy_change_pp": 3.92
+ },
+ {
+  "month": "2020-06-01",
+  "vendor": "AMD",
+  "share_pct": 12.04,
+  "mom_change_pp": 0.17,
+  "yoy_change_pp": 2.27
+ },
+ {
+  "month": "2021-05-01",
+  "vendor": "AMD",
+  "share_pct": 12.01,
+  "mom_change_pp": 0.15,
+  "yoy_change_pp": 0.14
+ },
+ {
+  "month": "2024-11-01",
+  "vendor": "Intel",
+  "share_pct": 5.37,
+  "mom_change_pp": -0.65,
+  "yoy_change_pp": -0.88
+ },
+ {
+  "month": "2026-03-01",
+  "vendor": "Intel",
+  "share_pct": 6.02,
+  "mom_change_pp": 0.6,
+  "yoy_change_pp": 0.36
+ },
+ {
+  "month": "2026-05-01",
+  "vendor": "Intel",
+  "share_pct": 5.71,
+  "mom_change_pp": 0.25,
+  "yoy_change_pp": -0.03
+ },
+ {
+  "month": "2016-05-01",
+  "vendor": "NVIDIA",
+  "share_pct": 51.33,
+  "mom_change_pp": -0.05,
+  "yoy_change_pp": 4.99
+ },
+ {
+  "month": "2020-01-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.81,
+  "mom_change_pp": -0.07,
+  "yoy_change_pp": 2.42
+ },
+ {
+  "month": "2022-01-01",
+  "vendor": "AMD",
+  "share_pct": 10.19,
+  "mom_change_pp": 0.02,
+  "yoy_change_pp": -2.0
+ },
+ {
+  "month": "2022-12-01",
+  "vendor": "Intel",
+  "share_pct": 7.47,
+  "mom_change_pp": 0.83,
+  "yoy_change_pp": 0.87
+ },
+ {
+  "month": "2024-04-01",
+  "vendor": "Intel",
+  "share_pct": 5.66,
+  "mom_change_pp": -0.01,
+  "yoy_change_pp": -0.85
+ },
+ {
+  "month": "2026-06-01",
+  "vendor": "Intel",
+  "share_pct": 5.79,
+  "mom_change_pp": 0.08,
+  "yoy_change_pp": 0.24
+ },
+ {
+  "month": "2026-10-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.42,
+  "mom_change_pp": -0.91,
+  "yoy_change_pp": -0.46
+ },
+ {
+  "month": "2013-08-01",
+  "vendor": "NVIDIA",
+  "share_pct": 37.03,
+  "mom_change_pp": -0.17,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2016-06-01",
+  "vendor": "AMD",
+  "share_pct": 18.0,
+  "mom_change_pp": -2.15,
+  "yoy_change_pp": -4.27
+ },
+ {
+  "month": "2019-07-01",
+  "vendor": "AMD",
+  "share_pct": 9.45,
+  "mom_change_pp": -0.32,
+  "yoy_change_pp": -0.04
+ },
+ {
+  "month": "2021-06-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.74,
+  "mom_change_pp": 0.5,
+  "yoy_change_pp": 2.39
+ },
+ {
+  "month": "2022-08-01",
+  "vendor": "NVIDIA",
+  "share_pct": 73.24,
+  "mom_change_pp": 0.4,
+  "yoy_change_pp": -0.31
+ },
+ {
+  "month": "2026-08-01",
+  "vendor": "Intel",
+  "share_pct": 5.67,
+  "mom_change_pp": -0.33,
+  "yoy_change_pp": 0.31
+ },
+ {
+  "month": "2015-12-01",
+  "vendor": "Intel",
+  "share_pct": 16.25,
+  "mom_change_pp": -0.23,
+  "yoy_change_pp": -0.87
+ },
+ {
+  "month": "2017-12-01",
+  "vendor": "Intel",
+  "share_pct": 5.05,
+  "mom_change_pp": -0.18,
+  "yoy_change_pp": -10.66
+ },
+ {
+  "month": "2019-02-01",
+  "vendor": "AMD",
+  "share_pct": 9.71,
+  "mom_change_pp": -0.74,
+  "yoy_change_pp": 5.26
+ },
+ {
+  "month": "2023-06-01",
+  "vendor": "NVIDIA",
+  "share_pct": 73.16,
+  "mom_change_pp": -0.34,
+  "yoy_change_pp": 0.32
+ },
+ {
+  "month": "2026-09-01",
+  "vendor": "Intel",
+  "share_pct": 4.85,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2011-12-01",
+  "vendor": "NVIDIA",
+  "share_pct": 45.25,
+  "mom_change_pp": 0.31,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-03-01",
+  "vendor": "NVIDIA",
+  "share_pct": 36.32,
+  "mom_change_pp": -0.48,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2016-08-01",
+  "vendor": "Intel",
+  "share_pct": 15.88,
+  "mom_change_pp": -0.15,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2017-11-01",
+  "vendor": "NVIDIA",
+  "share_pct": 80.21,
+  "mom_change_pp": 3.94,
+  "yoy_change_pp": 27.08
+ },
+ {
+  "month": "2018-06-01",
+  "vendor": "AMD",
+  "share_pct": 10.27,
+  "mom_change_pp": -0.18,
+  "yoy_change_pp": -0.49
+ },
+ {
+  "month": "2020-05-01",
+  "vendor": "AMD",
+  "share_pct": 11.87,
+  "mom_change_pp": 0.28,
+  "yoy_change_pp": 2.09
+ },
+ {
+  "month": "2020-10-01",
+  "vendor": "AMD",
+  "share_pct": 12.12,
+  "mom_change_pp": -0.05,
+  "yoy_change_pp": 1.65
+ },
+ {
+  "month": "2023-02-01",
+  "vendor": "Intel",
+  "share_pct": 6.62,
+  "mom_change_pp": -0.9,
+  "yoy_change_pp": 0.02
+ },
+ {
+  "month": "2013-11-01",
+  "vendor": "AMD",
+  "share_pct": 15.45,
+  "mom_change_pp": 0.01,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2015-01-01",
+  "vendor": "NVIDIA",
+  "share_pct": 45.61,
+  "mom_change_pp": 0.54,
+  "yoy_change_pp": 8.32
+ },
+ {
+  "month": "2015-05-01",
+  "vendor": "NVIDIA",
+  "share_pct": 46.34,
+  "mom_change_pp": -0.33,
+  "yoy_change_pp": 9.37
+ },
+ {
+  "month": "2017-09-01",
+  "vendor": "NVIDIA",
+  "share_pct": 63.05,
+  "mom_change_pp": -0.1,
+  "yoy_change_pp": 10.63
+ },
+ {
+  "month": "2020-07-01",
+  "vendor": "NVIDIA",
+  "share_pct": 70.39,
+  "mom_change_pp": 0.04,
+  "yoy_change_pp": -0.65
+ },
+ {
+  "month": "2016-02-01",
+  "vendor": "NVIDIA",
+  "share_pct": 50.98,
+  "mom_change_pp": 1.17,
+  "yoy_change_pp": 5.27
+ },
+ {
+  "month": "2016-07-01",
+  "vendor": "Intel",
+  "share_pct": 16.03,
+  "mom_change_pp": 2.44,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2016-11-01",
+  "vendor": "AMD",
+  "share_pct": 16.74,
+  "mom_change_pp": -0.81,
+  "yoy_change_pp": -4.16
+ },
+ {
+  "month": "2018-04-01",
+  "vendor": "AMD",
+  "share_pct": 10.2,
+  "mom_change_pp": 4.02,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2018-10-01",
+  "vendor": "Intel",
+  "share_pct": 8.08,
+  "mom_change_pp": -0.51,
+  "yoy_change_pp": 1.48
+ },
+ {
+  "month": "2024-01-01",
+  "vendor": "Intel",
+  "share_pct": 6.3,
+  "mom_change_pp": -0.01,
+  "yoy_change_pp": -1.22
+ },
+ {
+  "month": "2024-02-01",
+  "vendor": "NVIDIA",
+  "share_pct": 74.41,
+  "mom_change_pp": 2.52,
+  "yoy_change_pp": 0.96
+ },
+ {
+  "month": "2025-02-01",
+  "vendor": "AMD",
+  "share_pct": 8.39,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2025-12-01",
+  "vendor": "AMD",
+  "share_pct": 13.85,
+  "mom_change_pp": 0.52,
+  "yoy_change_pp": 0.95
+ },
+ {
+  "month": "2026-02-01",
+  "vendor": "Intel",
+  "share_pct": 2.71,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2026-07-01",
+  "vendor": "AMD",
+  "share_pct": 13.86,
+  "mom_change_pp": 0.13,
+  "yoy_change_pp": 0.27
+ },
+ {
+  "month": "2013-09-01",
+  "vendor": "AMD",
+  "share_pct": 17.08,
+  "mom_change_pp": -0.28,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-08-01",
+  "vendor": "NVIDIA",
+  "share_pct": 36.05,
+  "mom_change_pp": 0.64,
+  "yoy_change_pp": -0.98
+ },
+ {
+  "month": "2014-09-01",
+  "vendor": "Intel",
+  "share_pct": 16.27,
+  "mom_change_pp": 0.92,
+  "yoy_change_pp": 4.81
+ },
+ {
+  "month": "2015-06-01",
+  "vendor": "AMD",
+  "share_pct": 22.27,
+  "mom_change_pp": -0.48,
+  "yoy_change_pp": 10.2
+ },
+ {
+  "month": "2016-10-01",
+  "vendor": "AMD",
+  "share_pct": 17.55,
+  "mom_change_pp": -0.16,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2018-05-01",
+  "vendor": "Intel",
+  "share_pct": 9.0,
+  "mom_change_pp": 0.52,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2021-12-01",
+  "vendor": "Intel",
+  "share_pct": 6.6,
+  "mom_change_pp": -0.29,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2024-06-01",
+  "vendor": "AMD",
+  "share_pct": 11.11,
+  "mom_change_pp": -0.24,
+  "yoy_change_pp": 0.83
+ },
+ {
+  "month": "2014-01-01",
+  "vendor": "AMD",
+  "share_pct": 13.55,
+  "mom_change_pp": 0.37,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-05-01",
+  "vendor": "NVIDIA",
+  "share_pct": 36.97,
+  "mom_change_pp": 0.65,
+  "yoy_change_pp": 0.2
+ },
+ {
+  "month": "2017-08-01",
+  "vendor": "AMD",
+  "share_pct": 12.58,
+  "mom_change_pp": 1.97,
+  "yoy_change_pp": -5.17
+ },
+ {
+  "month": "2018-12-01",
+  "vendor": "Intel",
+  "share_pct": 9.41,
+  "mom_change_pp": 0.26,
+  "yoy_change_pp": 4.36
+ },
+ {
+  "month": "2021-08-01",
+  "vendor": "Intel",
+  "share_pct": 6.38,
+  "mom_change_pp": -0.78,
+  "yoy_change_pp": -1.38
+ },
+ {
+  "month": "2021-10-01",
+  "vendor": "Intel",
+  "share_pct": 6.94,
+  "mom_change_pp": 0.07,
+  "yoy_change_pp": -0.76
+ },
+ {
+  "month": "2022-02-01",
+  "vendor": "AMD",
+  "share_pct": 10.0,
+  "mom_change_pp": -0.19,
+  "yoy_change_pp": -1.87
+ },
+ {
+  "month": "2023-10-01",
+  "vendor": "Intel",
+  "share_pct": 4.51,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2012-04-01",
+  "vendor": "NVIDIA",
+  "share_pct": 37.95,
+  "mom_change_pp": -1.27,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2016-03-01",
+  "vendor": "AMD",
+  "share_pct": 20.08,
+  "mom_change_pp": -0.52,
+  "yoy_change_pp": -2.86
+ },
+ {
+  "month": "2019-06-01",
+  "vendor": "Intel",
+  "share_pct": 7.65,
+  "mom_change_pp": -1.02,
+  "yoy_change_pp": -1.4
+ },
+ {
+  "month": "2019-12-01",
+  "vendor": "AMD",
+  "share_pct": 10.06,
+  "mom_change_pp": -0.22,
+  "yoy_change_pp": -0.0
+ },
+ {
+  "month": "2022-09-01",
+  "vendor": "Intel",
+  "share_pct": 6.24,
+  "mom_change_pp": -0.71,
+  "yoy_change_pp": -0.63
+ },
+ {
+  "month": "2022-11-01",
+  "vendor": "Intel",
+  "share_pct": 6.64,
+  "mom_change_pp": 0.88,
+  "yoy_change_pp": -0.25
+ },
+ {
+  "month": "2025-05-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.38,
+  "mom_change_pp": -0.79,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2022-10-01",
+  "vendor": "Intel",
+  "share_pct": 5.76,
+  "mom_change_pp": -0.48,
+  "yoy_change_pp": -1.18
+ },
+ {
+  "month": "2025-01-01",
+  "vendor": "NVIDIA",
+  "share_pct": 73.95,
+  "mom_change_pp": 0.47,
+  "yoy_change_pp": 2.06
+ },
+ {
+  "month": "2025-04-01",
+  "vendor": "AMD",
+  "share_pct": 13.4,
+  "mom_change_pp": 0.5,
+  "yoy_change_pp": 2.05
+ },
+ {
+  "month": "2013-05-01",
+  "vendor": "AMD",
+  "share_pct": 16.52,
+  "mom_change_pp": -6.05,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-04-01",
+  "vendor": "Intel",
+  "share_pct": 13.65,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2016-01-01",
+  "vendor": "NVIDIA",
+  "share_pct": 49.81,
+  "mom_change_pp": 0.54,
+  "yoy_change_pp": 4.2
+ },
+ {
+  "month": "2018-08-01",
+  "vendor": "Intel",
+  "share_pct": 9.13,
+  "mom_change_pp": 0.86,
+  "yoy_change_pp": -2.84
+ },
+ {
+  "month": "2019-05-01",
+  "vendor": "Intel",
+  "share_pct": 8.67,
+  "mom_change_pp": 0.4,
+  "yoy_change_pp": -0.33
+ },
+ {
+  "month": "2020-03-01",
+  "vendor": "AMD",
+  "share_pct": 11.26,
+  "mom_change_pp": -0.03,
+  "yoy_change_pp": 1.32
+ },
+ {
+  "month": "2021-04-01",
+  "vendor": "AMD",
+  "share_pct": 11.86,
+  "mom_change_pp": -0.09,
+  "yoy_change_pp": 0.27
+ },
+ {
+  "month": "2023-01-01",
+  "vendor": "AMD",
+  "share_pct": 10.81,
+  "mom_change_pp": 0.39,
+  "yoy_change_pp": 0.62
+ },
+ {
+  "month": "2023-08-01",
+  "vendor": "Intel",
+  "share_pct": 6.63,
+  "mom_change_pp": -0.48,
+  "yoy_change_pp": -0.32
+ },
+ {
+  "month": "2023-09-01",
+  "vendor": "NVIDIA",
+  "share_pct": 74.32,
+  "mom_change_pp": 1.88,
+  "yoy_change_pp": -0.37
+ },
+ {
+  "month": "2014-06-01",
+  "vendor": "Intel",
+  "share_pct": 14.23,
+  "mom_change_pp": 0.64,
+  "yoy_change_pp": 4.36
+ },
+ {
+  "month": "2014-12-01",
+  "vendor": "Intel",
+  "share_pct": 17.12,
+  "mom_change_pp": 0.5,
+  "yoy_change_pp": 4.65
+ },
+ {
+  "month": "2017-10-01",
+  "vendor": "NVIDIA",
+  "share_pct": 76.27,
+  "mom_change_pp": 13.22,
+  "yoy_change_pp": 23.8
+ },
+ {
+  "month": "2019-03-01",
+  "vendor": "Intel",
+  "share_pct": 9.08,
+  "mom_change_pp": 0.24,
+  "yoy_change_pp": 3.42
+ },
+ {
+  "month": "2021-03-01",
+  "vendor": "Intel",
+  "share_pct": 6.35,
+  "mom_change_pp": -0.25,
+  "yoy_change_pp": -1.76
+ },
+ {
+  "month": "2020-08-01",
+  "vendor": "AMD",
+  "share_pct": 11.8,
+  "mom_change_pp": -0.12,
+  "yoy_change_pp": 2.08
+ },
+ {
+  "month": "2021-02-01",
+  "vendor": "Intel",
+  "share_pct": 6.6,
+  "mom_change_pp": -0.32,
+  "yoy_change_pp": -1.32
+ },
+ {
+  "month": "2023-11-01",
+  "vendor": "AMD",
+  "share_pct": 11.52,
+  "mom_change_pp": 1.45,
+  "yoy_change_pp": 1.06
+ },
+ {
+  "month": "2024-10-01",
+  "vendor": "AMD",
+  "share_pct": 11.63,
+  "mom_change_pp": 0.9,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2025-08-01",
+  "vendor": "NVIDIA",
+  "share_pct": 73.45,
+  "mom_change_pp": 1.72,
+  "yoy_change_pp": -0.85
+ },
+ {
+  "month": "2026-01-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.63,
+  "mom_change_pp": 1.08,
+  "yoy_change_pp": -1.32
+ },
+ {
+  "month": "2014-02-01",
+  "vendor": "NVIDIA",
+  "share_pct": 36.8,
+  "mom_change_pp": -0.49,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-07-01",
+  "vendor": "Intel",
+  "share_pct": 15.37,
+  "mom_change_pp": 1.14,
+  "yoy_change_pp": 5.23
+ },
+ {
+  "month": "2015-04-01",
+  "vendor": "NVIDIA",
+  "share_pct": 46.67,
+  "mom_change_pp": 1.05,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2022-05-01",
+  "vendor": "Intel",
+  "share_pct": 5.76,
+  "mom_change_pp": -0.95,
+  "yoy_change_pp": -0.38
+ },
+ {
+  "month": "2022-07-01",
+  "vendor": "Intel",
+  "share_pct": 4.7,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2012-02-01",
+  "vendor": "AMD",
+  "share_pct": 28.7,
+  "mom_change_pp": 0.83,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2013-06-01",
+  "vendor": "AMD",
+  "share_pct": 16.72,
+  "mom_change_pp": 0.2,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2013-10-01",
+  "vendor": "NVIDIA",
+  "share_pct": 35.78,
+  "mom_change_pp": -1.1,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-11-01",
+  "vendor": "Intel",
+  "share_pct": 16.62,
+  "mom_change_pp": 0.19,
+  "yoy_change_pp": 4.8
+ },
+ {
+  "month": "2016-09-01",
+  "vendor": "AMD",
+  "share_pct": 17.71,
+  "mom_change_pp": -0.04,
+  "yoy_change_pp": -4.12
+ },
+ {
+  "month": "2018-09-01",
+  "vendor": "Intel",
+  "share_pct": 8.59,
+  "mom_change_pp": -0.54,
+  "yoy_change_pp": -2.16
+ },
+ {
+  "month": "2019-08-01",
+  "vendor": "AMD",
+  "share_pct": 9.72,
+  "mom_change_pp": 0.27,
+  "yoy_change_pp": -0.31
+ },
+ {
+  "month": "2020-09-01",
+  "vendor": "NVIDIA",
+  "share_pct": 70.52,
+  "mom_change_pp": 0.02,
+  "yoy_change_pp": -0.32
+ },
+ {
+  "month": "2022-03-01",
+  "vendor": "AMD",
+  "share_pct": 9.61,
+  "mom_change_pp": -0.39,
+  "yoy_change_pp": -2.34
+ },
+ {
+  "month": "2023-07-01",
+  "vendor": "AMD",
+  "share_pct": 10.93,
+  "mom_change_pp": 0.65,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2025-03-01",
+  "vendor": "Intel",
+  "share_pct": 5.66,
+  "mom_change_pp": 0.32,
+  "yoy_change_pp": -0.01
+ },
+ {
+  "month": "2014-10-01",
+  "vendor": "AMD",
+  "share_pct": 22.64,
+  "mom_change_pp": -0.2,
+  "yoy_change_pp": 7.2
+ },
+ {
+  "month": "2015-02-01",
+  "vendor": "AMD",
+  "share_pct": 22.96,
+  "mom_change_pp": 0.57,
+  "yoy_change_pp": 9.51
+ },
+ {
+  "month": "2015-03-01",
+  "vendor": "Intel",
+  "share_pct": 17.51,
+  "mom_change_pp": 0.41,
+  "yoy_change_pp": 5.01
+ },
+ {
+  "month": "2020-04-01",
+  "vendor": "Intel",
+  "share_pct": 8.52,
+  "mom_change_pp": 0.41,
+  "yoy_change_pp": 0.25
+ },
+ {
+  "month": "2020-06-01",
+  "vendor": "NVIDIA",
+  "share_pct": 70.35,
+  "mom_change_pp": 0.93,
+  "yoy_change_pp": -1.32
+ },
+ {
+  "month": "2021-05-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.24,
+  "mom_change_pp": -0.49,
+  "yoy_change_pp": 2.82
+ },
+ {
+  "month": "2016-05-01",
+  "vendor": "AMD",
+  "share_pct": 20.15,
+  "mom_change_pp": 0.45,
+  "yoy_change_pp": -2.6
+ },
+ {
+  "month": "2020-01-01",
+  "vendor": "AMD",
+  "share_pct": 10.96,
+  "mom_change_pp": 0.9,
+  "yoy_change_pp": 0.51
+ },
+ {
+  "month": "2022-01-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.27,
+  "mom_change_pp": -0.76,
+  "yoy_change_pp": 0.69
+ },
+ {
+  "month": "2026-10-01",
+  "vendor": "AMD",
+  "share_pct": 14.05,
+  "mom_change_pp": 0.6,
+  "yoy_change_pp": 0.53
+ },
+ {
+  "month": "2013-08-01",
+  "vendor": "AMD",
+  "share_pct": 17.36,
+  "mom_change_pp": 0.38,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2016-04-01",
+  "vendor": "Intel",
+  "share_pct": 15.42,
+  "mom_change_pp": -0.13,
+  "yoy_change_pp": -1.78
+ },
+ {
+  "month": "2016-06-01",
+  "vendor": "NVIDIA",
+  "share_pct": 48.86,
+  "mom_change_pp": -2.47,
+  "yoy_change_pp": 2.71
+ },
+ {
+  "month": "2019-07-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.04,
+  "mom_change_pp": -0.63,
+  "yoy_change_pp": -1.1
+ },
+ {
+  "month": "2021-06-01",
+  "vendor": "AMD",
+  "share_pct": 10.45,
+  "mom_change_pp": -1.56,
+  "yoy_change_pp": -1.59
+ },
+ {
+  "month": "2022-08-01",
+  "vendor": "AMD",
+  "share_pct": 10.4,
+  "mom_change_pp": 0.19,
+  "yoy_change_pp": 1.82
+ },
+ {
+  "month": "2026-11-01",
+  "vendor": "Intel",
+  "share_pct": 5.84,
+  "mom_change_pp": -0.07,
+  "yoy_change_pp": 0.4
+ },
+ {
+  "month": "2015-11-01",
+  "vendor": "Intel",
+  "share_pct": 16.48,
+  "mom_change_pp": -0.67,
+  "yoy_change_pp": -0.14
+ },
+ {
+  "month": "2018-07-01",
+  "vendor": "Intel",
+  "share_pct": 8.27,
+  "mom_change_pp": -0.78,
+  "yoy_change_pp": -5.35
+ },
+ {
+  "month": "2019-02-01",
+  "vendor": "NVIDIA",
+  "share_pct": 70.41,
+  "mom_change_pp": 1.02,
+  "yoy_change_pp": -9.32
+ },
+ {
+  "month": "2019-11-01",
+  "vendor": "Intel",
+  "share_pct": 7.96,
+  "mom_change_pp": -0.2,
+  "yoy_change_pp": -1.19
+ },
+ {
+  "month": "2020-11-01",
+  "vendor": "Intel",
+  "share_pct": 7.29,
+  "mom_change_pp": -0.41,
+  "yoy_change_pp": -0.67
+ },
+ {
+  "month": "2023-06-01",
+  "vendor": "AMD",
+  "share_pct": 10.28,
+  "mom_change_pp": -0.06,
+  "yoy_change_pp": 0.07
+ },
+ {
+  "month": "2011-12-01",
+  "vendor": "AMD",
+  "share_pct": 27.64,
+  "mom_change_pp": -0.11,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-03-01",
+  "vendor": "AMD",
+  "share_pct": 13.16,
+  "mom_change_pp": -0.29,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2017-11-01",
+  "vendor": "AMD",
+  "share_pct": 4.25,
+  "mom_change_pp": -1.84,
+  "yoy_change_pp": -12.49
+ },
+ {
+  "month": "2018-06-01",
+  "vendor": "NVIDIA",
+  "share_pct": 69.8,
+  "mom_change_pp": 0.04,
+  "yoy_change_pp": 16.97
+ },
+ {
+  "month": "2020-05-01",
+  "vendor": "NVIDIA",
+  "share_pct": 69.42,
+  "mom_change_pp": -0.49,
+  "yoy_change_pp": -0.81
+ },
+ {
+  "month": "2020-10-01",
+  "vendor": "NVIDIA",
+  "share_pct": 70.39,
+  "mom_change_pp": -0.13,
+  "yoy_change_pp": -0.7
+ },
+ {
+  "month": "2013-11-01",
+  "vendor": "NVIDIA",
+  "share_pct": 36.5,
+  "mom_change_pp": 0.72,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2015-01-01",
+  "vendor": "AMD",
+  "share_pct": 22.39,
+  "mom_change_pp": -0.08,
+  "yoy_change_pp": 8.84
+ },
+ {
+  "month": "2015-05-01",
+  "vendor": "AMD",
+  "share_pct": 22.75,
+  "mom_change_pp": 0.31,
+  "yoy_change_pp": 10.68
+ },
+ {
+  "month": "2017-09-01",
+  "vendor": "AMD",
+  "share_pct": 9.85,
+  "mom_change_pp": -2.73,
+  "yoy_change_pp": -7.86
+ },
+ {
+  "month": "2020-07-01",
+  "vendor": "AMD",
+  "share_pct": 11.92,
+  "mom_change_pp": -0.12,
+  "yoy_change_pp": 2.47
+ },
+ {
+  "month": "2023-05-01",
+  "vendor": "Intel",
+  "share_pct": 6.69,
+  "mom_change_pp": 0.18,
+  "yoy_change_pp": 0.93
+ },
+ {
+  "month": "2016-02-01",
+  "vendor": "AMD",
+  "share_pct": 20.6,
+  "mom_change_pp": 0.04,
+  "yoy_change_pp": -2.36
+ },
+ {
+  "month": "2016-11-01",
+  "vendor": "NVIDIA",
+  "share_pct": 53.13,
+  "mom_change_pp": 0.66,
+  "yoy_change_pp": 4.67
+ },
+ {
+  "month": "2016-12-01",
+  "vendor": "Intel",
+  "share_pct": 15.71,
+  "mom_change_pp": -0.08,
+  "yoy_change_pp": -0.54
+ },
+ {
+  "month": "2018-04-01",
+  "vendor": "NVIDIA",
+  "share_pct": 70.73,
+  "mom_change_pp": -5.96,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2024-02-01",
+  "vendor": "AMD",
+  "share_pct": 10.58,
+  "mom_change_pp": -1.38,
+  "yoy_change_pp": 0.33
+ },
+ {
+  "month": "2024-07-01",
+  "vendor": "Intel",
+  "share_pct": 5.79,
+  "mom_change_pp": 0.1,
+  "yoy_change_pp": -1.32
+ },
+ {
+  "month": "2024-12-01",
+  "vendor": "Intel",
+  "share_pct": 6.37,
+  "mom_change_pp": 1.0,
+  "yoy_change_pp": 0.06
+ },
+ {
+  "month": "2025-02-01",
+  "vendor": "NVIDIA",
+  "share_pct": 80.61,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2025-09-01",
+  "vendor": "Intel",
+  "share_pct": 5.45,
+  "mom_change_pp": 0.09,
+  "yoy_change_pp": 0.56
+ },
+ {
+  "month": "2025-12-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.55,
+  "mom_change_pp": -1.01,
+  "yoy_change_pp": -1.93
+ },
+ {
+  "month": "2026-07-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.44,
+  "mom_change_pp": -0.51,
+  "yoy_change_pp": -0.29
+ },
+ {
+  "month": "2012-03-01",
+  "vendor": "Intel",
+  "share_pct": 5.73,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2013-07-01",
+  "vendor": "Intel",
+  "share_pct": 10.14,
+  "mom_change_pp": 0.27,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2013-09-01",
+  "vendor": "NVIDIA",
+  "share_pct": 36.88,
+  "mom_change_pp": -0.15,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-08-01",
+  "vendor": "AMD",
+  "share_pct": 11.22,
+  "mom_change_pp": -0.62,
+  "yoy_change_pp": -6.14
+ },
+ {
+  "month": "2015-06-01",
+  "vendor": "NVIDIA",
+  "share_pct": 46.15,
+  "mom_change_pp": -0.19,
+  "yoy_change_pp": 10.35
+ },
+ {
+  "month": "2016-10-01",
+  "vendor": "NVIDIA",
+  "share_pct": 52.47,
+  "mom_change_pp": 0.05,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2024-06-01",
+  "vendor": "NVIDIA",
+  "share_pct": 73.96,
+  "mom_change_pp": -0.2,
+  "yoy_change_pp": 0.8
+ },
+ {
+  "month": "2026-04-01",
+  "vendor": "Intel",
+  "share_pct": 5.46,
+  "mom_change_pp": -0.56,
+  "yoy_change_pp": 0.02
+ },
+ {
+  "month": "2014-01-01",
+  "vendor": "NVIDIA",
+  "share_pct": 37.29,
+  "mom_change_pp": 1.55,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-05-01",
+  "vendor": "AMD",
+  "share_pct": 12.07,
+  "mom_change_pp": -1.09,
+  "yoy_change_pp": -4.45
+ },
+ {
+  "month": "2017-08-01",
+  "vendor": "NVIDIA",
+  "share_pct": 63.15,
+  "mom_change_pp": 9.58,
+  "yoy_change_pp": 11.07
+ },
+ {
+  "month": "2020-12-01",
+  "vendor": "Intel",
+  "share_pct": 6.05,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2021-09-01",
+  "vendor": "Intel",
+  "share_pct": 6.87,
+  "mom_change_pp": 0.49,
+  "yoy_change_pp": -0.64
+ },
+ {
+  "month": "2022-02-01",
+  "vendor": "NVIDIA",
+  "share_pct": 73.29,
+  "mom_change_pp": 1.02,
+  "yoy_change_pp": 1.22
+ },
+ {
+  "month": "2023-04-01",
+  "vendor": "Intel",
+  "share_pct": 6.51,
+  "mom_change_pp": -0.11,
+  "yoy_change_pp": -0.2
+ },
+ {
+  "month": "2024-09-01",
+  "vendor": "Intel",
+  "share_pct": 4.89,
+  "mom_change_pp": -0.5,
+  "yoy_change_pp": 1.12
+ },
+ {
+  "month": "2012-04-01",
+  "vendor": "AMD",
+  "share_pct": 22.57,
+  "mom_change_pp": -0.46,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2016-03-01",
+  "vendor": "NVIDIA",
+  "share_pct": 50.96,
+  "mom_change_pp": -0.02,
+  "yoy_change_pp": 5.34
+ },
+ {
+  "month": "2018-02-01",
+  "vendor": "Intel",
+  "share_pct": 4.6,
+  "mom_change_pp": -0.45,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2019-04-01",
+  "vendor": "Intel",
+  "share_pct": 8.27,
+  "mom_change_pp": -0.81,
+  "yoy_change_pp": -0.21
+ },
+ {
+  "month": "2019-09-01",
+  "vendor": "Intel",
+  "share_pct": 8.42,
+  "mom_change_pp": -0.03,
+  "yoy_change_pp": -0.17
+ },
+ {
+  "month": "2019-12-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.88,
+  "mom_change_pp": 0.01,
+  "yoy_change_pp": 2.28
+ },
+ {
+  "month": "2021-07-01",
+  "vendor": "Intel",
+  "share_pct": 7.16,
+  "mom_change_pp": 0.59,
+  "yoy_change_pp": -0.64
+ },
+ {
+  "month": "2024-03-01",
+  "vendor": "Intel",
+  "share_pct": 5.67,
+  "mom_change_pp": 0.12,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2025-05-01",
+  "vendor": "AMD",
+  "share_pct": 13.6,
+  "mom_change_pp": 0.2,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2025-11-01",
+  "vendor": "Intel",
+  "share_pct": 5.44,
+  "mom_change_pp": -0.41,
+  "yoy_change_pp": 0.07
+ },
+ {
+  "month": "2013-12-01",
+  "vendor": "Intel",
+  "share_pct": 12.47,
+  "mom_change_pp": 0.65,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2015-09-01",
+  "vendor": "Intel",
+  "share_pct": 17.15,
+  "mom_change_pp": -0.42,
+  "yoy_change_pp": 0.88
+ },
+ {
+  "month": "2019-10-01",
+  "vendor": "Intel",
+  "share_pct": 8.16,
+  "mom_change_pp": -0.26,
+  "yoy_change_pp": 0.08
+ },
+ {
+  "month": "2021-01-01",
+  "vendor": "Intel",
+  "share_pct": 6.92,
+  "mom_change_pp": -0.37,
+  "yoy_change_pp": -0.51
+ },
+ {
+  "month": "2024-05-01",
+  "vendor": "Intel",
+  "share_pct": 6.48,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2025-01-01",
+  "vendor": "AMD",
+  "share_pct": 12.23,
+  "mom_change_pp": -0.67,
+  "yoy_change_pp": 0.27
+ },
+ {
+  "month": "2025-04-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.17,
+  "mom_change_pp": 0.05,
+  "yoy_change_pp": -1.99
+ },
+ {
+  "month": "2013-05-01",
+  "vendor": "NVIDIA",
+  "share_pct": 36.77,
+  "mom_change_pp": -1.18,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2016-01-01",
+  "vendor": "AMD",
+  "share_pct": 20.56,
+  "mom_change_pp": -0.02,
+  "yoy_change_pp": -1.83
+ },
+ {
+  "month": "2020-03-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.04,
+  "mom_change_pp": -0.05,
+  "yoy_change_pp": 0.93
+ },
+ {
+  "month": "2021-04-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.73,
+  "mom_change_pp": 0.67,
+  "yoy_change_pp": 2.82
+ },
+ {
+  "month": "2022-04-01",
+  "vendor": "Intel",
+  "share_pct": 6.71,
+  "mom_change_pp": 0.17,
+  "yoy_change_pp": 0.91
+ },
+ {
+  "month": "2023-01-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.03,
+  "mom_change_pp": -0.76,
+  "yoy_change_pp": -0.24
+ },
+ {
+  "month": "2023-03-01",
+  "vendor": "Intel",
+  "share_pct": 3.1,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2023-09-01",
+  "vendor": "AMD",
+  "share_pct": 10.07,
+  "mom_change_pp": -0.85,
+  "yoy_change_pp": 0.15
+ },
+ {
+  "month": "2017-06-01",
+  "vendor": "Intel",
+  "share_pct": 13.67,
+  "mom_change_pp": -2.04,
+  "yoy_change_pp": 0.08
+ },
+ {
+  "month": "2017-10-01",
+  "vendor": "AMD",
+  "share_pct": 6.09,
+  "mom_change_pp": -3.76,
+  "yoy_change_pp": -11.46
+ },
+ {
+  "month": "2019-01-01",
+  "vendor": "Intel",
+  "share_pct": 9.51,
+  "mom_change_pp": 0.1,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2024-08-01",
+  "vendor": "Intel",
+  "share_pct": 5.39,
+  "mom_change_pp": -0.4,
+  "yoy_change_pp": -1.24
+ },
+ {
+  "month": "2025-07-01",
+  "vendor": "Intel",
+  "share_pct": 5.67,
+  "mom_change_pp": 0.12,
+  "yoy_change_pp": -0.12
+ },
+ {
+  "month": "2017-07-01",
+  "vendor": "Intel",
+  "share_pct": 13.62,
+  "mom_change_pp": -0.05,
+  "yoy_change_pp": -2.41
+ },
+ {
+  "month": "2020-08-01",
+  "vendor": "NVIDIA",
+  "share_pct": 70.5,
+  "mom_change_pp": 0.11,
+  "yoy_change_pp": -0.07
+ },
+ {
+  "month": "2022-06-01",
+  "vendor": "Intel",
+  "share_pct": 6.94,
+  "mom_change_pp": 1.18,
+  "yoy_change_pp": 0.37
+ },
+ {
+  "month": "2023-11-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.45,
+  "mom_change_pp": -1.87,
+  "yoy_change_pp": -0.44
+ },
+ {
+  "month": "2023-12-01",
+  "vendor": "Intel",
+  "share_pct": 6.31,
+  "mom_change_pp": 0.06,
+  "yoy_change_pp": -1.16
+ },
+ {
+  "month": "2024-10-01",
+  "vendor": "NVIDIA",
+  "share_pct": 75.55,
+  "mom_change_pp": 0.06,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2025-06-01",
+  "vendor": "Intel",
+  "share_pct": 5.55,
+  "mom_change_pp": -0.19,
+  "yoy_change_pp": -0.14
+ },
+ {
+  "month": "2025-08-01",
+  "vendor": "AMD",
+  "share_pct": 13.17,
+  "mom_change_pp": -0.42,
+  "yoy_change_pp": 2.11
+ },
+ {
+  "month": "2026-01-01",
+  "vendor": "AMD",
+  "share_pct": 13.61,
+  "mom_change_pp": -0.24,
+  "yoy_change_pp": 1.38
+ },
+ {
+  "month": "2014-02-01",
+  "vendor": "Intel",
+  "share_pct": 12.21,
+  "mom_change_pp": -0.04,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-07-01",
+  "vendor": "NVIDIA",
+  "share_pct": 35.41,
+  "mom_change_pp": -0.39,
+  "yoy_change_pp": -1.79
+ },
+ {
+  "month": "2015-04-01",
+  "vendor": "Intel",
+  "share_pct": 17.2,
+  "mom_change_pp": -0.31,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2018-01-01",
+  "vendor": "AMD",
+  "share_pct": 5.6,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2020-02-01",
+  "vendor": "AMD",
+  "share_pct": 11.29,
+  "mom_change_pp": 0.33,
+  "yoy_change_pp": 1.58
+ },
+ {
+  "month": "2022-05-01",
+  "vendor": "NVIDIA",
+  "share_pct": 74.18,
+  "mom_change_pp": 1.18,
+  "yoy_change_pp": 1.94
+ },
+ {
+  "month": "2022-07-01",
+  "vendor": "NVIDIA",
+  "share_pct": 75.81,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2025-10-01",
+  "vendor": "AMD",
+  "share_pct": 13.52,
+  "mom_change_pp": -0.1,
+  "yoy_change_pp": 1.89
+ },
+ {
+  "month": "2013-10-01",
+  "vendor": "Intel",
+  "share_pct": 12.42,
+  "mom_change_pp": 0.96,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-11-01",
+  "vendor": "NVIDIA",
+  "share_pct": 44.97,
+  "mom_change_pp": 0.0,
+  "yoy_change_pp": 8.47
+ },
+ {
+  "month": "2018-09-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.39,
+  "mom_change_pp": 1.26,
+  "yoy_change_pp": 8.34
+ },
+ {
+  "month": "2020-09-01",
+  "vendor": "Intel",
+  "share_pct": 7.51,
+  "mom_change_pp": -0.25,
+  "yoy_change_pp": -0.91
+ },
+ {
+  "month": "2021-11-01",
+  "vendor": "AMD",
+  "share_pct": 10.55,
+  "mom_change_pp": -0.21,
+  "yoy_change_pp": -1.65
+ },
+ {
+  "month": "2025-03-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.12,
+  "mom_change_pp": -1.83,
+  "yoy_change_pp": -2.84
+ },
+ {
+  "month": "2015-03-01",
+  "vendor": "NVIDIA",
+  "share_pct": 45.62,
+  "mom_change_pp": -0.09,
+  "yoy_change_pp": 9.3
+ },
+ {
+  "month": "2018-03-01",
+  "vendor": "AMD",
+  "share_pct": 6.18,
+  "mom_change_pp": 1.73,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2018-11-01",
+  "vendor": "AMD",
+  "share_pct": 10.0,
+  "mom_change_pp": 0.65,
+  "yoy_change_pp": 5.75
+ },
+ {
+  "month": "2020-04-01",
+  "vendor": "NVIDIA",
+  "share_pct": 69.91,
+  "mom_change_pp": -1.13,
+  "yoy_change_pp": -0.61
+ },
+ {
+  "month": "2020-06-01",
+  "vendor": "Intel",
+  "share_pct": 8.08,
+  "mom_change_pp": -0.71,
+  "yoy_change_pp": 0.43
+ },
+ {
+  "month": "2021-05-01",
+  "vendor": "Intel",
+  "share_pct": 6.14,
+  "mom_change_pp": 0.34,
+  "yoy_change_pp": -2.65
+ },
+ {
+  "month": "2024-11-01",
+  "vendor": "AMD",
+  "share_pct": 12.19,
+  "mom_change_pp": 0.56,
+  "yoy_change_pp": 0.67
+ },
+ {
+  "month": "2026-03-01",
+  "vendor": "AMD",
+  "share_pct": 13.99,
+  "mom_change_pp": 0.38,
+  "yoy_change_pp": 1.09
+ },
+ {
+  "month": "2026-05-01",
+  "vendor": "AMD",
+  "share_pct": 13.98,
+  "mom_change_pp": 0.08,
+  "yoy_change_pp": 0.38
+ },
+ {
+  "month": "2022-01-01",
+  "vendor": "Intel",
+  "share_pct": 6.96,
+  "mom_change_pp": 0.36,
+  "yoy_change_pp": 0.04
+ },
+ {
+  "month": "2022-12-01",
+  "vendor": "AMD",
+  "share_pct": 10.42,
+  "mom_change_pp": -0.04,
+  "yoy_change_pp": 0.25
+ },
+ {
+  "month": "2024-04-01",
+  "vendor": "AMD",
+  "share_pct": 11.35,
+  "mom_change_pp": 0.9,
+  "yoy_change_pp": 0.67
+ },
+ {
+  "month": "2026-06-01",
+  "vendor": "AMD",
+  "share_pct": 13.73,
+  "mom_change_pp": -0.25,
+  "yoy_change_pp": 0.32
+ },
+ {
+  "month": "2016-04-01",
+  "vendor": "NVIDIA",
+  "share_pct": 51.38,
+  "mom_change_pp": 0.42,
+  "yoy_change_pp": 4.71
+ },
+ {
+  "month": "2016-06-01",
+  "vendor": "Intel",
+  "share_pct": 13.59,
+  "mom_change_pp": -1.67,
+  "yoy_change_pp": -3.98
+ },
+ {
+  "month": "2019-07-01",
+  "vendor": "Intel",
+  "share_pct": 8.45,
+  "mom_change_pp": 0.8,
+  "yoy_change_pp": 0.18
+ },
+ {
+  "month": "2026-08-01",
+  "vendor": "AMD",
+  "share_pct": 13.45,
+  "mom_change_pp": -0.41,
+  "yoy_change_pp": 0.28
+ },
+ {
+  "month": "2026-11-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.55,
+  "mom_change_pp": 0.13,
+  "yoy_change_pp": -1.01
+ },
+ {
+  "month": "2015-11-01",
+  "vendor": "NVIDIA",
+  "share_pct": 48.46,
+  "mom_change_pp": 1.01,
+  "yoy_change_pp": 3.49
+ },
+ {
+  "month": "2015-12-01",
+  "vendor": "AMD",
+  "share_pct": 20.58,
+  "mom_change_pp": -0.32,
+  "yoy_change_pp": -1.89
+ },
+ {
+  "month": "2017-12-01",
+  "vendor": "AMD",
+  "share_pct": 4.38,
+  "mom_change_pp": 0.13,
+  "yoy_change_pp": -12.74
+ },
+ {
+  "month": "2018-07-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.14,
+  "mom_change_pp": 2.34,
+  "yoy_change_pp": 18.57
+ },
+ {
+  "month": "2019-02-01",
+  "vendor": "Intel",
+  "share_pct": 8.84,
+  "mom_change_pp": -0.67,
+  "yoy_change_pp": 4.24
+ },
+ {
+  "month": "2019-11-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.87,
+  "mom_change_pp": 0.78,
+  "yoy_change_pp": 1.66
+ },
+ {
+  "month": "2020-11-01",
+  "vendor": "NVIDIA",
+  "share_pct": 70.97,
+  "mom_change_pp": 0.58,
+  "yoy_change_pp": -0.9
+ },
+ {
+  "month": "2026-09-01",
+  "vendor": "AMD",
+  "share_pct": 12.13,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2011-09-01",
+  "vendor": "AMD",
+  "share_pct": 27.58,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2016-08-01",
+  "vendor": "AMD",
+  "share_pct": 17.75,
+  "mom_change_pp": -0.16,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2018-06-01",
+  "vendor": "Intel",
+  "share_pct": 9.05,
+  "mom_change_pp": 0.05,
+  "yoy_change_pp": -4.62
+ },
+ {
+  "month": "2020-05-01",
+  "vendor": "Intel",
+  "share_pct": 8.79,
+  "mom_change_pp": 0.27,
+  "yoy_change_pp": 0.12
+ },
+ {
+  "month": "2020-10-01",
+  "vendor": "Intel",
+  "share_pct": 7.7,
+  "mom_change_pp": 0.19,
+  "yoy_change_pp": -0.46
+ },
+ {
+  "month": "2023-02-01",
+  "vendor": "AMD",
+  "share_pct": 10.25,
+  "mom_change_pp": -0.56,
+  "yoy_change_pp": 0.25
+ },
+ {
+  "month": "2013-11-01",
+  "vendor": "Intel",
+  "share_pct": 11.82,
+  "mom_change_pp": -0.6,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2023-05-01",
+  "vendor": "NVIDIA",
+  "share_pct": 73.5,
+  "mom_change_pp": 0.19,
+  "yoy_change_pp": -0.68
+ },
+ {
+  "month": "2016-07-01",
+  "vendor": "AMD",
+  "share_pct": 17.91,
+  "mom_change_pp": -0.09,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2016-11-01",
+  "vendor": "Intel",
+  "share_pct": 15.79,
+  "mom_change_pp": -0.44,
+  "yoy_change_pp": -0.69
+ },
+ {
+  "month": "2016-12-01",
+  "vendor": "NVIDIA",
+  "share_pct": 53.55,
+  "mom_change_pp": 0.42,
+  "yoy_change_pp": 4.28
+ },
+ {
+  "month": "2018-04-01",
+  "vendor": "Intel",
+  "share_pct": 8.48,
+  "mom_change_pp": 2.82,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2018-10-01",
+  "vendor": "AMD",
+  "share_pct": 9.35,
+  "mom_change_pp": -0.35,
+  "yoy_change_pp": 3.26
+ },
+ {
+  "month": "2024-01-01",
+  "vendor": "AMD",
+  "share_pct": 11.96,
+  "mom_change_pp": 0.38,
+  "yoy_change_pp": 1.15
+ },
+ {
+  "month": "2024-07-01",
+  "vendor": "NVIDIA",
+  "share_pct": 74.03,
+  "mom_change_pp": 0.07,
+  "yoy_change_pp": 3.06
+ },
+ {
+  "month": "2024-12-01",
+  "vendor": "NVIDIA",
+  "share_pct": 73.48,
+  "mom_change_pp": -0.15,
+  "yoy_change_pp": 2.33
+ },
+ {
+  "month": "2025-02-01",
+  "vendor": "Intel",
+  "share_pct": 3.49,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2025-09-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.67,
+  "mom_change_pp": -0.78,
+  "yoy_change_pp": -2.82
+ },
+ {
+  "month": "2025-12-01",
+  "vendor": "Intel",
+  "share_pct": 5.71,
+  "mom_change_pp": 0.27,
+  "yoy_change_pp": -0.66
+ },
+ {
+  "month": "2026-02-01",
+  "vendor": "AMD",
+  "share_pct": 7.45,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2026-07-01",
+  "vendor": "Intel",
+  "share_pct": 6.0,
+  "mom_change_pp": 0.21,
+  "yoy_change_pp": 0.33
+ },
+ {
+  "month": "2012-03-01",
+  "vendor": "NVIDIA",
+  "share_pct": 39.22,
+  "mom_change_pp": -5.3,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2013-07-01",
+  "vendor": "NVIDIA",
+  "share_pct": 37.2,
+  "mom_change_pp": 0.32,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2013-09-01",
+  "vendor": "Intel",
+  "share_pct": 11.46,
+  "mom_change_pp": 1.22,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-09-01",
+  "vendor": "AMD",
+  "share_pct": 22.84,
+  "mom_change_pp": 11.62,
+  "yoy_change_pp": 5.76
+ },
+ {
+  "month": "2015-06-01",
+  "vendor": "Intel",
+  "share_pct": 17.57,
+  "mom_change_pp": 0.12,
+  "yoy_change_pp": 3.34
+ },
+ {
+  "month": "2016-10-01",
+  "vendor": "Intel",
+  "share_pct": 16.23,
+  "mom_change_pp": 0.17,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2018-05-01",
+  "vendor": "AMD",
+  "share_pct": 10.45,
+  "mom_change_pp": 0.25,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2021-12-01",
+  "vendor": "AMD",
+  "share_pct": 10.17,
+  "mom_change_pp": -0.38,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2024-06-01",
+  "vendor": "Intel",
+  "share_pct": 5.69,
+  "mom_change_pp": 0.03,
+  "yoy_change_pp": -0.93
+ },
+ {
+  "month": "2026-04-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.45,
+  "mom_change_pp": 1.16,
+  "yoy_change_pp": 0.28
+ },
+ {
+  "month": "2011-10-01",
+  "vendor": "AMD",
+  "share_pct": 27.65,
+  "mom_change_pp": 0.07,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2012-01-01",
+  "vendor": "AMD",
+  "share_pct": 27.87,
+  "mom_change_pp": 0.23,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-01-01",
+  "vendor": "Intel",
+  "share_pct": 12.25,
+  "mom_change_pp": -0.22,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2017-08-01",
+  "vendor": "Intel",
+  "share_pct": 11.97,
+  "mom_change_pp": -1.65,
+  "yoy_change_pp": -3.91
+ },
+ {
+  "month": "2018-12-01",
+  "vendor": "AMD",
+  "share_pct": 10.06,
+  "mom_change_pp": 0.06,
+  "yoy_change_pp": 5.68
+ },
+ {
+  "month": "2020-12-01",
+  "vendor": "NVIDIA",
+  "share_pct": 73.96,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2021-08-01",
+  "vendor": "AMD",
+  "share_pct": 8.58,
+  "mom_change_pp": -2.05,
+  "yoy_change_pp": -3.22
+ },
+ {
+  "month": "2021-09-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.92,
+  "mom_change_pp": -0.63,
+  "yoy_change_pp": 2.4
+ },
+ {
+  "month": "2021-10-01",
+  "vendor": "AMD",
+  "share_pct": 10.76,
+  "mom_change_pp": 0.24,
+  "yoy_change_pp": -1.36
+ },
+ {
+  "month": "2022-02-01",
+  "vendor": "Intel",
+  "share_pct": 6.6,
+  "mom_change_pp": -0.36,
+  "yoy_change_pp": 0.0
+ },
+ {
+  "month": "2023-04-01",
+  "vendor": "NVIDIA",
+  "share_pct": 73.31,
+  "mom_change_pp": -0.14,
+  "yoy_change_pp": 0.31
+ },
+ {
+  "month": "2023-10-01",
+  "vendor": "AMD",
+  "share_pct": 7.61,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2024-09-01",
+  "vendor": "NVIDIA",
+  "share_pct": 75.49,
+  "mom_change_pp": 1.19,
+  "yoy_change_pp": 1.17
+ },
+ {
+  "month": "2016-03-01",
+  "vendor": "Intel",
+  "share_pct": 15.55,
+  "mom_change_pp": 0.28,
+  "yoy_change_pp": -1.96
+ },
+ {
+  "month": "2018-02-01",
+  "vendor": "NVIDIA",
+  "share_pct": 79.73,
+  "mom_change_pp": -0.38,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2019-04-01",
+  "vendor": "NVIDIA",
+  "share_pct": 70.52,
+  "mom_change_pp": 0.41,
+  "yoy_change_pp": -0.21
+ },
+ {
+  "month": "2019-06-01",
+  "vendor": "AMD",
+  "share_pct": 9.77,
+  "mom_change_pp": -0.01,
+  "yoy_change_pp": -0.5
+ },
+ {
+  "month": "2019-09-01",
+  "vendor": "NVIDIA",
+  "share_pct": 70.84,
+  "mom_change_pp": 0.27,
+  "yoy_change_pp": -0.55
+ },
+ {
+  "month": "2019-12-01",
+  "vendor": "Intel",
+  "share_pct": 7.97,
+  "mom_change_pp": 0.01,
+  "yoy_change_pp": -1.44
+ },
+ {
+  "month": "2021-07-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.39,
+  "mom_change_pp": -1.35,
+  "yoy_change_pp": 1.0
+ },
+ {
+  "month": "2022-09-01",
+  "vendor": "AMD",
+  "share_pct": 9.92,
+  "mom_change_pp": -0.48,
+  "yoy_change_pp": -0.6
+ },
+ {
+  "month": "2022-11-01",
+  "vendor": "AMD",
+  "share_pct": 10.46,
+  "mom_change_pp": 1.65,
+  "yoy_change_pp": -0.09
+ },
+ {
+  "month": "2024-03-01",
+  "vendor": "NVIDIA",
+  "share_pct": 74.96,
+  "mom_change_pp": 0.55,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2025-11-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.56,
+  "mom_change_pp": 0.68,
+  "yoy_change_pp": -1.07
+ },
+ {
+  "month": "2013-12-01",
+  "vendor": "NVIDIA",
+  "share_pct": 35.74,
+  "mom_change_pp": -0.76,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2015-09-01",
+  "vendor": "NVIDIA",
+  "share_pct": 47.45,
+  "mom_change_pp": 1.3,
+  "yoy_change_pp": 2.44
+ },
+ {
+  "month": "2019-10-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.09,
+  "mom_change_pp": 0.25,
+  "yoy_change_pp": -0.96
+ },
+ {
+  "month": "2021-01-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.58,
+  "mom_change_pp": 0.61,
+  "yoy_change_pp": -0.23
+ },
+ {
+  "month": "2022-10-01",
+  "vendor": "AMD",
+  "share_pct": 8.81,
+  "mom_change_pp": -1.11,
+  "yoy_change_pp": -1.95
+ },
+ {
+  "month": "2024-05-01",
+  "vendor": "NVIDIA",
+  "share_pct": 78.28,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2025-04-01",
+  "vendor": "Intel",
+  "share_pct": 5.44,
+  "mom_change_pp": -0.22,
+  "yoy_change_pp": -0.22
+ },
+ {
+  "month": "2011-11-01",
+  "vendor": "NVIDIA",
+  "share_pct": 44.94,
+  "mom_change_pp": -0.04,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2013-05-01",
+  "vendor": "Intel",
+  "share_pct": 9.81,
+  "mom_change_pp": 3.47,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2014-04-01",
+  "vendor": "AMD",
+  "share_pct": 24.65,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2018-08-01",
+  "vendor": "AMD",
+  "share_pct": 10.03,
+  "mom_change_pp": 0.54,
+  "yoy_change_pp": -2.55
+ },
+ {
+  "month": "2019-05-01",
+  "vendor": "AMD",
+  "share_pct": 9.78,
+  "mom_change_pp": -0.37,
+  "yoy_change_pp": -0.67
+ },
+ {
+  "month": "2020-03-01",
+  "vendor": "Intel",
+  "share_pct": 8.11,
+  "mom_change_pp": 0.19,
+  "yoy_change_pp": -0.97
+ },
+ {
+  "month": "2021-04-01",
+  "vendor": "Intel",
+  "share_pct": 5.8,
+  "mom_change_pp": -0.55,
+  "yoy_change_pp": -2.72
+ },
+ {
+  "month": "2022-04-01",
+  "vendor": "NVIDIA",
+  "share_pct": 73.0,
+  "mom_change_pp": -0.89,
+  "yoy_change_pp": 0.27
+ },
+ {
+  "month": "2023-01-01",
+  "vendor": "Intel",
+  "share_pct": 7.52,
+  "mom_change_pp": 0.05,
+  "yoy_change_pp": 0.56
+ },
+ {
+  "month": "2023-03-01",
+  "vendor": "NVIDIA",
+  "share_pct": 81.93,
+  "mom_change_pp": null,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2023-08-01",
+  "vendor": "AMD",
+  "share_pct": 10.92,
+  "mom_change_pp": -0.01,
+  "yoy_change_pp": 0.52
+ },
+ {
+  "month": "2014-06-01",
+  "vendor": "AMD",
+  "share_pct": 12.07,
+  "mom_change_pp": 0.0,
+  "yoy_change_pp": -4.65
+ },
+ {
+  "month": "2014-12-01",
+  "vendor": "AMD",
+  "share_pct": 22.47,
+  "mom_change_pp": -0.13,
+  "yoy_change_pp": 9.29
+ },
+ {
+  "month": "2017-06-01",
+  "vendor": "NVIDIA",
+  "share_pct": 52.83,
+  "mom_change_pp": -0.72,
+  "yoy_change_pp": 3.97
+ },
+ {
+  "month": "2019-01-01",
+  "vendor": "NVIDIA",
+  "share_pct": 69.39,
+  "mom_change_pp": -0.21,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2019-03-01",
+  "vendor": "AMD",
+  "share_pct": 9.94,
+  "mom_change_pp": 0.23,
+  "yoy_change_pp": 3.76
+ },
+ {
+  "month": "2021-03-01",
+  "vendor": "AMD",
+  "share_pct": 11.95,
+  "mom_change_pp": 0.08,
+  "yoy_change_pp": 0.69
+ },
+ {
+  "month": "2024-08-01",
+  "vendor": "NVIDIA",
+  "share_pct": 74.3,
+  "mom_change_pp": 0.27,
+  "yoy_change_pp": 1.86
+ },
+ {
+  "month": "2025-07-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.73,
+  "mom_change_pp": -0.6,
+  "yoy_change_pp": -2.3
+ },
+ {
+  "month": "2017-07-01",
+  "vendor": "NVIDIA",
+  "share_pct": 53.57,
+  "mom_change_pp": 0.74,
+  "yoy_change_pp": 2.69
+ },
+ {
+  "month": "2020-08-01",
+  "vendor": "Intel",
+  "share_pct": 7.76,
+  "mom_change_pp": -0.04,
+  "yoy_change_pp": -0.69
+ },
+ {
+  "month": "2021-02-01",
+  "vendor": "AMD",
+  "share_pct": 11.87,
+  "mom_change_pp": -0.32,
+  "yoy_change_pp": 0.58
+ },
+ {
+  "month": "2022-06-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.84,
+  "mom_change_pp": -1.34,
+  "yoy_change_pp": 0.1
+ },
+ {
+  "month": "2023-11-01",
+  "vendor": "Intel",
+  "share_pct": 6.25,
+  "mom_change_pp": 2.48,
+  "yoy_change_pp": -0.39
+ },
+ {
+  "month": "2023-12-01",
+  "vendor": "NVIDIA",
+  "share_pct": 71.15,
+  "mom_change_pp": -1.3,
+  "yoy_change_pp": -1.64
+ },
+ {
+  "month": "2024-10-01",
+  "vendor": "Intel",
+  "share_pct": 6.02,
+  "mom_change_pp": 1.13,
+  "yoy_change_pp": null
+ },
+ {
+  "month": "2025-06-01",
+  "vendor": "NVIDIA",
+  "share_pct": 72.33,
+  "mom_change_pp": 0.95,
+  "yoy_change_pp": -1.63
+ }
+]

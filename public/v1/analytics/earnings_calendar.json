@@ -1,0 +1,105 @@
+{
+ "generated_at": "2026-12-12T18:04+00:00",
+ "rows": [
+  {
+   "ticker": "NVDA",
+   "company": "NVIDIA",
+   "last_reported": "2026-11-17",
+   "last_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/0001045810-26-000088-index.htm",
+   "next": {
+    "date": "2027-02-24",
+    "status": "estimated",
+    "basis": "same week as a year earlier"
+   }
+  },
+  {
+   "ticker": "AMD",
+   "company": "AMD",
+   "last_reported": "2026-11-03",
+   "last_url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/0000002488-26-000188-index.htm",
+   "next": {
+    "date": "2027-02-02",
+    "status": "estimated",
+    "basis": "same week as a year earlier"
+   }
+  },
+  {
+   "ticker": "INTC",
+   "company": "Intel",
+   "last_reported": "2026-10-29",
+   "last_url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/0000050863-26-000188-index.htm",
+   "next": {
+    "date": "2027-01-21",
+    "status": "estimated",
+    "basis": "same week as a year earlier"
+   }
+  },
+  {
+   "ticker": "MU",
+   "company": "Micron",
+   "last_reported": "2026-09-30",
+   "last_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000018/0000723125-26-000018-index.htm",
+   "next": {
+    "date": "2026-12-17",
+    "status": "confirmed",
+    "url": "http://investors.micron.com/news/press-release/2026/Micron-Technology-to-Report-Fiscal-First-Quarter-Results-on-December-17-2026/default.aspx",
+    "headline": "Micron Technology to Report Fiscal First Quarter Results on December 17, 2026"
+   }
+  },
+  {
+   "ticker": "TSM",
+   "company": "TSMC",
+   "last_reported": "2026-10-15",
+   "last_url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000726/0001046179-26-000726-index.htm",
+   "next": {
+    "date": "2027-01-14",
+    "status": "estimated",
+    "basis": "same week as a year earlier"
+   }
+  },
+  {
+   "ticker": "MSFT",
+   "company": "Microsoft",
+   "last_reported": "2026-10-28",
+   "last_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436122/0001193125-26-436122-index.htm",
+   "next": {
+    "date": "2027-01-27",
+    "status": "estimated",
+    "basis": "same week as a year earlier"
+   }
+  },
+  {
+   "ticker": "GOOGL",
+   "company": "Alphabet",
+   "last_reported": "2026-10-28",
+   "last_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/0001652044-26-000080-index.htm",
+   "next": {
+    "date": "2027-02-03",
+    "status": "estimated",
+    "basis": "same week as a year earlier"
+   }
+  },
+  {
+   "ticker": "AMZN",
+   "company": "Amazon",
+   "last_reported": "2026-10-29",
+   "last_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/0001018724-26-000038-index.htm",
+   "next": {
+    "date": "2027-02-04",
+    "status": "estimated",
+    "basis": "same week as a year earlier"
+   }
+  },
+  {
+   "ticker": "META",
+   "company": "Meta",
+   "last_reported": "2026-10-21",
+   "last_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066700/0001628280-26-066700-index.htm",
+   "next": {
+    "date": "2027-01-27",
+    "status": "estimated",
+    "basis": "same week as a year earlier"
+   }
+  }
+ ]
+}

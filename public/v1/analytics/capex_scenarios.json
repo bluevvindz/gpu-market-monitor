@@ -1,0 +1,43 @@
+{
+ "drivers": [
+  {
+   "series": "AMD data center",
+   "beta": 0.5027,
+   "ci95": [
+    0.0956,
+    0.9098
+   ],
+   "n_quarters": 20,
+   "r2": 0.117
+  },
+  {
+   "series": "NVDA data center",
+   "beta": -0.2575,
+   "ci95": [
+    -1.1455,
+    0.6304
+   ],
+   "n_quarters": 33,
+   "r2": 0.026
+  }
+ ],
+ "baseline": {
+  "last_quarter": "2026-07-01",
+  "last_value": 201923000000.0
+ },
+ "scenarios": [],
+ "discontinued": {
+  "date": "2026-12-02",
+  "reason": "Model forecasts were withdrawn. In the backtest, each company's own guidance was closer than the model for all three companies, and the model beat simply repeating the last quarter for only one of them, narrowly. Forecasts already logged stay in the log and will still be scored against results as they are reported. No new forecast is made."
+ },
+ "suppressed": [
+  {
+   "series": "NVDA data center",
+   "reason": "the link between capex and this revenue line is not statistically distinguishable from zero"
+  },
+  {
+   "series": "AMD data center",
+   "reason": "no forecast is published for this revenue line, so there is no baseline to apply a capex change to"
+  }
+ ]
+}

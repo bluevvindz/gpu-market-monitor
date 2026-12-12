@@ -53,7 +53,7 @@ const hasControls = (load('memory_squeeze', {}).retail_controls || []).length > 
   </ul>
 
   <h2 id="downloads">Download the data</h2>
-  <p>Every series below is free to use, refreshed on each pipeline run, and checked before it publishes. Cite the original source.</p>
+  <p>Every series below is refreshed on each pipeline run and checked before it publishes. Reuse is governed by each original source's terms, not by us: SEC filings and BLS data are US government records, while Steam survey figures come from Valve's public survey page, whose reuse terms we haven't had confirmed. Cite the original source.</p>
   {dl.length > 0 && <ul>{dl.map((d) => <li><a href={d.href}>{d.name.replace(/_/g, ' ')}</a> (CSV): {d.description} <span class="note">Source: {d.sourceUrl ? <a href={d.sourceUrl}>{d.source}</a> : d.source}.</span></li>)}</ul>}
   <p>Retail GPU prices aren't offered for download. They're licensed from Keepa for display on this site only.</p>
 

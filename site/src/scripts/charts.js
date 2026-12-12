@@ -117,7 +117,7 @@ const DRAW = {
         })() : []),
         Plot.tip(tipRows, Plot.pointerX({
           x: 'x', y: 'total', fill: css('--surface'), stroke: css('--rule-strong'),
-          title: (d) => [`${o.periodLabel === 'month' ? mLabel(d.x) : qLabel(d.x)}${d.r.label ? ' · ' + d.r.label : ''}`, ...[...o.keys].reverse().map(([k, l]) => `${l}: ${f(d.r[k])}`), o.tipTotal ? `${o.totalLabel || 'Total'}: ${f(d.shown ?? d.total)}` : null, o.tipExtra ? o.tipExtra.map(([k, l, fk]) => `${l}: ${fmt(fk)(d.r[k])}`).join('\n') : null].filter(Boolean).join('\n'),
+          title: (d) => [`${o.periodLabel === 'month' ? mLabel(d.x) : qLabel(d.x)}${d.r.label ? ' · ' + d.r.label : ''}`, ...[...o.keys].reverse().map(([k, l]) => `${l}: ${f(d.r[k])}`), o.tipTotal ? `${o.totalLabel || 'Total'}: ${f(d.shown ?? (d.r.gap ? null : d.total))}` : null, o.tipExtra ? o.tipExtra.map(([k, l, fk]) => `${l}: ${fmt(fk)(d.r[k])}`).join('\n') : null].filter(Boolean).join('\n'),
         })),
       ],
     });

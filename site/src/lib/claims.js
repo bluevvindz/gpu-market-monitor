@@ -13,7 +13,7 @@
 //   check  (ctx) => { ok, detail }: does the data still support it? detail is the evidence.
 import { context, corr, r1, r2 } from './ctx.js';
 import { verdictClaims, verdict, squeezeFacts } from './verdicts.js';
-import { languageSpikes, backtestPasses } from './view.js';
+import { languageSpikes, backtestPasses, backtestStory } from './view.js';
 
 export { context };
 
@@ -222,23 +222,42 @@ export const CLAIMS = [
     check: yesHolds,
   },
   {
-    id: 'methodology.one-series-cleared', page: 'methodology.astro',
-    quote: 'Of the series scored before 2023, only one beat "same as last quarter" by our 10% bar, and by a fraction of a point',
-    shown: () => true,
+    // The pass list and each pass's era story are written from the data (methodology.astro, backtestStory);
+    // these guards re-derive the conditions behind each fixed phrase from the regime table itself.
+    id: 'methodology.passes-listed', page: 'methodology.astro',
+    quote: 'beat "same as last quarter" by our 10% bar: ',
+    shown: (ctx) => backtestPasses(ctx.ladder?.summary, ctx.regime).full.length > 0,
     check: (ctx) => {
       const c = backtestPasses(ctx.ladder?.summary, ctx.regime).full;
-      return { ok: c.length === 1 && c[0].gate_margin_pts != null && c[0].gate_margin_pts < 1, detail: `series scored before 2023 clearing the 10% bar: ${c.map((s) => `${s.series} by ${r2(s.gate_margin_pts)} pts`).join(', ') || 'none'} (must be exactly one, by under 1 point)` };
+      const byS = Object.fromEntries((ctx.regime || []).map((r) => [r.series, r]));
+      const bad = c.filter((s) => s.gate_margin_pts == null || s.gate_margin_pts <= 0 || !(byS[s.series]?.all?.first < '2023-01-01'));
+      return { ok: bad.length === 0, detail: `passes scored before 2023: ${c.map((s) => `${s.series} by ${r2(s.gate_margin_pts)} pts from ${byS[s.series]?.all?.first}`).join(', ')}${bad.length ? `; not supported: ${bad.map((s) => s.series).join(', ')}` : ''}` };
     },
+  },
+  {
+    id: 'methodology.none-cleared', page: 'methodology.astro',
+    quote: 'None of the series scored before 2023 beat "same as last quarter" by our 10% bar.',
+    shown: (ctx) => backtestPasses(ctx.ladder?.summary, ctx.regime).full.length === 0,
+    check: (ctx) => ({ ok: (ctx.regime || []).every((r) => r.aiOnly || !r.all?.clears), detail: 'no series scored before 2023 clears on all quarters' }),
   },
   {
     id: 'methodology.regime-split', page: 'methodology.astro',
     quote: 'scored without the pandemic quarters (Q2 2020 to Q1 2022) it fails, and without the crypto cycles as well it passes comfortably',
-    shown: () => true,
+    shown: (ctx) => backtestStory(ctx.ladder?.summary, ctx.regime).some((s) => s.kind === 'pandemic-dependent'),
     check: (ctx) => {
-      const g = (ctx.regime || []).filter((r) => r.all?.clears && !r.aiOnly);
-      const x = g.length === 1 ? g[0] : null;
-      const ok = !!x && x.no_pandemic?.clears === false && x.no_pandemic_crypto?.clears === true && x.no_pandemic_crypto.gain >= 15;
-      return { ok, detail: x ? `${x.series}: all ${r1(x.all.gain)}%, without pandemic ${r1(x.no_pandemic?.gain)}%, without pandemic and crypto ${r1(x.no_pandemic_crypto?.gain)}% (needs exactly one passing series scored before 2023 that fails without the pandemic and gains 15%+ without both)` : `series scored before 2023 passing on all quarters: ${g.map((r) => r.series).join(', ') || 'none'} (must be exactly one)` };
+      const xs = backtestStory(ctx.ladder?.summary, ctx.regime).filter((s) => s.kind === 'pandemic-dependent').map((s) => (ctx.regime || []).find((r) => r.series === s.series));
+      const ok = xs.every((x) => x && x.no_pandemic?.clears === false && x.no_pandemic_crypto?.clears === true && x.no_pandemic_crypto.gain >= 15);
+      return { ok, detail: xs.map((x) => `${x.series}: all ${r1(x.all.gain)}%, without pandemic ${r1(x.no_pandemic?.gain)}%, without pandemic and crypto ${r1(x.no_pandemic_crypto?.gain)}%`).join('; ') + ' (fails without the pandemic, 15%+ gain without both)' };
+    },
+  },
+  {
+    id: 'methodology.boom-only', page: 'methodology.astro',
+    quote: "starts in the pandemic and crypto boom; scored without those quarters, what is left falls in the AI boom",
+    shown: (ctx) => backtestStory(ctx.ladder?.summary, ctx.regime).some((s) => s.kind === 'boom-only'),
+    check: (ctx) => {
+      const xs = backtestStory(ctx.ladder?.summary, ctx.regime).filter((s) => s.kind === 'boom-only').map((s) => (ctx.regime || []).find((r) => r.series === s.series));
+      const ok = xs.every((x) => x && x.all.first >= '2020-04-01' && x.all.first < '2023-01-01' && x.no_pandemic_crypto?.first >= '2023-01-01');
+      return { ok, detail: xs.map((x) => `${x.series}: scored from ${x.all.first}; without pandemic and crypto from ${x.no_pandemic_crypto?.first}`).join('; ') + ' (must start in 2020 Q2 to 2022, and without both eras only 2023+ remains)' };
     },
   },
   {

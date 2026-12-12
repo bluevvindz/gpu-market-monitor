@@ -264,6 +264,21 @@ export function backtestPasses(summary, regime) {
   const cleared = (summary || []).filter((s) => s.beats_naive);
   return { full: cleared.filter((s) => !byS[s.series]?.aiOnly), aiOnly: cleared.filter((s) => byS[s.series]?.aiOnly).map((s) => ({ ...s, first: byS[s.series].all.first })) };
 }
+// How each series that cleared the bar on quarters before 2023 holds up by era, for the methodology
+// sentence. kind: 'pandemic-dependent' (fails without the pandemic, passes 15%+ without pandemic and
+// crypto), 'boom-only' (passes, but what is left without the pandemic and crypto cycles is all AI-era),
+// 'robust' (passes in every split with pre-2023 quarters left), else 'mixed'.
+export function backtestStory(summary, regime) {
+  const byS = Object.fromEntries((regime || []).map((r) => [r.series, r]));
+  return backtestPasses(summary, regime).full.map((s) => {
+    const r = byS[s.series] || {};
+    const npc = r.no_pandemic_crypto;
+    const kind = r.no_pandemic?.clears === false && npc?.clears && npc.gain >= 15 ? 'pandemic-dependent'
+      : r.no_pandemic?.clears && npc?.clears && npc.first >= era('ai').from ? 'boom-only'
+      : r.no_pandemic?.clears && npc?.clears ? 'robust' : 'mixed';
+    return { series: s.series, margin: s.gate_margin_pts, first: r.all?.first, kind };
+  });
+}
 export function regimeGate() {
   const file = path.join(PUB, 'analytics', 'downloads', 'forecast_backtest.csv');
   if (!fs.existsSync(file)) return [];

@@ -11,6 +11,8 @@
 // Unmapped lines (Intel's smaller divisions before 2022) also land in the 'unsplit' part, so its
 // label says only that it is the rest of reported revenue.
 
+import { quarterGrid } from './quarters.js';
+
 export const RESIDUAL_MIN = 0.005; // 0.5% of reported revenue
 export const RECONCILE_TOL = 0.02;
 export const LEAD_TRIM_SHARE = 0.25;
@@ -34,5 +36,9 @@ export function revenueRows(segRows, reported) {
     return o;
   });
   const first = rows.findIndex((r) => !(r.unsplit > r.total * LEAD_TRIM_SHARE));
-  return first < 0 ? rows : rows.slice(first);
+  // A quarter with no segment rows at all stays on the axis as a labelled gap, with its reported total.
+  return quarterGrid(first < 0 ? rows : rows.slice(first), {
+    label: 'segment split not in our data',
+    fill: (q) => { const rep = reported(q); return { reported: rep ?? null, total: rep ?? null, total_basis: rep != null ? 'reported' : null }; },
+  });
 }

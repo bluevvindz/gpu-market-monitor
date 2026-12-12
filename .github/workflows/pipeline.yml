@@ -125,6 +125,7 @@ jobs:
       # Runs after every writer (export and analytics) and before the commit:
       # removes any offending file and fails the run so it alerts.
       - name: Licensing guard (no raw Keepa data in public)
+        id: licensing
         if: always() && github.ref == 'refs/heads/main'
         run: python -m gmm.licensing data/public
 
@@ -157,8 +158,24 @@ jobs:
           if [ -d data_private/site_display ]; then cp -r data_private/site_display/. "$RUNNER_TEMP/claims/public/"; fi
           cd site && GMM_DATA_DIR="$RUNNER_TEMP/claims" node scripts/check-claims.mjs "$RUNNER_TEMP/claims_report.json"
 
+      # Publish only when every required step explicitly succeeded (scripts/publish_gate.py).
+      # A skipped step holds too: a timed-out critical source skips the claim guards, and
+      # "claims did not fail" alone would publish that run. Held = no push, no display cache,
+      # no site rebuild; the data branch and the site keep their last good versions.
+      - name: Publish decision
+        id: gate
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          OUTCOME_RUN: ${{ steps.run.outcome }}
+          OUTCOME_DOWNSTREAM: ${{ steps.downstream.outcome }}
+          OUTCOME_LICENSING: ${{ steps.licensing.outcome }}
+          OUTCOME_CLAIMS: ${{ steps.claims.outcome }}
+          PUBLISH_DECISION: ${{ runner.temp }}/publish_decision.json
+        run: python scripts/publish_gate.py
+
       - name: Commit data snapshot
-        if: always() && github.ref == 'refs/heads/main' && steps.claims.outcome != 'failure'
+        id: commit
+        if: always() && github.ref == 'refs/heads/main' && steps.gate.outputs.publish == 'true'
         run: |
           cd data
           tail -n 2000 run_log.jsonl > run_log.tmp 2>/dev/null || true
@@ -171,6 +188,8 @@ jobs:
           # $RUNNER_TEMP/published tells the alert step this run's state (verdicts.json included) is live.
           git commit -q -m "data snapshot $(date -u +%Y-%m-%dT%H:%MZ) run ${{ github.run_id }}" || { touch "$RUNNER_TEMP/published"; exit 0; }
           for i in 1 2 3 4; do git push -f origin HEAD:refs/heads/data && touch "$RUNNER_TEMP/published" && break || sleep $((i*5)); done
+          # The site builds this exact commit, not whatever the data branch holds when it starts.
+          if [ -f "$RUNNER_TEMP/published" ]; then git rev-parse HEAD > "$RUNNER_TEMP/data_sha"; fi
 
       # Keepa T&C s.18(8): after the purge, delete every cached copy as well.
       - name: Delete private caches after a Keepa purge
@@ -194,7 +213,7 @@ jobs:
       # copy. Actions caches can't be downloaded by the public, unlike artifacts. The "private-"
       # prefix puts it under the Keepa purge above.
       - name: Save site display files
-        if: always() && github.ref == 'refs/heads/main' && hashFiles('data_private/site_display/**') != '' && steps.claims.outcome != 'failure'
+        if: always() && github.ref == 'refs/heads/main' && hashFiles('data_private/site_display/**') != '' && steps.gate.outputs.publish == 'true'
         uses: actions/cache/save@v4
         with:
           path: data_private/site_display
@@ -227,6 +246,7 @@ jobs:
           CLAIMS_REPORT: ${{ runner.temp }}/claims_report.json
           VERDICTS_REPORT: ${{ runner.temp }}/verdicts_report.json
           PUBLISHED_MARKER: ${{ runner.temp }}/published
+          PUBLISH_DECISION: ${{ runner.temp }}/publish_decision.json
         run: python scripts/alert.py
 
       - name: Upload run report
@@ -243,7 +263,7 @@ jobs:
       - name: Ping Healthchecks (result)
         if: always() && env.HEALTHCHECKS_PING_URL != '' && github.ref == 'refs/heads/main'
         run: |
-          if [ "${{ steps.run.outcome }}" = "success" ] && [ "${{ steps.claims.outcome }}" != "failure" ]; then curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL" || true
+          if [ "${{ steps.gate.outputs.publish }}" = "true" ]; then curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL" || true
           else curl -fsS -m 10 --retry 3 "$HEALTHCHECKS_PING_URL/fail" || true; fi
 
       # Hand off explicitly: runs started by GITHUB_TOKEN (every heartbeat run) emit no
@@ -252,10 +272,17 @@ jobs:
         if: always() && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DISPLAY_RUN: ${{ hashFiles('data_private/site_display/**') != '' && github.run_id || '' }}
         run: |
-          gh api -X POST "repos/${{ github.repository }}/actions/workflows/site.yml/dispatches" -f ref=main || echo "::warning::site dispatch failed"
+          # Rebuild only for a snapshot this run validated and pushed, and pin the build to it.
+          if [ -s "$RUNNER_TEMP/data_sha" ]; then
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/site.yml/dispatches" -f ref=main \
+              -f "inputs[data_sha]=$(cat "$RUNNER_TEMP/data_sha")" -f "inputs[display_run]=$DISPLAY_RUN" || echo "::warning::site dispatch failed"
+          else
+            echo "Nothing published this run: the site is not rebuilt."
+          fi
           gh api -X POST "repos/${{ github.repository }}/actions/workflows/heartbeat.yml/dispatches" -f ref=main || echo "::warning::heartbeat dispatch failed"
 
-      - name: Fail the job when the run failed (triggers GitHub's own email)
-        if: steps.run.outcome != 'success' || steps.claims.outcome == 'failure'
+      - name: Fail the job when the run failed or was held (triggers GitHub's own email)
+        if: always() && (steps.run.outcome != 'success' || steps.claims.outcome == 'failure' || (github.ref == 'refs/heads/main' && steps.gate.outputs.publish != 'true'))
         run: exit 1

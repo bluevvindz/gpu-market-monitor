@@ -33,3 +33,15 @@ def test_claims_report_turns_an_ok_run_into_an_alert(tmp_path, monkeypatch):
     alert.main()
     opened = [kw["json"] for m, p, kw in calls if m == "POST" and p.endswith("/issues")]
     assert opened and "claim: x" in opened[0]["title"]
+
+
+def test_held_run_is_named_in_the_alert():
+    title, body, _ = alert.describe({"status": "failed", "held_reasons": ["step 'downstream' failure"]})
+    assert "not published" in title and "downstream" in body
+
+
+def test_critical_source_block_is_explained():
+    _, body, _ = alert.describe({"status": "failed", "gate": "blocked",
+                                 "blocked_by": {"critical_sources": ["edgar_companyfacts"]},
+                                 "ingest": {"edgar_companyfacts": {"status": "failed", "critical": True, "error": "Timeout"}}})
+    assert "critical source failed" in body and "edgar_companyfacts" in body

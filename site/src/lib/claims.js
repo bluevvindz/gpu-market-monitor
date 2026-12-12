@@ -111,15 +111,10 @@ export const CLAIMS = [
   },
   {
     id: 'squeeze.through-memory', page: 'squeeze.astro',
-    quote: 'The evidence points to memory as the channel through which AI demand reached gamers in 2026.',
-    // With prices on the page it follows the short answer; without them it rests on Micron's prices alone.
-    shown: (ctx) => (cardPrices(ctx) && squeezeYes(ctx)) || (!cardPrices(ctx) && memShown(ctx)),
-    // With card prices on the page it says what the short answer's "yes" rule says; without them, Micron's prices alone.
-    check: (ctx) => {
-      if (cardPrices(ctx)) return yesHolds(ctx);
-      const h = mem(ctx);
-      return { ok: h.dram_multiple >= 1.5, detail: `Micron DRAM price multiple ${r2(h.dram_multiple)} (must be 1.5x+; no card prices on the page)` };
-    },
+    quote: 'Our leading hypothesis is memory: makers shifted capacity toward the memory AI chips use',
+    // Only with retail card prices on the page: Micron's DRAM prices alone can't show anything reached gamers (audit 11).
+    shown: (ctx) => cardPrices(ctx) && squeezeYes(ctx),
+    check: (ctx) => yesHolds(ctx),
   },
   {
     id: 'squeeze.cards-followed', page: 'squeeze.astro',
@@ -217,7 +212,7 @@ export const CLAIMS = [
   // ---------------- methodology ----------------
   {
     id: 'methodology.strongest-channel', page: 'methodology.astro',
-    quote: 'The strongest channel in 2026, the memory shortage',
+    quote: 'Our leading hypothesis for 2026, the memory shortage',
     shown: squeezeYes,
     check: yesHolds,
   },

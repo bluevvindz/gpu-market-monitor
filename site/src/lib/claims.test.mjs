@@ -95,3 +95,8 @@ test('missing data behind a shown sentence fails rather than passes', () => {
   const c = good(); c.memory.card_fit = {};
   assert.equal(status(c, 'squeeze.size-price-inseparable'), 'fail');
 });
+
+test('Micron DRAM prices alone never show the memory-channel sentence (audit 11)', () => {
+  const c = good(); c.memory.gpu_premium = []; c.memory.headline.dram_multiple = 3;
+  assert.equal(status(c, 'squeeze.through-memory'), 'not shown');
+});

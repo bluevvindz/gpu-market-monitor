@@ -80,3 +80,27 @@ def test_control_index_is_relative_and_never_prices():
     nov = out[out["month"] == "2025-11-01"].iloc[0]
     assert nov["memory_index"] == 250 and nov["cpu_index"] == 95
     assert not out["partial"].any()  # data runs to Nov 30
+
+
+def test_short_card_months_are_left_out_before_the_median():
+    p = prices()
+    # a card priced only 3 days in March 2026 at a wild premium must not move March
+    extra = pd.DataFrame([dict(price_date=pd.Timestamp("2026-03-0%d" % d), gpu_model="AMD Radeon RX 9070", variant="16GB",
+                               vendor="AMD", generation="RX 9000 (RDNA 4)", msrp_usd=549, min_price_usd=2000) for d in (1, 2, 3)])
+    base, _, _ = memory.gpu_premium(p)
+    withx, _, _ = memory.gpu_premium(pd.concat([p, extra], ignore_index=True))
+    m = pd.Timestamp("2026-03-01")
+    assert withx.loc[withx["month"] == m, "all_pct"].iloc[0] == base.loc[base["month"] == m, "all_pct"].iloc[0]
+    assert withx.loc[withx["month"] == m, "cards"].iloc[0] == base.loc[base["month"] == m, "cards"].iloc[0]
+
+
+def test_swapping_one_card_breaks_the_basket_even_at_the_same_count():
+    p = prices()
+    # Before Jan 2026 the 8GB 9060 XT is replaced by another card: four cards every month either way.
+    swap = p[(p["variant"] == "8GB") & (p["vendor"] == "AMD") & (p["price_date"] < "2026-01-01")].assign(gpu_model="AMD Radeon RX 7600", variant="8GB")
+    keep = p[~((p["variant"] == "8GB") & (p["vendor"] == "AMD") & (p["price_date"] < "2026-01-01"))]
+    series, _, _ = memory.gpu_premium(pd.concat([keep, swap.assign(generation="RX 9000 (RDNA 4)")], ignore_index=True))
+    assert series.loc[~series["partial"], "cards"].nunique() == 1
+    h = memory.headline(pd.DataFrame(), series)
+    assert h["basket_full_from"] == "2026-01" and not h["cards_constant"]
+    assert h["basket_changed_to"] == "2025-12"

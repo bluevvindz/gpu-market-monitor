@@ -81,23 +81,28 @@ def squeeze_index(seg: pd.DataFrame, premium: pd.DataFrame, dc_share: pd.DataFra
             p_value=round(float(hac.pvalues["dc_share_pct"]), 3),
             p_value_ols=round(float(ols.pvalues["dc_share_pct"]), 3),
         )
-        # Leave-one-out: refit without each quarter in turn. The quarter whose removal moves the
-        # p-value most is reported, and a verdict that one quarter can flip is not a verdict.
+        # Leave-one-out: refit without each quarter in turn. A verdict that any one quarter can flip is not
+        # a verdict: every refit must agree with the full fit on Newey-West significance, plain-OLS
+        # significance and the slope's sign, all on unrounded p-values (audit 11). The quarter whose
+        # removal moves the Newey-West p-value most is still reported.
+        p_hac, p_ols, slope = float(hac.pvalues["dc_share_pct"]), float(ols.pvalues["dc_share_pct"]), float(hac.params["dc_share_pct"])
         loo = []
         for i in qd.index:
             r = qd.drop(index=i)
             if r["dc_share_pct"].std() > 0:
-                f = _fit(r, "HAC")
-                loo.append((str(i), float(f.params["dc_share_pct"]), float(f.pvalues["dc_share_pct"])))
-        hac_sig = stats["p_value"] < 0.05
+                f, fo = _fit(r, "HAC"), _fit(r, "nonrobust")
+                loo.append((str(i), float(f.params["dc_share_pct"]), float(f.pvalues["dc_share_pct"]), float(fo.pvalues["dc_share_pct"])))
+        hac_sig, ols_sig = p_hac < 0.05, p_ols < 0.05
         if loo:
             # For a significant fit, the quarter whose removal weakens it most; otherwise the one that strengthens it most.
             worst = max(loo, key=lambda t: t[2]) if hac_sig else min(loo, key=lambda t: t[2])
             stats["most_influential_quarter"] = worst[0]
             stats["slope_without_it"] = round(worst[1], 3)
             stats["p_value_without_it"] = round(worst[2], 3)
-            stats["robust"] = bool(hac_sig == (worst[2] < 0.05) and (worst[1] > 0) == (stats["slope_pp_per_pp"] > 0))
-        sig = hac_sig and stats["p_value_ols"] < 0.05
+            flips = [q for q, b, ph, po in loo if (ph < 0.05) != hac_sig or (po < 0.05) != ols_sig or (b > 0) != (slope > 0)]
+            stats["loo_flips"] = flips
+            stats["robust"] = not flips
+        sig = hac_sig and ols_sig
         stats["conclusive"] = bool(sig and stats["robust"])
     stats["note"] = ("Tested on quarter-over-quarter changes. A verdict needs p < 0.05 with both Newey-West and plain "
                      "errors and must survive dropping any one quarter. Even then it would show an association, not "

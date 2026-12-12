@@ -67,11 +67,12 @@ yoy_any as (
 -- A value derived by differencing (e.g. Q4 = full year - 9 months) can be
 -- garbage when the two filings define the segment differently even within one
 -- reporting year. Such a value is held back (revenue null, raw kept in
--- revenue_unverified) when it is negative or more than 3x away from the
--- average of its neighbouring quarters.
+-- revenue_unverified) when it is negative or more than 3x away from each of
+-- its neighbouring quarters.
 nb as (
     select d.ticker, d.axis, d.segment, d.period_end,
-           (lag(d.revenue) over w + lead(d.revenue) over w) / 2.0 as neighbour_avg,
+           lag(d.revenue) over w as prev_q,
+           lead(d.revenue) over w as next_q,
            ya.revenue as year_ago
     from deduped d
     left join deduped ya
@@ -105,7 +106,11 @@ left join (
     select d.ticker, d.axis, d.segment, d.period_end,
            d.derivation = 'ytd_difference'
            and (d.revenue < 0
-                or ((nb.neighbour_avg > 0 and (d.revenue > 3 * nb.neighbour_avg or d.revenue < nb.neighbour_avg / 3))
+                -- out of line with every neighbour it has: a real step change (an acquisition, such as
+                -- AMD's Embedded after Xilinx in Q1 2022) leaves it in line with the quarter on the other side
+                or ((nb.prev_q > 0 and nb.next_q > 0
+                     and (d.revenue > 3 * nb.prev_q or d.revenue < nb.prev_q / 3)
+                     and (d.revenue > 3 * nb.next_q or d.revenue < nb.next_q / 3))
                     -- seasonal businesses (Reality Labs Q4) are fine if in line with a year ago
                     and (nb.year_ago is null or nb.year_ago <= 0
                          or d.revenue > 3 * nb.year_ago or d.revenue < nb.year_ago / 3))) as implausible

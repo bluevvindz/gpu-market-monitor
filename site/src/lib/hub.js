@@ -3,13 +3,15 @@
 //   checked_at          when the last pipeline run that passed the publish gate started (run_report run_at);
 //                       `updated` is when its data was written. Readers judge freshness from `updated` plus
 //                       expect_every_hours: `stale` is computed at build time and doesn't change on its own.
-//   expect_every_hours  how often a refresh is expected
+//   expect_every_hours  the longest normal gap between refreshes. Runs are every 3 hours, but a skipped
+//                       heartbeat slot gives a 6-hour gap (2 of 59 gaps, Dec 5-12 2026), so readers that
+//                       warn after 2x this don't cry wolf over one missed slot
 //   stat.period_end     the company's own quarter end (NVIDIA's quarter ended 2026-10-25), never the
 //                       calendar bucket the charts use (2026-07-01)
 //   stat.period_label   that quarter in words
 //   stat.stale / stat.stale_reason   true when a newer quarter is out but not in the data yet, or the
 //                       data hasn't refreshed for over two days
-export const EXPECT_EVERY_HOURS = 3;
+export const EXPECT_EVERY_HOURS = 6;
 const STALE_HOURS = 48;
 
 const monthYear = (iso) => new Date(String(iso).slice(0, 10) + 'T00:00:00Z').toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });

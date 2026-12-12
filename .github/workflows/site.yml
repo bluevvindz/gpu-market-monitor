@@ -9,6 +9,15 @@ on:
     branches: [main]
     paths: ["site/**", "analytics/**", ".github/workflows/site.yml"]
   workflow_dispatch:
+    inputs:
+      data_sha:
+        description: "Data branch commit to build (the pipeline passes the snapshot it validated). Empty = latest."
+        type: string
+        default: ""
+      display_run:
+        description: "Pipeline run whose display-only price cache matches that snapshot. Empty = latest."
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -27,8 +36,15 @@ jobs:
           ref: main
 
       - name: Check out the data snapshot into ./data
+        env:
+          DATA_SHA: ${{ inputs.data_sha }}
         run: |
-          if git ls-remote --exit-code --heads origin data >/dev/null; then
+          if [ -n "$DATA_SHA" ]; then
+            # Pinned to the snapshot the pipeline validated, so a later push can't swap it mid-build.
+            [[ "$DATA_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "bad data_sha"; exit 1; }
+            git fetch --depth 1 origin "$DATA_SHA"
+            git worktree add data FETCH_HEAD
+          elif git ls-remote --exit-code --heads origin data >/dev/null; then
             git fetch --depth 1 origin data
             git worktree add data FETCH_HEAD
           else
@@ -38,6 +54,10 @@ jobs:
       - name: Require analytics output
         run: test -f data/public/v1/analytics/meta.json
 
+      # Defense in depth: never build from a snapshot whose own run says it failed or did not export.
+      - name: Require a validated snapshot
+        run: python3 scripts/publish_gate.py --snapshot data/run_report.json
+
       # Per-model Keepa price series are display-only: the pipeline keeps them off the public
       # data branch and caches them (see gmm/licensing.py). Copy the latest into this local
       # build copy, which is never pushed. Without the cache the price charts are left out.
@@ -45,8 +65,10 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: data_private/site_display
-          key: private-site-display-none
-          restore-keys: private-site-display-
+          # Exactly the run that produced this snapshot when the pipeline says so; else the latest.
+          key: private-site-display-${{ inputs.display_run || 'none' }}
+          restore-keys: ${{ inputs.display_run == '' && 'private-site-display-' || '' }}
+          fail-on-cache-miss: ${{ inputs.display_run != '' }}
       - name: Add them to the build copy
         run: |
           if [ -d data_private/site_display ]; then cp -r data_private/site_display/. data/public/; ls -R data_private/site_display | head -20

@@ -36,6 +36,15 @@ CONCEPTS: dict[str, tuple[str, int]] = {
     "CashAndCashEquivalentsAtCarryingValue": ("cash", 1),
 }
 
+# Concepts that mean company revenue for one filer only, and only before it changed tags. AMD tagged
+# total revenue as SalesRevenueGoodsNet in its 2009-2011 filings (it sells no services), so without this
+# its 2010-2011 quarters had no revenue. MSFT and AMZN use the same tag for product revenue alone, so it
+# is never read for them. Limited to periods before AMD's other tags start, so a reported goods figure can
+# never outrank a total derived from SalesRevenueNet.
+FILER_CONCEPTS: dict[str, dict[str, tuple[str, int, str]]] = {
+    "AMD": {"SalesRevenueGoodsNet": ("revenue", 5, "2012-01-01")},
+}
+
 COLUMNS = ["ticker", "cik", "taxonomy", "concept", "metric", "priority", "unit",
            "start_date", "end_date", "value", "fy", "fp", "form", "filed", "accn",
            "frame", "fetched_at"]
@@ -44,13 +53,17 @@ COLUMNS = ["ticker", "cik", "taxonomy", "concept", "metric", "priority", "unit",
 def flatten(payload: dict, ticker: str, fetched_at: str) -> pd.DataFrame:
     rows = []
     facts = payload.get("facts", {}).get("us-gaap", {})
-    for concept, (metric, prio) in CONCEPTS.items():
+    extra = FILER_CONCEPTS.get(ticker, {})
+    wanted = {**{c: (m, p, None) for c, (m, p) in CONCEPTS.items()}, **extra}
+    for concept, (metric, prio, before) in wanted.items():
         node = facts.get(concept)
         if not node:
             continue
         for unit, items in node.get("units", {}).items():
             for it in items:
                 if it.get("form") not in ("10-Q", "10-K", "10-Q/A", "10-K/A", "10-KT"):
+                    continue
+                if before and str(it.get("end", "")) >= before:
                     continue
                 rows.append({
                     "ticker": ticker, "cik": int(payload.get("cik", 0)),

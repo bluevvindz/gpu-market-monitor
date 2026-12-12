@@ -245,6 +245,16 @@ def guidance_scores(co: pd.DataFrame, releases: pd.DataFrame | None) -> pd.DataF
     r["calendar_quarter"] = pd.to_datetime(r["calendar_quarter"]) + pd.offsets.QuarterBegin(1, startingMonth=1)
     r = r.sort_values("filed").drop_duplicates(["ticker", "calendar_quarter"], keep="first")
     a = co[co["revenue"].notna()].assign(calendar_quarter=lambda d: pd.to_datetime(d["calendar_quarter"]))
+    # Guidance given as a sequential % was turned into dollars from the release's rounded revenue
+    # ("$1.57 billion"). Re-base it on the exact filed revenue of that quarter, so a floor of +8% on
+    # $1,574M is $1,699.9M, not $1,695.6M (audit 10).
+    if "parse_note" in r.columns and "revenue_usd" in r.columns:
+        prev = a.assign(calendar_quarter=a["calendar_quarter"] + pd.offsets.QuarterBegin(1, startingMonth=1))
+        r = r.merge(prev[["ticker", "calendar_quarter", "revenue"]].rename(columns={"revenue": "prior_exact"}),
+                    on=["ticker", "calendar_quarter"], how="left")
+        seq = r["parse_note"].fillna("").str.contains("sequential %") & r["prior_exact"].notna() & (r["revenue_usd"] > 0)
+        for c in ("guide_low_usd", "guide_high_usd"):
+            r.loc[seq, c] = r.loc[seq, c] / r.loc[seq, "revenue_usd"] * r.loc[seq, "prior_exact"]
     m = r.merge(a[["ticker", "calendar_quarter", "revenue"]], on=["ticker", "calendar_quarter"], how="left")
     m = m.assign(guide_low=m["guide_low_usd"], guide_high=m["guide_high_usd"],
                  guide_mid=(m["guide_low_usd"] + m["guide_high_usd"]) / 2, actual=m["revenue"])
@@ -334,12 +344,17 @@ def run(seg: pd.DataFrame, capex: pd.DataFrame) -> dict:
         last_q = g.index[-1]
         h_err = {}
         for h in range(H):
-            sub = proc[proc["h"] == h + 1] if beats_naive else best_bt[best_bt["h"] == h + 1]
-            yoy = bts["repeat_yoy"] if "repeat_yoy" in bts else pd.DataFrame(columns=["origin", "h", "actual", "fc"])
+            # Always the procedure's own forecasts, as made at each origin: never the full-sample winner's
+            # backtest swapped in, which was picked after seeing every error (audit 16).
+            sub = proc[proc["h"] == h + 1]
+            empty = pd.DataFrame(columns=["origin", "h", "actual", "fc"])
+            yoy = bts.get("repeat_yoy", empty)
             yoy = yoy[(yoy["h"] == h + 1) & yoy["origin"].isin(sub["origin"])]
-            h_err[h + 1] = dict(mape_pct=_mape(sub), repeat_yoy_mape_pct=_mape(yoy),
-                                errors=sub.assign(calendar_quarter=[g.index[int(t)] for t in sub["origin"] + sub["h"] - 1])
-                                [["calendar_quarter", "actual", "fc"]])
+            nv = bts.get("naive", empty)
+            nv = nv[(nv["h"] == h + 1) & nv["origin"].isin(sub["origin"])]
+            when = lambda b: b.assign(calendar_quarter=[g.index[int(t)] for t in b["origin"] + b["h"] - 1])[["calendar_quarter", "actual", "fc"]]
+            h_err[h + 1] = dict(mape_pct=_mape(sub), repeat_yoy_mape_pct=_mape(yoy), naive_mape_pct=_mape(nv),
+                                errors=when(sub), naive_errors=when(nv))
             if not published:  # no testable range: publish neither a range nor a number
                 continue
             errs = best_bt[best_bt["h"] == h + 1]["log_err"]

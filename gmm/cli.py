@@ -162,7 +162,13 @@ def cmd_run(args) -> int:
         report["dbt"] = tr.build()
     except Exception as e:
         report["dbt"] = {"ok": False, "errors": [{"node": "load/transform", "message": str(e)[:1000]}]}
-    if report["dbt"].get("ok"):
+    # A failed critical source blocks the export: publishing would stamp a fresh run time on data
+    # that did not refresh (the space site's 2026-12-11 incident). The last good files stay.
+    critical_failed = [n for n, r in report["ingest"].items() if r.get("status") == "failed" and r.get("critical")]
+    if critical_failed and report["dbt"].get("ok"):
+        report["blocked_by"] = {"critical_sources": critical_failed}
+        log.error("publish gate BLOCKED: critical source failed: %s", ", ".join(critical_failed))
+    if report["dbt"].get("ok") and not critical_failed:
         # Checks against primary sources (golden figures, reconciliation,
         # EDGAR freshness, earnings releases). A failure holds that section
         # at its last verified version instead of publishing it.
@@ -190,7 +196,6 @@ def cmd_run(args) -> int:
     report["stale"] = stale_sources()
     report["catalog_gaps"] = catalog_gaps() if report["gate"] == "passed" else None
     log.info("catalog gaps: %s", json.dumps(report["catalog_gaps"], default=str))
-    critical_failed = [n for n, r in report["ingest"].items() if r.get("status") == "failed" and r.get("critical")]
     other_failed = [n for n, r in report["ingest"].items() if r.get("status") == "failed" and not r.get("critical")]
     if report["gate"] == "blocked" or critical_failed:
         report["status"] = "failed"

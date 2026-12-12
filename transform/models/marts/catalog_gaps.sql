@@ -15,7 +15,7 @@ with steam as (
         max(case when month = (select max(month) from {{ ref('fct_gpu_model_share_monthly') }})
                  then share_pct end) as latest_share_pct
     from {{ ref('fct_gpu_model_share_monthly') }}
-    where not is_laptop and not is_integrated and vendor in ('NVIDIA', 'AMD', 'Intel')
+    where not is_laptop and not is_integrated and not is_ambiguous and vendor in ('NVIDIA', 'AMD', 'Intel')
     group by gpu_model, vendor
 ),
 catalog as (

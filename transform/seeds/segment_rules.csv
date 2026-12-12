@@ -17,6 +17,7 @@ AMD,%Gaming%,Gaming,gaming
 AMD,%ClientAndGaming%,Client and Gaming,client_gaming
 AMD,%Embedded%,Embedded,other
 AMD,%ComputingAndGraphics%,Computing and Graphics (legacy),legacy
+AMD,%EnterpriseEmbeddedAndSemiCustom%,Enterprise Embedded and Semi-Custom (legacy),legacy
 INTC,%DataCenter%,Data Center and AI,data_center
 INTC,%ClientComputing%,Client Computing,client
 INTC,%NetworkAndEdge%,Network and Edge,other

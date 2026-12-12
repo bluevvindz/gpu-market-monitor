@@ -87,7 +87,7 @@ const flatHi = dcShare.facts.hi;
 ---
 <Base title="The AI squeeze" description="Did AI's demand for memory reach gaming card prices? Micron's filings and retail prices, with what the data can't show.">
   <PageHead eyebrow="The core question" title="Is AI demand squeezing gamers?">
-    AI accelerators and gaming cards draw on the same memory makers and TSMC wafers, and NVIDIA designs both. {yes || (!hasPrices && hasMem) ? 'The evidence points to memory as the channel through which AI demand reached gamers in 2026. ' : 'Memory is the first channel we test. '}This page measures that channel from primary sources, then runs a broader statistical test and says how weak it still is.
+    AI accelerators and gaming cards draw on the same memory makers and TSMC wafers, and NVIDIA designs both. {yes ? 'Our leading hypothesis is memory: makers shifted capacity toward the memory AI chips use, and that may have raised gaming card prices in 2026. It is a hypothesis the data below fits, not a proven cause. ' : 'Memory is the first channel we test. '}This page measures that channel from primary sources, then runs a broader statistical test and says how weak it still is.
   </PageHead>
   <Held section="squeeze" />
   <Held section="memory" />
@@ -96,9 +96,9 @@ const flatHi = dcShare.facts.hi;
     <div class="panel" id="answer">
       <div class="card-kicker">Short answer</div>
       {answer.key === 'yes-high' ? (
-        <p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">Yes, since late 2025, and memory prices are the leading explanation. The same gaming cards that had settled to {pct(af.low.v)} over MSRP by {ml(af.low.month)} were {pct(af.last.v)} over in {ml(af.last.month)}{af.last.v > h.launch_pct ? `, more than the ${pct(h.launch_pct)} they launched at` : `, against the ${pct(h.launch_pct)} they launched at`}{memUp ? `, while ${memUp}` : ''}.</p>
+        <p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">Gaming card prices have risen since late 2025; memory costs are our leading hypothesis for why, not a proven cause. The same gaming cards that had settled to {pct(af.low.v)} over MSRP by {ml(af.low.month)} were {pct(af.last.v)} over in {ml(af.last.month)}: {Math.round(af.last.v - af.low.v)} points above that low and {af.last.v >= h.launch_pct ? `${Math.round(af.last.v - h.launch_pct)} points above` : `${Math.round(h.launch_pct - af.last.v)} points below`} the {pct(h.launch_pct)} they launched at{memUp ? `, while ${memUp}` : ''}.</p>
       ) : answer.key === 'yes-easing' ? (
-        <p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">Yes, since late 2025, though card prices are easing, and memory prices are the leading explanation. The same gaming cards launched about {pct(h.launch_pct)} over MSRP and had settled to {pct(af.low.v)} by {ml(af.low.month)}. They reached {pctM(af.peak)} and were {pct(af.last.v)} over in {ml(af.last.month)}{memUp ? `, while ${memUp}` : ''}.</p>
+        <p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">Gaming card prices have risen since late 2025, though they are easing; memory costs are our leading hypothesis for why, not a proven cause. The same gaming cards launched about {pct(h.launch_pct)} over MSRP and had settled to {pct(af.low.v)} by {ml(af.low.month)}. They reached {pctM(af.peak)} and were {pct(af.last.v)} over in {ml(af.last.month)}{memUp ? `, while ${memUp}` : ''}.</p>
       ) : answer.key === 'unclear' ? (
         <p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">Card prices are up since late 2025, but the cause is less clear now. The same gaming cards launched about {pct(h.launch_pct)} over MSRP, had settled to {pct(af.low.v)} by {ml(af.low.month)} and were {pct(af.last.v)} over in {ml(af.last.month)}, but {!af.cpuFlat ? `desktop CPUs at the same retailer, which carry no graphics memory, rose as well (index ${Math.round(af.cpuHi)} in ${ml(af.cpuHiMonth)}, September 2025 = 100)` : 'memory prices are no longer up by half or more'}.</p>
       ) : answer.key === 'back-near-low' ? (
@@ -106,10 +106,10 @@ const flatHi = dcShare.facts.hi;
       ) : (
         <p style="font-size:var(--f-lg);font-weight:600;letter-spacing:-.01em;margin:0">The same gaming cards launched about {pct(h.launch_pct)} over MSRP, settled to {pct(af.low.v)} by {ml(af.low.month)} and were {pct(af.last.v)} over in {ml(af.last.month)}.</p>
       )}
-      {yes && <p style="margin:12px 0 0">The evidence below (memory prices, a product with no graphics memory sold by the same retailer, and the companies' own filings) is consistent with AI's demand for memory raising card prices. It doesn't rule out tariffs, and the comparison with earlier generations at the same age isn't built yet.{!s.conclusive && s.slope_pp_per_pp != null ? " The other route people suspect, NVIDIA shifting toward data centers and away from gamers, shows no link that holds up in our test further down." : ''}</p>}
+      {yes && <p style="margin:12px 0 0">The evidence below (memory prices, a product with no graphics memory sold by the same retailer, and the companies' own filings) is consistent with AI's demand for memory raising card prices, but doesn't prove it: it doesn't rule out tariffs or a change in which sellers list the cards, and the comparison with earlier generations at the same age isn't built yet.{!s.conclusive && s.slope_pp_per_pp != null ? " The other route people suspect, NVIDIA shifting toward data centers and away from gamers, shows no link that holds up in our test further down." : ''}</p>}
       {answer.key === 'unclear' && (!af.cpuFlat
-        ? <p style="margin:12px 0 0">Memory was the leading explanation while card prices rose and a product with no graphics memory didn't. That comparison no longer separates them, so we don't name a cause. Tariffs aren't ruled out either.</p>
-        : <p style="margin:12px 0 0">Memory was the leading explanation while memory prices were far above their 2025 level. They no longer are, so we don't name a cause for the card prices. Tariffs aren't ruled out either.</p>)}
+        ? <p style="margin:12px 0 0">Memory was our leading hypothesis while card prices rose and a product with no graphics memory didn't. That comparison no longer separates them, so we don't name a cause. Tariffs aren't ruled out either.</p>
+        : <p style="margin:12px 0 0">Memory was our leading hypothesis while memory prices were far above their 2025 level. They no longer are, so we don't name a cause for the card prices. Tariffs aren't ruled out either.</p>)}
       {answer.key === 'back-near-low' && <p style="margin:12px 0 0">Whether AI's demand for memory raised them in between isn't settled by this: tariffs aren't ruled out, and the comparison with earlier generations at the same age isn't built yet. The memory evidence below covers the rise.</p>}
       <VerdictNote v={answer} />
     </div>
@@ -143,7 +143,7 @@ const flatHi = dcShare.facts.hi;
         </div>
         <div class="panel">
           {hasPrices ? (
-            <Chart cad="price_premium" sources={['keepa']} kind="lines" title="Gaming card prices vs MSRP" subtitle={`RTX 50 and RX 9000 cards (not the 5090), median of each card's lowest daily price${h.basket_full_from ? `; all ${h.cards} cards from ${ml(h.basket_full_from)}, fewer before as they launched` : ''}`}
+            <Chart cad="price_premium" sources={['keepa']} kind="lines" title="Gaming card prices vs MSRP" subtitle={`RTX 50 and RX 9000 cards (not the 5090), median of each card's lowest daily price${h.basket_full_from ? `; all ${h.cards} cards from ${ml(h.basket_full_from)}${h.basket_changed_to ? `; before that the set of cards was different (fewer, or other cards), so earlier months are not the same basket` : ''}` : ''}`}
               data={gpLong} legend={[['NVIDIA', '--seg-gaming', true], ['AMD', '--seg-dc', true]]}
               options={{ x: 'month', y: 'v', z: 'vendor', series: [['NVIDIA', '--seg-gaming'], ['AMD', '--seg-dc']], endLabels: false, zero: true, yFormat: 'pct', periodLabel: 'month',
                 table: [['month', 'Month', 'month'], ['vendor', 'Vendor', 'text'], ['v', 'Premium over MSRP', 'pct']] }}
@@ -238,14 +238,14 @@ const flatHi = dcShare.facts.hi;
     <div class="prose">
       <ul>
         {dcShare.key === 'flat' ? (
-          <li><strong>The demand measure has stopped moving.</strong> {`Data-center share of NVIDIA revenue has stayed between ${Math.round(flatLo)}% and ${Math.round(flatHi)}% for ${recent.length} quarters. `}A regression on a near-constant can't find much. It also rose sharply in 2022 for a reason that had nothing to do with AI: crypto-era gaming sales collapsed.<VerdictNote v={dcShare} inline /></li>
+          <li><strong>The demand measure has stopped moving.</strong> {`Data-center share of NVIDIA revenue has stayed between ${Math.round(flatLo)}% and ${Math.round(flatHi)}% for ${recent.length} quarters. `}A regression on a near-constant can't find much. It also rose sharply in 2022 while data-center sales barely moved, because the rest of NVIDIA's revenue, mostly gaming, fell.<VerdictNote v={dcShare} inline /></li>
         ) : dcShare.key === 'moving' ? (
-          <li><strong>The demand measure is moving again.</strong> {`Data-center share of NVIDIA revenue ranged from ${Math.round(flatLo)}% to ${Math.round(flatHi)}% over the last ${recent.length} quarters, so the test has more variation to work with than it had, though as in 2022 the movement can come from the gaming side rather than AI. `}It also rose sharply in 2022 for a reason that had nothing to do with AI: crypto-era gaming sales collapsed.<VerdictNote v={dcShare} inline /></li>
+          <li><strong>The demand measure is moving again.</strong> {`Data-center share of NVIDIA revenue ranged from ${Math.round(flatLo)}% to ${Math.round(flatHi)}% over the last ${recent.length} quarters, so the test has more variation to work with than it had, though as in 2022 the movement can come from the gaming side rather than AI. `}It also rose sharply in 2022 while data-center sales barely moved, because the rest of NVIDIA's revenue, mostly gaming, fell.<VerdictNote v={dcShare} inline /></li>
         ) : (
-          <li><strong>The demand measure.</strong> {flatLo != null ? `Data-center share of NVIDIA revenue ranged from ${Math.round(flatLo)}% to ${Math.round(flatHi)}% over the last ${recent.length} quarters. ` : ''}It rose sharply in 2022 for a reason that had nothing to do with AI: crypto-era gaming sales collapsed.<VerdictNote v={dcShare} inline /></li>
+          <li><strong>The demand measure.</strong> {flatLo != null ? `Data-center share of NVIDIA revenue ranged from ${Math.round(flatLo)}% to ${Math.round(flatHi)}% over the last ${recent.length} quarters. ` : ''}It rose sharply in 2022 while data-center sales barely moved, because the rest of NVIDIA's revenue, mostly gaming, fell.<VerdictNote v={dcShare} inline /></li>
         )}
-        <li><strong>{yes ? "The AI-to-gamer channel in 2026 ran through memory, which this regression doesn't include." : "Memory, the channel we test first, isn't in this regression."}</strong> The memory evidence is measured separately at the top of this page, from Micron's filings and retail prices.</li>
-        <li><strong>Prices move for other reasons too.</strong> Tariffs, launch cycles and clearance sales all shift a median price over MSRP. Next: track a fixed set of cards by months since launch, compare each generation at the same age (RTX 30 in the 2021 crypto shortage is the benchmark for what a real squeeze looks like), and subtract the same retailer's CPU price premium, which faces the same tariffs and channel but uses no graphics memory.</li>
+        <li><strong>{yes ? "Memory, our leading hypothesis for 2026, is not in this regression." : "Memory, the channel we test first, isn't in this regression."}</strong> The memory evidence is measured separately at the top of this page, from Micron's filings and retail prices.</li>
+        <li><strong>Prices move for other reasons too.</strong> Tariffs, launch cycles and clearance sales all shift a median price over MSRP. Next: track a fixed set of cards by months since launch, compare each generation at the same age (RTX 30 in the 2021 crypto shortage is the benchmark for what a real squeeze looks like), and subtract the same retailer's CPU price premium, which shares the retailer and channel but uses no graphics memory. CPUs are classified and taxed differently from graphics cards, so that control doesn't cover tariffs.</li>
         <li><strong>One retailer, one country.</strong> Prices are Amazon US only, so US tariffs are baked in.</li>
       </ul>
     </div>

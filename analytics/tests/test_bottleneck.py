@@ -94,3 +94,9 @@ def test_stated_clause_copies_micron_wording():
     assert stated_clause(s, "average selling price") == "an approximate 180% increase in average selling prices"
     assert stated_clause(s, "bit shipment") == "a mid-20% range increase in bit shipments"
     assert stated_clause(None, "bit shipment") is None
+
+
+def test_latest_pair_reports_each_company_quarter_end():
+    s = b.margin_episodes(b.margins(co_rows([(0.6, 0.7), (0.66, 0.81)])))
+    ends = s["latest_period_end"]
+    assert set(ends) == {"NVDA", "MU"} and ends["NVDA"] < ends["MU"]

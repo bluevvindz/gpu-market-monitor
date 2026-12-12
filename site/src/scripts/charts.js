@@ -83,7 +83,8 @@ const DRAW = {
     const long = rows.flatMap((r) => o.keys.map(([k, label]) => ({ x: r.x, key: label, v: r[k] ?? 0 })));
     const max = Math.max(...rows.map((r) => o.keys.reduce((s, [k]) => s + (r[k] || 0), 0)));
     const f = fmt(o.yFormat);
-    const tipRows = rows.map((r) => ({ x: r.x, total: o.keys.reduce((s, [k]) => s + (r[k] || 0), 0), r }));
+    // o.totalKey: the tooltip's Total is that field (e.g. reported revenue), not the sum of the drawn parts.
+    const tipRows = rows.map((r) => ({ x: r.x, total: o.keys.reduce((s, [k]) => s + (r[k] || 0), 0), shown: o.totalKey ? r[o.totalKey] : null, r }));
     const n = rows.length;
     const bw = Math.max(2, Math.min(24, (width - 70) / n - 3));
     return Plot.plot({
@@ -116,7 +117,7 @@ const DRAW = {
         })() : []),
         Plot.tip(tipRows, Plot.pointerX({
           x: 'x', y: 'total', fill: css('--surface'), stroke: css('--rule-strong'),
-          title: (d) => [`${o.periodLabel === 'month' ? mLabel(d.x) : qLabel(d.x)}${d.r.label ? ' · ' + d.r.label : ''}`, ...[...o.keys].reverse().map(([k, l]) => `${l}: ${f(d.r[k])}`), o.tipTotal ? `Total: ${f(d.total)}` : null, o.tipExtra ? o.tipExtra.map(([k, l, fk]) => `${l}: ${fmt(fk)(d.r[k])}`).join('\n') : null].filter(Boolean).join('\n'),
+          title: (d) => [`${o.periodLabel === 'month' ? mLabel(d.x) : qLabel(d.x)}${d.r.label ? ' · ' + d.r.label : ''}`, ...[...o.keys].reverse().map(([k, l]) => `${l}: ${f(d.r[k])}`), o.tipTotal ? `${o.totalLabel || 'Total'}: ${f(d.shown ?? (d.r.gap ? null : d.total))}` : null, o.tipExtra ? o.tipExtra.map(([k, l, fk]) => `${l}: ${fmt(fk)(d.r[k])}`).join('\n') : null].filter(Boolean).join('\n'),
         })),
       ],
     });

@@ -33,12 +33,16 @@ pairs as (
            'ytd_difference' as derivation,
            row_number() over (
                partition by a.ticker, a.axis, a.member, a.concept, a.start_date, a.end_date, a.accn
-               order by b.filed desc, b.accn desc
+               order by case when a.concept = b.concept then 0 else 1 end, b.filed desc, b.accn desc
            ) as brn
     from f a
     join f b
       on a.ticker = b.ticker and a.axis = b.axis and a.member is not distinct from b.member
-     and a.concept = b.concept
+     -- Same concept, except where a company is known to tag one line under two revenue concepts:
+     -- NVIDIA's 10-Qs used Revenues and its 10-Ks RevenueFromContract... for market platforms, so no
+     -- fourth quarter could be derived for fiscal 2019 to 2021 (checked against its earnings releases).
+     -- Not opened up for everyone: for Microsoft FY2017 the two concepts sit on different bases.
+     and (a.concept = b.concept or a.ticker in ('NVDA'))
      and a.start_date = b.start_date
      and {{ days_between('b.end_date', 'a.end_date') }} between 80 and 100
      and b.filed <= a.filed

@@ -37,6 +37,10 @@ def describe(report: dict) -> tuple[str, str, str]:
                         "data keep their last good versions (gmm/completeness.py). If the shrink is intended, set "
                         "GMM_ACCEPT_DROPS=<table> for one run:")
         problems += [f"  - {p['detail']}" for p in incomplete[:15]]
+    elif report.get("blocked_by", {}).get("critical_sources"):
+        problems.append("**Publish gate blocked: a critical source failed** ("
+                        + ", ".join(report["blocked_by"]["critical_sources"])
+                        + "). Nothing was published; the site and the public data keep their last good versions.")
     elif report.get("gate") == "blocked":
         errs = report.get("dbt", {}).get("errors", [])
         problems.append("**Publish gate blocked** (dbt errors); the site keeps the last good data.")
@@ -59,6 +63,9 @@ def describe(report: dict) -> tuple[str, str, str]:
         problems.append("- **Claim guards failed: nothing was published.** The site and the data branch keep their last "
                         "good versions until the wording is updated or the data supports it again (site/src/lib/claims.js):")
         problems += [f"  - `{c['id']}` ({c['page']}): \"{c['quote']}\". {c.get('detail', '')}" for c in claims["failed"][:15]]
+    if report.get("held_reasons"):
+        problems.append("- **Not published.** The data branch and the site keep their last good versions: "
+                        + "; ".join(report["held_reasons"]))
     for w in ver.get("warnings", [])[:10]:
         problems.append(f"- Check warning: {w}")
     signature = "|".join(sorted(p.split(":")[0] for p in problems))
@@ -66,6 +73,7 @@ def describe(report: dict) -> tuple[str, str, str]:
     names += [f"held: {h}" for h in ver.get("held", [])] + (["check warnings"] if ver.get("warnings") else [])
     names += [f"claim: {c['id']}" for c in claims.get("failed", [])]
     names += [f"incomplete: {p['table']}" for p in incomplete]
+    names += ["not published"] if report.get("held_reasons") else []
     title = f"Data pipeline {report.get('status')}: " + ", ".join(names or ["publish gate blocked"])
     return title[:200], "\n".join(problems), signature
 
@@ -165,6 +173,14 @@ def main() -> int:
         claims = json.loads(claims_path.read_text())
         if claims.get("failed"):
             report["claims"] = claims
+            report["status"] = "failed"
+    # The publish decision (scripts/publish_gate.py) can hold a run whose own report looks fine,
+    # e.g. analytics crashed or a required step was skipped. Say so.
+    dec_path = Path(os.environ.get("PUBLISH_DECISION", ""))
+    if os.environ.get("PUBLISH_DECISION") and dec_path.is_file():
+        dec = json.loads(dec_path.read_text())
+        if not dec.get("publish"):
+            report["held_reasons"] = dec.get("reasons", [])
             report["status"] = "failed"
     catalog_gap_issue(repo, report, run_url)
     # Only when this run's state reached the data branch: otherwise the next run logs the same change again.

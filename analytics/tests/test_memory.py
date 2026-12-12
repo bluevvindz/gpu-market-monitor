@@ -80,3 +80,38 @@ def test_control_index_is_relative_and_never_prices():
     nov = out[out["month"] == "2025-11-01"].iloc[0]
     assert nov["memory_index"] == 250 and nov["cpu_index"] == 95
     assert not out["partial"].any()  # data runs to Nov 30
+
+
+def test_short_card_months_are_left_out_before_the_median():
+    p = prices()
+    # a card priced only 3 days in March 2026 at a wild premium must not move March
+    extra = pd.DataFrame([dict(price_date=pd.Timestamp("2026-03-0%d" % d), gpu_model="AMD Radeon RX 9070", variant="16GB",
+                               vendor="AMD", generation="RX 9000 (RDNA 4)", msrp_usd=549, min_price_usd=2000) for d in (1, 2, 3)])
+    base, _, _ = memory.gpu_premium(p)
+    withx, _, _ = memory.gpu_premium(pd.concat([p, extra], ignore_index=True))
+    m = pd.Timestamp("2026-03-01")
+    assert withx.loc[withx["month"] == m, "all_pct"].iloc[0] == base.loc[base["month"] == m, "all_pct"].iloc[0]
+    assert withx.loc[withx["month"] == m, "cards"].iloc[0] == base.loc[base["month"] == m, "cards"].iloc[0]
+
+
+def test_swapping_one_card_breaks_the_basket_even_at_the_same_count():
+    p = prices()
+    # Before Jan 2026 the 8GB 9060 XT is replaced by another card: four cards every month either way.
+    swap = p[(p["variant"] == "8GB") & (p["vendor"] == "AMD") & (p["price_date"] < "2026-01-01")].assign(gpu_model="AMD Radeon RX 7600", variant="8GB")
+    keep = p[~((p["variant"] == "8GB") & (p["vendor"] == "AMD") & (p["price_date"] < "2026-01-01"))]
+    series, _, _ = memory.gpu_premium(pd.concat([keep, swap.assign(generation="RX 9000 (RDNA 4)")], ignore_index=True))
+    assert series.loc[~series["partial"], "cards"].nunique() == 1
+    h = memory.headline(pd.DataFrame(), series)
+    assert h["basket_full_from"] == "2026-01" and not h["cards_constant"]
+    assert h["basket_changed_to"] == "2025-12"
+
+
+def test_one_thin_month_does_not_reset_the_basket():
+    p = prices()
+    # the 16GB 5060 Ti is out of stock for most of March 2026 (5 priced days)
+    thin = (p["gpu_model"] == "NVIDIA GeForce RTX 5060 Ti") & (p["variant"] == "16GB") & (p["price_date"].between("2026-03-06", "2026-03-31"))
+    series, _, _ = memory.gpu_premium(p[~thin])
+    h = memory.headline(pd.DataFrame(), series)
+    base, _, _ = memory.gpu_premium(p)
+    assert h["basket_full_from"] == memory.headline(pd.DataFrame(), base)["basket_full_from"]
+    assert series.loc[series["month"] == pd.Timestamp("2026-03-01"), "cards"].iloc[0] == 3

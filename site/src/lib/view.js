@@ -135,7 +135,8 @@ export function discreteShare() {
   const rows = loadPublic('gpu_vendor_share_monthly')
     .filter((r) => r.discrete_share_of_identified_pct != null)
     .map((r) => ({ month: String(r.month).slice(0, 10), vendor: r.vendor, discrete_share_of_identified_pct: r.discrete_share_of_identified_pct, share_pct: r.share_pct, is_survey_anomaly: !!r.is_survey_anomaly,
-      p_yoy: r.discrete_yoy_change_pp, p_mom: r.discrete_mom_change_pp, discrete_yoy_basis: r.discrete_yoy_basis, discrete_yoy_spans_relabel: !!r.discrete_yoy_spans_relabel }));
+      p_yoy: r.discrete_yoy_change_pp, p_mom: r.discrete_mom_change_pp, discrete_yoy_basis: r.discrete_yoy_basis, discrete_yoy_spans_relabel: !!r.discrete_yoy_spans_relabel,
+      common_models: r.discrete_yoy_common_models, common_now: r.discrete_yoy_common_weight_pct, common_then: r.discrete_yoy_common_weight_then_pct, unknown_pct: r.listed_unknown_pct }));
   const key = (m, v) => `${m}|${v}`;
   const by = new Map(rows.map((r) => [key(r.month, r.vendor), r]));
   const shift = (m, k) => { const d = new Date(m + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - k); return d.toISOString().slice(0, 10); };
@@ -235,9 +236,14 @@ export function guidanceRecord(ticker) {
 // "AMD Radeon Graphics", which we class as integrated). The pipeline computes discrete changes
 // that span that month like for like; label them so.
 export const lflVs = (r, base = 'in a year') => (r && r.discrete_yoy_spans_relabel && r.discrete_yoy_basis === 'like_for_like' ? `${base}, like for like` : base);
-export const relabelNote = (rows) => (rows.some((r) => r.discrete_yoy_spans_relabel)
-  ? " AMD's step up in May 2026 is mostly Valve listing RX 9000 cards separately for the first time, so year-on-year changes across it count only cards listed under the same name at both ends, which leaves out those cards' own growth."
-  : '');
+export const relabelNote = (rows) => {
+  if (!rows.some((r) => r.discrete_yoy_spans_relabel)) return '';
+  const last = rows.filter((r) => r.discrete_yoy_spans_relabel && r.common_models > 0).sort((a, b) => a.month.localeCompare(b.month)).at(-1);
+  const cover = last && last.common_now != null && last.common_then != null
+    ? ` For ${new Date(last.month + 'T00:00:00Z').toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })} that is ${last.common_models} cards, ${last.common_now.toFixed(1)}% of surveyed GPUs in that month and ${last.common_then.toFixed(1)}% a year before; each month's shares are re-based on those cards alone, so the year-on-year change and the level above it are measured on different sets.`
+    : '';
+  return ` AMD's step up in May 2026 is mostly Valve listing RX 9000 cards separately for the first time, so year-on-year changes across it count only cards listed under the same name at both ends, which leaves out new cards' own growth.${cover}`;
+};
 
 // A company results release newer than the latest quarter with segment detail (segments arrive
 // with the 10-Q, which can follow the release by weeks).
@@ -263,6 +269,21 @@ export function backtestPasses(summary, regime) {
   const byS = Object.fromEntries((regime || []).map((r) => [r.series, r]));
   const cleared = (summary || []).filter((s) => s.beats_naive);
   return { full: cleared.filter((s) => !byS[s.series]?.aiOnly), aiOnly: cleared.filter((s) => byS[s.series]?.aiOnly).map((s) => ({ ...s, first: byS[s.series].all.first })) };
+}
+// How each series that cleared the bar on quarters before 2023 holds up by era, for the methodology
+// sentence. kind: 'pandemic-dependent' (fails without the pandemic, passes 15%+ without pandemic and
+// crypto), 'boom-only' (passes, but what is left without the pandemic and crypto cycles is all AI-era),
+// 'robust' (passes in every split with pre-2023 quarters left), else 'mixed'.
+export function backtestStory(summary, regime) {
+  const byS = Object.fromEntries((regime || []).map((r) => [r.series, r]));
+  return backtestPasses(summary, regime).full.map((s) => {
+    const r = byS[s.series] || {};
+    const npc = r.no_pandemic_crypto;
+    const kind = r.no_pandemic?.clears === false && npc?.clears && npc.gain >= 15 ? 'pandemic-dependent'
+      : r.no_pandemic?.clears && npc?.clears && npc.first >= era('ai').from ? 'boom-only'
+      : r.no_pandemic?.clears && npc?.clears ? 'robust' : 'mixed';
+    return { series: s.series, margin: s.gate_margin_pts, first: r.all?.first, kind };
+  });
 }
 export function regimeGate() {
   const file = path.join(PUB, 'analytics', 'downloads', 'forecast_backtest.csv');

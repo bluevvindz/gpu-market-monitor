@@ -19,7 +19,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: site/package-lock.json
-      - run: node --test site/src/lib/guard.test.mjs site/src/lib/eras.test.mjs site/src/lib/claims.test.mjs site/src/lib/verdicts.test.mjs site/scripts/copy-lint.test.mjs
+      - run: node --test site/src/lib/guard.test.mjs site/src/lib/eras.test.mjs site/src/lib/claims.test.mjs site/src/lib/verdicts.test.mjs site/scripts/copy-lint.test.mjs site/src/lib/earnings.test.mjs site/src/lib/quarters.test.mjs site/src/lib/hub.test.mjs
       # Copy lint over the built site: wording that reads as machine-written fails here when it is
       # written in site/src. Text generated from data only warns (site.yml blocks the deploy on it).
       - name: Copy lint

@@ -68,13 +68,20 @@ def study(ret: pd.DataFrame, ticker: str, event_date: dt.date, after_close: bool
     """Market-model event study of one stock around one date. None when data is too short."""
     if ticker not in ret or bench not in ret:
         return None
-    r = ret[[ticker, bench]].dropna()
+    full = ret[[ticker, bench]]
+    r = full.dropna()
     dates = r.index
     i0 = day0_index(dates, event_date, after_close)
     if i0 is None or i0 + EST[0] < 0:
         return None
     est = r.iloc[max(0, i0 + EST[0]): i0 + EST[1] + 1]
     if len(est) < MIN_EST:
+        return None
+    # A day with no adjusted return inside the fit or the event windows (a provider gap or an
+    # unadjusted close) would be silently stitched over by dropna: hold the study instead (audit 23).
+    span_end = dates[min(len(dates) - 1, i0 + max(hi for _, hi in WINDOWS.values()))]
+    inside = full[(full.index >= est.index[0]) & (full.index <= span_end)]
+    if inside.isna().any().any():
         return None
     x, y = est[bench].to_numpy(), est[ticker].to_numpy()
     b, a = np.polyfit(x, y, 1)
@@ -139,15 +146,15 @@ def verdict(name: str, res: dict, conf: list[dict], robust: dict | None = None, 
     share = w["p_empirical"]
     rarity = ("did not occur in any comparable window" if share == 0 else
               f"occurred in {share * 100:.0f}% of comparable windows") + " in the prior year"
-    gap = f"{abs(w['car']) * 100:.1f} percentage points {'better' if w['car'] > 0 else 'worse'}"
+    gap = f"{abs(w['car']) * 100:.1f} percentage points {'better' if w['car'] > 0 else 'worse'} (daily gaps added up)"
     head = (f"Over {WINDOW_LABEL[window]}, {name} returned {pct(w['raw'])} while {BENCH_NAME[res['bench']]} returned "
             f"{pct(w['bench_raw'])}. Allowing for how the two usually move together, {name} did {gap} than expected.")
     if w["unusual"]:
         pt = "p < 0.001" if w["p_t"] < 0.001 else f"p = {w['p_t']:.3f}"
-        body = f" A gap this large {rarity}, and a t-test agrees ({pt})."
+        body = f" A gap this large {rarity}, and a test on the normal distribution agrees ({pt})."
         status = "unusual"
     else:
-        body = f" That is within normal variation (a gap this large {rarity}; t-test p = {w['p_t']:.2f})."
+        body = f" That is within normal variation (a gap this large {rarity}; normal-distribution p = {w['p_t']:.2f})."
         status = "normal"
     rw = (robust or {}).get("windows", {}).get(window, {})
     if rw.get("complete"):

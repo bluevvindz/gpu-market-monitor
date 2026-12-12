@@ -25,24 +25,24 @@ const marks = att ? [e, ...others].filter((o) => related(o) && att.daily.some((d
       {st.verdict_long?.status !== 'pending' && st.verdict_long?.text !== st.verdict.text && <p class="event-verdict muted">Longer window: {st.verdict_long.text}</p>}
       <div class="event-grid">
         <Chart cad="events" asOf={st.main.daily.at(-1)?.date} kind="lines" data={eventPath(st)} height={240}
-          title={`${n.stock} against ${st.bench_name}`} subtitle="Cumulative return from two trading days before; day 0 is the first session after the news"
+          title={`${n.stock} against ${st.bench_name}`} subtitle="Cumulative return from two trading days before, compounded; day 0 is the first session after the news. The gap between the lines compounds, so it differs from the table's gap, which adds up each day's gap."
           legend={[[n.stock, '--accent'], [n.expected, '--ink-3', true], [n.bench, '--co-2', true]]}
           options={{ x: 'd', y: 'v', z: 'z', xNumeric: true, xTipPrefix: 'Day ', xLabel: 'Trading days from the news', yFormat: 'pct', zero: true, endLabels: false,
             series: [[n.stock, '--accent'], [n.expected, '--ink-3'], [n.bench, '--co-2']] }}
           source={`Daily closes (Yahoo Finance); market model fit on the prior year (${st.main.est_days} trading days)`} />
         {att && (
           <Chart cad="events" asOf={att.daily.at(-1)?.date} kind="lines" data={att.daily} height={240}
-            title={`Attention: Wikipedia views of “${att.article}”`} subtitle={`Peak ${att.peak.toLocaleString('en-US')} views on ${fmtDay(att.peak_date)}, ${att.ratio}× the usual ${att.baseline.toLocaleString('en-US')} a day`}
+            title={`Attention: Wikipedia views of “${att.article}”`} subtitle={`Peak from day −1 to day +3: ${att.peak.toLocaleString('en-US')} views on ${fmtDay(att.peak_date)}, ${att.ratio}× the usual ${att.baseline.toLocaleString('en-US')} a day`}
             options={{ x: 'date', y: 'views', yFormat: 'num', area: true, annotate: marks, endValue: false }}
             source="Wikimedia pageviews (CC0)" sourceHref={att.source} />
         )}
       </div>
       <div class="table-wrap"><table class="event-table">
-        <thead><tr><th>Window</th><th>{n.stock}</th><th>{n.bench.replace(/ \(.*\)$/, '')}</th><th>Gap vs expected</th><th>How unusual</th></tr></thead>
+        <thead><tr><th>Window</th><th>{n.stock}</th><th>{n.bench.replace(/ \(.*\)$/, '')}</th><th>Gap vs expected (daily gaps added)</th><th>How unusual</th></tr></thead>
         <tbody>
           {ROW.filter(([k]) => w[k]?.complete).map(([k, label]) => (
             <tr class={k === 'm1p1' ? 'primary' : 'supporting'}><td>{label}{k === 'm1p1' ? <span class="muted">Primary window</span> : <span class="muted">Supporting</span>}</td><td>{fmtPct(w[k].raw)}</td><td>{fmtPct(w[k].bench_raw)}</td><td>{fmtPct(w[k].car)}</td>
-              <td>{w[k].unusual ? 'Unusual' : 'Normal range'} <span class="muted">({w[k].p_empirical === 0 ? 'no' : `${Math.round(w[k].p_empirical * 100)}% of`} comparable windows; p {w[k].p_t < 0.001 ? '< 0.001' : w[k].p_t.toFixed(3)})</span></td></tr>
+              <td>{w[k].unusual ? 'Unusual' : 'Normal range'} <span class="muted">({w[k].p_empirical === 0 ? 'no' : `${Math.round(w[k].p_empirical * 100)}% of`} comparable windows; normal-distribution p {w[k].p_t < 0.001 ? '< 0.001' : w[k].p_t.toFixed(3)})</span></td></tr>
           ))}
         </tbody>
       </table></div>
@@ -50,7 +50,9 @@ const marks = att ? [e, ...others].filter((o) => related(o) && att.daily.some((d
     </>
   ) : <p class="note">No price data for this company yet.</p>}
   <p class="event-spread">
-    {att && <>News cycle: attention stayed at 3× normal or more for {att.elevated_days} day{att.elevated_days === 1 ? '' : 's'} ({fmtDay(att.elevated_from)} to {att.ongoing ? 'now' : fmtDay(att.elevated_to)}). </>}
+    {att && (att.elevated_days > 0
+      ? <>News cycle: attention stayed at 3× normal or more for {att.elevated_days} day{att.elevated_days === 1 ? '' : 's'} ({fmtDay(att.elevated_from)} to {att.ongoing ? 'now' : fmtDay(att.elevated_to)}). </>
+      : <>News cycle: attention never reached 3× normal; the peak, from the day before to three days after the news, was {att.ratio}×. </>)}
     {e.spread && <>Coverage in the GDELT news index: up to {e.spread.peak_articles.toLocaleString('en-US')} articles a day, from at least {e.spread.outlets_in_sample} outlets in {e.spread.countries} countries.</>}
   </p>
 </article>

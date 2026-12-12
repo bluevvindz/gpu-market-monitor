@@ -139,15 +139,15 @@ def verdict(name: str, res: dict, conf: list[dict], robust: dict | None = None, 
     share = w["p_empirical"]
     rarity = ("did not occur in any comparable window" if share == 0 else
               f"occurred in {share * 100:.0f}% of comparable windows") + " in the prior year"
-    gap = f"{abs(w['car']) * 100:.1f} percentage points {'better' if w['car'] > 0 else 'worse'}"
+    gap = f"{abs(w['car']) * 100:.1f} percentage points {'better' if w['car'] > 0 else 'worse'} (daily gaps added up)"
     head = (f"Over {WINDOW_LABEL[window]}, {name} returned {pct(w['raw'])} while {BENCH_NAME[res['bench']]} returned "
             f"{pct(w['bench_raw'])}. Allowing for how the two usually move together, {name} did {gap} than expected.")
     if w["unusual"]:
         pt = "p < 0.001" if w["p_t"] < 0.001 else f"p = {w['p_t']:.3f}"
-        body = f" A gap this large {rarity}, and a t-test agrees ({pt})."
+        body = f" A gap this large {rarity}, and a test on the normal distribution agrees ({pt})."
         status = "unusual"
     else:
-        body = f" That is within normal variation (a gap this large {rarity}; t-test p = {w['p_t']:.2f})."
+        body = f" That is within normal variation (a gap this large {rarity}; normal-distribution p = {w['p_t']:.2f})."
         status = "normal"
     rw = (robust or {}).get("windows", {}).get(window, {})
     if rw.get("complete"):

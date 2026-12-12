@@ -76,6 +76,13 @@ def apply_guidance(out: dict, guidance: pd.DataFrame | None, required: bool):
         o_mape = float(((both["actual_ours"] - both["fc"]).abs() / both["actual_ours"]).mean() * 100)
         wins = g_mape < o_mape
         summary.loc[i, ["guidance_same_quarters_mape_pct", "h1_same_quarters_mape_pct", "guidance_beats_us"]] = [g_mape, o_mape, wins]
+        # "Same as last quarter" on exactly those quarters, so all three columns compare like with like.
+        nv = out["horizon_errors"][name][1].get("naive_errors")
+        if nv is not None and len(nv):
+            nv = nv.assign(calendar_quarter=pd.to_datetime(nv["calendar_quarter"]))
+            nb = both[["calendar_quarter"]].merge(nv, on="calendar_quarter")
+            if len(nb) == len(both):
+                summary.loc[i, "naive_h1_same_quarters_mape_pct"] = float(((nb["actual"] - nb["fc"]).abs() / nb["actual"]).mean() * 100)
         if not wins:
             continue
         nxt = fc.loc[mine & (fc["h"] == 1), "calendar_quarter"]

@@ -53,11 +53,12 @@ const lastY = years.at(-1);
 const recentQ = quarters.filter((r) => lastNoneQ == null || String(r.period_end) >= String(lastNoneQ.period_end));
 const shares = (r) => (r.shares_pct.length ? r.shares_pct.map((v) => pct(v)).join(', ') : 'none at 10%+');
 
+const dayLabel = (d) => new Date(String(d).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const hasAny = marginRows.length || pv.length || cust.length;
 ---
-<Base title="Where the bottleneck is" description="Which part of the GPU supply chain is scarce right now, from SEC filings: who earns the margin, whether memory revenue is price or volume, and how few buyers NVIDIA depends on.">
+<Base title="Where the bottleneck is" description="Signs of scarcity in the GPU supply chain from SEC filings: who earns the margin, whether memory revenue is price or volume, and how few buyers NVIDIA depends on.">
   <PageHead eyebrow="Supply and demand" title="Where the bottleneck is">
-    When an input is scarce, its maker can raise prices without shipping much more, and that should show up in its margin. Three checks from SEC filings: who earns the margin, whether Micron's memory revenue is growing through price or volume, and how few buyers NVIDIA depends on. Micron stands in for memory because it is the one major DRAM maker that reports to the SEC; it is the smallest of the three big DRAM makers and third in HBM, behind SK hynix and Samsung. Foundry and packaging (TSMC, including its CoWoS packaging) are not covered: TSMC's quarterly results reach the SEC as Form 6-K reports that aren't tagged as data and don't separate packaging from wafer sales, so its margin couldn't isolate CoWoS.
+    When an input is scarce, its maker can raise prices without shipping much more, and that should show up in its margin. Three checks from SEC filings: who earns the margin, whether Micron's memory revenue is growing through price or volume, and how few buyers NVIDIA depends on. Micron stands in for memory because it is the one major DRAM maker that reports to the SEC; it is the smallest of the three big DRAM makers and third in HBM, behind SK hynix and Samsung. Foundry and packaging (TSMC, including its CoWoS packaging) are not covered: TSMC's quarterly results reach the SEC as Form 6-K reports that aren't tagged as data and don't separate packaging from wafer sales, so its margin couldn't isolate CoWoS. With SK hynix, Samsung, TSMC and packaging missing, these checks can show signs of scarcity at Micron and NVIDIA; they can't rank where the tightest constraint in the whole supply chain sits.
   </PageHead>
   <Held section="bottleneck" />
 
@@ -74,7 +75,7 @@ const hasAny = marginRows.length || pv.length || cust.length;
           height={300} source="SEC EDGAR (10-Q, 10-K)" />
         {ms.latest && (
           <p class="note" style="margin:12px 0 0">
-            In the latest paired quarters ({ms.latest_fiscal?.NVDA ? `NVIDIA ${ms.latest_fiscal.NVDA}, Micron ${ms.latest_fiscal.MU}` : 'latest paired quarter'}), Micron kept {pct(ms.latest.MU)} of sales as operating profit and NVIDIA {pct(ms.latest.NVDA)}{ms.latest_gross?.NVDA != null && ms.latest_gross?.MU != null ? `; gross margin, before research and overhead, was ${pct(ms.latest_gross.MU)} and ${pct(ms.latest_gross.NVDA)}` : ''}.
+            In the latest paired quarters ({ms.latest_fiscal?.NVDA ? `NVIDIA ${ms.latest_fiscal.NVDA}${ms.latest_period_end?.NVDA ? `, ended ${dayLabel(ms.latest_period_end.NVDA)}` : ''}; Micron ${ms.latest_fiscal.MU}${ms.latest_period_end?.MU ? `, ended ${dayLabel(ms.latest_period_end.MU)}` : ''}` : 'latest paired quarter'}), Micron kept {pct(ms.latest.MU)} of sales as operating profit and NVIDIA {pct(ms.latest.NVDA)}{ms.latest_gross?.NVDA != null && ms.latest_gross?.MU != null ? `; gross margin, before research and overhead, was ${pct(ms.latest_gross.MU)} and ${pct(ms.latest_gross.NVDA)}` : ''}.
             {now ? ` Micron's has been the higher one since NVIDIA's ${nvLabel(now)} quarter, ${now.quarters} paired ${now.quarters === 1 ? 'quarter' : 'quarters'}. ${cause(now) === 'NVIDIA fell' ? `The gap comes mostly from NVIDIA's margin falling (${pp(now.nvda_change_pp)} on its prior four quarters).` : `The gap reflects mostly Micron's rise (${pp(now.mu_change_pp)} on its prior four quarters)${mixed(now) ? `; NVIDIA's also edged up (${pp(now.nvda_change_pp)})` : `, with NVIDIA's at ${pp(now.nvda_change_pp)}`}.`}` : ` NVIDIA's operating margin is the higher one. That alone does not show whether memory is scarce.`}
           </p>
         )}

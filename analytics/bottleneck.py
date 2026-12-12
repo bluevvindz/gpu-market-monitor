@@ -164,6 +164,9 @@ def margin_episodes(m: pd.DataFrame) -> dict:
     at = m[pd.to_datetime(m["calendar_quarter"]) == last].set_index("ticker")
     return {
         "latest_fiscal": {t: at.loc[t, "fiscal_label"] for t in MARGIN_TICKERS if t in at.index},
+        # Each company's own quarter end: the paired quarters end weeks apart (audit 12).
+        "latest_period_end": {t: str(pd.Timestamp(at.loc[t, "period_end"]).date()) for t in MARGIN_TICKERS
+                              if t in at.index and "period_end" in at.columns and pd.notna(at.loc[t, "period_end"])},
         "latest_gross": {t: float(at.loc[t, "gross_margin"]) for t in MARGIN_TICKERS if t in at.index and pd.notna(at.loc[t, "gross_margin"])},
         "latest_quarter": last, "latest_label": _q_label(last),
         "latest": {t: float(w.loc[last, t]) for t in MARGIN_TICKERS},

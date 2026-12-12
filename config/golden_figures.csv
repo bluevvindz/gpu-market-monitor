@@ -55,3 +55,6 @@ price_indexes_monthly,CUUR0000SA0,,2026-10-01,index_value,337.511,0.0005,https:/
 price_indexes_monthly,PCU334413334413,,2026-10-01,index_value,28.852,0.0005,https://api.bls.gov/publicAPI/v1/timeseries/data/PCU334413334413,2026-12-02,
 company_quarterly,AMZN,,2011-01-01,revenue,9857000000,5000000,https://www.sec.gov/Archives/edgar/data/1018724/000119312511109578/dex991.htm,2026-12-02,Q1 2011; the FY2012 10-K re-tagged Q1 2012's $13.185B with 2011 dates
 company_quarterly,AMZN,,2011-10-01,revenue,17431000000,5000000,https://www.sec.gov/Archives/edgar/data/1018724/000119312512032057/d281819dex991.htm,2026-12-02,Q4 2011; release says $17.43B
+company_quarterly,AMD,,2021-01-01,revenue,3445000000,500000,https://www.sec.gov/Archives/edgar/data/2488/000000248821000054/q12021991.htm,2026-12-12,Q1 2021; old two-segment basis (audit 01)
+segment_revenue_quarterly,AMD,Embedded,2021-10-01,revenue,71000000,500000,https://www.sec.gov/Archives/edgar/data/2488/000000248823000007/amdq422earningsslidesfin.htm,2026-12-12,Q4 2021 restated basis; once held back as out of line (audit 01)
+segment_revenue_quarterly,AMD,Enterprise Embedded and Semi-Custom (legacy),2019-01-01,revenue,441000000,500000,https://www.sec.gov/Archives/edgar/data/2488/000000248819000043/q119991.htm,2026-12-12,old segment must map to its own name not Embedded (audit 01)

@@ -642,9 +642,13 @@ FORECAST_GROUPS = {"data_center", "gaming", "client"}
 # data_center_detail and subtotal rows are sums of other rows, so including them would double count.
 EXCLUDED_GROUPS = {"reportable_segment", "legacy", "unmapped", "data_center_detail", "subtotal"}
 CHIP_TICKERS = {"NVDA", "AMD", "INTC"}
+# Old segment bases (transform/seeds/segment_rules.csv, group "legacy") shown under their own names in
+# quarters that have no current-basis split. Never mixed with current segments in the same quarter.
+LEGACY_KEYS = {"Computing and Graphics (legacy)": "legacy_cg",
+               "Enterprise Embedded and Semi-Custom (legacy)": "legacy_eesc"}
 
 
-def normalize_segments(seg: pd.DataFrame) -> pd.DataFrame:
+def normalize_segments(seg: pd.DataFrame, with_legacy: bool = False) -> pd.DataFrame:
     """One row per chip company, quarter and comparable business line (segment_group).
 
     Drops overlapping reportable-segment and legacy rows so nothing is double counted.
@@ -652,7 +656,16 @@ def normalize_segments(seg: pd.DataFrame) -> pd.DataFrame:
     seg = seg.copy()
     if "segment_group" not in seg.columns:  # sample warehouse
         seg["segment_group"] = seg["segment"]
-    seg = seg[seg["ticker"].isin(CHIP_TICKERS) & ~seg["segment_group"].isin(EXCLUDED_GROUPS)]
+    seg = seg[seg["ticker"].isin(CHIP_TICKERS)]
+    # A quarter reported only on an older segment basis keeps that basis under its own names,
+    # instead of losing those segments and understating the company (AMD before Q2 2021).
+    legacy = seg[(seg["segment_group"] == "legacy") & seg["segment"].isin(LEGACY_KEYS)]
+    legacy = legacy.assign(segment_group=legacy["segment"].map(LEGACY_KEYS))
+    seg = seg[~seg["segment_group"].isin(EXCLUDED_GROUPS)]
+    current = seg[["ticker", "calendar_quarter"]].drop_duplicates().assign(_cur=True)
+    legacy = legacy.merge(current, on=["ticker", "calendar_quarter"], how="left")
+    if with_legacy:  # only for the earnings chart's export; models and the briefing use current segments only
+        seg = pd.concat([seg, legacy[legacy["_cur"].isna()].drop(columns="_cur")], ignore_index=True)
     if "axis_kind" in seg.columns:
         # The same segment can be reported on two XBRL axes. Keep one row, preferring the product axis.
         seg = (seg.sort_values("axis_kind").drop_duplicates(["ticker", "segment", "calendar_quarter"], keep="first"))
@@ -799,7 +812,8 @@ def main(argv=None) -> int:
 
     @section("revenue")
     def _():
-        export.write("segment_revenue", seg[["ticker", "calendar_quarter", "segment", "revenue", "revenue_yoy"]])
+        shown = normalize_segments(seg_raw, with_legacy=True)
+        export.write("segment_revenue", shown[["ticker", "calendar_quarter", "segment", "revenue", "revenue_yoy"]])
         if wh.has("fct_company_quarterly"):
             export.write("nvda_dc_share", nvda_dc_share(seg, wh.read("fct_company_quarterly")))
         export.write("hyperscaler_capex", capex[["calendar_quarter", "ticker", "capex", "capex_yoy"]])

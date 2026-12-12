@@ -162,15 +162,28 @@ def gpu_premium(prices: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
     g = _card_month(prices)
     cur = g[g["generation"].fillna("").str.contains("|".join(CURRENT_GEN)) & ~g["gpu_model"].isin(AI_CHANNEL)]
     cur = cur[cur["vendor"].isin(["NVIDIA", "AMD"])]
-    by_vendor = cur.groupby(["month", "vendor"])["premium_pct"].median().unstack()
+    # A card-month with fewer than MIN_DAYS priced days is left out before the median (audit 11), so a
+    # card priced for a few days can't move a month. A month with no full card-month at all (the
+    # month in progress) keeps every card and is marked partial.
+    full_months = set(cur.loc[cur["days"] >= MIN_DAYS, "month"])
+    agg = cur[(cur["days"] >= MIN_DAYS) | ~cur["month"].isin(full_months)]
+    by_vendor = agg.groupby(["month", "vendor"])["premium_pct"].median().unstack()
     series = by_vendor.reset_index().rename(columns={"NVIDIA": "nvidia_pct", "AMD": "amd_pct"})
-    series["all_pct"] = series["month"].map(cur.groupby("month")["premium_pct"].median())
-    series["cards"] = series["month"].map(cur.groupby("month").size())
-    per_vendor = cur.groupby(["month", "vendor"]).size().unstack()
+    series["all_pct"] = series["month"].map(agg.groupby("month")["premium_pct"].median())
+    series["cards"] = series["month"].map(agg.groupby("month").size())
+    per_vendor = agg.groupby(["month", "vendor"]).size().unstack()
     for v in ("NVIDIA", "AMD"):
         series[f"{v.lower()}_cards"] = series["month"].map(per_vendor[v]) if v in per_vendor else 0
-    series["partial"] = series["month"].map(cur.groupby("month")["days"].median() < MIN_DAYS)
+    series["partial"] = ~series["month"].isin(full_months)
+    # Which cards are in the basket each month, so a swap of one card for another is seen even when
+    # the count stays the same. A card belongs from its first to its last month with MIN_DAYS priced
+    # days: a short stock-out in between doesn't take it out of the basket (it only drops out of that
+    # month's median), so one thin month can't reset "the same cards" (review of audit 11).
+    lab = cur.assign(card=cur["gpu_model"] + " " + cur["variant"].astype(str))
+    span = lab[lab["days"] >= MIN_DAYS].groupby("card")["month"].agg(["min", "max"])
+    members = pd.Series({m: frozenset(span.index[(span["min"] <= m) & (span["max"] >= m)]) for m in sorted(full_months)}, dtype=object)
     series = _round(series[series["month"] >= "2025-03-01"])
+    series.attrs["members"] = {pd.Timestamp(k): v for k, v in members.items()}
     # Launch context: each card's premium over its first LAUNCH_MONTHS full months on sale, and its age now.
     full = cur[cur["days"] >= MIN_DAYS].sort_values("month")
     first = full.groupby(["gpu_model", "variant"])["month"].min().rename("first_month")
@@ -250,15 +263,29 @@ def headline(dram: pd.DataFrame, gpu: pd.DataFrame, ctrl: pd.DataFrame | None = 
         for v in ("nvidia", "amd"):
             if f"{v}_cards" in last and pd.notna(last[f"{v}_cards"]):
                 h[f"{v}_cards"] = int(last[f"{v}_cards"])
+        members = gpu.attrs.get("members") or {}
+        same = lambda a, b: (members.get(pd.Timestamp(a)) == members.get(pd.Timestamp(b))) if members else None
         since = g[g["month"] >= BASE_MONTHS[0]]
-        h["cards_constant"] = bool(len(since) and since["cards"].nunique() == 1)
+        if members:
+            h["cards_constant"] = bool(len(since) and all(same(m, last["month"]) for m in since["month"]))
+        else:
+            h["cards_constant"] = bool(len(since) and since["cards"].nunique() == 1)
         h["cards"] = int(since["cards"].iloc[-1]) if len(since) else None
-        # The first month the basket had all of today's cards: before it, fewer cards were on sale.
-        n_last = int(last["cards"])
-        full_from = g[g["cards"] == n_last]["month"]
-        tail = g[g["month"] >= full_from.min()] if len(full_from) else g.iloc[0:0]
-        if len(tail) and (tail["cards"] == n_last).all():
-            h["basket_full_from"] = pd.Timestamp(tail["month"].min()).strftime("%Y-%m")
+        # The first month of the unbroken run, ending now, in which the basket held exactly today's cards.
+        # Matched on the cards themselves, not their count, so replacing one card breaks the run.
+        run_start = None
+        for m in reversed(list(g["month"])):
+            ok = same(m, last["month"]) if members else int(g.loc[g["month"] == m, "cards"].iloc[0]) == int(last["cards"])
+            if not ok:
+                break
+            run_start = m
+        if run_start is not None:
+            h["basket_full_from"] = pd.Timestamp(run_start).strftime("%Y-%m")
+        # Months before that run had a different set of cards: say when, so early figures aren't read as the same basket.
+        changed = g[g["month"] < run_start] if run_start is not None else g.iloc[0:0]
+        if len(changed):
+            h["basket_changed_from"], h["basket_changed_to"] = (pd.Timestamp(changed["month"].min()).strftime("%Y-%m"),
+                                                                pd.Timestamp(changed["month"].max()).strftime("%Y-%m"))
         # Launch premium and the trough: new cards usually launch above MSRP, so the late-2025 base is a low point.
         launch = gpu.attrs.get("launch")
         if launch is not None and len(launch["premium"]):

@@ -15,6 +15,7 @@ import { metric } from '../lib/guard.js';
 import { verdict } from '../lib/verdicts.js';
 import VerdictNote from '../components/VerdictNote.astro';
 import WhatChanged from '../components/WhatChanged.astro';
+import { quarterGrid } from '../lib/quarters.js';
 import { nvdaDcSplit, loadPublic, qLabel, usdB, surveyAnomalies, captureRatio, nvdaQEnd, roughQ, discreteShare, guidanceByEra, guidanceCsvRows, lflVs, newerRelease } from '../lib/view.js';
 
 // --- the headline: NVIDIA's revenue mix ---
@@ -30,10 +31,13 @@ const firstQ = split[0];
 const cryptoRows = split.filter((r) => r.q >= '2021-01-01' && r.q <= '2022-09-30');
 const restPeak = cryptoRows.length ? cryptoRows.reduce((m, r) => (r.rest > m.rest ? r : m)) : null;
 const restGrowth = nowQ && restPeak ? (nowQ.rest / restPeak.rest - 1) * 100 : null;
-// The crypto bust is visible in the mix: data-center share jumped while data-center revenue barely moved.
+// 2022: the data-center share jumped while data-center revenue barely moved. Said as arithmetic only:
+// a growth threshold can't establish why the rest fell (audit 13), so the sentence names no cause.
 const q2022 = split.filter((r) => r.q >= '2022-01-01' && r.q <= '2022-07-01');
-const cryptoNote = q2022.length >= 2 && q2022.at(-1).dc < q2022[0].dc * 1.1
-  ? ` In 2022 the share jumped from ${Math.round(q2022[0].share)}% to ${Math.round(q2022.at(-1).share)}% while data-center sales barely moved, because crypto-driven gaming sales collapsed. That jump had nothing to do with AI.`
+const dcMove = q2022.length >= 2 ? q2022.at(-1).dc - q2022[0].dc : null;
+const restMove = q2022.length >= 2 ? q2022.at(-1).rest - q2022[0].rest : null;
+const cryptoNote = dcMove != null && Math.abs(dcMove) < Math.abs(restMove) / 4 && restMove < 0
+  ? ` In 2022 the share jumped from ${Math.round(q2022[0].share)}% to ${Math.round(q2022.at(-1).share)}% while data-center sales moved by only ${usdB(dcMove)}: the rest of NVIDIA's revenue fell by ${usdB(-restMove)}.`
   : '';
 const cap = captureRatio().slice(-10);
 const capLo = cap.length ? Math.min(...cap.map((r) => r.ratio)) : null;
@@ -67,9 +71,10 @@ const squeeze = load('squeeze', { series: [], stats: {} });
 // "Start here" cards. The bottleneck line rolls forward from analytics/bottleneck.json; "a sign", not proof.
 const ms = load('bottleneck', null)?.margin_summary;
 const mNow = ms?.latest?.MU != null && ms?.latest?.NVDA != null ? ms.latest : null;
+const endOf = (t) => (ms?.latest_period_end?.[t] ? `, quarter ended ${new Date(ms.latest_period_end[t] + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}` : '');
 const bottleneckLine = !mNow ? 'Who earns the margin, whether memory revenue is price or volume, and how few buyers NVIDIA depends on.'
   : (ms.episodes || []).find((e) => e.ongoing)
-    ? `Micron's operating margin (${mNow.MU.toFixed(0)}%) is above NVIDIA's (${mNow.NVDA.toFixed(0)}%), a sign memory is where supply is tightest right now.`
+    ? `Micron's operating margin (${mNow.MU.toFixed(0)}%${endOf('MU')}) is above NVIDIA's (${mNow.NVDA.toFixed(0)}%${endOf('NVDA')}), a sign of scarcity at Micron, though it can't rank the whole supply chain.`
     : `NVIDIA's operating margin (${mNow.NVDA.toFixed(0)}%) is above Micron's (${mNow.MU.toFixed(0)}%).`;
 const nEvents = events?.events?.length ?? 0;
 const briefing = loadBriefings()[0];
@@ -107,7 +112,7 @@ const status = [
   <section class="start-here" aria-label="Start here" style="margin-bottom:24px">
     <div class="cols-3">
       <a class="card" href={u('/bottleneck')}><div class="card-kicker">Headline finding</div><h3>Where the bottleneck is</h3><p>{bottleneckLine}</p></a>
-      <a class="card" href={u('/squeeze')}><div class="card-kicker">The squeeze</div><h3>From memory chips to gaming cards</h3><p>How AI's demand for memory showed up in DRAM prices, and then in what gamers pay for graphics cards.</p></a>
+      <a class="card" href={u('/squeeze')}><div class="card-kicker">The squeeze</div><h3>From memory chips to gaming cards</h3><p>DRAM prices, what gamers pay for graphics cards, and how far the data supports a link to AI's demand for memory.</p></a>
       {nEvents > 0
         ? <a class="card" href={u('/news#impact')}><div class="card-kicker">News, measured</div><h3>How the big events moved the stocks</h3><p>Event studies of {nEvents} recent events against chip stocks overall: how big each move was, how unusual, and how far the news spread.</p></a>
         : <a class="card" href={u('/news')}><div class="card-kicker">News</div><h3>What's moving</h3><p>Filings, company releases and federal rules that could move these numbers, plus the next earnings dates.</p></a>}
@@ -121,7 +126,7 @@ const status = [
         title="NVIDIA quarterly revenue: data center vs everything else"
         subtitle={`Data-center sales went from ${usdB(firstQ.dc)} to ${usdB(nowQ.dc)} a quarter. Gaming, pro graphics, auto and the rest: ${usdB(firstQ.rest)} then, ${usdB(nowQ.rest)} now.${cryptoNote}`}
         legend={[['Data center', '--seg-dc'], ['Gaming, pro visualization, auto and other', '--seg-other']]}
-        data={split.map((r) => ({ q: r.q, dc: r.dc, rest: r.rest, share: r.share }))}
+        data={quarterGrid(split.map((r) => ({ q: r.q, dc: r.dc, rest: r.rest, share: r.share })), { label: 'data-center split not in our data' })}
         options={{ x: 'q', keys: [['rest', 'Everything else', '--seg-other'], ['dc', 'Data center', '--seg-dc']], yFormat: 'usdB', tipTotal: true,
           tipExtra: [['share', 'Data-center share', 'pct']],
           annotate: [{ x: '2022-10-01', label: 'ChatGPT launches' }], eras: true,

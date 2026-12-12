@@ -5,7 +5,8 @@ select
     high,
     low,
     close,
-    coalesce(adj_close, close) as adj_close,
+    -- Only Yahoo's adjusted close is on a known basis; older Stooq rows copied the raw close (audit 23).
+    case when provider = 'yahoo' then adj_close end as adj_close,
     volume,
     provider
 from {{ source('raw', 'prices_daily') }}

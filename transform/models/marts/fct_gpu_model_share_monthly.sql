@@ -4,6 +4,7 @@ select
     g.vendor,
     g.is_laptop,
     g.is_integrated,
+    g.is_ambiguous,
     rl.first_month as relabelled_since,
     s.pct as share_pct,
     rank() over (partition by s.month order by s.pct desc) as share_rank,

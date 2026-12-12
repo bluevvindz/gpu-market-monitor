@@ -292,3 +292,59 @@ def test_model_forecasts_are_not_published(tmp_path, monkeypatch):
     logs = list(tmp_path.rglob("forecast_log.csv"))
     assert not logs or all(len(p.read_text().strip().splitlines()) <= 1 for p in logs)
     assert list(tmp_path.rglob("forecast_backtest.csv"))
+
+
+def _fake_fits(monkeypatch, full, drops):
+    """Patch squeeze._fit: `full` = (slope, p_hac, p_ols) for the whole sample; `drops` maps a dropped
+    quarter's position to the same triple for that refit (others repeat the full fit)."""
+    import types
+    from analytics import squeeze
+
+    def fit(qd, cov):
+        n_full = fit.n
+        key = None if len(qd) == n_full else next(i for i in range(n_full) if fit.idx[i] not in set(qd.index))
+        slope, ph, po = drops.get(key, full)
+        return types.SimpleNamespace(params={"dc_share_pct": slope}, pvalues={"dc_share_pct": ph if cov == "HAC" else po},
+                                     conf_int=lambda: __import__("pandas").DataFrame({0: [0.0, 0.0], 1: [0.0, 0.0]}, index=["const", "dc_share_pct"]))
+    monkeypatch.setattr(squeeze, "_fit", fit)
+    return fit
+
+
+def _squeeze_inputs(n=13):
+    import numpy as np
+    import pandas as pd
+    rng = np.random.default_rng(0)
+    q = pd.date_range("2022-01-01", periods=n + 1, freq="QS")
+    dc = pd.DataFrame({"calendar_quarter": q, "dc_share_pct": 80 + np.cumsum(rng.normal(0, 1, n + 1))})
+    df = pd.DataFrame({"month": [t + pd.DateOffset(months=k) for t in q for k in range(3)],
+                       "premium_pct": np.repeat(5 + np.cumsum(rng.normal(0, 1, n + 1)), 3), "vendor": "All", "segment": 1})
+    return dc, df
+
+
+def test_squeeze_sign_flip_away_from_the_largest_p_value_is_not_robust(monkeypatch):
+    import pandas as pd
+    from analytics import squeeze
+    dc, df = _squeeze_inputs()
+    qd = squeeze.quarterly_changes(squeeze.squeeze_index(pd.DataFrame(), df, dc)[0])
+    fit = _fake_fits(monkeypatch, (2.0, 0.01, 0.01), {0: (2.0, 0.04, 0.02), 5: (-0.5, 0.02, 0.03)})
+    fit.n, fit.idx = len(qd), list(qd.index)
+    _, st = squeeze.squeeze_index(pd.DataFrame(), df, dc)
+    # quarter 0 has the largest p and keeps the sign; quarter 5 flips the sign: not robust
+    assert st["most_influential_quarter"] == str(qd.index[0])
+    assert str(qd.index[5]) in st["loo_flips"] and st["robust"] is False and not st["conclusive"]
+
+
+def test_squeeze_p_just_under_005_is_significant_unrounded(monkeypatch):
+    import pandas as pd
+    from analytics import squeeze
+    dc, df = _squeeze_inputs()
+    qd = squeeze.quarterly_changes(squeeze.squeeze_index(pd.DataFrame(), df, dc)[0])
+    fit = _fake_fits(monkeypatch, (2.0, 0.0496, 0.0499), {})
+    fit.n, fit.idx = len(qd), list(qd.index)
+    _, st = squeeze.squeeze_index(pd.DataFrame(), df, dc)
+    assert st["conclusive"] is True and st["robust"] is True
+    # an OLS refit that loses significance counts as a flip too
+    fit2 = _fake_fits(monkeypatch, (2.0, 0.0496, 0.0499), {3: (2.0, 0.0496, 0.0501)})
+    fit2.n, fit2.idx = len(qd), list(qd.index)
+    _, st = squeeze.squeeze_index(pd.DataFrame(), df, dc)
+    assert st["robust"] is False and not st["conclusive"]

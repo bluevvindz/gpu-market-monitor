@@ -3,6 +3,12 @@
 Primary: Yahoo Finance chart endpoint (unofficial, no key, gives adjusted
 close). Fallback: Stooq CSV (no key, unadjusted). Each row records which
 provider served it, so a silent provider switch is visible downstream.
+
+Adjustment basis (audit 23): only Yahoo's own adjusted close is stored as adj_close. A Stooq
+close, or a Yahoo response without an adjusted series, has unknown dividend adjustment, so its
+adj_close stays empty rather than copying the raw close, and a fallback never overwrites a day
+Yahoo already supplied. Downstream, a window with a missing adjusted close is held, not stitched.
+Permission to use either provider is not settled: see docs/DATA_RIGHTS.md.
 """
 from __future__ import annotations
 
@@ -26,7 +32,7 @@ def parse_yahoo(payload: dict, ticker: str) -> pd.DataFrame:
     r = res[0]
     ts = r.get("timestamp") or []
     q = r["indicators"]["quote"][0]
-    adj = (r["indicators"].get("adjclose") or [{}])[0].get("adjclose") or q["close"]
+    adj = (r["indicators"].get("adjclose") or [{}])[0].get("adjclose") or [None] * len(ts)
     tz = r.get("meta", {}).get("exchangeTimezoneName", "America/New_York")
     dates = pd.to_datetime(ts, unit="s", utc=True).tz_convert(tz).date
     df = pd.DataFrame({"ticker": ticker, "date": dates, "open": q["open"], "high": q["high"],
@@ -41,7 +47,7 @@ def parse_stooq(text: str, ticker: str) -> pd.DataFrame:
     d.columns = [c.lower() for c in d.columns]
     return pd.DataFrame({"ticker": ticker, "date": pd.to_datetime(d["date"]).dt.date,
                          "open": d["open"], "high": d["high"], "low": d["low"], "close": d["close"],
-                         "adj_close": d["close"], "volume": d.get("volume")})
+                         "adj_close": float("nan"), "volume": d.get("volume")})
 
 
 def run(cfg: dict, http: Http) -> SourceResult:
@@ -68,7 +74,12 @@ def run(cfg: dict, http: Http) -> SourceResult:
             continue
         df["provider"], df["fetched_at"] = provider, fetched_at
         df = df[COLUMNS]
-        upsert_parquet(df, out / f"{t}.parquet", keys=["ticker", "date"])
+        path = out / f"{t}.parquet"
+        if provider != "yahoo" and path.exists():
+            # A fallback only fills days the primary never supplied; it never replaces them.
+            have = set(pd.read_parquet(path, columns=["date"])["date"].astype(str))
+            df = df[~df["date"].astype(str).isin(have)]
+        upsert_parquet(df, path, keys=["ticker", "date"])
         providers[t], total = provider, total + len(df)
         latest = max(latest or str(df["date"].max()), str(df["date"].max()))
     n = len(read_csv_config("price_tickers.csv"))

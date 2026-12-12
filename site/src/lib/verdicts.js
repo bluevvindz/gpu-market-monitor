@@ -128,8 +128,8 @@ export const VERDICTS = {
         when: (f) => Math.abs(f.up) < 5 && f.peak.v - f.low.v >= 10 },
     ],
     quotes: [
-      ['squeeze.astro', 'yes-high', 'Yes, since late 2025, and memory prices are the leading explanation.'],
-      ['squeeze.astro', 'yes-easing', 'Yes, since late 2025, though card prices are easing, and memory prices are the leading explanation.'],
+      ['squeeze.astro', 'yes-high', 'Gaming card prices have risen since late 2025; memory costs are our leading hypothesis for why, not a proven cause.'],
+      ['squeeze.astro', 'yes-easing', 'Gaming card prices have risen since late 2025, though they are easing; memory costs are our leading hypothesis for why, not a proven cause.'],
       ['squeeze.astro', 'unclear', 'Card prices are up since late 2025, but the cause is less clear now.'],
       ['squeeze.astro', 'back-near-low', 'Card prices are back near their late-2025 low.'],
     ],

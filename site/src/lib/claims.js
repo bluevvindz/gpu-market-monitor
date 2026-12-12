@@ -13,7 +13,7 @@
 //   check  (ctx) => { ok, detail }: does the data still support it? detail is the evidence.
 import { context, corr, r1, r2 } from './ctx.js';
 import { verdictClaims, verdict, squeezeFacts } from './verdicts.js';
-import { languageSpikes, backtestPasses } from './view.js';
+import { languageSpikes, backtestPasses, backtestStory } from './view.js';
 
 export { context };
 
@@ -68,6 +68,13 @@ export const CLAIMS = [
     },
   },
   {
+    // Home "Start here" card (audit 12): a sign at Micron, never a ranking of the supply chain.
+    id: 'home.mu-margin-above', page: 'index.astro',
+    quote: 'a sign of scarcity at Micron, though it can',
+    shown: (ctx) => { const m = ctx.bottleneck.margin_summary || {}; return m.latest?.MU != null && m.latest?.NVDA != null && (m.episodes || []).some((e) => e.ongoing); },
+    check: (ctx) => { const m = ctx.bottleneck.margin_summary; return { ok: m.latest.MU > m.latest.NVDA, detail: `latest operating margin: Micron ${r1(m.latest.MU)}%, NVIDIA ${r1(m.latest.NVDA)}% (Micron must be higher)` }; },
+  },
+  {
     id: 'bottleneck.mu-capex-heavier', page: 'bottleneck.astro',
     quote: 'Micron owns its factories and spends far more of its sales on equipment',
     shown: (ctx) => (ctx.bottleneck.margins || []).length > 0,
@@ -110,16 +117,25 @@ export const CLAIMS = [
     check: (ctx) => { const st = ctx.squeezeTest || {}; return { ok: !st.conclusive && (st.p_value_ols >= 0.05 || st.p_value_without_it >= 0.05 || st.p_value >= 0.05), detail: `broader test conclusive = ${st.conclusive}; p = ${st.p_value} (Newey-West), ${st.p_value_ols} (OLS), ${st.p_value_without_it} leaving out the most influential quarter (must not be conclusive, and one of them must be 0.05 or more)` }; },
   },
   {
-    id: 'squeeze.through-memory', page: 'squeeze.astro',
-    quote: 'The evidence points to memory as the channel through which AI demand reached gamers in 2026.',
-    // With prices on the page it follows the short answer; without them it rests on Micron's prices alone.
-    shown: (ctx) => (cardPrices(ctx) && squeezeYes(ctx)) || (!cardPrices(ctx) && memShown(ctx)),
-    // With card prices on the page it says what the short answer's "yes" rule says; without them, Micron's prices alone.
+    // 2022: data-center sales barely moved while the rest, mostly gaming, fell (audit 13 wording).
+    id: 'squeeze.2022-rest-fell', page: 'squeeze.astro',
+    quote: "while data-center sales barely moved, because the rest of NVIDIA's revenue, mostly gaming, fell",
+    shown: (ctx) => ctx.split.filter((r) => r.q.startsWith('2022')).length >= 2,
     check: (ctx) => {
-      if (cardPrices(ctx)) return yesHolds(ctx);
-      const h = mem(ctx);
-      return { ok: h.dram_multiple >= 1.5, detail: `Micron DRAM price multiple ${r2(h.dram_multiple)} (must be 1.5x+; no card prices on the page)` };
+      const y = ctx.split.filter((r) => r.q.startsWith('2022')); const a = y[0], z = y.at(-1);
+      const dc = z.dc - a.dc, rest = z.rest - a.rest;
+      const gam = (q) => (ctx.segments || []).find((r) => r.ticker === 'NVDA' && r.segment === 'gaming' && String(r.calendar_quarter).slice(0, 10) === q)?.revenue;
+      const g = gam(z.q) != null && gam(a.q) != null ? gam(z.q) - gam(a.q) : null;
+      return { ok: rest < 0 && Math.abs(dc) < Math.abs(rest) / 4 && g != null && g / rest >= 0.5,
+        detail: `2022 (${a.q} to ${z.q}): data center ${r1(dc / 1e9)}B, rest ${r1(rest / 1e9)}B, gaming ${r1((g ?? NaN) / 1e9)}B (rest must fall, data center move under a quarter of it, gaming at least half of the fall)` };
     },
+  },
+  {
+    id: 'squeeze.through-memory', page: 'squeeze.astro',
+    quote: 'Our leading hypothesis is memory: makers shifted capacity toward the memory AI chips use',
+    // Only with retail card prices on the page: Micron's DRAM prices alone can't show anything reached gamers (audit 11).
+    shown: (ctx) => cardPrices(ctx) && squeezeYes(ctx),
+    check: (ctx) => yesHolds(ctx),
   },
   {
     id: 'squeeze.cards-followed', page: 'squeeze.astro',
@@ -154,7 +170,7 @@ export const CLAIMS = [
   },
   {
     id: 'squeeze.channel-memory', page: 'squeeze.astro',
-    quote: 'The AI-to-gamer channel in 2026 ran through memory, which this regression',
+    quote: 'Memory, our leading hypothesis for 2026, is not in this regression',
     shown: squeezeYes,
     check: yesHolds,
   },
@@ -217,28 +233,47 @@ export const CLAIMS = [
   // ---------------- methodology ----------------
   {
     id: 'methodology.strongest-channel', page: 'methodology.astro',
-    quote: 'The strongest channel in 2026, the memory shortage',
+    quote: 'Our leading hypothesis for 2026, the memory shortage',
     shown: squeezeYes,
     check: yesHolds,
   },
   {
-    id: 'methodology.one-series-cleared', page: 'methodology.astro',
-    quote: 'Of the series scored before 2023, only one beat "same as last quarter" by our 10% bar, and by a fraction of a point',
-    shown: () => true,
+    // The pass list and each pass's era story are written from the data (methodology.astro, backtestStory);
+    // these guards re-derive the conditions behind each fixed phrase from the regime table itself.
+    id: 'methodology.passes-listed', page: 'methodology.astro',
+    quote: 'beat "same as last quarter" by our 10% bar: ',
+    shown: (ctx) => backtestPasses(ctx.ladder?.summary, ctx.regime).full.length > 0,
     check: (ctx) => {
       const c = backtestPasses(ctx.ladder?.summary, ctx.regime).full;
-      return { ok: c.length === 1 && c[0].gate_margin_pts != null && c[0].gate_margin_pts < 1, detail: `series scored before 2023 clearing the 10% bar: ${c.map((s) => `${s.series} by ${r2(s.gate_margin_pts)} pts`).join(', ') || 'none'} (must be exactly one, by under 1 point)` };
+      const byS = Object.fromEntries((ctx.regime || []).map((r) => [r.series, r]));
+      const bad = c.filter((s) => s.gate_margin_pts == null || s.gate_margin_pts <= 0 || !(byS[s.series]?.all?.first < '2023-01-01'));
+      return { ok: bad.length === 0, detail: `passes scored before 2023: ${c.map((s) => `${s.series} by ${r2(s.gate_margin_pts)} pts from ${byS[s.series]?.all?.first}`).join(', ')}${bad.length ? `; not supported: ${bad.map((s) => s.series).join(', ')}` : ''}` };
     },
+  },
+  {
+    id: 'methodology.none-cleared', page: 'methodology.astro',
+    quote: 'None of the series scored before 2023 beat "same as last quarter" by our 10% bar.',
+    shown: (ctx) => backtestPasses(ctx.ladder?.summary, ctx.regime).full.length === 0,
+    check: (ctx) => ({ ok: (ctx.regime || []).every((r) => r.aiOnly || !r.all?.clears), detail: 'no series scored before 2023 clears on all quarters' }),
   },
   {
     id: 'methodology.regime-split', page: 'methodology.astro',
     quote: 'scored without the pandemic quarters (Q2 2020 to Q1 2022) it fails, and without the crypto cycles as well it passes comfortably',
-    shown: () => true,
+    shown: (ctx) => backtestStory(ctx.ladder?.summary, ctx.regime).some((s) => s.kind === 'pandemic-dependent'),
     check: (ctx) => {
-      const g = (ctx.regime || []).filter((r) => r.all?.clears && !r.aiOnly);
-      const x = g.length === 1 ? g[0] : null;
-      const ok = !!x && x.no_pandemic?.clears === false && x.no_pandemic_crypto?.clears === true && x.no_pandemic_crypto.gain >= 15;
-      return { ok, detail: x ? `${x.series}: all ${r1(x.all.gain)}%, without pandemic ${r1(x.no_pandemic?.gain)}%, without pandemic and crypto ${r1(x.no_pandemic_crypto?.gain)}% (needs exactly one passing series scored before 2023 that fails without the pandemic and gains 15%+ without both)` : `series scored before 2023 passing on all quarters: ${g.map((r) => r.series).join(', ') || 'none'} (must be exactly one)` };
+      const xs = backtestStory(ctx.ladder?.summary, ctx.regime).filter((s) => s.kind === 'pandemic-dependent').map((s) => (ctx.regime || []).find((r) => r.series === s.series));
+      const ok = xs.every((x) => x && x.no_pandemic?.clears === false && x.no_pandemic_crypto?.clears === true && x.no_pandemic_crypto.gain >= 15);
+      return { ok, detail: xs.map((x) => `${x.series}: all ${r1(x.all.gain)}%, without pandemic ${r1(x.no_pandemic?.gain)}%, without pandemic and crypto ${r1(x.no_pandemic_crypto?.gain)}%`).join('; ') + ' (fails without the pandemic, 15%+ gain without both)' };
+    },
+  },
+  {
+    id: 'methodology.boom-only', page: 'methodology.astro',
+    quote: "starts in the pandemic and crypto boom; scored without those quarters, what is left falls in the AI boom",
+    shown: (ctx) => backtestStory(ctx.ladder?.summary, ctx.regime).some((s) => s.kind === 'boom-only'),
+    check: (ctx) => {
+      const xs = backtestStory(ctx.ladder?.summary, ctx.regime).filter((s) => s.kind === 'boom-only').map((s) => (ctx.regime || []).find((r) => r.series === s.series));
+      const ok = xs.every((x) => x && x.all.first >= '2020-04-01' && x.all.first < '2023-01-01' && x.no_pandemic_crypto?.first >= '2023-01-01');
+      return { ok, detail: xs.map((x) => `${x.series}: scored from ${x.all.first}; without pandemic and crypto from ${x.no_pandemic_crypto?.first}`).join('; ') + ' (must start in 2020 Q2 to 2022, and without both eras only 2023+ remains)' };
     },
   },
   {

@@ -155,25 +155,28 @@ def attention(pv: pd.DataFrame, tickers: list[str], date: str) -> dict | None:
             if b <= 0:
                 continue
             peak_date = win.idxmax()
-            # News cycle: consecutive days at 3x baseline or more, starting from the peak and
-            # extending both ways.
-            after = s[s.index >= peak_date]
-            end = peak_date
-            for t, v in after.items():
-                if v < ATTN_ELEVATED * b:
-                    break
-                end = t
-            before = s[s.index <= peak_date].iloc[::-1]
-            start = peak_date
-            for t, v in before.items():
-                if v < ATTN_ELEVATED * b:
-                    break
-                start = t
-            ongoing = end == s.index.max()
+            # News cycle: consecutive calendar days at 3x baseline or more, starting from the peak and
+            # extending both ways. A missing day ends the run, and a peak under 3x is no cycle at all
+            # (audit 17: the AMD 3 Nov 2026 peak of 1,694 against a 4,111.5 bar is zero days, not one).
+            limit = ATTN_ELEVATED * b
+            start = end = None
+            if float(win.max()) >= limit:
+                start = end = peak_date
+                for t, v in s[s.index > peak_date].items():
+                    if v < limit or (t - end).days != 1:
+                        break
+                    end = t
+                for t, v in s[s.index < peak_date].iloc[::-1].items():
+                    if v < limit or (start - t).days != 1:
+                        break
+                    start = t
+            ongoing = end is not None and end == s.index.max()
             rec = {"article": art.replace("_", " "), "baseline": round(b), "peak": int(win.max()),
                    "peak_date": peak_date.date().isoformat(), "ratio": round(float(win.max()) / b, 1),
-                   "elevated_from": start.date().isoformat(), "elevated_to": end.date().isoformat(),
-                   "elevated_days": int((end - start).days) + 1, "ongoing": bool(ongoing),
+                   "peak_window": "day -1 to day +3", "threshold": round(limit, 1),
+                   "elevated_from": start.date().isoformat() if start is not None else None,
+                   "elevated_to": end.date().isoformat() if end is not None else None,
+                   "elevated_days": int((end - start).days) + 1 if start is not None else 0, "ongoing": bool(ongoing),
                    "daily": [{"date": t.date().isoformat(), "views": int(v)} for t, v in
                              s[(s.index >= d0 - pd.Timedelta(days=10)) & (s.index <= d0 + pd.Timedelta(days=21))].items()],
                    "source": f"https://en.wikipedia.org/wiki/{art}"}

@@ -17,7 +17,13 @@ const anomalies = surveyAnomalies();
 const share = discreteShare();
 const models = load('share_models', []);
 const lastMonth = share.at(-1)?.month;
-const latest = share.filter((r) => r.month === lastMonth).sort((a, b) => b.discrete_share_of_identified_pct - a.discrete_share_of_identified_pct);
+const latestAll = share.filter((r) => r.month === lastMonth).sort((a, b) => b.discrete_share_of_identified_pct - a.discrete_share_of_identified_pct);
+// A vendor with no card listed in the month gets no tile: a 0.0% with a trend would be invented.
+const latest = latestAll.filter((r) => r.discrete_share_of_identified_pct > 0);
+const unlisted = latestAll.filter((r) => !(r.discrete_share_of_identified_pct > 0)).map((r) => r.vendor);
+const unknownPct = latestAll[0]?.unknown_pct;
+// Only vendors with a card ever listed get a line.
+const chartVendors = [['NVIDIA', '--nvidia'], ['AMD', '--amd'], ['Intel', '--intel']].filter(([v]) => share.some((r) => r.vendor === v && r.discrete_share_of_identified_pct > 0));
 // Who Valve sampled: survey language mix. Some months the sample tilts heavily toward Simplified Chinese
 // users and then tilts back, dragging vendor and model shares with it. Read it before reading a one-month move.
 const lang = loadPublic('steam_language_monthly').map((r) => ({ ...r, month: String(r.month).slice(0, 10) }));
@@ -86,19 +92,19 @@ const adoptionLine = r50 && r40same
   </PageHead>
   <Held section="share" />
 
-  <div class="tiles three">
+  <div class="tiles three" style={latest.length === 2 ? "grid-template-columns:repeat(2,1fr)" : undefined}>
     {latest.map((r) => (
       <Tile cad="share" asOf={r.month} label={`${r.vendor}, graphics cards`} swatch={`--${r.vendor.toLowerCase()}`} value={r.discrete_share_of_identified_pct.toFixed(1)} unit="%" m={metric(r, 'discrete_share_of_identified_pct', 'discrete_yoy_change_pp', { section: 'share' })} deltaSuffix=" pp" vs={(() => { const mo = metric(r, 'discrete_share_of_identified_pct', 'discrete_mom_change_pp').delta; return mo == null ? lflVs(r) : `${lflVs(r)} · ${Math.abs(mo) < 0.005 ? 'flat' : pp(mo)} this month`; })()}
         spark={share.filter((x) => x.vendor === r.vendor && !anomalies.includes(x.month)).slice(-24).map((x) => x.discrete_share_of_identified_pct)} sparkColor={`--${r.vendor.toLowerCase()}`} />
     ))}
   </div>
-  <p class="fine" style="margin-top:8px">Counting integrated graphics too, the shares of all surveyed GPUs are {latest.map((r) => `${r.vendor} ${r.share_pct.toFixed(1)}%`).join(', ')}. Intel's number there is almost all laptop and desktop integrated graphics, not Arc cards.</p>
+  <p class="fine" style="margin-top:8px">Counting integrated graphics too, the shares of all surveyed GPUs are {latestAll.map((r) => `${r.vendor} ${r.share_pct.toFixed(1)}%`).join(', ')}. Intel's number there is almost all laptop and desktop integrated graphics, not Arc cards.{unlisted.includes('Intel') ? ' No Intel graphics card is listed on its own this month (Valve lists only GPUs above a small share), so Intel cards are not measured here.' : ''}{unknownPct > 0 ? ` Names that can mean built-in graphics or a card, such as "Intel Arc Graphics" and "Intel(R) Graphics" (${unknownPct.toFixed(1)}% of surveyed GPUs), are counted as neither.` : ''}</p>
 
   <Section title="Share over time">
     <div class="panel">
       <Chart cad="share" sources={['steam_survey']} kind="lines" title="Share of graphics cards on Steam" subtitle={`Discrete GPUs only, monthly, through ${lastMonth ? monthLabel(lastMonth) : ''}. Month-to-month noise of 1 to 2 points is normal for this survey.${relabelNote(share)}${anomalies.length ? ` Circles: one-month jumps that reversed the next month, from shifts in Valve's sample rather than the market. They're left out of the line and the changes.${lastMonth && anomalies.includes(lastMonth.slice(0, 10)) ? ' The latest is provisional.' : ''}` : ''}`}
-        legend={[['NVIDIA', '--nvidia', true], ['AMD', '--amd', true], ['Intel', '--intel', true], ...(anomalies.length ? [['Survey sampling swing (not counted)', '--ink-3', 'ring']] : [])]}
-        data={share} options={{ x: 'month', y: 'discrete_share_of_identified_pct', z: 'vendor', series: [['NVIDIA', '--nvidia'], ['AMD', '--amd'], ['Intel', '--intel']], yFormat: 'pct', yDomain: [0, 100], anomalies,
+        legend={[...chartVendors.map(([v, c]) => [v, c, true]), ...(anomalies.length ? [['Survey sampling swing (not counted)', '--ink-3', 'ring']] : [])]}
+        data={share.filter((r) => chartVendors.some(([v]) => v === r.vendor))} options={{ x: 'month', y: 'discrete_share_of_identified_pct', z: 'vendor', series: chartVendors, yFormat: 'pct', yDomain: [0, 100], anomalies,
           table: [['month', 'Month', 'month'], ['vendor', 'Vendor', 'text'], ['discrete_share_of_identified_pct', 'Share of graphics cards', 'pct'], ['discrete_mom_change_pp', 'Change (pp)', 'num'], ['share_pct', 'Share of all GPUs', 'pct']] }}
         height={360} source="Steam Hardware & Software Survey" sourceHref="https://store.steampowered.com/hwsurvey" />
     </div>

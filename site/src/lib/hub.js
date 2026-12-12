@@ -1,6 +1,8 @@
 // The hub feed (hub.json) as a pure function, so its date rules can be tested (audit 29).
 // Version 2 keeps every version 1 field (version, name, url, updated, stat.value/label/as_of) and adds:
-//   checked_at          when the last pipeline run that passed the publish gate finished its checks
+//   checked_at          when the last pipeline run that passed the publish gate started (run_report run_at);
+//                       `updated` is when its data was written. Readers judge freshness from `updated` plus
+//                       expect_every_hours: `stale` is computed at build time and doesn't change on its own.
 //   expect_every_hours  how often a refresh is expected
 //   stat.period_end     the company's own quarter end (NVIDIA's quarter ended 2026-10-25), never the
 //                       calendar bucket the charts use (2026-07-01)

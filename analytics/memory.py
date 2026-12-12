@@ -175,9 +175,13 @@ def gpu_premium(prices: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
     for v in ("NVIDIA", "AMD"):
         series[f"{v.lower()}_cards"] = series["month"].map(per_vendor[v]) if v in per_vendor else 0
     series["partial"] = ~series["month"].isin(full_months)
-    # Which cards each month's median is over, so a swap of one card for another is seen even when
-    # the count stays the same.
-    members = agg.assign(card=agg["gpu_model"] + " " + agg["variant"].astype(str)).groupby("month")["card"].apply(frozenset)
+    # Which cards are in the basket each month, so a swap of one card for another is seen even when
+    # the count stays the same. A card belongs from its first to its last month with MIN_DAYS priced
+    # days: a short stock-out in between doesn't take it out of the basket (it only drops out of that
+    # month's median), so one thin month can't reset "the same cards" (review of audit 11).
+    lab = cur.assign(card=cur["gpu_model"] + " " + cur["variant"].astype(str))
+    span = lab[lab["days"] >= MIN_DAYS].groupby("card")["month"].agg(["min", "max"])
+    members = pd.Series({m: frozenset(span.index[(span["min"] <= m) & (span["max"] >= m)]) for m in sorted(full_months)}, dtype=object)
     series = _round(series[series["month"] >= "2025-03-01"])
     series.attrs["members"] = {pd.Timestamp(k): v for k, v in members.items()}
     # Launch context: each card's premium over its first LAUNCH_MONTHS full months on sale, and its age now.

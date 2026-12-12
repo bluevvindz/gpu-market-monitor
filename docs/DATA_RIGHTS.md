@@ -34,3 +34,7 @@ before any new collection or redistribution of that input.
 2. Steam survey downloads: keep, or keep only on-site charts until Valve's position is known.
 
 Until decided, no new price provider or new Steam dataset is added.
+
+### Known limit: old Yahoo rows
+
+Rows fetched from Yahoo before this change can't all be checked after the fact: where Yahoo sent an adjusted close equal to the close (no dividend or split in range), the stored row looks the same as one where the adjusted series was missing. New rows keep `adj_close` empty when Yahoo sends none, and event studies are held when any day in their windows lacks an adjusted close.

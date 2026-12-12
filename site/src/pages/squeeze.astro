@@ -143,7 +143,7 @@ const flatHi = dcShare.facts.hi;
         </div>
         <div class="panel">
           {hasPrices ? (
-            <Chart cad="price_premium" sources={['keepa']} kind="lines" title="Gaming card prices vs MSRP" subtitle={`RTX 50 and RX 9000 cards (not the 5090), median of each card's lowest daily price${h.basket_full_from ? `; all ${h.cards} cards from ${ml(h.basket_full_from)}, ${h.basket_changed_to ? `; before that the set of cards was different (fewer, or other cards), so earlier months are not the same basket` : ''}` : ''}`}
+            <Chart cad="price_premium" sources={['keepa']} kind="lines" title="Gaming card prices vs MSRP" subtitle={`RTX 50 and RX 9000 cards (not the 5090), median of each card's lowest daily price${h.basket_full_from ? `; all ${h.cards} cards from ${ml(h.basket_full_from)}${h.basket_changed_to ? `; before that the set of cards was different (fewer, or other cards), so earlier months are not the same basket` : ''}` : ''}`}
               data={gpLong} legend={[['NVIDIA', '--seg-gaming', true], ['AMD', '--seg-dc', true]]}
               options={{ x: 'month', y: 'v', z: 'vendor', series: [['NVIDIA', '--seg-gaming'], ['AMD', '--seg-dc']], endLabels: false, zero: true, yFormat: 'pct', periodLabel: 'month',
                 table: [['month', 'Month', 'month'], ['vendor', 'Vendor', 'text'], ['v', 'Premium over MSRP', 'pct']] }}
@@ -244,7 +244,7 @@ const flatHi = dcShare.facts.hi;
         ) : (
           <li><strong>The demand measure.</strong> {flatLo != null ? `Data-center share of NVIDIA revenue ranged from ${Math.round(flatLo)}% to ${Math.round(flatHi)}% over the last ${recent.length} quarters. ` : ''}It rose sharply in 2022 while data-center sales barely moved, because the rest of NVIDIA's revenue, mostly gaming, fell.<VerdictNote v={dcShare} inline /></li>
         )}
-        <li><strong>{yes ? "The AI-to-gamer channel in 2026 ran through memory, which this regression doesn't include." : "Memory, the channel we test first, isn't in this regression."}</strong> The memory evidence is measured separately at the top of this page, from Micron's filings and retail prices.</li>
+        <li><strong>{yes ? "Memory, our leading hypothesis for 2026, is not in this regression." : "Memory, the channel we test first, isn't in this regression."}</strong> The memory evidence is measured separately at the top of this page, from Micron's filings and retail prices.</li>
         <li><strong>Prices move for other reasons too.</strong> Tariffs, launch cycles and clearance sales all shift a median price over MSRP. Next: track a fixed set of cards by months since launch, compare each generation at the same age (RTX 30 in the 2021 crypto shortage is the benchmark for what a real squeeze looks like), and subtract the same retailer's CPU price premium, which shares the retailer and channel but uses no graphics memory. CPUs are classified and taxed differently from graphics cards, so that control doesn't cover tariffs.</li>
         <li><strong>One retailer, one country.</strong> Prices are Amazon US only, so US tariffs are baked in.</li>
       </ul>

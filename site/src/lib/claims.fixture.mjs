@@ -2,7 +2,11 @@
 // A data snapshot that supports every claim.
 const quarters = Array.from({ length: 13 }, (_, i) => `20${23 + Math.floor(i / 4)}-${String((i % 4) * 3 + 1).padStart(2, '0')}-01`);
 export const good = () => ({
-  split: quarters.map((q, i) => ({ q, dc: 10 + i, rest: 1, total: 11 + i, share: 88 + (i % 3) })),
+  split: [
+    // 2022: data center flat while the rest, mostly gaming, fell
+    { q: '2022-01-01', dc: 3.75e9, rest: 4.0e9, total: 7.75e9, share: 48 }, { q: '2022-10-01', dc: 3.62e9, rest: 2.0e9, total: 5.62e9, share: 64 },
+    ...quarters.map((q, i) => ({ q, dc: 10 + i, rest: 1, total: 11 + i, share: 88 + (i % 3) })),
+  ],
   capture: quarters.map((q, i) => ({ q, dc: 10 * 1.1 ** i, capex: 20 * (i % 2 ? 1.25 : 0.95) ** i, ratio: 0.5 + (i % 3) * 0.03 })),
   ladder: { summary: [
     { series: 'NVDA total', beats_naive: true, gate_margin_pts: 0.06, guidance_same_quarters_mape_pct: 5, h1_same_quarters_mape_pct: 10 },
@@ -13,7 +17,7 @@ export const good = () => ({
       { ticker: 'MU', calendar_quarter: '2023-01-01', operating_margin: -40 }, { ticker: 'MU', calendar_quarter: '2023-04-01', operating_margin: -30 },
       { ticker: 'MU', calendar_quarter: '2023-10-01', operating_margin: 3 }, { ticker: 'MU', calendar_quarter: '2024-04-01', operating_margin: 19 },
     ],
-    margin_summary: { latest: { NVDA: 66, MU: 80 } },
+    margin_summary: { latest: { NVDA: 66, MU: 80 }, episodes: [{ ongoing: true }] },
     dram_price_volume: [{ fiscal_year: 2026, sales_change_pct: 252, price_share: 0.82, price_low_pct: 179, price_high_pct: 181, bits_low_pct: 24, bits_high_pct: 26 }],
     customers: [{ kind: 'year', period_end: '2026-01-25', fiscal_label: 'FY2026', customers_10pct: 2, combined_pct: 36 }],
   },
@@ -37,7 +41,8 @@ export const good = () => ({
   language: [['2021-09-01', 24.6], ['2021-12-01', 24.9], ['2022-01-01', 24.1], ['2025-01-01', 24], ['2025-02-01', 50], ['2025-03-01', 25], ['2026-01-01', 23], ['2026-02-01', 54], ['2026-04-01', 23], ['2026-11-01', 22]]
     .map(([month, share_pct]) => ({ month, language: 'Simplified Chinese', share_pct, is_simplified_chinese: true })),
   share: [{ month: '2026-11-01', vendor: 'Intel', share_pct: 5.8, discrete_share_of_identified_pct: 1.1 }],
-  segments: [{ ticker: 'INTC', calendar_quarter: '2026-07-01', segment: 'client', revenue: 8 }, { ticker: 'INTC', calendar_quarter: '2026-07-01', segment: 'other', revenue: 7 }],
+  segments: [{ ticker: 'NVDA', calendar_quarter: '2022-01-01', segment: 'gaming', revenue: 3.6e9 }, { ticker: 'NVDA', calendar_quarter: '2022-10-01', segment: 'gaming', revenue: 1.8e9 },
+    { ticker: 'INTC', calendar_quarter: '2026-07-01', segment: 'client', revenue: 8 }, { ticker: 'INTC', calendar_quarter: '2026-07-01', segment: 'other', revenue: 7 }],
   quarterly: [
     { ticker: 'INTC', calendar_quarter: '2026-07-01', revenue: 10 },
     { ticker: 'MU', calendar_quarter: '2026-07-01', capex_ttm: 20, revenue_ttm: 80 },

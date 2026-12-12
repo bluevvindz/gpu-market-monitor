@@ -104,3 +104,14 @@ def test_swapping_one_card_breaks_the_basket_even_at_the_same_count():
     h = memory.headline(pd.DataFrame(), series)
     assert h["basket_full_from"] == "2026-01" and not h["cards_constant"]
     assert h["basket_changed_to"] == "2025-12"
+
+
+def test_one_thin_month_does_not_reset_the_basket():
+    p = prices()
+    # the 16GB 5060 Ti is out of stock for most of March 2026 (5 priced days)
+    thin = (p["gpu_model"] == "NVIDIA GeForce RTX 5060 Ti") & (p["variant"] == "16GB") & (p["price_date"].between("2026-03-06", "2026-03-31"))
+    series, _, _ = memory.gpu_premium(p[~thin])
+    h = memory.headline(pd.DataFrame(), series)
+    base, _, _ = memory.gpu_premium(p)
+    assert h["basket_full_from"] == memory.headline(pd.DataFrame(), base)["basket_full_from"]
+    assert series.loc[series["month"] == pd.Timestamp("2026-03-01"), "cards"].iloc[0] == 3

@@ -68,6 +68,13 @@ export const CLAIMS = [
     },
   },
   {
+    // Home "Start here" card (audit 12): a sign at Micron, never a ranking of the supply chain.
+    id: 'home.mu-margin-above', page: 'index.astro',
+    quote: 'a sign of scarcity at Micron, though it can',
+    shown: (ctx) => { const m = ctx.bottleneck.margin_summary || {}; return m.latest?.MU != null && m.latest?.NVDA != null && (m.episodes || []).some((e) => e.ongoing); },
+    check: (ctx) => { const m = ctx.bottleneck.margin_summary; return { ok: m.latest.MU > m.latest.NVDA, detail: `latest operating margin: Micron ${r1(m.latest.MU)}%, NVIDIA ${r1(m.latest.NVDA)}% (Micron must be higher)` }; },
+  },
+  {
     id: 'bottleneck.mu-capex-heavier', page: 'bottleneck.astro',
     quote: 'Micron owns its factories and spends far more of its sales on equipment',
     shown: (ctx) => (ctx.bottleneck.margins || []).length > 0,
@@ -110,6 +117,20 @@ export const CLAIMS = [
     check: (ctx) => { const st = ctx.squeezeTest || {}; return { ok: !st.conclusive && (st.p_value_ols >= 0.05 || st.p_value_without_it >= 0.05 || st.p_value >= 0.05), detail: `broader test conclusive = ${st.conclusive}; p = ${st.p_value} (Newey-West), ${st.p_value_ols} (OLS), ${st.p_value_without_it} leaving out the most influential quarter (must not be conclusive, and one of them must be 0.05 or more)` }; },
   },
   {
+    // 2022: data-center sales barely moved while the rest, mostly gaming, fell (audit 13 wording).
+    id: 'squeeze.2022-rest-fell', page: 'squeeze.astro',
+    quote: "while data-center sales barely moved, because the rest of NVIDIA's revenue, mostly gaming, fell",
+    shown: (ctx) => ctx.split.filter((r) => r.q.startsWith('2022')).length >= 2,
+    check: (ctx) => {
+      const y = ctx.split.filter((r) => r.q.startsWith('2022')); const a = y[0], z = y.at(-1);
+      const dc = z.dc - a.dc, rest = z.rest - a.rest;
+      const gam = (q) => (ctx.segments || []).find((r) => r.ticker === 'NVDA' && r.segment === 'gaming' && String(r.calendar_quarter).slice(0, 10) === q)?.revenue;
+      const g = gam(z.q) != null && gam(a.q) != null ? gam(z.q) - gam(a.q) : null;
+      return { ok: rest < 0 && Math.abs(dc) < Math.abs(rest) / 4 && g != null && g / rest >= 0.5,
+        detail: `2022 (${a.q} to ${z.q}): data center ${r1(dc / 1e9)}B, rest ${r1(rest / 1e9)}B, gaming ${r1((g ?? NaN) / 1e9)}B (rest must fall, data center move under a quarter of it, gaming at least half of the fall)` };
+    },
+  },
+  {
     id: 'squeeze.through-memory', page: 'squeeze.astro',
     quote: 'Our leading hypothesis is memory: makers shifted capacity toward the memory AI chips use',
     // Only with retail card prices on the page: Micron's DRAM prices alone can't show anything reached gamers (audit 11).
@@ -149,7 +170,7 @@ export const CLAIMS = [
   },
   {
     id: 'squeeze.channel-memory', page: 'squeeze.astro',
-    quote: 'The AI-to-gamer channel in 2026 ran through memory, which this regression',
+    quote: 'Memory, our leading hypothesis for 2026, is not in this regression',
     shown: squeezeYes,
     check: yesHolds,
   },

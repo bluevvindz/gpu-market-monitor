@@ -71,9 +71,10 @@ const squeeze = load('squeeze', { series: [], stats: {} });
 // "Start here" cards. The bottleneck line rolls forward from analytics/bottleneck.json; "a sign", not proof.
 const ms = load('bottleneck', null)?.margin_summary;
 const mNow = ms?.latest?.MU != null && ms?.latest?.NVDA != null ? ms.latest : null;
+const endOf = (t) => (ms?.latest_period_end?.[t] ? `, quarter ended ${new Date(ms.latest_period_end[t] + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}` : '');
 const bottleneckLine = !mNow ? 'Who earns the margin, whether memory revenue is price or volume, and how few buyers NVIDIA depends on.'
   : (ms.episodes || []).find((e) => e.ongoing)
-    ? `Micron's operating margin (${mNow.MU.toFixed(0)}%) is above NVIDIA's (${mNow.NVDA.toFixed(0)}%), a sign memory is where supply is tightest right now.`
+    ? `Micron's operating margin (${mNow.MU.toFixed(0)}%${endOf('MU')}) is above NVIDIA's (${mNow.NVDA.toFixed(0)}%${endOf('NVDA')}), a sign of scarcity at Micron, though it can't rank the whole supply chain.`
     : `NVIDIA's operating margin (${mNow.NVDA.toFixed(0)}%) is above Micron's (${mNow.MU.toFixed(0)}%).`;
 const nEvents = events?.events?.length ?? 0;
 const briefing = loadBriefings()[0];

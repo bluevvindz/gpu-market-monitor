@@ -222,3 +222,87 @@ def test_doubled_unit_is_rejected_and_a_shown_note_with_one_is_redone(env):
     (export.OUT / "recap.json").write_text(json.dumps(doc))
     out = recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=good, critique=ok_critique)
     assert out["status"] == "published" and "points points" not in (export.OUT / "recap.json").read_text()
+
+
+def block_once():
+    calls = []
+    def critique(doc, facts, month):
+        calls.append(doc)
+        if len(calls) == 1:
+            return {"verdict": "revise", "issues": [{"quote": "x", "problem": "overclaims", "severity": "blocker"}], "summary": "", "_usage": {}}
+        return ok_critique(doc, facts, month)
+    critique.calls = calls
+    return critique
+
+
+def test_sceptic_blocker_gets_one_revision(env):
+    # Before Dec 13 2026 a blocker ended the attempt: three attempts failed in a row and a stale note stayed up.
+    ask = asker(["NVIDIA's share of the cards Steam names was {{an_cards_nvidia}} in November."],
+                ["NVIDIA's share of the cards Steam names rose {{an_cards_nvidia_mom}} in November."])
+    crit = block_once()
+    out = recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=ask, critique=crit)
+    assert out["status"] == "published" and len(crit.calls) == 2
+    assert ask.calls[1]["SCEPTIC_PROBLEMS"] and "REJECTED_DRAFT" in ask.calls[1]
+    doc = json.loads((export.OUT / "recap.json").read_text())
+    assert doc["bullet_fact_ids"] == [["an_cards_nvidia_mom"]]
+
+
+def test_revision_that_fails_the_checks_holds(env):
+    ask = asker(["NVIDIA's share of the cards Steam names was {{an_cards_nvidia}} in November."],
+                ["Card prices rose 69% because of the AI squeeze."])
+    out = recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=ask, critique=block_once())
+    assert out["status"].startswith("held") and any("number typed" in p for p in out["problems"])
+    assert not (export.OUT / "recap.json").exists()
+
+
+def _publish(env, bullets):
+    recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=asker(bullets), critique=ok_critique)
+    return json.loads((export.OUT / "recap.json").read_text())
+
+
+def test_note_citing_a_withdrawn_figure_comes_down_before_any_redraft(env, monkeypatch):
+    # Dec 2026: Intel's like-for-like card share became blank after the Steam name fix, but the home page
+    # still said it rose 0.5 points. A legacy note (no per-bullet ids) comes down whole.
+    doc = _publish(env, ["NVIDIA's share of the cards Steam names was {{an_cards_nvidia}} in November."])
+    doc.pop("bullet_fact_ids")
+    doc["cited_fact_ids"] = ["an_cards_nvidia", "an_cards_intel_yoy"]
+    (export.OUT / "recap.json").write_text(json.dumps(doc))
+    monkeypatch.setattr(llm_auth, "available", lambda: [])   # no model: the withdrawal must not depend on a redraft
+    out = recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=asker(["x"]), critique=ok_critique)
+    assert "sign-in" in out["status"]
+    after = json.loads((export.OUT / "recap.json").read_text())
+    assert after["bullets"] == [] and after["withdrawn"]["bullets"] == 1
+
+
+def test_only_the_bullet_citing_a_withdrawn_figure_comes_down(env, monkeypatch):
+    doc = _publish(env, ["NVIDIA's share of the cards Steam names was {{an_cards_nvidia}} in November.",
+                         "NVIDIA's share of the cards Steam names rose {{an_cards_nvidia_mom}} in November."])
+    doc["bullet_fact_ids"][1] = ["an_cards_intel_yoy"]
+    doc["cited_fact_ids"] = ["an_cards_intel_yoy", "an_cards_nvidia"]
+    (export.OUT / "recap.json").write_text(json.dumps(doc))
+    monkeypatch.setattr(llm_auth, "available", lambda: [])
+    recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=asker(["x"]), critique=ok_critique)
+    after = json.loads((export.OUT / "recap.json").read_text())
+    assert len(after["bullets"]) == 1 and after["bullets"][0].startswith("NVIDIA") and after["cited_fact_ids"] == ["an_cards_nvidia"]
+
+
+def test_withdrawn_note_is_redrafted_without_the_old_bullets(env):
+    doc = _publish(env, ["NVIDIA's share of the cards Steam names was {{an_cards_nvidia}} in November."])
+    doc["cited_fact_ids"] = ["an_cards_intel_yoy"]
+    doc.pop("bullet_fact_ids")
+    (export.OUT / "recap.json").write_text(json.dumps(doc))
+    ask = asker(["NVIDIA's share of the cards Steam names rose {{an_cards_nvidia_mom}} in November."])
+    out = recap.run(facts(), "2026-11", 0.0, env["record"], now=NOW, ask=ask, critique=ok_critique)
+    assert out["status"] == "published" and ask.calls[0]["PREVIOUS"] is None
+    after = json.loads((export.OUT / "recap.json").read_text())
+    assert "withdrawn" not in after and after["cited_fact_ids"] == ["an_cards_nvidia_mom"]
+
+
+def test_withdraw_stale_handles_duplicate_ids_and_runs_without_a_model(env):
+    doc = _publish(env, ["NVIDIA's share of the cards Steam names was {{an_cards_nvidia}} in November."])
+    f = pd.concat([facts(), facts()])   # duplicated ids must not crash
+    assert recap.withdraw_stale(f, NOW)["bullets"] == doc["bullets"]
+    doc["cited_fact_ids"] = ["an_cards_intel_yoy"]
+    doc.pop("bullet_fact_ids")
+    (export.OUT / "recap.json").write_text(json.dumps(doc))
+    assert recap.withdraw_stale(f, NOW)["bullets"] == []

@@ -51,8 +51,9 @@ UP_MOVES = briefing.UP_WORDS | {"jumped", "jump", "higher", "climbing", "rising"
 MOVE = re.compile(r"\b(" + "|".join(sorted(MOVE_WORDS)) + r")\b", re.I)
 MONTHS = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
           "November", "December", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"}
-QUARTER_SPAN = re.compile(r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+"
-                          r"(?:to|through|-|–)\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\b", re.I)
+# Only the four calendar quarters: "from October to November" (a Steam month) and other month windows stay allowed.
+QUARTER_SPAN = re.compile(r"\b(?:January\s*(?:to|through|-|–)\s*March|April\s*(?:to|through|-|–)\s*June|"
+                          r"July\s*(?:to|through|-|–)\s*September|October\s*(?:to|through|-|–)\s*December)\b", re.I)
 GUIDE_FACT = re.compile(r"\{\{\s*an_release_\w+_guide_(?:low|high|mid)\s*\}\}")
 CHANGE_FACT = re.compile(r"_(?:mom|yoy|qoq|change)$")
 NOISE_PP = 0.2

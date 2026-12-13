@@ -335,3 +335,12 @@ def test_build_facts_labels_each_segment_with_its_own_quarter_end():
                          "revenue": 107.61e9, "revenue_yoy": 1.101}])
     f = briefing.build_facts(share, None, None, None, seg).set_index("fact_id")
     assert f.loc["an_rev_nvda_data_center_quarter", "value"] == "the quarter ended October 25, 2026"
+
+
+def test_quarter_span_rule_is_narrow_and_labels_next_to_direction_words_dont_crash():
+    assert recap.rendered_problems(["Revenue for the July-September quarter was $1 billion."])
+    assert not recap.rendered_problems(["NVIDIA's share rose 0.3 points from October to November."])
+    assert not recap.rendered_problems(["Card premiums are measured against September to November 2025."])
+    f = _seg_facts()
+    b = "NVIDIA data center revenue was up in {{an_rev_nvda_data_center_quarter}}, at {{an_rev_nvda_data_center}}, {{an_rev_nvda_data_center_yoy}} on a year earlier."
+    recap.recap_problems({"bullets": [b]}, f)   # used to raise TypeError comparing a label with 0

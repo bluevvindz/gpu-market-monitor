@@ -712,7 +712,9 @@ def check(draft: dict, facts: pd.DataFrame) -> CheckResult:
                 problems.append(f"unknown fact {fid}")
         for word, fid in DIRECTION.findall(t):
             if fid in ids:
-                v = facts.loc[facts["fact_id"] == fid, "value"].iloc[0]
+                v = pd.to_numeric(facts.loc[facts["fact_id"] == fid, "value"].iloc[0], errors="coerce")
+                if pd.isna(v):   # a text fact (a date or quarter label) next to a direction word has no sign to check
+                    continue
                 if (word.lower() in UP_WORDS and v < 0) or (word.lower() in DOWN_WORDS and v > 0):
                     problems.append(f"direction word '{word}' contradicts {fid} = {v:.2f}")
         for m in CAUSAL.finditer(t):

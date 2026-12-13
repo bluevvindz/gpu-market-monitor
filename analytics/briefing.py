@@ -100,6 +100,12 @@ def build_facts(share: pd.DataFrame, prices_current: pd.DataFrame | None, squeez
         rows += [_fact(f"an_rev_{k}", "segment_revenue", f"{tk} {s}", last["calendar_quarter"].date(), last["revenue"], "usd", "sec_edgar"),
                  _fact(f"an_rev_{k}_yoy", "segment_revenue_yoy", f"{tk} {s}", last["calendar_quarter"].date(),
                        None if pd.isna(last["revenue_yoy"]) else last["revenue_yoy"] * 100, "pct", "sec_edgar")]
+        # The company's own quarter end, as words, so text never names the calendar bucket instead: NVIDIA's
+        # quarter bucketed 2026-07-01 ran from July 27 to October 25, not "July to September".
+        if "period_end" in g.columns and pd.notna(last.get("period_end")):
+            pe = pd.Timestamp(last["period_end"])
+            rows.append(_fact(f"an_rev_{k}_quarter", "segment_revenue_quarter_label", f"{tk} {s}", last["calendar_quarter"].date(),
+                              f"the quarter ended {pe:%B} {pe.day}, {pe.year}", "label", "sec_edgar"))
     # The site no longer publishes its own revenue forecasts, so none reaches the briefing (`forecasts` is unused).
     if squeeze_stats and squeeze_stats.get("correlation") is not None:
         what = ("correlation between quarter-over-quarter changes in NVIDIA's data-center share of revenue and in the gaming-card premium "

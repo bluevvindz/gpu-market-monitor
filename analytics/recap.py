@@ -20,7 +20,7 @@ from gmm.core import private_dir
 
 from . import briefing, export, llm_auth
 
-PROMPT_VERSION = 4        # part of the attempt key: a prompt change gets fresh attempts (4: the sceptic's blockers go back for one revision)
+PROMPT_VERSION = 5        # part of the attempt key: a prompt change gets fresh attempts (4: sceptic revision; 5: quarter-end labels)
 STATE_NAME = "recap_state.json"
 MAX_CHARS = 240           # one plain sentence per bullet
 MAX_ATTEMPTS = 3          # per trigger; after that the old recap stays until the next trigger
@@ -51,6 +51,8 @@ UP_MOVES = briefing.UP_WORDS | {"jumped", "jump", "higher", "climbing", "rising"
 MOVE = re.compile(r"\b(" + "|".join(sorted(MOVE_WORDS)) + r")\b", re.I)
 MONTHS = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
           "November", "December", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"}
+QUARTER_SPAN = re.compile(r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+"
+                          r"(?:to|through|-|–)\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\b", re.I)
 GUIDE_FACT = re.compile(r"\{\{\s*an_release_\w+_guide_(?:low|high|mid)\s*\}\}")
 CHANGE_FACT = re.compile(r"_(?:mom|yoy|qoq|change)$")
 NOISE_PP = 0.2
@@ -65,7 +67,7 @@ Hard rules:
 - Report what moved, never why. No causal links ("because", "due to", "driven by", "as a result"). No words about squeezes, explanations, proof, evidence, signs, signals or what a figure suggests or reflects.
 - Nothing about the future (will, may, likely, expect, outlook, next quarter) except a company's own guidance, given with its an_release_ guidance fact, in a bullet with no other forward-looking words.
 - A word of movement (rose, fell, higher, jumped, eased) needs a change fact (id ending _mom, _yoy or _qoq) of the same sign in the same bullet. Never compare with the last note.
-- Name companies (NVIDIA, AMD, Intel, Micron), not tickers. Name the period each figure covers.
+- Name companies (NVIDIA, AMD, Intel, Micron), not tickers. Name the period each figure covers. For segment revenue (an_rev_*), name the period only with its {{an_rev_..._quarter}} fact (company fiscal quarters don't match calendar months), never as months like "July to September".
 - A Steam share move under 0.2 percentage points is noise: leave it out.
 - Plain short words. No em dashes. No hype, filler or advice. Nothing a reader could act on as investment advice.
 - If little moved, return fewer bullets. Each bullet at most 220 characters.
@@ -129,7 +131,8 @@ DOUBLED = re.compile(r"\b(\w+)\s+\1\b|percentage points?\s+(?:points?|pp)\b|%\s*
 
 
 def rendered_problems(bullets: list[str]) -> list[str]:
-    return [f"doubled word or unit in the text as shown: '{m.group(0)}'" for b in bullets for m in DOUBLED.finditer(b)]
+    return ([f"doubled word or unit in the text as shown: '{m.group(0)}'" for b in bullets for m in DOUBLED.finditer(b)]
+            + [f"a period named as calendar months: '{m.group(0)}'" for b in bullets for m in QUARTER_SPAN.finditer(b)])
 
 
 def shown_bullets() -> list[str]:
@@ -255,6 +258,10 @@ def recap_problems(draft: dict, facts: pd.DataFrame, people: set[str] | frozense
             if re.search(rf"\b{re.escape(person)}\b", typed):
                 problems.append(f"'{person}' typed: the recap does not report on people")
         cited = briefing.PLACEHOLDER.findall(b)
+        for c in cited:   # segment revenue names its period by the company's own quarter end, never calendar months
+            m = re.fullmatch(r"(an_rev_\w+?)(?:_yoy)?", c)
+            if m and not c.endswith("_quarter") and f"{m.group(1)}_quarter" in by_id.index and f"{m.group(1)}_quarter" not in cited:
+                problems.append(f"{c} needs its period from {{{{{m.group(1)}_quarter}}}} in the same bullet")
         for m in MOVE.finditer(typed):   # a word of movement needs a change fact of the same sign beside it
             sign = 1 if m.group(1).lower() in UP_MOVES else -1
             ok = [c for c in cited if CHANGE_FACT.search(c) and c in by_id.index

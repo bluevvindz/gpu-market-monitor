@@ -682,8 +682,9 @@ def normalize_segments(seg: pd.DataFrame, with_legacy: bool = False) -> pd.DataF
     # A group's growth is sum(revenue) / sum(year-ago revenue on the same basis).
     seg = seg.assign(_prior=seg["revenue"] / (1 + seg["revenue_yoy"]),
                      _missing=seg["revenue"].isna() | seg["revenue_yoy"].isna())
+    extra = {"period_end": ("period_end", "max")} if "period_end" in seg.columns else {}   # the company's own quarter end
     out = seg.groupby(["ticker", "calendar_quarter", "segment_group"], as_index=False).agg(
-        revenue=("revenue", lambda x: x.sum(min_count=1)), _prior=("_prior", "sum"), _missing=("_missing", "any"))
+        revenue=("revenue", lambda x: x.sum(min_count=1)), _prior=("_prior", "sum"), _missing=("_missing", "any"), **extra)
     # Companies regroup segments over time, and restated filings report the old and new grouping for the
     # same quarter. Where a combined line and one of its parts both exist, keep the parts.
     for combined, parts in COMBINED_GROUPS.items():

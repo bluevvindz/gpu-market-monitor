@@ -20,7 +20,7 @@ from gmm.core import private_dir
 
 from . import briefing, export, llm_auth
 
-PROMPT_VERSION = 3        # part of the attempt key: a prompt change gets fresh attempts
+PROMPT_VERSION = 4        # part of the attempt key: a prompt change gets fresh attempts (4: the sceptic's blockers go back for one revision)
 STATE_NAME = "recap_state.json"
 MAX_CHARS = 240           # one plain sentence per bullet
 MAX_ATTEMPTS = 3          # per trigger; after that the old recap stays until the next trigger
@@ -142,6 +142,38 @@ def shown_bullets() -> list[str]:
     return [x for x in b if isinstance(x, str)] if isinstance(b, list) else []
 
 
+def withdrawn_facts(doc: dict, facts: pd.DataFrame) -> set[str]:
+    """Fact ids the shown note cites that the data no longer has, or now has as blank: a figure withdrawn
+    as a measurement error (Intel's like-for-like card share after the Dec 2026 Steam name fix) must not
+    stay on the home page while the page it comes from says it isn't measured."""
+    cited = set(doc.get("cited_fact_ids") or []) if isinstance(doc, dict) else set()
+    if not cited:
+        return set()
+    vals = facts.set_index("fact_id")["value"] if len(facts) else pd.Series(dtype=object)
+    return {c for c in cited if c not in vals.index or pd.isna(vals.loc[c]) or str(vals.loc[c]).strip() == ""}
+
+
+def withdraw(doc: dict, gone: set[str], now: pd.Timestamp) -> dict:
+    """Take the bullets that cite a withdrawn figure off the page now, before any redraft. A note written
+    before per-bullet ids were kept can't be split, so it comes down whole; the page then shows no note."""
+    per = doc.get("bullet_fact_ids")
+    bullets = doc.get("bullets") or []
+    if isinstance(per, list) and len(per) == len(bullets):
+        keep = [i for i, ids in enumerate(per) if not set(ids or []) & gone]
+    else:
+        keep = []
+    out = {**doc, "bullets": [bullets[i] for i in keep],
+           "cited_fact_ids": sorted({c for i in keep for c in (per[i] or [])}) if keep else [],
+           "withdrawn": {"at": now.isoformat(timespec="minutes"), "bullets": len(bullets) - len(keep),
+                         "reason": "a figure it cited is no longer in the data"}}
+    if isinstance(per, list) and keep:
+        out["bullet_fact_ids"] = [per[i] for i in keep]
+    else:
+        out.pop("bullet_fact_ids", None)
+    export.write("recap", out)
+    return out
+
+
 def trigger(facts: pd.DataFrame, month: str, state: dict) -> tuple[str | None, str | None]:
     """('monthly' | 'earnings' | None, key). Monthly when the survey month moves on; earnings on a new release.
     Attempts are counted per key, so a month whose attempts are used up does not block a new release."""
@@ -242,8 +274,17 @@ def run(facts: pd.DataFrame, month: str, spent_usd: float, record_spend, sample:
     people = {w for w in briefing.protected_names(facts_all) if w not in MONTHS and w not in vocab}
     state = load_state()
     kind, key = trigger(facts, month, state)
-    if not kind and rendered_problems(shown_bullets()):   # the note on the page fails a check added since: redo it
-        kind, key = "monthly", f"v{PROMPT_VERSION}|repair:{month}"
+    try:
+        shown = json.loads((export.OUT / "recap.json").read_text()) if (export.OUT / "recap.json").exists() else {}
+    except (OSError, ValueError):
+        shown = {}
+    shown = shown if isinstance(shown, dict) else {}
+    gone = withdrawn_facts(shown, facts)
+    if gone and not sample:
+        shown = withdraw(shown, gone, now)
+    if not kind and (gone or shown.get("withdrawn") or rendered_problems(shown_bullets())):
+        # The note on the page fails a check added since, or lost a figure: redo it.
+        kind, key = "monthly", f"v{PROMPT_VERSION}|repair:{month}" + (":withdrawn" if (gone or shown.get("withdrawn")) else "")
     status: dict = {"trigger": kind}
     if not kind:
         return {**status, "status": "up to date"}
@@ -267,7 +308,7 @@ def run(facts: pd.DataFrame, month: str, spent_usd: float, record_spend, sample:
     except (OSError, ValueError):
         prev = {}
     prev = prev if isinstance(prev, dict) else {}
-    previous = {"date": prev.get("published_at"), "bullets": prev.get("bullets", [])} if prev else None
+    previous = {"date": prev.get("published_at"), "bullets": prev.get("bullets", [])} if prev.get("bullets") else None
     payload = {"TRIGGER": kind, "month": month, "PREVIOUS": previous, "VERDICTS": verdict_labels(),
                "FACTS": briefing.facts_for_model(facts)}
     usage: dict = {}
@@ -292,11 +333,32 @@ def run(facts: pd.DataFrame, month: str, spent_usd: float, record_spend, sample:
             blockers = [f"sceptic: {i.get('problem', '')} ({i.get('quote', '')})" for i in c.get("issues", []) if i.get("severity") == "blocker"]
             if c.get("verdict") == "unavailable":
                 blockers.append("sceptic unavailable " + c.get("_error", ""))
+            if blockers and c.get("verdict") != "unavailable":
+                # One revision with the sceptic's objections (sent to the model only; never logged), then
+                # every check again and a fresh sceptic read. Before this, a blocker ended the attempt, and
+                # three attempts in a row could fail on fixable wording while a stale note stayed up.
+                draft, _, u = ask(SYSTEM, {**payload, "REJECTED_DRAFT": draft, "SCEPTIC_PROBLEMS": blockers,
+                                           "TASK": "An independent reviewer rejected REJECTED_DRAFT for SCEPTIC_PROBLEMS. "
+                                                   "Return corrected JSON that fixes every problem, or drops the bullet it is about."})
+                usage["revision"] = u
+                problems = recap_problems(draft, facts, people)
+                if problems:
+                    raise ValueError("revision failed the checks")
+                r = briefing.render({"title": "What changed", "bullets": draft["bullets"], "body_md": ""}, facts)
+                try:
+                    c = critique({"title": r["title"], "bullets": r["bullets"], "body_md": ""}, facts, month)
+                except Exception as e:  # noqa: BLE001
+                    c = {"verdict": "unavailable", "issues": [], "_usage": getattr(e, "usage", None) or {}, "_error": f"{type(e).__name__}"}
+                usage["skeptic_2"] = c.pop("_usage", {})
+                blockers = [f"sceptic: {i.get('problem', '')} ({i.get('quote', '')})" for i in c.get("issues", []) if i.get("severity") == "blocker"]
+                if c.get("verdict") == "unavailable":
+                    blockers.append("sceptic unavailable " + c.get("_error", ""))
             problems = blockers
             if not blockers:
                 doc = {"bullets": r["bullets"], "trigger": kind, "trigger_key": key, "month": month,
                        "published_at": now.isoformat(timespec="minutes"), "drafted_by": briefing.MODEL,
-                       "cited_fact_ids": r["cited_fact_ids"],   # ids only: the values appear only as the page's text (Keepa terms)
+                       "cited_fact_ids": r["cited_fact_ids"],
+                       "bullet_fact_ids": [list(dict.fromkeys(briefing.PLACEHOLDER.findall(b))) for b in draft["bullets"]],   # ids only: the values appear only as the page's text (Keepa terms)
                        "checks": {"numbers_filled_from_data": len(r["cited_fact_ids"]), "skeptic": c.get("verdict")}}
     except Exception as e:  # malformed output or an API error is a failed attempt, never a crash
         if getattr(e, "usage", None):   # briefing.BilledFailure: the call was billed, so it counts against the ceiling

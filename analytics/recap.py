@@ -149,7 +149,7 @@ def withdrawn_facts(doc: dict, facts: pd.DataFrame) -> set[str]:
     cited = set(doc.get("cited_fact_ids") or []) if isinstance(doc, dict) else set()
     if not cited:
         return set()
-    vals = facts.set_index("fact_id")["value"] if len(facts) else pd.Series(dtype=object)
+    vals = facts.drop_duplicates("fact_id", keep="last").set_index("fact_id")["value"] if len(facts) else pd.Series(dtype=object)
     return {c for c in cited if c not in vals.index or pd.isna(vals.loc[c]) or str(vals.loc[c]).strip() == ""}
 
 
@@ -172,6 +172,19 @@ def withdraw(doc: dict, gone: set[str], now: pd.Timestamp) -> dict:
         out.pop("bullet_fact_ids", None)
     export.write("recap", out)
     return out
+
+
+def withdraw_stale(facts: pd.DataFrame, now: pd.Timestamp | None = None) -> dict:
+    """Run on every non-sample run, before the verification and overdue gates, so a withdrawn figure never
+    waits on a redraft to come off the page. Facts are filtered as the recap sees them: a figure the recap
+    may no longer quote (a new EXCLUDE prefix) also comes down, deliberately."""
+    try:
+        shown = json.loads((export.OUT / "recap.json").read_text()) if (export.OUT / "recap.json").exists() else {}
+    except (OSError, ValueError):
+        return {}
+    shown = shown if isinstance(shown, dict) else {}
+    gone = withdrawn_facts(shown, recap_facts(facts))
+    return withdraw(shown, gone, now or pd.Timestamp.now(tz="UTC")) if gone else shown
 
 
 def trigger(facts: pd.DataFrame, month: str, state: dict) -> tuple[str | None, str | None]:
@@ -279,7 +292,7 @@ def run(facts: pd.DataFrame, month: str, spent_usd: float, record_spend, sample:
     except (OSError, ValueError):
         shown = {}
     shown = shown if isinstance(shown, dict) else {}
-    gone = withdrawn_facts(shown, facts)
+    gone = withdrawn_facts(shown, facts)   # deliberate: a cited id the recap may no longer quote counts as gone
     if gone and not sample:
         shown = withdraw(shown, gone, now)
     if not kind and (gone or shown.get("withdrawn") or rendered_problems(shown_bullets())):
@@ -357,8 +370,9 @@ def run(facts: pd.DataFrame, month: str, spent_usd: float, record_spend, sample:
             if not blockers:
                 doc = {"bullets": r["bullets"], "trigger": kind, "trigger_key": key, "month": month,
                        "published_at": now.isoformat(timespec="minutes"), "drafted_by": briefing.MODEL,
+                       # ids only: the values appear only as the page's text (Keepa terms)
                        "cited_fact_ids": r["cited_fact_ids"],
-                       "bullet_fact_ids": [list(dict.fromkeys(briefing.PLACEHOLDER.findall(b))) for b in draft["bullets"]],   # ids only: the values appear only as the page's text (Keepa terms)
+                       "bullet_fact_ids": [list(dict.fromkeys(briefing.PLACEHOLDER.findall(b))) for b in draft["bullets"]],
                        "checks": {"numbers_filled_from_data": len(r["cited_fact_ids"]), "skeptic": c.get("verdict")}}
     except Exception as e:  # malformed output or an API error is a failed attempt, never a crash
         if getattr(e, "usage", None):   # briefing.BilledFailure: the call was billed, so it counts against the ceiling

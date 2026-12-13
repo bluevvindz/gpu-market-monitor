@@ -957,6 +957,10 @@ def main(argv=None) -> int:
     # the briefing, same spend ceiling. On any failure the last good note stays up.
     @section("recap")
     def _():
+        fp = export.OUT / "facts.json"
+        if fp.exists() and not args.sample:   # a note citing a withdrawn figure comes down even while held
+            rows = json.loads(fp.read_text())
+            recap.withdraw_stale(pd.DataFrame(rows["data"] if isinstance(rows, dict) else rows))
         if held:
             return "held: waiting on verification of " + ", ".join(sorted(held))
         if overdue:

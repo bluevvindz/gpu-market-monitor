@@ -296,3 +296,13 @@ def test_withdrawn_note_is_redrafted_without_the_old_bullets(env):
     assert out["status"] == "published" and ask.calls[0]["PREVIOUS"] is None
     after = json.loads((export.OUT / "recap.json").read_text())
     assert "withdrawn" not in after and after["cited_fact_ids"] == ["an_cards_nvidia_mom"]
+
+
+def test_withdraw_stale_handles_duplicate_ids_and_runs_without_a_model(env):
+    doc = _publish(env, ["NVIDIA's share of the cards Steam names was {{an_cards_nvidia}} in November."])
+    f = pd.concat([facts(), facts()])   # duplicated ids must not crash
+    assert recap.withdraw_stale(f, NOW)["bullets"] == doc["bullets"]
+    doc["cited_fact_ids"] = ["an_cards_intel_yoy"]
+    doc.pop("bullet_fact_ids")
+    (export.OUT / "recap.json").write_text(json.dumps(doc))
+    assert recap.withdraw_stale(f, NOW)["bullets"] == []

@@ -105,12 +105,34 @@ jobs:
       - name: Copy lint
         working-directory: site
         run: node scripts/copy-lint.mjs
+      # A value that didn't render (NaN, undefined, a unit with no number) fails the build, so the last
+      # good site stays live. Also stamps dist/build.json (this build's id, pages and their numbers)
+      # for the browser checks below and after deploy.
+      - name: Broken-value check
+        working-directory: site
+        run: node scripts/check-dist.mjs dist --stamp "${{ github.run_id }}-${{ github.run_attempt }}"
+      # The same site served locally and opened in a real browser, desktop and phone, after its scripts
+      # run: script errors, files that fail to load, broken values filled in by scripts, pages wider than
+      # a phone. Any of these fails the build before anything is deployed.
+      - name: Browser check before deploy
+        working-directory: site
+        run: |
+          npm --prefix "$RUNNER_TEMP/pw" install --no-save --no-audit --no-fund playwright@1.49.1 >/dev/null
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium >/dev/null
+          (cd dist && python3 -m http.server 4173 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          sleep 1
+          PW_DIR="$RUNNER_TEMP/pw" SITE=http://127.0.0.1:4173 EXPECT="${{ github.run_id }}-${{ github.run_attempt }}" WAIT_MIN=1 OUT="$RUNNER_TEMP/browser-check" node scripts/live-check.mjs
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: {name: browser-check, path: "${{ runner.temp }}/browser-check", if-no-files-found: ignore}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/dist
 
   deploy:
     needs: build
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     permissions:   # only the deploy job may mint an identity token
       pages: write
@@ -147,5 +169,48 @@ jobs:
             else gh api -X POST "repos/$REPO/issues/$open/comments" -f body="Still failing: $RUN_URL" >/dev/null; fi
           elif [ "$DEPLOYED" = "true" ] && [ -n "$open" ]; then
             gh api -X POST "repos/$REPO/issues/$open/comments" -f body="Recovered: $RUN_URL deployed. Closing." >/dev/null
+            gh api -X PATCH "repos/$REPO/issues/$open" -f state=closed >/dev/null
+          fi
+
+  # After deploy: the live address serves this build, and every page works on desktop and phone
+  # (site/scripts/live-check.mjs). A failure opens one "live-check" issue, closed by the next pass.
+  live-check:
+    needs: deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: site/scripts}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Check the live site
+        id: check
+        run: |
+          npm --prefix "$RUNNER_TEMP/pw" install --no-save --no-audit --no-fund playwright@1.49.1 >/dev/null
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium >/dev/null
+          PW_DIR="$RUNNER_TEMP/pw" SITE="${{ needs.deploy.outputs.page_url }}" EXPECT="${{ github.run_id }}-${{ github.run_attempt }}" OUT="$RUNNER_TEMP/live-check" \
+            node site/scripts/live-check.mjs 2>&1 | tee "$RUNNER_TEMP/live.log"; exit "${PIPESTATUS[0]}"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: {name: live-check, path: "${{ runner.temp }}/live-check", if-no-files-found: ignore}
+      - name: Open or close the alert
+        if: always()
+        run: |
+          gh api -X POST "repos/$REPO/labels" -f name=live-check -f color=d73a4a >/dev/null 2>&1 || true
+          open=$(gh api "repos/$REPO/issues?labels=live-check&state=open" --jq '.[0].number // empty')
+          if [ "${{ steps.check.outcome }}" = "failure" ]; then
+            body="The live site check failed after this deploy, so the new build may be showing a problem to visitors. Problems:"$'\n\n```\n'"$(grep -E '^(::error::|  )' "$RUNNER_TEMP/live.log" | head -40)"$'\n```\n\n'"Run (screenshots in the live-check artifact): $RUN_URL"
+            if [ -z "$open" ]; then gh api -X POST "repos/$REPO/issues" -f title="Live site check failed" -f body="$body" -f 'labels[]=live-check' >/dev/null
+            else gh api -X POST "repos/$REPO/issues/$open/comments" -f body="$body" >/dev/null; fi
+          elif [ "${{ steps.check.outcome }}" = "success" ] && [ -n "$open" ]; then
+            gh api -X POST "repos/$REPO/issues/$open/comments" -f body="Passed again: $RUN_URL. Closing." >/dev/null
             gh api -X PATCH "repos/$REPO/issues/$open" -f state=closed >/dev/null
           fi

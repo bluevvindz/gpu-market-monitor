@@ -1,0 +1,49 @@
+{
+ "generated_at": "2026-12-19T12:43+00:00",
+ "items": [
+  {
+   "date": "2026-12-10",
+   "headline": "Nvidia CEO Huang back in congressional hot seat as China controversy deepens",
+   "url": "https://www.kpax.com/politics/congress/nvidia-ceo-huang-back-in-congressional-hot-seat-as-china-controversy-deepens",
+   "publisher": "kpax.com",
+   "relevance": 2,
+   "claim": "reported_fact",
+   "why_held": "no established outlet",
+   "outlets": 3,
+   "countries": 1
+  },
+  {
+   "date": "2026-12-09",
+   "headline": "Nvidia says it may owe large fines related to Taiwan deliveries",
+   "url": "https://www.clactonandfrintongazette.co.uk/news/national/26804834.nvidia-says-may-owe-large-fines-related-taiwan-deliveries/",
+   "publisher": "clactonandfrintongazette.co.uk",
+   "relevance": 3,
+   "claim": "reported_fact",
+   "why_held": "no established outlet",
+   "outlets": 10,
+   "countries": 2
+  },
+  {
+   "date": "2026-12-09",
+   "headline": "Nvidia files delayed quarter report as scrutiny mounts",
+   "url": "https://www.canberratimes.com.au/story/9406417/nvidia-files-delayed-quarter-report-as-scrutiny-mounts/",
+   "publisher": "canberratimes.com.au",
+   "relevance": 2,
+   "claim": "reported_fact",
+   "why_held": "no established outlet",
+   "outlets": 3,
+   "countries": 1
+  },
+  {
+   "date": "2026-12-08",
+   "headline": "Chinese CEO diverted Nvidia AI chips to China , US indictment alleges",
+   "url": "https://www.wptv.com/us-news/crime/chinese-ceo-working-on-behalf-of-megaspeed-diverted-nvidia-ai-chips-to-china-us-indictment-alleges",
+   "publisher": "wptv.com",
+   "relevance": 2,
+   "claim": "allegation",
+   "why_held": "allegation about a person",
+   "outlets": 5,
+   "countries": 1
+  }
+ ]
+}

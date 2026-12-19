@@ -1,0 +1,237 @@
+{
+ "\"Jensen Huang\"": {
+  "query": "\"Jensen Huang\"",
+  "from": "2026-11-01",
+  "to": "2026-12-14",
+  "daily": [
+   {
+    "date": "2026-11-03",
+    "articles": 0,
+    "all_articles": 5672
+   },
+   {
+    "date": "2026-11-04",
+    "articles": 0,
+    "all_articles": 2220
+   },
+   {
+    "date": "2026-11-05",
+    "articles": 5,
+    "all_articles": 7479
+   },
+   {
+    "date": "2026-11-06",
+    "articles": 16,
+    "all_articles": 55749
+   },
+   {
+    "date": "2026-11-07",
+    "articles": 11,
+    "all_articles": 29862
+   },
+   {
+    "date": "2026-11-08",
+    "articles": 8,
+    "all_articles": 28220
+   },
+   {
+    "date": "2026-11-09",
+    "articles": 105,
+    "all_articles": 13394
+   },
+   {
+    "date": "2026-11-10",
+    "articles": 269,
+    "all_articles": 27148
+   },
+   {
+    "date": "2026-11-11",
+    "articles": 121,
+    "all_articles": 21325
+   },
+   {
+    "date": "2026-11-12",
+    "articles": 205,
+    "all_articles": 21707
+   },
+   {
+    "date": "2026-11-13",
+    "articles": 55,
+    "all_articles": 5213
+   },
+   {
+    "date": "2026-11-14",
+    "articles": 6,
+    "all_articles": 3545
+   },
+   {
+    "date": "2026-11-15",
+    "articles": 11,
+    "all_articles": 1819
+   },
+   {
+    "date": "2026-11-16",
+    "articles": 3,
+    "all_articles": 2280
+   },
+   {
+    "date": "2026-11-18",
+    "articles": 63,
+    "all_articles": 3083
+   },
+   {
+    "date": "2026-11-19",
+    "articles": 38,
+    "all_articles": 7959
+   },
+   {
+    "date": "2026-11-20",
+    "articles": 127,
+    "all_articles": 29934
+   },
+   {
+    "date": "2026-11-21",
+    "articles": 63,
+    "all_articles": 15238
+   },
+   {
+    "date": "2026-11-22",
+    "articles": 33,
+    "all_articles": 17835
+   },
+   {
+    "date": "2026-11-23",
+    "articles": 108,
+    "all_articles": 8004
+   },
+   {
+    "date": "2026-11-24",
+    "articles": 982,
+    "all_articles": 53231
+   },
+   {
+    "date": "2026-11-25",
+    "articles": 401,
+    "all_articles": 40220
+   },
+   {
+    "date": "2026-11-26",
+    "articles": 261,
+    "all_articles": 43436
+   },
+   {
+    "date": "2026-11-27",
+    "articles": 70,
+    "all_articles": 27412
+   },
+   {
+    "date": "2026-11-28",
+    "articles": 160,
+    "all_articles": 69718
+   },
+   {
+    "date": "2026-11-29",
+    "articles": 152,
+    "all_articles": 68796
+   },
+   {
+    "date": "2026-11-30",
+    "articles": 228,
+    "all_articles": 33075
+   },
+   {
+    "date": "2026-12-01",
+    "articles": 127,
+    "all_articles": 20209
+   },
+   {
+    "date": "2026-12-02",
+    "articles": 201,
+    "all_articles": 24292
+   },
+   {
+    "date": "2026-12-03",
+    "articles": 187,
+    "all_articles": 13525
+   },
+   {
+    "date": "2026-12-04",
+    "articles": 229,
+    "all_articles": 17797
+   },
+   {
+    "date": "2026-12-05",
+    "articles": 12,
+    "all_articles": 4943
+   },
+   {
+    "date": "2026-12-06",
+    "articles": 7,
+    "all_articles": 3299
+   },
+   {
+    "date": "2026-12-07",
+    "articles": 12,
+    "all_articles": 2896
+   },
+   {
+    "date": "2026-12-08",
+    "articles": 23,
+    "all_articles": 3965
+   },
+   {
+    "date": "2026-12-09",
+    "articles": 32,
+    "all_articles": 6492
+   },
+   {
+    "date": "2026-12-10",
+    "articles": 35,
+    "all_articles": 4979
+   },
+   {
+    "date": "2026-12-12",
+    "articles": 4,
+    "all_articles": 1545
+   },
+   {
+    "date": "2026-12-13",
+    "articles": 4,
+    "all_articles": 3494
+   },
+   {
+    "date": "2026-12-14",
+    "articles": 8,
+    "all_articles": 2812
+   }
+  ],
+  "sample_articles": 250,
+  "outlets": 138,
+  "countries": [
+   "Australia",
+   "Canada",
+   "China",
+   "Denmark",
+   "India",
+   "Israel",
+   "Malaysia",
+   "Pakistan",
+   "Russia",
+   "Saudi Arabia",
+   "Singapore",
+   "South Africa",
+   "Syria",
+   "Taiwan",
+   "United Kingdom",
+   "United States"
+  ],
+  "fetched_at": "2026-12-17T12:39+00:00",
+  "final": true,
+  "events": [
+   "nvda-board-investigation-2026-11",
+   "nvda-ceo-resigns-2026-11",
+   "nvda-q3-fy27-board-statement-2026-11",
+   "nvda-ceo-reinstated-2026-11"
+  ]
+ }
+}

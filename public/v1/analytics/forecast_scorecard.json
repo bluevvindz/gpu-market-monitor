@@ -1,0 +1,29 @@
+{
+ "rows": [],
+ "n": 0,
+ "method_version": 2,
+ "n_current_method": 0,
+ "superseded_rows": [],
+ "n_superseded": 0,
+ "first_quarter_to_score": "2027-01-01",
+ "log": {
+  "hash": "d831ccaea318065afcae084c21670e8ccb76affefe5048d89470a8c546663f82",
+  "rows": 9,
+  "chain_intact": true,
+  "last_logged_at": "2026-12-02T03:39:23.473091",
+  "logged_published": 1,
+  "logged_superseded": 8,
+  "how_to_verify": "each row's row_hash is the SHA-256 of the previous row's hash and the row's own fields; the head hash is printed in every pipeline run's log on GitHub"
+ },
+ "voided": [
+  {
+   "logged_before": "2026-12-02T03:00Z",
+   "rows_retained": false,
+   "reason": "Made from segment figures later found to be mislabelled at the source. Removed on 2 December 2026, before any of the forecast quarters had been reported, so none was ever scored."
+  }
+ ],
+ "discontinued": {
+  "date": "2026-12-02",
+  "reason": "Model forecasts were withdrawn. In the backtest, each company's own guidance was closer than the model for all three companies, and the model beat simply repeating the last quarter for only one of them, narrowly. Forecasts already logged stay in the log and will still be scored against results as they are reported. No new forecast is made."
+ }
+}

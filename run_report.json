@@ -1,0 +1,156 @@
+{
+  "run_at": "2026-12-19T12:43:19+00:00",
+  "target": "duckdb",
+  "published": true,
+  "ingest": {
+    "edgar_companyfacts": {
+      "status": "not_due",
+      "hours_since_success": 1.03
+    },
+    "edgar_segments": {
+      "status": "not_due",
+      "hours_since_success": 1.03
+    },
+    "prices": {
+      "status": "not_due",
+      "hours_since_success": 4.03
+    },
+    "bls": {
+      "status": "not_due",
+      "hours_since_success": 4.03
+    },
+    "steam_survey": {
+      "status": "not_due",
+      "hours_since_success": 4.03
+    },
+    "steam_survey_backfill": {
+      "status": "not_due",
+      "hours_since_success": 1.02
+    },
+    "steam_players": {
+      "status": "disabled"
+    },
+    "tsmc_revenue": {
+      "status": "not_due",
+      "hours_since_success": 11.32
+    },
+    "earnings_releases": {
+      "status": "not_due",
+      "hours_since_success": 4.01
+    },
+    "corporate_events": {
+      "status": "not_due",
+      "hours_since_success": 4.01
+    },
+    "micron_dram": {
+      "status": "not_due",
+      "hours_since_success": 1.02
+    },
+    "nvda_customers": {
+      "status": "not_due",
+      "hours_since_success": 1.02
+    },
+    "census_trade": {
+      "status": "not_due",
+      "hours_since_success": 20.71
+    },
+    "keepa": {
+      "status": "not_due",
+      "hours_since_success": 4.01
+    },
+    "news": {
+      "status": "not_due",
+      "hours_since_success": 4.01
+    },
+    "news_search": {
+      "status": "not_due",
+      "hours_since_success": 6.93
+    }
+  },
+  "keepa_purge": null,
+  "releases_reparsed": 0,
+  "load": {
+    "edgar_facts": 14729,
+    "edgar_segments": 12173,
+    "prices_daily": 42071,
+    "bls_series": 1311,
+    "steam_survey": 262743,
+    "steam_players": 108,
+    "pipeline_state": 16,
+    "tsmc_revenue": 337,
+    "corporate_events": 599,
+    "earnings_releases": 537,
+    "census_trade": 30703,
+    "micron_dram_asp": 29,
+    "nvda_customers": 82,
+    "keepa_prices": 224028
+  },
+  "completeness": [],
+  "dbt": {
+    "errors": [],
+    "warnings": [
+      {
+        "node": "test.gmm.assert_survey_revisions_small",
+        "message": "Got 233 results, configured to warn if != 0",
+        "failures": 233
+      },
+      {
+        "node": "test.gmm.assert_quarter_sums_match_fiscal_year_history",
+        "message": "Got 2 results, configured to warn if != 0",
+        "failures": 2
+      },
+      {
+        "node": "test.gmm.assert_cpu_share_sums_to_100",
+        "message": "Got 1 result, configured to warn if != 0",
+        "failures": 1
+      },
+      {
+        "node": "test.gmm.warn_press_release_matches_xbrl",
+        "message": "Got 8 results, configured to warn if != 0",
+        "failures": 8
+      },
+      {
+        "node": "test.gmm.assert_segments_reconcile",
+        "message": "Got 46 results, configured to warn if != 0",
+        "failures": 46
+      }
+    ],
+    "passed": 103,
+    "models": 40,
+    "tests": 56,
+    "ok": true,
+    "target": "duckdb"
+  },
+  "verification": {
+    "counts": {
+      "pass": 97,
+      "fail": 1,
+      "warn": 0
+    },
+    "held": [
+      "prices"
+    ],
+    "pending_results": [],
+    "failed": [
+      "PCU334413334413 index_value 2026-10: data 28.843 vs source 28.852 (tolerance 0.0005)"
+    ],
+    "warnings": []
+  },
+  "export": {
+    "datasets": 17,
+    "facts": 1382,
+    "held_datasets": [
+      "price_indexes_monthly"
+    ],
+    "keepa_display": {
+      "file": "display/gpu_street_prices.json",
+      "mode": "live",
+      "models": 26
+    }
+  },
+  "gate": "partial",
+  "stale": [],
+  "catalog_gaps": null,
+  "status": "degraded",
+  "failed_sources": []
+}

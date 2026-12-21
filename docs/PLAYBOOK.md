@@ -131,21 +131,27 @@ Only runs on `main` publish; branch runs are dry runs.
 
 **Scheduling: don't trust GitHub cron.**
 
-- [ ] GitHub's scheduler fired once in about 40 slots on this repo (2-4 Dec 2026). Don't rely on it.
-- [ ] Use a dispatch chain (`heartbeat.yml`, PRs 84, 89): every pipeline run on main ends
-      by dispatching `site.yml` and `heartbeat.yml`; heartbeat sleeps until 3 hours after
-      the last run started and dispatches the next pipeline run. An hourly heartbeat cron
-      is a watchdog that restarts the chain if it breaks. Cron in `pipeline.yml` stays as
-      a third trigger. Heartbeat skips its dispatch if a pipeline run started in the last
-      2h50m; pipeline runs never overlap (concurrency group `pipeline`, no cancel), so a
-      cron-fired run just queues.
+- [ ] GitHub's scheduler fired once in about 40 slots on this repo (2-4 Dec 2026), and still only
+      about one slot in four to six by mid-December. Never rely on one cron line.
+- [ ] **Never sleep on a runner.** A waiting job is billed like work. The first heartbeat (PRs 84,
+      89) slept 3 hours between runs and used about 41,000 runner minutes a month per repo, over
+      90% of all Actions time (found Dec 21 2026).
+- [ ] Schedule with `heartbeat.yml` (Dec 21 2026): many cron slots (every 20 minutes in the hours
+      after the target time, every 2 hours otherwise), each a ~10-second check billed as 1 minute.
+      A check finds the latest target slot (UTC, `TARGETS`), and dispatches `pipeline.yml` only if
+      no bot-started run since that slot succeeded or is still going; at most 3 attempts per slot,
+      2 hours apart. A missed slot recovers on the next check that fires. `pipeline.yml` has no cron.
+      Pick the target just after the main sources usually publish (GPU 23:15 UTC after the US close;
+      jobs 15:30 UTC after the 8:30 and 10:00 ET releases). Once a day unless a page truly needs more.
+- [ ] Keep-alive: GitHub pauses cron after 60 days without repo activity. Each pipeline run
+      re-enables `heartbeat.yml` if paused, and on the 1st and 16th of the month even when active.
 - [ ] **Runs started by `GITHUB_TOKEN` emit no `workflow_run` event.** A chain built on
       `workflow_run` stops after one hop. Hand off with explicit `workflow_dispatch` calls.
 - [ ] `permissions: actions: write` is all heartbeat needs. No personal token, no outside service.
 - [ ] Prove it: watch one full loop that a bot started (pipeline, claims pass, site
       deployed, next heartbeat queued) before calling it unattended. Ours was proven
       4 Dec 2026, 13:24 UTC.
-- [ ] Healthchecks.io ping (`HEALTHCHECKS_PING_URL`, period 3h, grace 2h) emails if runs
+- [ ] Healthchecks.io ping (`HEALTHCHECKS_PING_URL`, period = the run interval (1 day; 12h for twice-daily), grace 8h) emails if runs
       stop. GitHub won't.
 - [ ] GitHub pauses schedules after 60 days without repo activity, and bot pushes to the
       data branch may not count. Each run checks each workflow's state and re-enables it

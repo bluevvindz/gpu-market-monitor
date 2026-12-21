@@ -6,7 +6,7 @@
 |---|---|---|
 | `SEC_USER_AGENT` | **Yes** | The SEC requires a contact in the User-Agent, e.g. `GPU Market Monitor your-email@example.com`. Without it EDGAR may block requests. |
 | `BLS_API_KEY` | Recommended | Free from https://data.bls.gov/registrationEngine/. Without it the pipeline uses BLS API v1 (25 queries/day, 10-year windows). |
-| `HEALTHCHECKS_PING_URL` | Recommended | Free check at healthchecks.io. Set period 3h and grace 2h. It emails you if a scheduled run never starts, which GitHub won't. |
+| `HEALTHCHECKS_PING_URL` | Recommended | Free check at healthchecks.io. Set period 1 day and grace 8h (the pipeline runs once a day). It emails you if a scheduled run never starts, which GitHub won't. |
 | `NEON_DATABASE_URL` | Later | Neon connection string. When set, raw and marts load into Postgres instead of DuckDB. Power BI connects here. |
 | `ALERT_WEBHOOK_URL` | Optional | Slack or Discord incoming webhook for alerts. |
 | `KEEPA_API_KEY` | Later (paid) | Then set `keepa.enabled: true` in `config/sources.yml` and fill `transform/seeds/keepa_asins.csv`. |

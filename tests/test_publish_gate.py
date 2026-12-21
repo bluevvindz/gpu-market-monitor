@@ -101,7 +101,7 @@ def test_pipeline_routes_every_publish_path_through_the_gate():
         assert f"steps.{s}.outcome" in gate_env[f"OUTCOME_{s.upper()}"]
     ids = {s.get("id") for s in steps.values()}
     assert set(pg.REQUIRED_STEPS) <= ids
-    dispatch = steps["Rebuild the site and schedule the next run"]["run"]
+    dispatch = steps["Rebuild the site"]["run"]
     assert "data_sha" in dispatch and 'if [ -s "$RUNNER_TEMP/data_sha" ]' in dispatch
     assert "steps.gate.outputs.publish" in steps["Ping Healthchecks (result)"]["run"]
 

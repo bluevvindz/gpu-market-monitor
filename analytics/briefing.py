@@ -46,7 +46,7 @@ QUOTE_CARD_PRICES = False
 CARD_PRICE_METRICS = {"gpu_price", "gpu_price_vs_msrp", "gpu_price_30d_change"}
 MONTHLY_BUDGET_USD = float(os.getenv("GMM_BRIEFING_MONTHLY_BUDGET_USD") or "5")  # model calls stop for the month past this
 MAX_AI_ATTEMPTS = 3          # per month; after that the template version publishes
-RETRY_AFTER_HOURS = 20       # the pipeline runs every 3 hours; don't pay for a redraft each time
+RETRY_AFTER_HOURS = 20       # don't pay for a redraft on every pipeline run
 
 
 # ---------- facts ----------

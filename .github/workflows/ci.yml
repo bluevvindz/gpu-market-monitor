@@ -8,7 +8,7 @@ on:
     branches-ignore: [data]
   pull_request:
 
-# A newer push to the same pull request cancels the older check run; pushes to main always finish.
+# A newer push to the same pull request cancels the older check run. On main a running check is never cancelled.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}

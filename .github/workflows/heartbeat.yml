@@ -19,10 +19,14 @@ name: heartbeat
 #   - otherwise: dispatch pipeline.yml on main
 # A missed slot recovers by itself: whichever check fires next, at any hour, starts it.
 # Runs started by hand don't count as the slot's run, so a manual or partial run never
-# skips the scheduled one.
+# skips the scheduled one. (actor, not triggering_actor: a person re-running a failed bot
+# run keeps actor = github-actions[bot], so the re-run still counts.)
 #
 # Keep-alive: GitHub pauses cron in a public repo after 60 days without activity.
-# pipeline.yml re-enables this workflow twice a month (see "Keep schedules alive").
+# pipeline.yml re-enables this workflow twice a month (see "Keep schedules alive"). If
+# GitHub pauses it anyway, nothing here can restart it (only this workflow starts the
+# pipeline): the Healthchecks.io check (period 1 day) emails, and so does GitHub before
+# it pauses. Re-enable it under Actions > heartbeat.
 on:
   workflow_dispatch:
   schedule:
@@ -58,7 +62,7 @@ jobs:
           done
           since=$(date -u -d "@$slot" +%FT%TZ)
           runs=$(gh api "repos/$REPO/actions/workflows/pipeline.yml/runs?branch=main&created=%3E%3D$since&per_page=50" \
-                   --jq '[.workflow_runs[] | select(.event == "schedule" or .triggering_actor.login == "github-actions[bot]")]')
+                   --jq '[.workflow_runs[] | select(.event == "schedule" or .actor.login == "github-actions[bot]")]')
           active=$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")
           ok=$(jq '[.[] | select(.conclusion == "success")] | length' <<<"$runs")
           tries=$(jq 'length' <<<"$runs")

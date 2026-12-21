@@ -151,7 +151,7 @@ Only runs on `main` publish; branch runs are dry runs.
 - [ ] Prove it: watch one full loop that a bot started (pipeline, claims pass, site
       deployed, next heartbeat queued) before calling it unattended. Ours was proven
       4 Dec 2026, 13:24 UTC.
-- [ ] Healthchecks.io ping (`HEALTHCHECKS_PING_URL`, period 3h, grace 2h) emails if runs
+- [ ] Healthchecks.io ping (`HEALTHCHECKS_PING_URL`, period = the run interval (1 day; 12h for twice-daily), grace 8h) emails if runs
       stop. GitHub won't.
 - [ ] GitHub pauses schedules after 60 days without repo activity, and bot pushes to the
       data branch may not count. Each run checks each workflow's state and re-enables it

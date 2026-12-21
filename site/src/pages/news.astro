@@ -15,7 +15,7 @@ import { news, events } from '../lib/news.js';
     <>
       <NewsPanel limit={12} />
       <Section title="Earnings calendar" id="calendar">
-        <Fragment slot="intro">When the companies behind these numbers report next. The site updates within hours of each release.</Fragment>
+        <Fragment slot="intro">When the companies behind these numbers report next. The site picks up each release within a day.</Fragment>
         <EarningsCalendar />
       </Section>
       {events?.events?.length > 0 && (

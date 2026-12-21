@@ -1,57 +1,72 @@
 name: heartbeat
 
-# Keeps the pipeline running every 3 hours without relying on GitHub's cron, which
-# fired once in its first ~40 slots on this repo (Dec 2-4, 2026). Self-contained: no
-# personal token, no outside service. GITHUB_TOKEN may start workflow_dispatch runs.
+# Starts the scheduled pipeline run once a day, after the US market close without keeping a runner busy.
 #
-# Chain: every pipeline run on main ends by dispatching this workflow, which waits until
-# 3 hours after the latest pipeline run started and dispatches the next one. (It can't
-# listen for workflow_run: runs started by GITHUB_TOKEN don't emit it, so a chain built on
-# it stops after one hop.) A newer dispatch cancels the older wait, so one chain is alive.
-# Watchdog: the hourly schedule restarts the chain if it ever breaks (no pipeline run
-# started in the last 3h15m), on the hours GitHub's cron does fire. The cron in
-# pipeline.yml stays as a third trigger; a run is skipped when another started recently.
+# Until Dec 21 2026 this workflow slept on a runner for 3 hours between pipeline runs (PR 89
+# in gpu-market-monitor). Sleeping is billed like work: it used about 41,000 runner minutes a
+# month per repo, over 90% of all Actions time across the sites. Never sleep on a runner here.
+#
+# GitHub's cron is best-effort: here it fired roughly one slot in four to six (Dec 14-21
+# 2026). So instead of one cron line at the target time, this checks on many slots and
+# starts the pipeline from the first check that finds the run missing. A check is one API
+# call (about 10 seconds, billed as 1 minute) and exits when there is nothing to do.
+#
+# The slot is the most recent TARGETS time (UTC) at or before now. For that slot:
+#   - a scheduled pipeline run (one this workflow started) that succeeded, or is still going,
+#     since the slot: nothing to do
+#   - 3 attempts since the slot already failed: stop for this slot (each failure has alerted)
+#   - the last attempt started under 2 hours ago: wait, a source may be briefly down
+#   - otherwise: dispatch pipeline.yml on main
+# A missed slot recovers by itself: whichever check fires next, at any hour, starts it.
+# Runs started by hand don't count as the slot's run, so a manual or partial run never
+# skips the scheduled one.
+#
+# Keep-alive: GitHub pauses cron in a public repo after 60 days without activity.
+# pipeline.yml re-enables this workflow twice a month (see "Keep schedules alive").
 on:
   workflow_dispatch:
   schedule:
-    - cron: "23 * * * *"
+    - cron: "17,37,57 23,0,1,2 * * *"   # the four hours after the target, every 20 minutes
+    - cron: "47 */2 * * *"              # every 2 hours otherwise, to recover a missed day
 
 permissions:
   actions: write   # dispatch pipeline.yml
 
+# Checks queue rather than overlap, so two that fire together can't both dispatch.
 concurrency:
-  group: heartbeat-${{ github.event_name }}
-  cancel-in-progress: true
+  group: heartbeat
+  cancel-in-progress: false
 
 jobs:
-  next:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 200
+    timeout-minutes: 5
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       REPO: ${{ github.repository }}
-      INTERVAL: 10800   # 3h between runs
+      TARGETS: "23:15"   # UTC; 6:15 pm New York in winter: after the close, so same-day earnings releases, closing prices and Keepa are in
+      MAX_ATTEMPTS: 3
+      RETRY_AFTER: 7200        # seconds between attempts within one slot
     steps:
-      - name: Wait for the next slot (chain only)
-        if: github.event_name == 'workflow_dispatch'
+      - name: Start the pipeline if this slot's run is missing
         run: |
-          started=$(gh api "repos/$REPO/actions/workflows/pipeline.yml/runs?branch=main&per_page=1" \
-                      --jq '.workflow_runs[0].run_started_at // .workflow_runs[0].created_at // empty')
-          due=$(( $(date -d "${started:-now}" +%s) + INTERVAL ))
-          wait=$(( due - $(date +%s) ))
-          echo "latest pipeline run started ${started:-never}; next due $(date -u -d @$due +%FT%TZ)"
-          if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
-
-      - name: Dispatch the pipeline unless a recent run exists
-        run: |
-          last=$(gh api "repos/$REPO/actions/workflows/pipeline.yml/runs?branch=main&per_page=1" \
-                   --jq '.workflow_runs[0].created_at // empty')
-          age=$(( $(date +%s) - $(date -d "${last:-1970-01-01T00:00:00Z}" +%s) ))
-          echo "latest pipeline run on main: ${last:-none} (${age}s ago)"
-          if [ "${{ github.event_name }}" = "schedule" ]; then limit=$(( INTERVAL + 900 )); else limit=$(( INTERVAL - 600 )); fi
-          if [ "$age" -lt "$limit" ]; then
-            echo "a run started ${age}s ago (< ${limit}s); nothing to do"
-            exit 0
-          fi
+          now=$(date -u +%s); slot=0
+          for t in $TARGETS; do
+            s=$(date -u -d "today $t" +%s)
+            if [ "$s" -gt "$now" ]; then s=$(( s - 86400 )); fi
+            if [ "$s" -gt "$slot" ]; then slot=$s; fi
+          done
+          since=$(date -u -d "@$slot" +%FT%TZ)
+          runs=$(gh api "repos/$REPO/actions/workflows/pipeline.yml/runs?branch=main&created=%3E%3D$since&per_page=50" \
+                   --jq '[.workflow_runs[] | select(.event == "schedule" or .triggering_actor.login == "github-actions[bot]")]')
+          active=$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")
+          ok=$(jq '[.[] | select(.conclusion == "success")] | length' <<<"$runs")
+          tries=$(jq 'length' <<<"$runs")
+          last=$(jq -r 'map(.created_at) | max // empty' <<<"$runs")
+          echo "slot $since: $tries scheduled run(s), $ok succeeded, $active still going, latest ${last:-none}"
+          if [ "$ok" -gt 0 ] || [ "$active" -gt 0 ]; then echo "this slot is covered"; exit 0; fi
+          if [ "$tries" -ge "$MAX_ATTEMPTS" ]; then echo "::warning::$tries attempts failed since $since; waiting for the next slot"; exit 0; fi
+          if [ -n "$last" ] && [ $(( now - $(date -u -d "$last" +%s) )) -lt "$RETRY_AFTER" ]; then echo "last attempt was under 2h ago"; exit 0; fi
           gh api -X POST "repos/$REPO/actions/workflows/pipeline.yml/dispatches" -f ref=main
           echo "dispatched pipeline.yml on main"
+          sleep 5   # let the new run register before a queued check looks

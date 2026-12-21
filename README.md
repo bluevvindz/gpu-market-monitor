@@ -1,7 +1,7 @@
 # GPU Market Monitor: data platform
 
 An unattended pipeline that tracks the PC and AI chip market (NVIDIA, AMD,
-Intel) and the hyperscaler spending that drives it. It runs every 3 hours on
+Intel) and the hyperscaler spending that drives it. It runs once a day on
 GitHub Actions, so nothing depends on a PC being switched on. It ingests public
 sources, models them with dbt, tests them, and publishes a static, versioned
 data API that the website, the analytics and the AI briefing all read.

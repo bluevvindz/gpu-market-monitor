@@ -23,10 +23,13 @@ name: heartbeat
 # run keeps actor = github-actions[bot], so the re-run still counts.)
 #
 # Keep-alive: GitHub pauses cron in a public repo after 60 days without activity.
-# pipeline.yml re-enables this workflow twice a month (see "Keep schedules alive"). If
-# GitHub pauses it anyway, nothing here can restart it (only this workflow starts the
-# pipeline): the Healthchecks.io check (period 1 day) emails, and so does GitHub before
-# it pauses. Re-enable it under Actions > heartbeat.
+# pipeline.yml re-enables this workflow twice a month (see "Keep schedules alive").
+#
+# Dec 22 2026: GitHub's cron here fires in rare bursts (one fire in the ~13 hours after this
+# went live), so the main trigger is chain.yml: a check every 2 hours that waits in the
+# heartbeat-wait environment's wait timer, with no runner while waiting. It is a dispatch
+# chain, so cron pauses don't stop it. These cron checks are the watchdog: each one also
+# restarts the chain if no chain run is alive. The shared check is .github/scripts/heartbeat-check.sh.
 on:
   workflow_dispatch:
   schedule:
@@ -34,7 +37,8 @@ on:
     - cron: "47 */2 * * *"              # every 2 hours otherwise, to recover a missed day
 
 permissions:
-  actions: write   # dispatch pipeline.yml
+  actions: write   # dispatch pipeline.yml and chain.yml
+  contents: read
 
 # Checks queue rather than overlap, so two that fire together can't both dispatch.
 concurrency:
@@ -48,29 +52,18 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       REPO: ${{ github.repository }}
-      TARGETS: "23:15"   # UTC; 6:15 pm New York in winter: after the close, so same-day earnings releases, closing prices and Keepa are in
-      MAX_ATTEMPTS: 3
-      RETRY_AFTER: 7200        # seconds between attempts within one slot
     steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: .github/scripts}
       - name: Start the pipeline if this slot's run is missing
+        run: .github/scripts/heartbeat-check.sh
+      - name: Restart the timed chain if it stopped
         run: |
-          now=$(date -u +%s); slot=0
-          for t in $TARGETS; do
-            s=$(date -u -d "today $t" +%s)
-            if [ "$s" -gt "$now" ]; then s=$(( s - 86400 )); fi
-            if [ "$s" -gt "$slot" ]; then slot=$s; fi
+          alive=0
+          for s in queued waiting pending requested in_progress; do
+            n=$(gh api "repos/$REPO/actions/workflows/chain.yml/runs?status=$s&per_page=1" --jq '.total_count')
+            alive=$(( alive + n ))
           done
-          since=$(date -u -d "@$slot" +%FT%TZ)
-          runs=$(gh api "repos/$REPO/actions/workflows/pipeline.yml/runs?branch=main&created=%3E%3D$since&per_page=50" \
-                   --jq '[.workflow_runs[] | select(.event == "schedule" or .actor.login == "github-actions[bot]")]')
-          active=$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")
-          ok=$(jq '[.[] | select(.conclusion == "success")] | length' <<<"$runs")
-          tries=$(jq 'length' <<<"$runs")
-          last=$(jq -r 'map(.created_at) | max // empty' <<<"$runs")
-          echo "slot $since: $tries scheduled run(s), $ok succeeded, $active still going, latest ${last:-none}"
-          if [ "$ok" -gt 0 ] || [ "$active" -gt 0 ]; then echo "this slot is covered"; exit 0; fi
-          if [ "$tries" -ge "$MAX_ATTEMPTS" ]; then echo "::warning::$tries attempts failed since $since; waiting for the next slot"; exit 0; fi
-          if [ -n "$last" ] && [ $(( now - $(date -u -d "$last" +%s) )) -lt "$RETRY_AFTER" ]; then echo "last attempt was under 2h ago"; exit 0; fi
-          gh api -X POST "repos/$REPO/actions/workflows/pipeline.yml/dispatches" -f ref=main
-          echo "dispatched pipeline.yml on main"
-          sleep 5   # let the new run register before a queued check looks
+          if [ "$alive" -gt 0 ]; then echo "chain alive ($alive run(s))"; exit 0; fi
+          gh api -X POST "repos/$REPO/actions/workflows/chain.yml/dispatches" -f ref=main
+          echo "chain restarted"

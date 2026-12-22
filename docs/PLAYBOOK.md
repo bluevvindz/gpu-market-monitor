@@ -143,6 +143,12 @@ Only runs on `main` publish; branch runs are dry runs.
       2 hours apart. A missed slot recovers on the next check that fires. `pipeline.yml` has no cron.
       Pick the target just after the main sources usually publish (GPU 23:15 UTC after the US close;
       jobs 15:30 UTC after the 8:30 and 10:00 ET releases). Once a day unless a page truly needs more.
+- [ ] **Cron alone is not enough** (Dec 22 2026: one fire in the first ~13 hours). The main trigger is
+      `chain.yml`: a dispatch chain whose job waits in the `heartbeat-wait` environment (wait timer
+      120 minutes, set once in Settings > Environments; wait time is not billed) and then runs
+      `.github/scripts/heartbeat-check.sh` and dispatches the next hop. The cron checks in
+      `heartbeat.yml` run the same script and restart the chain if no chain run is alive. A hop that
+      waited under 100 minutes stops the chain instead of looping (timer missing).
 - [ ] Keep-alive: GitHub pauses cron after 60 days without repo activity. Each pipeline run
       re-enables `heartbeat.yml` if paused, and on the 1st and 16th of the month even when active.
 - [ ] **Runs started by `GITHUB_TOKEN` emit no `workflow_run` event.** A chain built on

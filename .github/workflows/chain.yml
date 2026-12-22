@@ -1,0 +1,48 @@
+name: chain
+
+# The timed trigger for the pipeline. Each run waits in the `heartbeat-wait` environment, whose
+# wait timer (Settings > Environments, set to 120 minutes) holds the job without a runner, so
+# the wait costs nothing. Then it runs the same check as heartbeat.yml and dispatches the next
+# hop. 12 hops a day, about 1 billed minute each. Never replace the wait timer with `sleep`: a
+# sleeping runner is billed (that cost ~41,000 minutes a month per repo until Dec 21 2026).
+#
+# Safety: if the environment has no wait timer (it is created bare on first use), the job starts
+# at once. The run then checks how long it waited and stops the chain instead of looping. The
+# cron checks in heartbeat.yml keep the schedule going and restart the chain once the timer is set.
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write   # dispatch pipeline.yml and the next hop
+  contents: read
+
+# One chain: a newer hop replaces an older one still waiting.
+concurrency:
+  group: chain
+  cancel-in-progress: true
+
+jobs:
+  hop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: heartbeat-wait
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      MIN_WAIT: 6000   # seconds; below this the wait timer isn't set, so the chain stops
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: .github/scripts}
+      - name: Start the pipeline if this slot's run is missing
+        run: .github/scripts/heartbeat-check.sh
+      - name: Dispatch the next hop
+        run: |
+          created=$(gh api "repos/$REPO/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          waited=$(( $(date -u +%s) - $(date -u -d "$created" +%s) ))
+          echo "this hop waited ${waited}s"
+          if [ "$waited" -lt "$MIN_WAIT" ]; then
+            echo "::warning::The heartbeat-wait environment has no 120-minute wait timer, so the chain stops here. Cron checks in heartbeat.yml carry on."
+            exit 0
+          fi
+          gh api -X POST "repos/$REPO/actions/workflows/chain.yml/dispatches" -f ref=main
+          echo "next hop dispatched"

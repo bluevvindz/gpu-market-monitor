@@ -1,0 +1,358 @@
+{
+  "run_at": "2026-12-26T00:41:02+00:00",
+  "target": "duckdb",
+  "published": true,
+  "ingest": {
+    "edgar_companyfacts": {
+      "status": "ok",
+      "rows": 14729,
+      "detail": {
+        "rows_by_ticker": {
+          "NVDA": 2154,
+          "AMD": 2023,
+          "INTC": 1877,
+          "MSFT": 2243,
+          "GOOGL": 1056,
+          "AMZN": 1995,
+          "META": 1290,
+          "MU": 2091
+        }
+      }
+    },
+    "edgar_segments": {
+      "status": "ok",
+      "rows": 0,
+      "detail": {
+        "filings_parsed": 0,
+        "backlog": 0,
+        "no_instance": [],
+        "errors": []
+      }
+    },
+    "prices": {
+      "status": "ok",
+      "rows": 42111,
+      "detail": {
+        "providers": {
+          "NVDA": "yahoo",
+          "AMD": "yahoo",
+          "INTC": "yahoo",
+          "MSFT": "yahoo",
+          "GOOGL": "yahoo",
+          "AMZN": "yahoo",
+          "META": "yahoo",
+          "SOXX": "yahoo",
+          "SPY": "yahoo",
+          "MU": "yahoo"
+        },
+        "errors": []
+      }
+    },
+    "bls": {
+      "status": "ok",
+      "rows": 111,
+      "detail": {
+        "api": "v2",
+        "series_without_new_data": [],
+        "stored_rows": 1311
+      }
+    },
+    "steam_survey": {
+      "status": "ok",
+      "rows": 1506,
+      "detail": {}
+    },
+    "steam_survey_backfill": {
+      "status": "ok",
+      "rows": 0,
+      "detail": {
+        "snapshots_parsed": 0,
+        "skipped": [],
+        "remaining": 0,
+        "months_done": 413
+      }
+    },
+    "steam_players": {
+      "status": "disabled"
+    },
+    "tsmc_revenue": {
+      "status": "ok",
+      "rows": 0,
+      "detail": {
+        "opened": 0,
+        "backlog": 0,
+        "reports": 0,
+        "errors": []
+      }
+    },
+    "earnings_releases": {
+      "status": "ok",
+      "rows": 0,
+      "detail": {
+        "backlog": 0,
+        "errors": []
+      }
+    },
+    "corporate_events": {
+      "status": "ok",
+      "rows": 594,
+      "detail": {
+        "by_ticker": {
+          "AMD": 106,
+          "AMZN": 63,
+          "GOOGL": 42,
+          "INTC": 126,
+          "META": 28,
+          "MSFT": 60,
+          "MU": 107,
+          "NVDA": 62
+        }
+      }
+    },
+    "micron_dram": {
+      "status": "ok",
+      "rows": 0,
+      "detail": {
+        "filings": 0,
+        "backlog": 0,
+        "errors": []
+      }
+    },
+    "nvda_customers": {
+      "status": "ok",
+      "rows": 0,
+      "detail": {
+        "filings": 0,
+        "backlog": 0,
+        "errors": []
+      }
+    },
+    "census_trade": {
+      "status": "ok",
+      "rows": 30703,
+      "detail": {
+        "errors": [],
+        "world_bn_by_year": {
+          "847150:2019": 31.27,
+          "847150:2020": 31.92,
+          "847150:2021": 32.58,
+          "847150:2022": 42.01,
+          "847150:2023": 36.96,
+          "847150:2024": 61.81,
+          "847150:2025": 163.69,
+          "847150:2026": 289.2,
+          "847180:2019": 2.76,
+          "847180:2020": 3.0,
+          "847180:2021": 3.08,
+          "847180:2022": 5.31,
+          "847180:2023": 4.9,
+          "847180:2024": 11.29,
+          "847180:2025": 16.67,
+          "847180:2026": 21.66,
+          "8471804000:2019": 0.13,
+          "8471804000:2020": 0.52,
+          "8471804000:2021": 0.39,
+          "8471804000:2022": 0.6,
+          "8471804000:2023": 1.09,
+          "8471804000:2024": 7.77,
+          "8471804000:2025": 11.81,
+          "8471804000:2026": 14.21,
+          "8473301180:2019": 5.18,
+          "8473301180:2020": 6.68,
+          "8473301180:2021": 8.48,
+          "8473301180:2022": 10.73,
+          "8473301180:2023": 17.28,
+          "8473301180:2024": 29.16,
+          "8473301180:2025": 52.29,
+          "8473301180:2026": 46.13
+        },
+        "top_origins_bn": {
+          "847150:2023:MEXICO": 25.0,
+          "847150:2023:TAIWAN": 7.59,
+          "847150:2023:NETHERLANDS": 0.76,
+          "847150:2024:MEXICO": 41.6,
+          "847150:2024:TAIWAN": 15.96,
+          "847150:2024:THAILAND": 0.58,
+          "847150:2025:MEXICO": 80.51,
+          "847150:2025:TAIWAN": 68.71,
+          "847150:2025:THAILAND": 7.8,
+          "847150:2026:MEXICO": 143.34,
+          "847150:2026:TAIWAN": 103.86,
+          "847150:2026:THAILAND": 23.82,
+          "847180:2023:TAIWAN": 2.73,
+          "847180:2023:VIETNAM": 0.59,
+          "847180:2023:MALAYSIA": 0.31,
+          "847180:2024:TAIWAN": 6.64,
+          "847180:2024:MEXICO": 2.68,
+          "847180:2024:VIETNAM": 0.65,
+          "847180:2025:TAIWAN": 12.87,
+          "847180:2025:MEXICO": 1.63,
+          "847180:2025:VIETNAM": 0.74,
+          "847180:2026:TAIWAN": 19.25,
+          "847180:2026:VIETNAM": 0.65,
+          "847180:2026:MEXICO": 0.53,
+          "8471804000:2023:TAIWAN": 0.96,
+          "8471804000:2023:HUNGARY": 0.05,
+          "8471804000:2023:CHINA": 0.02,
+          "8471804000:2024:TAIWAN": 5.03,
+          "8471804000:2024:MEXICO": 2.48,
+          "8471804000:2024:VIETNAM": 0.11,
+          "8471804000:2025:TAIWAN": 10.13,
+          "8471804000:2025:MEXICO": 1.37,
+          "8471804000:2025:MALAYSIA": 0.08,
+          "8471804000:2026:TAIWAN": 13.55,
+          "8471804000:2026:MEXICO": 0.33,
+          "8471804000:2026:THAILAND": 0.16,
+          "8473301180:2023:TAIWAN": 10.9,
+          "8473301180:2023:CHINA": 4.12,
+          "8473301180:2023:THAILAND": 0.68,
+          "8473301180:2024:TAIWAN": 21.44,
+          "8473301180:2024:CHINA": 3.81,
+          "8473301180:2024:VIETNAM": 1.23,
+          "8473301180:2025:TAIWAN": 41.41,
+          "8473301180:2025:VIETNAM": 4.12,
+          "8473301180:2025:MEXICO": 2.69,
+          "8473301180:2026:TAIWAN": 32.59,
+          "8473301180:2026:VIETNAM": 6.93,
+          "8473301180:2026:MEXICO": 1.94
+        }
+      }
+    },
+    "keepa": {
+      "status": "ok",
+      "rows": 225222,
+      "detail": {
+        "listings": 175,
+        "fetched": 175,
+        "searches": 0,
+        "tokens_used": 525,
+        "tokens_left": 675
+      }
+    },
+    "news": {
+      "status": "ok",
+      "rows": 0,
+      "detail": {
+        "sec": "ok (0 new)",
+        "ir": {
+          "NVDA": "ok (20 items)",
+          "AMD": "ok (10 items)",
+          "INTC": "ok (12 items)",
+          "MU": "ok (10 items)"
+        },
+        "fedreg": "ok (0 new)",
+        "errors": [],
+        "announced_dates": 2
+      }
+    },
+    "news_search": {
+      "status": "ok",
+      "rows": 1025,
+      "detail": {
+        "topics": {
+          "capex": "failed: RuntimeError: GDELT rate-limited after backoff",
+          "leadership": "ok (73)",
+          "tariffs": "failed: RuntimeError: GDELT rate-limited after backoff",
+          "memory": "failed: RuntimeError: GDELT rate-limited after backoff",
+          "export_controls": "failed: RuntimeError: GDELT rate-limited after backoff",
+          "gpu": "failed: RuntimeError: GDELT time budget used up"
+        },
+        "pageviews": "ok (952)",
+        "gdelt_requests": 10,
+        "errors": [
+          "capex: failed: RuntimeError: GDELT rate-limited after backoff",
+          "tariffs: failed: RuntimeError: GDELT rate-limited after backoff",
+          "memory: failed: RuntimeError: GDELT rate-limited after backoff",
+          "export_controls: failed: RuntimeError: GDELT rate-limited after backoff",
+          "gpu: failed: RuntimeError: GDELT time budget used up"
+        ]
+      }
+    }
+  },
+  "keepa_purge": null,
+  "releases_reparsed": 0,
+  "load": {
+    "edgar_facts": 14729,
+    "edgar_segments": 12173,
+    "prices_daily": 42111,
+    "bls_series": 1311,
+    "steam_survey": 273576,
+    "steam_players": 108,
+    "pipeline_state": 16,
+    "tsmc_revenue": 337,
+    "corporate_events": 599,
+    "earnings_releases": 537,
+    "census_trade": 30703,
+    "micron_dram_asp": 29,
+    "nvda_customers": 82,
+    "keepa_prices": 225222
+  },
+  "completeness": [],
+  "dbt": {
+    "errors": [],
+    "warnings": [
+      {
+        "node": "test.gmm.assert_survey_revisions_small",
+        "message": "Got 233 results, configured to warn if != 0",
+        "failures": 233
+      },
+      {
+        "node": "test.gmm.assert_cpu_share_sums_to_100",
+        "message": "Got 1 result, configured to warn if != 0",
+        "failures": 1
+      },
+      {
+        "node": "test.gmm.assert_quarter_sums_match_fiscal_year_history",
+        "message": "Got 2 results, configured to warn if != 0",
+        "failures": 2
+      },
+      {
+        "node": "test.gmm.warn_press_release_matches_xbrl",
+        "message": "Got 8 results, configured to warn if != 0",
+        "failures": 8
+      },
+      {
+        "node": "test.gmm.assert_segments_reconcile",
+        "message": "Got 46 results, configured to warn if != 0",
+        "failures": 46
+      }
+    ],
+    "passed": 103,
+    "models": 40,
+    "tests": 56,
+    "ok": true,
+    "target": "duckdb"
+  },
+  "verification": {
+    "counts": {
+      "pass": 97,
+      "fail": 1,
+      "warn": 0
+    },
+    "held": [
+      "prices"
+    ],
+    "pending_results": [],
+    "failed": [
+      "PCU334413334413 index_value 2026-10: data 28.843 vs source 28.852 (tolerance 0.0005)"
+    ],
+    "warnings": []
+  },
+  "export": {
+    "datasets": 17,
+    "facts": 1382,
+    "held_datasets": [
+      "price_indexes_monthly"
+    ],
+    "keepa_display": {
+      "file": "display/gpu_street_prices.json",
+      "mode": "live",
+      "models": 26
+    }
+  },
+  "gate": "partial",
+  "stale": [],
+  "catalog_gaps": null,
+  "status": "degraded",
+  "failed_sources": []
+}

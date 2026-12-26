@@ -1,0 +1,2234 @@
+{
+ "series": [
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2021-04-01",
+   "p50": 813000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2021-07-01",
+   "p50": 1108000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2021-10-01",
+   "p50": 1163000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2022-01-01",
+   "p50": 1293000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2022-04-01",
+   "p50": 1486000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2022-07-01",
+   "p50": 1609000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2022-10-01",
+   "p50": 1655000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2023-01-01",
+   "p50": 1295000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2023-04-01",
+   "p50": 1321000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2023-07-01",
+   "p50": 1598000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2023-10-01",
+   "p50": 2282000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2024-01-01",
+   "p50": 2337000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2024-04-01",
+   "p50": 2834000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2024-07-01",
+   "p50": 3549000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2024-10-01",
+   "p50": 3859000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2025-01-01",
+   "p50": 3674000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2025-04-01",
+   "p50": 3240000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2025-07-01",
+   "p50": 4341000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2025-10-01",
+   "p50": 5380000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2026-01-01",
+   "p50": 5775000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2026-04-01",
+   "p50": 6718000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD data center",
+   "calendar_quarter": "2026-07-01",
+   "p50": 8546000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2009-04-01",
+   "p50": 1184000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2009-07-01",
+   "p50": 1396000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2009-10-01",
+   "p50": 1646000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2010-01-01",
+   "p50": 1574000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2010-04-01",
+   "p50": 1653000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2010-07-01",
+   "p50": 1618000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2010-10-01",
+   "p50": 1649000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2011-01-01",
+   "p50": 1613000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2011-04-01",
+   "p50": 1574000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2011-07-01",
+   "p50": 1690000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2011-10-01",
+   "p50": 1691000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2012-01-01",
+   "p50": 1585000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2012-04-01",
+   "p50": 1413000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2012-07-01",
+   "p50": 1269000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2012-10-01",
+   "p50": 1155000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2013-01-01",
+   "p50": 1088000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2013-04-01",
+   "p50": 1161000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2013-07-01",
+   "p50": 1461000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2013-10-01",
+   "p50": 1589000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2014-01-01",
+   "p50": 1397000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2014-04-01",
+   "p50": 1441000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2014-07-01",
+   "p50": 1429000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2014-10-01",
+   "p50": 1239000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2015-01-01",
+   "p50": 1030000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2015-04-01",
+   "p50": 942000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2015-07-01",
+   "p50": 1061000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2015-10-01",
+   "p50": 958000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2016-01-01",
+   "p50": 832000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2016-04-01",
+   "p50": 1027000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2016-07-01",
+   "p50": 1307000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2016-10-01",
+   "p50": 1106000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2017-01-01",
+   "p50": 1178000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2017-04-01",
+   "p50": 1151000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2017-07-01",
+   "p50": 1584000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2017-10-01",
+   "p50": 1340000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2018-01-01",
+   "p50": 1647000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2018-04-01",
+   "p50": 1756000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2018-07-01",
+   "p50": 1653000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2018-10-01",
+   "p50": 1419000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2019-01-01",
+   "p50": 1272000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2019-04-01",
+   "p50": 1531000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2019-07-01",
+   "p50": 1801000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2019-10-01",
+   "p50": 2127000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2020-01-01",
+   "p50": 1786000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2020-04-01",
+   "p50": 1932000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2020-07-01",
+   "p50": 2801000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2020-10-01",
+   "p50": 3244000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2021-01-01",
+   "p50": 3445000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2021-04-01",
+   "p50": 3850000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2021-07-01",
+   "p50": 4313000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2021-10-01",
+   "p50": 4826000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2022-01-01",
+   "p50": 5887000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2022-04-01",
+   "p50": 6550000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2022-07-01",
+   "p50": 5565000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2022-10-01",
+   "p50": 5599000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2023-01-01",
+   "p50": 5353000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2023-04-01",
+   "p50": 5359000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2023-07-01",
+   "p50": 5800000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2023-10-01",
+   "p50": 6168000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2024-01-01",
+   "p50": 5473000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2024-04-01",
+   "p50": 5835000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2024-07-01",
+   "p50": 6819000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2024-10-01",
+   "p50": 7658000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2025-01-01",
+   "p50": 7438000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2025-04-01",
+   "p50": 7685000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2025-07-01",
+   "p50": 9246000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2025-10-01",
+   "p50": 10270000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2026-01-01",
+   "p50": 10253000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2026-04-01",
+   "p50": 11536000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2026-07-01",
+   "p50": 13377000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2008-04-01",
+   "p50": 9470000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2008-07-01",
+   "p50": 10217000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2008-10-01",
+   "p50": 8226000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2009-01-01",
+   "p50": 7145000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2009-04-01",
+   "p50": 8024000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2009-07-01",
+   "p50": 9389000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2009-10-01",
+   "p50": 10569000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2010-01-01",
+   "p50": 10299000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2010-04-01",
+   "p50": 10765000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2010-07-01",
+   "p50": 11102000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2010-10-01",
+   "p50": 11457000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2011-01-01",
+   "p50": 12847000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2011-04-01",
+   "p50": 13032000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2011-07-01",
+   "p50": 14233000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2011-10-01",
+   "p50": 13887000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2012-01-01",
+   "p50": 12906000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2012-04-01",
+   "p50": 13501000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2012-07-01",
+   "p50": 13457000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2012-10-01",
+   "p50": 13477000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2013-01-01",
+   "p50": 12580000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2013-04-01",
+   "p50": 12811000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2013-07-01",
+   "p50": 13483000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2013-10-01",
+   "p50": 13834000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2014-01-01",
+   "p50": 12764000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2014-04-01",
+   "p50": 13831000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2014-07-01",
+   "p50": 14554000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2014-10-01",
+   "p50": 14721000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2015-01-01",
+   "p50": 12781000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2015-04-01",
+   "p50": 13195000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2015-07-01",
+   "p50": 14465000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2015-10-01",
+   "p50": 14914000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2016-01-01",
+   "p50": 13702000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2016-04-01",
+   "p50": 13533000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2016-07-01",
+   "p50": 15778000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2016-10-01",
+   "p50": 16374000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2017-01-01",
+   "p50": 14796000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2017-04-01",
+   "p50": 14763000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2017-07-01",
+   "p50": 16149000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2017-10-01",
+   "p50": 17053000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2018-01-01",
+   "p50": 16066000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2018-04-01",
+   "p50": 16962000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2018-07-01",
+   "p50": 19163000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2018-10-01",
+   "p50": 18657000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2019-01-01",
+   "p50": 16061000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2019-04-01",
+   "p50": 16505000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2019-07-01",
+   "p50": 19190000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2019-10-01",
+   "p50": 20209000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2020-01-01",
+   "p50": 19828000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2020-04-01",
+   "p50": 19728000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2020-07-01",
+   "p50": 18333000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2020-10-01",
+   "p50": 19978000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2021-01-01",
+   "p50": 19673000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2021-04-01",
+   "p50": 19631000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2021-07-01",
+   "p50": 19192000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2021-10-01",
+   "p50": 20528000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2022-01-01",
+   "p50": 18353000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2022-04-01",
+   "p50": 15321000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2022-07-01",
+   "p50": 15338000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2022-10-01",
+   "p50": 14042000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2023-01-01",
+   "p50": 11715000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2023-04-01",
+   "p50": 12949000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2023-07-01",
+   "p50": 14158000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2023-10-01",
+   "p50": 15406000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2024-01-01",
+   "p50": 12724000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2024-04-01",
+   "p50": 12833000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2024-07-01",
+   "p50": 13284000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2024-10-01",
+   "p50": 14260000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2025-01-01",
+   "p50": 12667000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2025-04-01",
+   "p50": 12859000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2025-07-01",
+   "p50": 13653000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2025-10-01",
+   "p50": 13674000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2026-01-01",
+   "p50": 13577000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2026-04-01",
+   "p50": 16128000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2026-07-01",
+   "p50": 16513000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2018-01-01",
+   "p50": 701000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2018-04-01",
+   "p50": 760000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2018-07-01",
+   "p50": 792000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2018-10-01",
+   "p50": 679000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2019-01-01",
+   "p50": 634000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2019-04-01",
+   "p50": 655000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2019-07-01",
+   "p50": 726000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2019-10-01",
+   "p50": 968000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2020-01-01",
+   "p50": 1141000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2020-04-01",
+   "p50": 1752000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2020-07-01",
+   "p50": 1900000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2020-10-01",
+   "p50": 1903000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2021-01-01",
+   "p50": 2048000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2021-04-01",
+   "p50": 2366000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2021-07-01",
+   "p50": 2936000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2021-10-01",
+   "p50": 3263000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2022-01-01",
+   "p50": 3750000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2022-04-01",
+   "p50": 3806000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2022-07-01",
+   "p50": 3833000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2022-10-01",
+   "p50": 3616000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2023-01-01",
+   "p50": 4284000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2023-04-01",
+   "p50": 10323000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2023-07-01",
+   "p50": 14514000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2023-10-01",
+   "p50": 18404000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2024-01-01",
+   "p50": 22563000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2024-04-01",
+   "p50": 26272000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2024-07-01",
+   "p50": 30771000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2024-10-01",
+   "p50": 35580000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2025-01-01",
+   "p50": 39112000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2025-04-01",
+   "p50": 41096000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2025-07-01",
+   "p50": 51215000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2025-10-01",
+   "p50": 62314000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2026-01-01",
+   "p50": 75246000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2026-04-01",
+   "p50": 89023000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA data center",
+   "calendar_quarter": "2026-07-01",
+   "p50": 107610000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2008-04-01",
+   "p50": 892676000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2008-07-01",
+   "p50": 897655000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2008-10-01",
+   "p50": 481140000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2009-01-01",
+   "p50": 664231000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2009-04-01",
+   "p50": 776520000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2009-07-01",
+   "p50": 903206000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2009-10-01",
+   "p50": 982488000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2010-01-01",
+   "p50": 1001813000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2010-04-01",
+   "p50": 811208000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2010-07-01",
+   "p50": 843912000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2010-10-01",
+   "p50": 886376000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2011-01-01",
+   "p50": 962039000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2011-04-01",
+   "p50": 1016517000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2011-07-01",
+   "p50": 1066180000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2011-10-01",
+   "p50": 953194000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2012-01-01",
+   "p50": 924877000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2012-04-01",
+   "p50": 1044270000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2012-07-01",
+   "p50": 1204110000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2012-10-01",
+   "p50": 1106902000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2013-01-01",
+   "p50": 954739000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2013-04-01",
+   "p50": 977238000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2013-07-01",
+   "p50": 1053967000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2013-10-01",
+   "p50": 1144218000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2014-01-01",
+   "p50": 1103000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2014-04-01",
+   "p50": 1103000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2014-07-01",
+   "p50": 1225000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2014-10-01",
+   "p50": 1251000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2015-01-01",
+   "p50": 1151000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2015-04-01",
+   "p50": 1153000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2015-07-01",
+   "p50": 1305000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2015-10-01",
+   "p50": 1401000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2016-01-01",
+   "p50": 1305000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2016-04-01",
+   "p50": 1428000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2016-07-01",
+   "p50": 2004000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2016-10-01",
+   "p50": 2173000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2017-01-01",
+   "p50": 1937000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2017-04-01",
+   "p50": 2230000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2017-07-01",
+   "p50": 2636000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2017-10-01",
+   "p50": 2911000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2018-01-01",
+   "p50": 3207000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2018-04-01",
+   "p50": 3123000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2018-07-01",
+   "p50": 3181000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2018-10-01",
+   "p50": 2205000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2019-01-01",
+   "p50": 2220000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2019-04-01",
+   "p50": 2579000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2019-07-01",
+   "p50": 3014000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2019-10-01",
+   "p50": 3105000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2020-01-01",
+   "p50": 3080000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2020-04-01",
+   "p50": 3866000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2020-07-01",
+   "p50": 4726000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2020-10-01",
+   "p50": 5003000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2021-01-01",
+   "p50": 5661000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2021-04-01",
+   "p50": 6507000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2021-07-01",
+   "p50": 7103000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2021-10-01",
+   "p50": 7643000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2022-01-01",
+   "p50": 8288000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2022-04-01",
+   "p50": 6704000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2022-07-01",
+   "p50": 5931000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2022-10-01",
+   "p50": 6051000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2023-01-01",
+   "p50": 7192000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2023-04-01",
+   "p50": 13507000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2023-07-01",
+   "p50": 18120000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2023-10-01",
+   "p50": 22103000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2024-01-01",
+   "p50": 26044000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2024-04-01",
+   "p50": 30040000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2024-07-01",
+   "p50": 35082000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2024-10-01",
+   "p50": 39331000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2025-01-01",
+   "p50": 44062000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2025-04-01",
+   "p50": 46743000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2025-07-01",
+   "p50": 57006000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2025-10-01",
+   "p50": 68127000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2026-01-01",
+   "p50": 81615000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2026-04-01",
+   "p50": 96221000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2026-07-01",
+   "p50": 115844000000.0,
+   "p10": null,
+   "p90": null,
+   "kind": "actual"
+  },
+  {
+   "series": "AMD total",
+   "calendar_quarter": "2026-10-01",
+   "p50": 17000000000.0,
+   "p10": 16490000000.0,
+   "p90": 17510000000.0,
+   "kind": "guidance"
+  },
+  {
+   "series": "INTC total",
+   "calendar_quarter": "2026-10-01",
+   "p50": 15500000000.0,
+   "p10": 15000000000.0,
+   "p90": 16000000000.0,
+   "kind": "guidance"
+  },
+  {
+   "series": "NVDA total",
+   "calendar_quarter": "2026-10-01",
+   "p50": 130000000000.0,
+   "p10": 126100000000.0,
+   "p90": 133900000000.0,
+   "kind": "guidance"
+  }
+ ],
+ "company_totals": [],
+ "origin_quarter": "2026-07-01",
+ "discontinued": {
+  "date": "2026-12-02",
+  "reason": "Model forecasts were withdrawn. In the backtest, each company's own guidance was closer than the model for all three companies, and the model beat simply repeating the last quarter for only one of them, narrowly. Forecasts already logged stay in the log and will still be scored against results as they are reported. No new forecast is made."
+ }
+}

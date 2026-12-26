@@ -1,0 +1,115 @@
+{
+ "generated_at": "2026-12-26T00:49+00:00",
+ "items": [
+  {
+   "date": "2026-12-24",
+   "headline": "Singapore to Sue Megaspeed Over Chip Smuggling | Twin Cities News Talk",
+   "url": "https://twincitiesnewstalk.iheart.com/content/2026-12-24-singapore-to-sue-megaspeed-over-chip-smuggling/",
+   "publisher": "twincitiesnewstalk.iheart.com",
+   "relevance": 2,
+   "claim": "reported_fact",
+   "why_held": "no established outlet",
+   "outlets": 10,
+   "countries": 1
+  },
+  {
+   "date": "2026-12-22",
+   "headline": "Jensen Huang promises changes at Nvidia will help it keep better track of where its chips go \u2013 Winnipeg Free Press",
+   "url": "https://www.winnipegfreepress.com/arts-and-life/life/sci-tech/2026/12/22/jensen-huang-promises-changes-at-nvidia-will-help-it-keep-better-track-of-where-its-chips-go",
+   "publisher": "winnipegfreepress.com",
+   "relevance": 2,
+   "claim": "reported_fact",
+   "why_held": "no established outlet",
+   "outlets": 4,
+   "countries": 2
+  },
+  {
+   "date": "2026-12-22",
+   "headline": "I let you down  | Embattled NVIDIA CEO Jensen Huang pens holiday letter to employees",
+   "url": "https://www.wqad.com/article/news/nation-world/nvidia-ceo-jensen-huang-holiday-letter-to-employees/507-6de75a59-3945-4ac0-a9f9-efc324aaae7f",
+   "publisher": "wqad.com",
+   "relevance": 2,
+   "claim": "reported_fact",
+   "why_held": "no established outlet",
+   "outlets": 4,
+   "countries": 1
+  },
+  {
+   "date": "2026-12-21",
+   "headline": "Congress just made it harder to sell Nvidia chips to China . Here what in the bill",
+   "url": "https://www.kzyx.org/npr-news/2026-12-21/congress-just-made-it-harder-to-sell-nvidia-chips-to-china-heres-whats-in-the-bill",
+   "publisher": "kzyx.org",
+   "relevance": 3,
+   "claim": "reported_fact",
+   "why_held": "no established outlet",
+   "outlets": 14,
+   "countries": 1
+  },
+  {
+   "date": "2026-12-21",
+   "headline": "US House unanimously passes export - control bill in emphatic rebuke to Trump",
+   "url": "https://www.theguardian.com/us-news/2026/dec/21/congress-china-exports-ai-chips",
+   "publisher": "theguardian.com",
+   "relevance": 2,
+   "claim": "official",
+   "why_held": "no established outlet",
+   "outlets": 3,
+   "countries": 2
+  },
+  {
+   "date": "2026-12-21",
+   "headline": "Congress Passes AI Chip Export Restrictions | NewsTalk 1320 KWHN",
+   "url": "https://kwhn.iheart.com/content/2026-12-21-congress-passes-ai-chip-export-restrictions/",
+   "publisher": "kwhn.iheart.com",
+   "relevance": 3,
+   "claim": "reported_fact",
+   "why_held": "no established outlet",
+   "outlets": 5,
+   "countries": 1
+  },
+  {
+   "date": "2026-12-21",
+   "headline": "Congress moves to close loopholes allowing advanced US chips to reach China",
+   "url": "https://wpde.com/news/nation-world/congress-moves-to-close-loopholes-allowing-advanced-us-chips-to-reach-china",
+   "publisher": "wpde.com",
+   "relevance": 3,
+   "claim": "reported_fact",
+   "why_held": "no established outlet",
+   "outlets": 5,
+   "countries": 1
+  },
+  {
+   "date": "2026-12-20",
+   "headline": "US Senate passes chip export restrictions in wake of Nvidia scandal",
+   "url": "https://www.freemalaysiatoday.com/category/world/2026/12/20/us-senate-passes-chip-export-restrictions-in-wake-of-nvidia-scandal",
+   "publisher": "freemalaysiatoday.com",
+   "relevance": 3,
+   "claim": "reported_fact",
+   "why_held": "no established outlet",
+   "outlets": 12,
+   "countries": 5
+  },
+  {
+   "date": "2026-12-19",
+   "headline": "Nvidia board consulted US national security officials before Huang return | HOT 96 | The Tri State # 1 Hit Music Station",
+   "url": "https://hot96.com/2026/12/18/nvidia-board-consulted-us-national-security-officials-before-huangs-return/",
+   "publisher": "hot96.com",
+   "relevance": 3,
+   "claim": "reported_fact",
+   "why_held": "no established outlet",
+   "outlets": 4,
+   "countries": 2
+  },
+  {
+   "date": "2026-12-19",
+   "headline": "Nvidia shares some details and faces more questions on Jensen Huang reinstatement as CEO",
+   "url": "https://mymotherlode.com/news/national/11401053/nvidia-shares-some-details-and-faces-more-questions-on-jensen-huangs-reinstatement-as-ceo.html",
+   "publisher": "mymotherlode.com",
+   "relevance": 3,
+   "claim": "official",
+   "why_held": "no established outlet",
+   "outlets": 3,
+   "countries": 1
+  }
+ ]
+}

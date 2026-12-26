@@ -1,0 +1,51 @@
+{
+ "refreshed_at": "2026-12-26T00:49+00:00",
+ "sample": false,
+ "sections": {
+  "share": "ok",
+  "tsmc": "ok",
+  "revenue": "ok",
+  "prices": "held: 1 check(s) failed, e.g. PCU334413334413 index_value 2026-10: data 28.843 vs source 28.852 (tolerance 0.0005) since 2026-12-15T18:12:22+00:00",
+  "squeeze": "ok",
+  "memory": "ok",
+  "bottleneck": "ok",
+  "forecasts": "ok",
+  "news": "7 items (8 read by Claude, 0 by rules this run, $0.0137)",
+  "events": "7 events published (5 high-impact), 0 for review",
+  "briefing": "held: waiting on verification of prices",
+  "recap": "held: waiting on verification of prices"
+ },
+ "data_checks": {
+  "segments_exceed_company_revenue": [],
+  "results_out_not_ingested": [],
+  "segments_waiting_on_10q": [],
+  "press_release_quarters": []
+ },
+ "claude_usage": {
+  "news": {
+   "cost_usd": 0.0137,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input": 3178,
+     "output": 1688,
+     "calls": 1
+    },
+    "claude-opus-5-5": {
+     "input": 2002,
+     "output": 224,
+     "calls": 1
+    }
+   },
+   "screened": 8,
+   "summaries": 2
+  }
+ },
+ "claude_sign_in": {
+  "ok": true,
+  "mode": "api_key",
+  "tried": [
+   "keyless",
+   "api_key"
+  ]
+ }
+}

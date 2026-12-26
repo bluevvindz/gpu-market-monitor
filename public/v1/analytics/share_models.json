@@ -1,0 +1,122 @@
+[
+ {
+  "rank": 1,
+  "gpu_model": "NVIDIA GeForce RTX 5070",
+  "vendor": "NVIDIA",
+  "share_pct": 3.91
+ },
+ {
+  "rank": 2,
+  "gpu_model": "NVIDIA GeForce RTX 3060",
+  "vendor": "NVIDIA",
+  "share_pct": 3.74
+ },
+ {
+  "rank": 3,
+  "gpu_model": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "vendor": "NVIDIA",
+  "share_pct": 3.61
+ },
+ {
+  "rank": 4,
+  "gpu_model": "NVIDIA GeForce RTX 4060",
+  "vendor": "NVIDIA",
+  "share_pct": 3.44
+ },
+ {
+  "rank": 5,
+  "gpu_model": "NVIDIA GeForce RTX 3050",
+  "vendor": "NVIDIA",
+  "share_pct": 3.26
+ },
+ {
+  "rank": 6,
+  "gpu_model": "NVIDIA GeForce RTX 5060",
+  "vendor": "NVIDIA",
+  "share_pct": 3.2
+ },
+ {
+  "rank": 7,
+  "gpu_model": "NVIDIA GeForce RTX 5060 Ti",
+  "vendor": "NVIDIA",
+  "share_pct": 2.74
+ },
+ {
+  "rank": 8,
+  "gpu_model": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "vendor": "NVIDIA",
+  "share_pct": 2.7
+ },
+ {
+  "rank": 9,
+  "gpu_model": "NVIDIA GeForce GTX 1650",
+  "vendor": "NVIDIA",
+  "share_pct": 2.41
+ },
+ {
+  "rank": 10,
+  "gpu_model": "NVIDIA GeForce RTX 4060 Ti",
+  "vendor": "NVIDIA",
+  "share_pct": 2.22
+ },
+ {
+  "rank": 11,
+  "gpu_model": "NVIDIA GeForce RTX 3060 Ti",
+  "vendor": "NVIDIA",
+  "share_pct": 2.1
+ },
+ {
+  "rank": 12,
+  "gpu_model": "NVIDIA GeForce RTX 3070",
+  "vendor": "NVIDIA",
+  "share_pct": 1.96
+ },
+ {
+  "rank": 13,
+  "gpu_model": "NVIDIA GeForce RTX 5070 Ti",
+  "vendor": "NVIDIA",
+  "share_pct": 1.95
+ },
+ {
+  "rank": 14,
+  "gpu_model": "NVIDIA GeForce RTX 5080",
+  "vendor": "NVIDIA",
+  "share_pct": 1.84
+ },
+ {
+  "rank": 15,
+  "gpu_model": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "vendor": "NVIDIA",
+  "share_pct": 1.81
+ },
+ {
+  "rank": 16,
+  "gpu_model": "Intel Iris Xe Graphics",
+  "vendor": "Intel",
+  "share_pct": 1.77
+ },
+ {
+  "rank": 17,
+  "gpu_model": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "vendor": "NVIDIA",
+  "share_pct": 1.75
+ },
+ {
+  "rank": 18,
+  "gpu_model": "AMD Radeon Graphics",
+  "vendor": "AMD",
+  "share_pct": 1.7
+ },
+ {
+  "rank": 19,
+  "gpu_model": "NVIDIA GeForce RTX 4070",
+  "vendor": "NVIDIA",
+  "share_pct": 1.68
+ },
+ {
+  "rank": 19,
+  "gpu_model": "AMD Radeon RX 9070 XT",
+  "vendor": "AMD",
+  "share_pct": 1.68
+ }
+]

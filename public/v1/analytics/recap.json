@@ -1,0 +1,52 @@
+{
+ "bullets": [
+  "NVIDIA revenue was $115.8 billion, up 103.2% on a year earlier, and data center revenue was $107.6 billion, up 110.1%, in the quarter ended October 25, 2026.",
+  "AMD revenue was $13.4 billion, up 44.7% on a year earlier, and data center revenue was $8.5 billion, up 96.9%, in the quarter ended September 26, 2026.",
+  "In the quarter ended September 26, 2026, AMD client and gaming revenue fell to $3.7 billion, down 8.1% on a year earlier."
+ ],
+ "trigger": "monthly",
+ "trigger_key": "v5|repair:2026-11",
+ "month": "2026-11",
+ "published_at": "2026-12-14T00:32+00:00",
+ "drafted_by": "claude-opus-5-5",
+ "cited_fact_ids": [
+  "an_rev_amd_client_gaming",
+  "an_rev_amd_client_gaming_quarter",
+  "an_rev_amd_client_gaming_yoy",
+  "an_rev_amd_data_center",
+  "an_rev_amd_data_center_quarter",
+  "an_rev_amd_data_center_yoy",
+  "an_rev_nvda_data_center",
+  "an_rev_nvda_data_center_quarter",
+  "an_rev_nvda_data_center_yoy",
+  "revenue.amd.2026-Q3",
+  "revenue.nvda.2026-Q3",
+  "revenue_yoy.amd.2026-Q3",
+  "revenue_yoy.nvda.2026-Q3"
+ ],
+ "bullet_fact_ids": [
+  [
+   "revenue.nvda.2026-Q3",
+   "revenue_yoy.nvda.2026-Q3",
+   "an_rev_nvda_data_center",
+   "an_rev_nvda_data_center_yoy",
+   "an_rev_nvda_data_center_quarter"
+  ],
+  [
+   "revenue.amd.2026-Q3",
+   "revenue_yoy.amd.2026-Q3",
+   "an_rev_amd_data_center",
+   "an_rev_amd_data_center_yoy",
+   "an_rev_amd_data_center_quarter"
+  ],
+  [
+   "an_rev_amd_client_gaming_quarter",
+   "an_rev_amd_client_gaming",
+   "an_rev_amd_client_gaming_yoy"
+  ]
+ ],
+ "checks": {
+  "numbers_filled_from_data": 13,
+  "skeptic": "pass"
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "generated_at": "2027-01-02T00:29:59+00:00",
+ "gpu_share": {
+  "month": "2026-12",
+  "basis": "share_pct = share of all Steam GPUs; *_change_pp on that basis",
+  "is_survey_anomaly": false,
+  "vendors": [
+   {
+    "vendor": "AMD",
+    "share_pct": 14.59,
+    "mom_change_pp": 0.43,
+    "yoy_change_pp": 0.74,
+    "share_of_identified_pct": 15.976785,
+    "identified_mom_change_pp": 0.509827,
+    "identified_yoy_change_pp": 0.77538
+   },
+   {
+    "vendor": "Intel",
+    "share_pct": 6.04,
+    "mom_change_pp": 0.2,
+    "yoy_change_pp": 0.33,
+    "share_of_identified_pct": 6.614104,
+    "identified_mom_change_pp": 0.235076,
+    "identified_yoy_change_pp": 0.346955
+   },
+   {
+    "vendor": "NVIDIA",
+    "share_pct": 70.69,
+    "mom_change_pp": -0.86,
+    "yoy_change_pp": -0.86,
+    "share_of_identified_pct": 77.409111,
+    "identified_mom_change_pp": -0.744903,
+    "identified_yoy_change_pp": -1.122335
+   }
+  ]
+ },
+ "hyperscaler_capex": {
+  "quarter": "2026-Q3",
+  "capex": 201923000000.0,
+  "capex_yoy": 1.075881,
+  "capex_ttm": 615355000000.0
+ },
+ "latest_quarter": [
+  {
+   "ticker": "INTC",
+   "fiscal_label": "FY2026 Q3",
+   "calendar_quarter": "2026-07-01",
+   "revenue": 16513000000.0,
+   "revenue_yoy": 0.209478,
+   "gross_margin": 0.429722
+  },
+  {
+   "ticker": "AMD",
+   "fiscal_label": "FY2026 Q3",
+   "calendar_quarter": "2026-07-01",
+   "revenue": 13377000000.0,
+   "revenue_yoy": 0.446788,
+   "gross_margin": 0.538985
+  },
+  {
+   "ticker": "NVDA",
+   "fiscal_label": "FY2027 Q3",
+   "calendar_quarter": "2026-07-01",
+   "revenue": 115844000000.0,
+   "revenue_yoy": 1.032137,
+   "gross_margin": 0.748213
+  }
+ ],
+ "fact_count": 1382,
+ "computer_prices": {
+  "month": "2026-11",
+  "yoy_pct": 10.513691,
+  "real_yoy_pct": 6.59421
+ },
+ "held_sections": [
+  "prices"
+ ]
+}

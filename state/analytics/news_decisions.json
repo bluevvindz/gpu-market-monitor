@@ -1,0 +1,1579 @@
+{
+"0e0fed824d81d520": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Routine investor event announcement."
+},
+"14e1a73b94f2768d": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "NVIDIA's filing says the board accepted Huang's resignation, named finance chief Colette Kress interim chief executive during a search, and made Harvey Jones board chair.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": false,
+"why": "Filing confirms NVIDIA CEO resignation and interim CEO appointment."
+},
+"164cb7098fcf7423": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Partnership announcement without figures; enterprise deployment marketing."
+},
+"16afe2b0666083fc": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Software collaboration with no tracked figures."
+},
+"22739633ea560db5": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Debt offering by Meta; financing noise, no tracked metric moved directly."
+},
+"24d0a76c8cd762e5": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Supercomputer opening is a deployment announcement without tracked figures."
+},
+"29d8b9848cefeff4": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Small AI acquisition with no tracked metric impact."
+},
+"2f77c41f50bfc868": {
+"affects": [
+"capex"
+],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Meta share-dividend litigation; governance matter, no capex or spending figure."
+},
+"348618c6aa679a80": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Alphabet euro bond offering; debt financing, not a tracked capex or results item."
+},
+"350fb3acef43eeaa": {
+"affects": [
+"export_controls"
+],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Board committee on export compliance is governance, only tangentially related to export rules."
+},
+"35fa399dd72fb502": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Investor conference participation; excluded event."
+},
+"39a86e72edfc88d0": {
+"affects": [
+"capex"
+],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Israel buildout by NVIDIA with partners; no figures, not a tracked hyperscaler."
+},
+"3fd886a0b97f9a5e": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-09T12:15:30.366163+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Executive appointments at AMD, none at CEO level; no tracked number moves directly."
+},
+"4399e09b39daadb1": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Employee data leak at TSMC; no evidence of systems compromise, no tracked metric impact."
+},
+"4c40123b245f6737": {
+"affects": [
+"memory"
+],
+"claim": "official",
+"decided_at": "2026-12-11T09:08:47.352902+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Product launch in memory; LPDDR6 automotive is tangential to tracked DRAM pricing or supply."
+},
+"4cd283f189105f89": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Software and model announcement with no tracked figures."
+},
+"4faa980a30277cf4": {
+"affects": [
+"dc_revenue",
+"gaming_revenue"
+],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "NVIDIA released its third-quarter fiscal results, reporting higher total and data center revenue than a year earlier and highlighting its Vera Rubin computing platform.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": false,
+"why": "NVIDIA quarterly results with data center and total revenue, directly tracked."
+},
+"504747b8bfdddcb4": {
+"affects": [],
+"claim": "official",
+"decided_at": "2027-01-01T00:11:45.129846+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Intel chief accounting officer appointment is routine governance, not a CEO or tracked-metric change."
+},
+"5d37ec03cefd3bdf": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Debt offering by Alphabet; financing is excluded from scope."
+},
+"5e5a52dee6efa022": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Partnership announcement without figures."
+},
+"5f048030b85f3562": {
+"affects": [
+"export_controls"
+],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Internal compliance program expansion; context on export control, no rule change."
+},
+"638989001b3cb885": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Microsoft debt offering; financing noise, not capex disclosure."
+},
+"6f916eab7b0f8032": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Product marketing for HPC CPU platform, no tracked figures."
+},
+"7119fe4ea642e362": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-10T10:23:22.611655+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "NVIDIA says CEO Jen-Hsun Huang resigned over conduct and conflict-of-interest policy breaches, forfeited unvested equity, was later reinstated with a token salary, and other executives received retention stock awards.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": false,
+"why": "CEO resigned then was reinstated; no net leadership change, and pay terms don't move tracked metrics."
+},
+"7351a647da52b9d5": {
+"affects": [
+"gaming_revenue",
+"dc_revenue"
+],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": false,
+"why": "AMD Q3 2026 results directly update tracked segment revenue and guidance."
+},
+"757cc7093683d4aa": {
+"affects": [
+"memory",
+"supply"
+],
+"claim": "official",
+"decided_at": "2026-12-18T10:06:26.493502+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": false,
+"why": "Major HBM advanced packaging investment directly bears on HBM supply capacity."
+},
+"7e7d08869ba9aeb9": {
+"affects": [
+"memory",
+"dc_revenue"
+],
+"claim": "official",
+"decided_at": "2026-12-18T10:06:26.493502+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": false,
+"why": "Micron quarterly results are a tracked memory-supply proxy and company earnings."
+},
+"8623a46343eac257": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-09T12:15:30.366163+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "AMD named Mark Papermaster president while he keeps his chief technology officer role; data center chief Forrest Norrod plans to retire and will serve in an advisory capacity until then.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": false,
+"why": "AMD data-center GM retiring and president appointment; not CEO change, no direct metric effect."
+},
+"86d4ee30f0b67656": {
+"affects": [
+"export_controls"
+],
+"claim": "official",
+"decided_at": "2026-12-15T18:12:57.152598+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "The US Commerce Department's export control bureau now requires licences worldwide for certain quantum and chip-related items, including large helium cooling systems and backside power delivery software, and invites public comment.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": false,
+"why": "Export rule on semiconductor tech and equipment, but not AI chips, GPUs or memory directly."
+},
+"89b39582f95b6fd2": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Board director retirement at Micron; routine governance, not a CEO change."
+},
+"89f394f7731289bc": {
+"affects": [
+"memory"
+],
+"claim": "official",
+"decided_at": "2026-12-16T15:07:18.481034+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Partnership announcement for US-made memory; no figures or supply numbers disclosed, so only tangential to DRAM supply tracking."
+},
+"8c1cab7720afb494": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Microsoft director not standing for re-election; routine governance."
+},
+"8f9897b45e340dea": {
+"affects": [
+"export_controls",
+"gpu_prices"
+],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "Commerce issued an interim rule restricting advanced chip shipments to overseas data centers serving companies based in countries of concern or Macau, and adding licence requirements for several countries.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": false,
+"why": "Commerce interim final rule restricting AI chip remote access and exports to Southeast Asia."
+},
+"9647f2e490386e00": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-17T12:39:59.157136+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Local Boise road-infrastructure donation by Micron; no tracked metric affected."
+},
+"9709ee9b2939f773": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Executive personal matter; leadership change already captured separately."
+},
+"9755e0bc8ca196e1": {
+"affects": [
+"supply"
+],
+"claim": "official",
+"decided_at": "2026-12-17T12:39:59.157136+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "TSMC disclosed plans to construct and run an advanced chip plant in Brazos County, Texas, citing backing from federal, state and local governments.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Planned Texas fab by TSMC is a multi-year plan; supply context, not an immediate metric move."
+},
+"9a4139f8862cecdf": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Investor event participation notice, no figures."
+},
+"9b601673468a3324": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Product showcase for EPYC processors, marketing only."
+},
+"9c6843d7356c2981": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Research collaboration on quantum computing without figures."
+},
+"9cefd5adce93bd71": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Collaboration without figures; no tracked metric moved."
+},
+"9d24f56343db3fb0": {
+"affects": [],
+"claim": "official",
+"decided_at": "2027-01-01T00:11:45.129846+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "ITC patent complaint against Tower, a foundry outside tracked companies; no tracked metric moves."
+},
+"ad238333505b64a0": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Broad US-leadership platform messaging; no tracked number moved."
+},
+"ae13d18283f0fea2": {
+"affects": [
+"supply"
+],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "US manufacturing expansion of systems and components; vague, no figures."
+},
+"b29c8e8a9e77d8e9": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-05T03:03:02.194349+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Generic 8-K cover page with no substantive content visible; debt-related registration, no tracked metric impact."
+},
+"b8785a000ca8f940": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "NVIDIA's board said Jensen Huang stepped down as president, chief executive and director, with the departure effective immediately.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": false,
+"why": "CEO change at NVIDIA, a tracked company, is a leadership change."
+},
+"baf41392d9cbfc13": {
+"affects": [
+"dc_revenue",
+"gaming_revenue"
+],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "NVIDIA furnished its quarterly results filing, attaching the earnings release plus commentary from Colette Kress, listed as interim chief executive and finance chief, and supplemental financial data.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": false,
+"why": "Filing wrapper for the same results; duplicates the earnings release already captured."
+},
+"be9c8fb91e885ef9": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "NVIDIA says Jensen Huang is back as its president and chief executive and has rejoined the board, with the move taking effect right away.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": false,
+"why": "CEO change at NVIDIA: Huang reinstated as CEO, a leadership change."
+},
+"c17f284114e43047": {
+"affects": [
+"gaming_revenue",
+"dc_revenue"
+],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "AMD filed its third-quarter results release and an accompanying presentation, which include adjusted financial measures and forward-looking guidance to be discussed on its earnings call.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": false,
+"why": "AMD 8-K furnishing Q3 2026 results and guidance; tracked segment revenue."
+},
+"c58320aa63f30313": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Routine debt offering, excluded category."
+},
+"c8edd4d749329bb3": {
+"affects": [
+"memory"
+],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": false,
+"why": "Micron fiscal Q1 results date set; Micron is the memory-supply proxy."
+},
+"ce6342e306103c00": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Open model and software announcement; no tracked metric."
+},
+"d58800474c27a861": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-09T12:15:30.366163+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Routine governance: Meta CTO no longer designated an SEC officer; no metric impact."
+},
+"d601d73ac3566a56": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Routine board retirement at Micron, no supply or pricing impact."
+},
+"e525a03e3516659e": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Product marketing for EPYC processors without figures."
+},
+"e62ba9e3662aff56": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "NVIDIA's filing confirms the board restored Jen-Hsun Huang as president, chief executive and director, while Colette Kress stays on as chief financial officer.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": false,
+"why": "NVIDIA 8-K confirming CEO reinstatement; leadership change at a tracked company."
+},
+"e65aea8e9b4dcfe2": {
+"affects": [
+"supply"
+],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "NVIDIA signed new deals with Kinsus and Samsung Electro-Mechanics to add chip substrate capacity and broaden production at their existing plants.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": false,
+"why": "Substrate capacity agreements with suppliers support AI buildout; no quantified output."
+},
+"f0ae51f431b78b21": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Product announcement for space computing; no tracked metric moved."
+},
+"f36eb145f3b34755": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "NVIDIA's independent directors hired former federal prosecutor Joon Kim and law firm Wachtell, Lipton, Rosen & Katz to run an independent investigation announced earlier.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": false,
+"why": "Board investigation into CEO conduct; leadership context but no tracked number directly."
+},
+"f401b8385dbffcf1": {
+"affects": [
+"memory"
+],
+"claim": "official",
+"decided_at": "2026-12-18T10:06:26.493502+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Filing wrapper for Micron results already captured by the press release item."
+},
+"f42b2941caa232d2": {
+"affects": [
+"export_controls"
+],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "ITC complaint on semiconductor devices; public comment solicitation, no tariff or rule change."
+},
+"fed0290858eb7b99": {
+"affects": [],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "Software and governance announcement; no tracked metric."
+},
+"fef32a4172c5c81e": {
+"affects": [
+"memory"
+],
+"claim": "official",
+"decided_at": "2026-12-02T10:44:06.060987+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": false,
+"why": "DRAM patent investigation terminated by settlement; no supply or pricing effect."
+},
+"press-07e80500a72a": {
+"affects": [],
+"claim": "rumor",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "rules",
+"relevance": 0,
+"summary": "",
+"uncertain": true,
+"why": "rule"
+},
+"press-08d22c2862af": {
+"affects": [],
+"claim": "reported_fact",
+"decided_at": "2027-01-01T00:11:45.129846+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Huang's employee letter amid NVIDIA leadership turmoil; context for CEO situation, no metric moved."
+},
+"press-0b5b3779b6c4": {
+"affects": [
+"export_controls"
+],
+"claim": "reported_fact",
+"decided_at": "2026-12-30T03:12:23.642010+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "Trump said he will neither sign nor veto new restrictions on AI chip sales to China, letting the measure become law, which some outlets framed as testing a trade truce.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "New AI chip restrictions on China becoming law directly changes export-control rules for AI chips."
+},
+"press-0b84ee92331a": {
+"affects": [
+"export_controls"
+],
+"claim": "reported_fact",
+"decided_at": "2026-12-29T03:28:11.525277+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "Singapore filed criminal charges accusing Megaspeed of conspiracy to move Nvidia chips unlawfully.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Criminal charges over Nvidia chip transfers; enforcement context for AI chip supply."
+},
+"press-0c6112c19073": {
+"affects": [],
+"claim": "opinion",
+"decided_at": "2026-12-31T01:32:32.595158+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "General consumer price hike outlook; tangential to GPU pricing metrics."
+},
+"press-0d439ac1f873": {
+"affects": [
+"export_controls",
+"dc_revenue"
+],
+"claim": "reported_fact",
+"decided_at": "2026-12-22T03:45:45.229748+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Congress passed AI chip export restrictions; affects data-center GPU sales to China."
+},
+"press-12dac2d0a1ef": {
+"affects": [],
+"claim": "reported_fact",
+"decided_at": "2027-01-01T00:11:45.129846+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "US domestic political investigations story; unrelated to GPU or semiconductor metrics."
+},
+"press-1454ac13a940": {
+"affects": [
+"export_controls",
+"supply"
+],
+"claim": "reported_fact",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "Charges over diverted Nvidia servers; relevant to chip export enforcement."
+},
+"press-193769667b12": {
+"affects": [
+"export_controls"
+],
+"claim": "reported_fact",
+"decided_at": "2026-12-29T03:28:11.525277+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "",
+"summary_model": "claude-opus-5-5",
+"summary_problem": "copies the source",
+"uncertain": true,
+"why": "Singapore first to charge Nvidia partner over chip scandal; enforcement context."
+},
+"press-19e37d60b6bd": {
+"affects": [
+"export_controls"
+],
+"claim": "reported_fact",
+"decided_at": "2026-12-29T03:28:11.525277+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "Singapore formally accused Megaspeed of conspiring to unlawfully transfer servers containing Nvidia chips.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Singapore formally charges Megaspeed over Nvidia chip transfers; enforcement context."
+},
+"press-216e98c3bb45": {
+"affects": [],
+"claim": "rumor",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "rules",
+"relevance": 0,
+"summary": "",
+"uncertain": true,
+"why": "rule"
+},
+"press-21968b8356fb": {
+"affects": [],
+"claim": "reported_fact",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "Broad US stock index decline; no tracked metric directly moved."
+},
+"press-24b1aa74e206": {
+"affects": [],
+"claim": "opinion",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "General market wrap-up; no tracked metric directly moved."
+},
+"press-28763f14ac11": {
+"affects": [
+"export_controls",
+"dc_revenue"
+],
+"claim": "reported_fact",
+"decided_at": "2026-12-22T03:45:45.229748+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "The Senate approved legislation restricting chip exports, with coverage describing the bill as broad and connecting it to a scandal involving Nvidia.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Senate passed sweeping chip export restrictions; direct export-control rule affecting Nvidia."
+},
+"press-2ad26ba1a736": {
+"affects": [
+"export_controls"
+],
+"claim": "reported_fact",
+"decided_at": "2026-12-29T03:28:11.525277+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "Megaspeed, a former Nvidia customer, faces criminal charges in Singapore, including allegations involving criminal proceeds and illegal transfers of Nvidia chips.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Former Nvidia customer charged in Singapore; enforcement context for AI chip diversion."
+},
+"press-2d2196b3e745": {
+"affects": [
+"export_controls"
+],
+"claim": "reported_fact",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "Chip export-control bill becomes law without signature; direct export rule change."
+},
+"press-2e2c05255ad8": {
+"affects": [
+"export_controls",
+"dc_revenue"
+],
+"claim": "reported_fact",
+"decided_at": "2026-12-22T03:45:45.229748+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "Outlets reported congressional passage of a bill tightening export controls on AI chips, with some coverage tying the House vote to the aftermath of Nvidia hearings.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Senate passed bill tightening AI chip export controls; direct export-control rule."
+},
+"press-2e30ec0768c1": {
+"affects": [
+"export_controls"
+],
+"claim": "opinion",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "Speculation on China's response to chip export-control bills."
+},
+"press-4194dd2a0721": {
+"affects": [],
+"claim": "reported_fact",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "Chinese car sales ban; no tracked semiconductor link."
+},
+"press-44d066da67cb": {
+"affects": [],
+"claim": "rumor",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "rules",
+"relevance": 0,
+"summary": "",
+"uncertain": true,
+"why": "rule"
+},
+"press-45c7b55fe275": {
+"affects": [
+"export_controls"
+],
+"claim": "reported_fact",
+"decided_at": "2026-12-29T03:28:11.525277+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "Singapore authorities charged Megaspeed over what they allege were unlawful transfers of Nvidia AI chips and servers, according to several outlets.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Singapore charges over alleged Nvidia chip transfers; enforcement context, no tracked figure."
+},
+"press-4a7c2e77712b": {
+"affects": [
+"export_controls"
+],
+"claim": "reported_fact",
+"decided_at": "2026-12-29T03:28:11.525277+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "Singapore said Megaspeed would face charges following allegations that Nvidia chips were diverted, and prosecutors subsequently charged the company.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Singapore charges Megaspeed over Nvidia chip diversion; enforcement context only."
+},
+"press-4ae51e982441": {
+"affects": [
+"gpu_prices"
+],
+"claim": "opinion",
+"decided_at": "2026-12-29T03:28:11.525277+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "Investors are preparing for a volatile year ahead as US restrictions and falling share prices take air out of Asia's AI boom.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Market outlook on US curbs and Asia AI stocks; analysis, no tracked figure."
+},
+"press-4c46350550ed": {
+"affects": [],
+"claim": "reported_fact",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "Routine daily market open report."
+},
+"press-57c342ce2afa": {
+"affects": [
+"export_controls"
+],
+"claim": "reported_fact",
+"decided_at": "2026-12-29T03:28:11.525277+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "Prosecutors in Singapore have filed charges against Megaspeed in a case connected to moving Nvidia chips.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Singapore prosecutors charge Megaspeed over Nvidia chip transfers; enforcement context only."
+},
+"press-585e6a3e77ce": {
+"affects": [
+"export_controls"
+],
+"claim": "reported_fact",
+"decided_at": "2026-12-29T03:28:11.525277+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "Trump will neither sign nor veto the China chip export bill, letting it take effect, while some reports say he aims to retain influence over chip sales.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Chip export bill becomes law without signature; directly governs AI chip exports and tariffs context."
+},
+"press-60a65b6a6b73": {
+"affects": [
+"export_controls"
+],
+"claim": "reported_fact",
+"decided_at": "2026-12-27T00:17:04.737310+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "Generic White House statement on enforcing existing laws; no concrete new export rule."
+},
+"press-6911c576a978": {
+"affects": [],
+"claim": "opinion",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "Business outlook piece on housing and telecom; off-topic."
+},
+"press-6cabdfc97acf": {
+"affects": [
+"export_controls"
+],
+"claim": "reported_fact",
+"decided_at": "2026-12-29T03:28:11.525277+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "Singapore has charged Megaspeed with financial offences, according to the reports.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Megaspeed financial crime charges; export-enforcement context, no tracked metric moved."
+},
+"press-6e427aeb7171": {
+"affects": [],
+"claim": "reported_fact",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "Equities fall on AI worries; sentiment context only."
+},
+"press-7cd8af57016c": {
+"affects": [],
+"claim": "allegation",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "DOJ probe of a former attorney; not a tracked company."
+},
+"press-87a94b4cc0a3": {
+"affects": [],
+"claim": "opinion",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "Market-wide weakness with AI jitters; general context only."
+},
+"press-8ca656718ff4": {
+"affects": [
+"export_controls",
+"dc_revenue"
+],
+"claim": "reported_fact",
+"decided_at": "2026-12-22T03:45:45.229748+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Explainer on legislation restricting Nvidia chip sales to China; moves export-control metric."
+},
+"press-907f353d8d1c": {
+"affects": [
+"export_controls",
+"supply"
+],
+"claim": "reported_fact",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "Singapore suit over Nvidia chip smuggling; enforcement affecting GPU supply diversion."
+},
+"press-90e097323641": {
+"affects": [
+"export_controls"
+],
+"claim": "opinion",
+"decided_at": "2026-12-29T03:28:11.525277+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Explainer on new export curbs; context on China chip impact, no direct number."
+},
+"press-946b65c3d081": {
+"affects": [],
+"claim": "opinion",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "Analysis of Nvidia's grip on AI market; no concrete metric change."
+},
+"press-a64876a47047": {
+"affects": [],
+"claim": "official",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "Diplomatic praise of US-China ties; no tracked metric."
+},
+"press-a755f62cbfd6": {
+"affects": [],
+"claim": "opinion",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "Canadian political commentary; no tracked metric affected."
+},
+"press-b19879805226": {
+"affects": [
+"export_controls"
+],
+"claim": "reported_fact",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "US car import ban is tariff-style trade action, not AI chips or GPUs."
+},
+"press-b1e9d7047fd6": {
+"affects": [
+"export_controls"
+],
+"claim": "reported_fact",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "Trump signing stance on AI chip export bill; superseded by later non-signature."
+},
+"press-b94dd93cf652": {
+"affects": [],
+"claim": "reported_fact",
+"decided_at": "2027-01-01T00:11:45.129846+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "NVIDIA disclosed details of Huang's reinstatement as CEO, a tracked-company leadership change."
+},
+"press-bbc329e19601": {
+"affects": [],
+"claim": "reported_fact",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "Chinese car import ban; not about chips or GPUs."
+},
+"press-be1e652731fe": {
+"affects": [],
+"claim": "rumor",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "rules",
+"relevance": 0,
+"summary": "",
+"uncertain": true,
+"why": "rule"
+},
+"press-bed94e1e92d6": {
+"affects": [],
+"claim": "reported_fact",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "Auto tariffs on Canada; no GPU, memory or AI chip link."
+},
+"press-d3f55b0a222f": {
+"affects": [],
+"claim": "reported_fact",
+"decided_at": "2026-12-28T00:28:38.627463+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 0,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "China trade probes into US barriers; not a tracked chip or GPU metric."
+},
+"press-dcf94e91e87e": {
+"affects": [
+"export_controls"
+],
+"claim": "reported_fact",
+"decided_at": "2026-12-22T03:45:45.229748+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Pending congressional bill would tighten AI chip export loopholes; not yet law."
+},
+"press-deb5388f160b": {
+"affects": [],
+"claim": "reported_fact",
+"decided_at": "2027-01-02T00:30:31.595808+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 1,
+"summary": "",
+"summary_problem": null,
+"uncertain": true,
+"why": "Chip stocks falter; market context without tracked-number change."
+},
+"press-e9b579cb2ab7": {
+"affects": [
+"export_controls"
+],
+"claim": "reported_fact",
+"decided_at": "2026-12-29T03:28:11.525277+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 3,
+"summary": "President Trump said he will not sign the chip export controls bill aimed at China but will allow it to become law anyway.",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Chip export control bill becomes law without signature; directly governs AI chip exports."
+},
+"press-ece3d45fdb39": {
+"affects": [
+"export_controls"
+],
+"claim": "reported_fact",
+"decided_at": "2027-01-01T00:11:45.129846+00:00",
+"decided_by": "claude",
+"decider_version": 5,
+"model": "claude-haiku-5-5",
+"relevance": 2,
+"summary": "",
+"summary_model": "claude-opus-5-5",
+"summary_problem": null,
+"uncertain": true,
+"why": "Reports a reversal in US chip export policy, details unclear; relevant context on AI chip export rules."
+}
+}

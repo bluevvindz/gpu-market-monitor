@@ -1,0 +1,224 @@
+[
+ {
+  "calendar_quarter": "2017-04-01",
+  "dc_revenue": 416000000.0,
+  "total_revenue": 2230000000.0,
+  "dc_share_pct": 18.7
+ },
+ {
+  "calendar_quarter": "2017-07-01",
+  "dc_revenue": 501000000.0,
+  "total_revenue": 2636000000.0,
+  "dc_share_pct": 19.0
+ },
+ {
+  "calendar_quarter": "2018-01-01",
+  "dc_revenue": 701000000.0,
+  "total_revenue": 3207000000.0,
+  "dc_share_pct": 21.9
+ },
+ {
+  "calendar_quarter": "2018-04-01",
+  "dc_revenue": 760000000.0,
+  "total_revenue": 3123000000.0,
+  "dc_share_pct": 24.3
+ },
+ {
+  "calendar_quarter": "2018-07-01",
+  "dc_revenue": 792000000.0,
+  "total_revenue": 3181000000.0,
+  "dc_share_pct": 24.9
+ },
+ {
+  "calendar_quarter": "2018-10-01",
+  "dc_revenue": 679000000.0,
+  "total_revenue": 2205000000.0,
+  "dc_share_pct": 30.8
+ },
+ {
+  "calendar_quarter": "2019-01-01",
+  "dc_revenue": 634000000.0,
+  "total_revenue": 2220000000.0,
+  "dc_share_pct": 28.6
+ },
+ {
+  "calendar_quarter": "2019-04-01",
+  "dc_revenue": 655000000.0,
+  "total_revenue": 2579000000.0,
+  "dc_share_pct": 25.4
+ },
+ {
+  "calendar_quarter": "2019-07-01",
+  "dc_revenue": 726000000.0,
+  "total_revenue": 3014000000.0,
+  "dc_share_pct": 24.1
+ },
+ {
+  "calendar_quarter": "2019-10-01",
+  "dc_revenue": 968000000.0,
+  "total_revenue": 3105000000.0,
+  "dc_share_pct": 31.2
+ },
+ {
+  "calendar_quarter": "2020-01-01",
+  "dc_revenue": 1141000000.0,
+  "total_revenue": 3080000000.0,
+  "dc_share_pct": 37.0
+ },
+ {
+  "calendar_quarter": "2020-04-01",
+  "dc_revenue": 1752000000.0,
+  "total_revenue": 3866000000.0,
+  "dc_share_pct": 45.3
+ },
+ {
+  "calendar_quarter": "2020-07-01",
+  "dc_revenue": 1900000000.0,
+  "total_revenue": 4726000000.0,
+  "dc_share_pct": 40.2
+ },
+ {
+  "calendar_quarter": "2020-10-01",
+  "dc_revenue": 1903000000.0,
+  "total_revenue": 5003000000.0,
+  "dc_share_pct": 38.0
+ },
+ {
+  "calendar_quarter": "2021-01-01",
+  "dc_revenue": 2048000000.0,
+  "total_revenue": 5661000000.0,
+  "dc_share_pct": 36.2
+ },
+ {
+  "calendar_quarter": "2021-04-01",
+  "dc_revenue": 2366000000.0,
+  "total_revenue": 6507000000.0,
+  "dc_share_pct": 36.4
+ },
+ {
+  "calendar_quarter": "2021-07-01",
+  "dc_revenue": 2936000000.0,
+  "total_revenue": 7103000000.0,
+  "dc_share_pct": 41.3
+ },
+ {
+  "calendar_quarter": "2021-10-01",
+  "dc_revenue": 3263000000.0,
+  "total_revenue": 7643000000.0,
+  "dc_share_pct": 42.7
+ },
+ {
+  "calendar_quarter": "2022-01-01",
+  "dc_revenue": 3750000000.0,
+  "total_revenue": 8288000000.0,
+  "dc_share_pct": 45.2
+ },
+ {
+  "calendar_quarter": "2022-04-01",
+  "dc_revenue": 3806000000.0,
+  "total_revenue": 6704000000.0,
+  "dc_share_pct": 56.8
+ },
+ {
+  "calendar_quarter": "2022-07-01",
+  "dc_revenue": 3833000000.0,
+  "total_revenue": 5931000000.0,
+  "dc_share_pct": 64.6
+ },
+ {
+  "calendar_quarter": "2022-10-01",
+  "dc_revenue": 3616000000.0,
+  "total_revenue": 6051000000.0,
+  "dc_share_pct": 59.8
+ },
+ {
+  "calendar_quarter": "2023-01-01",
+  "dc_revenue": 4284000000.0,
+  "total_revenue": 7192000000.0,
+  "dc_share_pct": 59.6
+ },
+ {
+  "calendar_quarter": "2023-04-01",
+  "dc_revenue": 10323000000.0,
+  "total_revenue": 13507000000.0,
+  "dc_share_pct": 76.4
+ },
+ {
+  "calendar_quarter": "2023-07-01",
+  "dc_revenue": 14514000000.0,
+  "total_revenue": 18120000000.0,
+  "dc_share_pct": 80.1
+ },
+ {
+  "calendar_quarter": "2023-10-01",
+  "dc_revenue": 18404000000.0,
+  "total_revenue": 22103000000.0,
+  "dc_share_pct": 83.3
+ },
+ {
+  "calendar_quarter": "2024-01-01",
+  "dc_revenue": 22563000000.0,
+  "total_revenue": 26044000000.0,
+  "dc_share_pct": 86.6
+ },
+ {
+  "calendar_quarter": "2024-04-01",
+  "dc_revenue": 26272000000.0,
+  "total_revenue": 30040000000.0,
+  "dc_share_pct": 87.5
+ },
+ {
+  "calendar_quarter": "2024-07-01",
+  "dc_revenue": 30771000000.0,
+  "total_revenue": 35082000000.0,
+  "dc_share_pct": 87.7
+ },
+ {
+  "calendar_quarter": "2024-10-01",
+  "dc_revenue": 35580000000.0,
+  "total_revenue": 39331000000.0,
+  "dc_share_pct": 90.5
+ },
+ {
+  "calendar_quarter": "2025-01-01",
+  "dc_revenue": 39112000000.0,
+  "total_revenue": 44062000000.0,
+  "dc_share_pct": 88.8
+ },
+ {
+  "calendar_quarter": "2025-04-01",
+  "dc_revenue": 41096000000.0,
+  "total_revenue": 46743000000.0,
+  "dc_share_pct": 87.9
+ },
+ {
+  "calendar_quarter": "2025-07-01",
+  "dc_revenue": 51215000000.0,
+  "total_revenue": 57006000000.0,
+  "dc_share_pct": 89.8
+ },
+ {
+  "calendar_quarter": "2025-10-01",
+  "dc_revenue": 62314000000.0,
+  "total_revenue": 68127000000.0,
+  "dc_share_pct": 91.5
+ },
+ {
+  "calendar_quarter": "2026-01-01",
+  "dc_revenue": 75246000000.0,
+  "total_revenue": 81615000000.0,
+  "dc_share_pct": 92.2
+ },
+ {
+  "calendar_quarter": "2026-04-01",
+  "dc_revenue": 89023000000.0,
+  "total_revenue": 96221000000.0,
+  "dc_share_pct": 92.5
+ },
+ {
+  "calendar_quarter": "2026-07-01",
+  "dc_revenue": 107610000000.0,
+  "total_revenue": 115844000000.0,
+  "dc_share_pct": 92.9
+ }
+]

@@ -1,0 +1,338 @@
+{
+ "series": [
+  {
+   "month": "2023-01-01",
+   "premium_pct": 14.86,
+   "segment": 1
+  },
+  {
+   "month": "2023-02-01",
+   "premium_pct": 13.64,
+   "segment": 1
+  },
+  {
+   "month": "2023-03-01",
+   "premium_pct": 7.76,
+   "segment": 1
+  },
+  {
+   "month": "2023-04-01",
+   "premium_pct": 6.97,
+   "segment": 1
+  },
+  {
+   "month": "2023-05-01",
+   "premium_pct": 4.66,
+   "segment": 1
+  },
+  {
+   "month": "2023-06-01",
+   "premium_pct": 2.71,
+   "segment": 1
+  },
+  {
+   "month": "2023-07-01",
+   "premium_pct": 2.71,
+   "segment": 1
+  },
+  {
+   "month": "2023-08-01",
+   "premium_pct": 2.71,
+   "segment": 1
+  },
+  {
+   "month": "2023-09-01",
+   "premium_pct": 2.71,
+   "segment": 1
+  },
+  {
+   "month": "2023-10-01",
+   "premium_pct": 2.38,
+   "segment": 1
+  },
+  {
+   "month": "2023-11-01",
+   "premium_pct": 2.38,
+   "segment": 1
+  },
+  {
+   "month": "2023-12-01",
+   "premium_pct": 3.18,
+   "segment": 1
+  },
+  {
+   "month": "2024-01-01",
+   "premium_pct": 3.18,
+   "segment": 1
+  },
+  {
+   "month": "2024-02-01",
+   "premium_pct": 1.52,
+   "segment": 1
+  },
+  {
+   "month": "2024-03-01",
+   "premium_pct": 1.52,
+   "segment": 1
+  },
+  {
+   "month": "2024-04-01",
+   "premium_pct": 1.52,
+   "segment": 1
+  },
+  {
+   "month": "2024-05-01",
+   "premium_pct": 1.52,
+   "segment": 1
+  },
+  {
+   "month": "2024-06-01",
+   "premium_pct": 1.52,
+   "segment": 1
+  },
+  {
+   "month": "2024-07-01",
+   "premium_pct": 1.11,
+   "segment": 1
+  },
+  {
+   "month": "2024-08-01",
+   "premium_pct": 1.1,
+   "segment": 1
+  },
+  {
+   "month": "2024-09-01",
+   "premium_pct": 1.1,
+   "segment": 1
+  },
+  {
+   "month": "2024-10-01",
+   "premium_pct": 1.1,
+   "segment": 1
+  },
+  {
+   "month": "2024-11-01",
+   "premium_pct": 1.1,
+   "segment": 1
+  },
+  {
+   "month": "2024-12-01",
+   "premium_pct": 3.11,
+   "segment": 1
+  },
+  {
+   "month": "2025-01-01",
+   "premium_pct": 4.94,
+   "segment": 1
+  },
+  {
+   "month": "2025-02-01",
+   "premium_pct": 23.49,
+   "segment": 1
+  },
+  {
+   "month": "2025-03-01",
+   "premium_pct": 26.03,
+   "segment": 1
+  },
+  {
+   "month": "2025-04-01",
+   "premium_pct": 23.33,
+   "segment": 1
+  },
+  {
+   "month": "2025-05-01",
+   "premium_pct": 20.97,
+   "segment": 1
+  },
+  {
+   "month": "2025-06-01",
+   "premium_pct": 14.28,
+   "segment": 1
+  },
+  {
+   "month": "2025-07-01",
+   "premium_pct": 8.64,
+   "segment": 1
+  },
+  {
+   "month": "2025-08-01",
+   "premium_pct": 6.0,
+   "segment": 1
+  },
+  {
+   "month": "2025-09-01",
+   "premium_pct": 3.13,
+   "segment": 1
+  },
+  {
+   "month": "2025-10-01",
+   "premium_pct": 0.61,
+   "segment": 1
+  },
+  {
+   "month": "2025-11-01",
+   "premium_pct": 0.61,
+   "segment": 1
+  },
+  {
+   "month": "2025-12-01",
+   "premium_pct": 0.61,
+   "segment": 1
+  },
+  {
+   "month": "2026-01-01",
+   "premium_pct": 7.89,
+   "segment": 1
+  },
+  {
+   "month": "2026-02-01",
+   "premium_pct": 22.09,
+   "segment": 1
+  },
+  {
+   "month": "2026-03-01",
+   "premium_pct": 22.09,
+   "segment": 1
+  },
+  {
+   "month": "2026-04-01",
+   "premium_pct": 20.48,
+   "segment": 1
+  },
+  {
+   "month": "2026-05-01",
+   "premium_pct": 18.85,
+   "segment": 1
+  },
+  {
+   "month": "2026-06-01",
+   "premium_pct": 18.85,
+   "segment": 1
+  },
+  {
+   "month": "2026-07-01",
+   "premium_pct": 18.85,
+   "segment": 1
+  },
+  {
+   "month": "2026-08-01",
+   "premium_pct": 36.21,
+   "segment": 1
+  },
+  {
+   "month": "2026-09-01",
+   "premium_pct": 47.28,
+   "segment": 1
+  }
+ ],
+ "quarterly": [
+  {
+   "quarter": "2023-01-01",
+   "dc_share_pct": 59.6,
+   "premium_pct": 12.0856
+  },
+  {
+   "quarter": "2023-04-01",
+   "dc_share_pct": 76.4,
+   "premium_pct": 4.7786
+  },
+  {
+   "quarter": "2023-07-01",
+   "dc_share_pct": 80.1,
+   "premium_pct": 2.7109
+  },
+  {
+   "quarter": "2023-10-01",
+   "dc_share_pct": 83.3,
+   "premium_pct": 2.6481
+  },
+  {
+   "quarter": "2024-01-01",
+   "dc_share_pct": 86.6,
+   "premium_pct": 2.0719
+  },
+  {
+   "quarter": "2024-04-01",
+   "dc_share_pct": 87.5,
+   "premium_pct": 1.5154
+  },
+  {
+   "quarter": "2024-07-01",
+   "dc_share_pct": 87.7,
+   "premium_pct": 1.1037
+  },
+  {
+   "quarter": "2024-10-01",
+   "dc_share_pct": 90.5,
+   "premium_pct": 1.7706
+  },
+  {
+   "quarter": "2025-01-01",
+   "dc_share_pct": 88.8,
+   "premium_pct": 18.1571
+  },
+  {
+   "quarter": "2025-04-01",
+   "dc_share_pct": 87.9,
+   "premium_pct": 19.5293
+  },
+  {
+   "quarter": "2025-07-01",
+   "dc_share_pct": 89.8,
+   "premium_pct": 5.9233
+  },
+  {
+   "quarter": "2025-10-01",
+   "dc_share_pct": 91.5,
+   "premium_pct": 0.6075
+  },
+  {
+   "quarter": "2026-01-01",
+   "dc_share_pct": 92.2,
+   "premium_pct": 17.358
+  },
+  {
+   "quarter": "2026-04-01",
+   "dc_share_pct": 92.5,
+   "premium_pct": 19.3973
+  },
+  {
+   "quarter": "2026-07-01",
+   "dc_share_pct": 92.9,
+   "premium_pct": 34.1137
+  }
+ ],
+ "stats": {
+  "n": 14,
+  "n_unit": "quarter-over-quarter changes",
+  "n_quarters": 14,
+  "n_months_of_prices": 45,
+  "n_months": 45,
+  "min_quarters": 12,
+  "conclusive": false,
+  "robust": true,
+  "last_month": "2026-09",
+  "segments": 1,
+  "basket": {
+   "method": "same cards priced in both months of each step, end-of-life cards excluded; a card counts only in steps where its price was recorded changing",
+   "start_month": "2023-01",
+   "min_cards": 5,
+   "median_cards": 13,
+   "max_cards": 26
+  },
+  "correlation": -0.45,
+  "slope_pp_per_pp": -0.891,
+  "slope_ci95": [
+   -1.478,
+   -0.303
+  ],
+  "p_value": 0.003,
+  "p_value_ols": 0.106,
+  "most_influential_quarter": "2026Q1",
+  "slope_without_it": -0.794,
+  "p_value_without_it": 0.01,
+  "loo_flips": [],
+  "note": "Tested on quarter-over-quarter changes. A verdict needs p < 0.05 with both Newey-West and plain errors and must survive dropping any one quarter. Even then it would show an association, not that data-center demand caused the price moves."
+ }
+}
